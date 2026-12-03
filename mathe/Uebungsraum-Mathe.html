@@ -855,13 +855,37 @@ UR.TEXTE = {
 
   /* Lernzielkontrolle zum Ausdrucken (Lehrer-Seite) */
   lzkSeitenTitel: 'LZK erstellen',
-  lzkEinleitung: 'Wähle ein Thema und die Kompetenzen. Die LZK wird aus den Kern-Aufgaben der Übungsräume zusammengestellt: möglichst eine Doppelseite (bei vielen Kompetenzen höchstens 3 Seiten), schwierige Aufgaben einmal, leichte in Varianten, keine Aufgabenart doppelt. „Neue LZK“ würfelt neu, ↻ neben einer Aufgabe tauscht nur diese.',
+  lzkEinleitung: 'Wähle ein Thema und die Kompetenzen. Die LZK wird aus den Aufgaben der Übungsräume zusammengestellt (Kern-Typen, Plus-Typen auf Wunsch): möglichst eine Doppelseite, schwierige Aufgaben einmal, leichte in Varianten, keine Aufgabenart doppelt. Je Aufgabe: ↻ neu würfeln, anderer Typ, 📌 fixieren (bleibt bei „Neu zusammenstellen“), ✕ löschen. Ausgabe als Word; das PDF entsteht in Word („Speichern unter → PDF“).',
   lzkThema: 'Thema',
   lzkOhneBaustein: 'noch kein Übungsraum, keine Aufgaben',
-  lzkNeu: 'Neue LZK',
-  lzkDrucken: 'LZK drucken',
-  lzkDruckenLoesung: 'Lösungen drucken',
-  lzkHinweis: 'Beim Drucken: Papierformat A4, Ränder „Standard“ oder „Keine“, Kopf- und Fußzeilen aus.',
+  lzkNeu: 'Neu zusammenstellen',
+  lzkWord: 'Word: LZK',
+  lzkWordLoesung: 'Word: Lösungen',
+  lzkWordLaeuft: 'Word-Datei wird erstellt …',
+  lzkWordFehler: m => `Word-Datei konnte nicht erstellt werden: ${m}`,
+  lzkSpeichern: 'Stand speichern',
+  lzkLaden: 'Stand laden',
+  lzkLadeFehler: m => `Stand konnte nicht geladen werden: ${m}`,
+  lzkFalschesFormat: 'Das ist keine gespeicherte LZK.',
+  lzkFalschesFach: 'Die Datei gehört zu einem anderen Fach.',
+  lzkUnbekanntesThema: k => `Thema „${k}“ gibt es hier nicht.`,
+  lzkHinweis: 'Die Word-Dateien kommen aus der Vorlage des Fachs (Kopf, Balken, Schrift, Ränder). Den Stand speichern, um später weiterzuarbeiten.',
+  lzkArt: 'Art',
+  lzkArtLzk: 'LZK',
+  lzkArtKurz: 'Kurz-Check',
+  lzkFassung: 'Fassung',
+  lzkSchnell: 'Kompetenzen',
+  lzkAnzahl: 'Aufgaben',
+  lzkTypen: (n, alle) => `Typen (${n} von ${alle})`,
+  lzkTypTitel: 'Anderer Typ',
+  lzkFix: 'Fixieren: bleibt beim Neu-Zusammenstellen',
+  lzkFixAus: 'Fixiert, Klick löst',
+  lzkWegTitel: 'Aufgabe löschen',
+  lzkDazu: '+ Aufgabe',
+  lzkKurzTitel: name => `Kurz-Check – ${name}`,
+  lzkErgebnisse: 'Ergebnisse:',
+  lzkWeg: 'Weg:',
+  lzkGeprueft: 'Geprüft:',
   lzkBlatt: 'LZK',
   lzkLoesungsblatt: 'Lösungsblatt',
   lzkSeiten: n => `${n} ${n===1?'Seite':'Seiten'} A4.`,
@@ -1339,6 +1363,15 @@ UR.formen.zuordnen.papier = t => {
   const kopf = `${P().angabe(t)}${dinge}`;
   // mit Bild (z. B. Nummern im Koordinatensystem, M-RaZa-G3): Bild rechts daneben, in der Lösung das Lösungsbild
   return {aufgabe:P().mitBild(kopf+tabelle(false), t.bild), loesung:P().mitBild(kopf+tabelle(true), t.loesungBild||t.bild), statt:true, kreuz:false, lead:t.lead||T.lzkOrdneZu, aufwand:3};
+};
+// Memory auf Papier (03.12.2026): je Gruppe die erste Karte nummeriert, die übrigen Karten gemischt mit Kästchen für die Nummer
+UR.formen.memory.papier = t => {
+  const gruppen=[...new Set(t.karten.map(k=>k.paar))], nr={}; gruppen.forEach((p,i)=>nr[p]=i+1);
+  const erste=gruppen.map(p=>t.karten.find(k=>k.paar===p)), rest=t.karten.filter(k=>!erste.includes(k));
+  const links=`<div class="pz-karten">${erste.map(k=>`<div class="pz-karte"><b>${nr[k.paar]}</b><span>${k.html}</span></div>`).join('')}</div>`;
+  const rechts = r => `<div class="pz-karten">${rest.map(k=>`<div class="pz-karte"><span class="pz-box gross">${r?nr[k.paar]:''}</span><span>${k.html}</span></div>`).join('')}</div>`;
+  const ganz = r => `${P().angabe(t)}<div class="pz-mitbild"><div>${links}</div><div>${rechts(r)}</div></div>`;
+  return {aufgabe:ganz(false), loesung:ganz(true), statt:true, kreuz:false, lead:T.lzkOrdneZu, aufwand:3};
 };
 UR.formen.zahlen.papier = t => ({
   aufgabe:P().mitBild(`${P().angabe(t)}${P().platz(t.papierPlatz||(t.felder.length>1&&!t.bild?2:1))}${t.zeile
@@ -2055,7 +2088,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-11-28.44","datum":"28.11.2026","pruefsumme":"e3c4de43ec9323c1"};
+UR.version = {"nummer":"2026-12-03.2","datum":"03.12.2026","pruefsumme":"458d3d64482d074d"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
