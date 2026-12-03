@@ -2088,7 +2088,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-03.2","datum":"03.12.2026","pruefsumme":"458d3d64482d074d"};
+UR.version = {"nummer":"2026-12-03.3","datum":"03.12.2026","pruefsumme":"6e000edbc40f7677"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -3507,7 +3507,8 @@ const merk = html => `<div class="merk">${html}</div>`;
 
 /* ---------- Schlussrechnung: Dreisatz wie im Mathe Know How, darunter die Formel (Lehrkraft 20.11.2026) ----------
    sr = {gesucht:'W'|'p'|'G', G, p, W, basis:100|1000, zeichen:'%'|'‰', einheit, eins (Text „1 …“, wenn p gesucht ist),
-         namen:{G,p,W} (Zinsrechnung K, p, Z), begriffe:{G,p,W}}.
+         namen:{G,p,W} (Zinsrechnung K, p, Z), begriffe:{G,p,W}, gesuchtVor:{G,p,W} (Satzanfang mit Artikel, z. B.
+         „Gesucht sind die“ für Zinsen; ohne Angabe „Gesucht ist der“)}.
    Werte links, Prozente rechts, dazwischen Punkte; gebogene Pfeile links und rechts mit derselben Rechnung.
    Prozentwert: : 100, dann · p. Prozentsatz: : G, dann · W (Zwischenzeile als Bruch). Grundwert: : p, dann · 100.
    Unter dem Dreisatz baut sich die Formel Pfeil für Pfeil auf (p = 100/35, p = 100 · 28/35 = 80 %, p = W · 100/G). */
@@ -3690,7 +3691,8 @@ function schlussAufgabe(sr, o={}){
   const dm=mische(dWahl,'d'), fm=mische(fOpt,'f');
   const wahl = {d:dm.map(x=>[x.v,x.html]), f:fm.map(x=>[x.v,x.html]), ans:{d:dm.find(x=>x.richtig).v, f:fm.find(x=>x.richtig).v}};
   const B=srBegriffe(sr);
-  const why = o.why || `Gesucht ist der ${farbig(sr.gesucht, B[sr.gesucht])}. Dreisatz: ${r.weg}. Formel: ${r.allg}.`;
+  const vor = (sr.gesuchtVor||{})[sr.gesucht] || 'Gesucht ist der';
+  const why = o.why || `${vor} ${farbig(sr.gesucht, B[sr.gesucht])}. Dreisatz: ${r.weg}. Formel: ${r.allg}.`;
   return aufg(Object.assign({kind:'schluss', sr, r, wahl, pre:{ans:wahl.ans.d, optionen:wahl.d}, schritt:'Schritt 1', loesungBild:srBild(sr), why}, o));
 }
 
@@ -15892,8 +15894,9 @@ const {rnd, pick} = UR;
 const {Z, E, P, NB, br, mischen, versuche, rund, nachkomma, aufg, merk, G, Pz, W, srOk, srBild, schlussAufgabe} = UR.prozent;
 
 const NAMEN = {G:'K', p:'p', W:'Z'}, BEGRIFFE = {G:'Kapital K', p:'Zinssatz p', W:'Zinsen Z'};
+const GESUCHT_VOR = {G:'Gesucht ist das', p:'Gesucht ist der', W:'Gesucht sind die'};   // das Kapital, der Zinssatz, die Zinsen
 const MERK = merk(`${G('Kapital K')} = Grundwert · ${Pz('Zinssatz p')} = Prozentsatz · ${W('Zinsen Z')} = Prozentwert · 1 Jahr = 12 Monate = 360 Tage`);
-const sr = o => Object.assign({basis:100, zeichen:'%', einheit:'€', namen:NAMEN, begriffe:BEGRIFFE, eins:`1${NB}€`}, o);
+const sr = o => Object.assign({basis:100, zeichen:'%', einheit:'€', namen:NAMEN, begriffe:BEGRIFFE, gesuchtVor:GESUCHT_VOR, eins:`1${NB}€`}, o);
 const ZF = merk(`${W('Z')} = ${br(`${G('K')} · ${Pz('p')}`, '100')} (für 1 Jahr)`);
 
 // Kapital und Zinssatz mit Jahreszinsen auf Cent
