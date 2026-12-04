@@ -706,6 +706,27 @@ svg.gl-zg{width:100%;max-width:340px;height:auto;display:block;margin:4px auto} 
 .gl-anzx[hidden]{display:none}
 .gl-iv{flex-wrap:nowrap;gap:3px} .gl-iv .gl-menge{font-size:1.25rem} .gl-iv .sign{min-width:30px;padding:0 3px}
 .answer .gl-iv .gl-zahl input.zahl{width:4.4ch;padding-left:2px;padding-right:2px} .gl-iv .gl-klammer{min-width:30px;padding:0 3px}
+/* Vierecke (Mathe/bausteine/vierecke.js, 04.12.2026): gleich lange Seiten in --cop bzw. (zweites Paar) --c1, gleich große
+   Winkel in --c2 bzw. --v, Parallelstriche, rechter Winkel als Bogen mit Punkt, Diagonalen dünn */
+.vi-s1{stroke:var(--cop);stroke-width:5;stroke-linecap:round} .vi-s2{stroke:var(--c1);stroke-width:5;stroke-linecap:round}
+.vi-w1{fill:var(--c2);fill-opacity:.45;stroke:none} .vi-w2{fill:var(--v);fill-opacity:.5;stroke:none}
+.vi-wmark{fill:var(--ink);fill-opacity:.35;stroke:none}
+.vi-rb path{fill:none;stroke:var(--text);stroke-width:1.8} .vi-rb circle{fill:var(--text)}
+.vi-par{stroke:var(--text);stroke-width:2.2;stroke-linecap:round}
+.vi-diag{stroke:var(--muted);stroke-width:1.8} .vi-dmark{stroke:var(--ink);stroke-width:5;stroke-opacity:.6}
+svg.viele,svg.vi-haus,svg.vi-baum{width:100%;max-width:360px;height:auto;display:block;margin:0 auto}
+.vi-klein{fill:var(--ink-soft);fill-opacity:.5;stroke:var(--text);stroke-width:2;stroke-linejoin:round}
+.vi-zelle.an .vi-klein{stroke:var(--g);stroke-width:4;fill:var(--g-soft)}
+.vi-nr{text-anchor:start;font-size:12px}
+.vi-feld rect{fill:var(--paper);stroke:var(--line);stroke-width:1.5} .vi-feld.an rect{stroke:var(--cop);stroke-width:3;fill:var(--cop-soft)}
+.vi-mini{fill:var(--ink-soft);stroke:var(--text);stroke-width:1.5;stroke-linejoin:round}
+.vi-fname{fill:var(--text);font-size:11px;font-weight:600;text-anchor:middle;font-family:var(--f-body)}
+.vi-fnr{fill:var(--ink);font-size:14px;font-weight:800;text-anchor:middle;font-family:var(--f-body)}
+.vi-pfeil{stroke:var(--muted);stroke-width:1.6} .vi-pfeil.an{stroke:var(--cop);stroke-width:3}
+.vi-bt{fill:var(--text);font-size:12px;text-anchor:middle;font-family:var(--f-body)} .vi-bt.ende{font-weight:700} .vi-bt.an{fill:var(--cop);font-weight:700}
+.vi-ast{stroke:var(--muted);stroke-width:1.6} .vi-ast.an{stroke:var(--cop);stroke-width:3}
+.vi-tab th,.vi-tab td{padding:2px 4px;font-size:.82rem;text-align:center} .vi-tab tbody th{text-align:left;font-weight:600}
+.vi-ftab td,.vi-ftab th{padding:3px 6px;font-size:.88rem} .vi-ftab tbody th{text-align:left}
 </style>
 </head>
 <body>
@@ -869,7 +890,7 @@ UR.TEXTE = {
   lzkFalschesFormat: 'Das ist keine gespeicherte LZK.',
   lzkFalschesFach: 'Die Datei gehört zu einem anderen Fach.',
   lzkUnbekanntesThema: k => `Thema „${k}“ gibt es hier nicht.`,
-  lzkHinweis: 'Die Word-Dateien kommen aus der Vorlage des Fachs (Kopf, Balken, Schrift, Ränder). Den Stand speichern, um später weiterzuarbeiten.',
+  lzkHinweis: 'Die Vorschau unten zeigt die Seiten so, wie Word sie druckt (aus der Vorlage des Fachs). Orange „knapp“: dort kann Word anders umbrechen, kurz in Word nachsehen. Den Stand speichern, um später weiterzuarbeiten.',
   lzkArt: 'Art',
   lzkArtLzk: 'LZK',
   lzkArtKurz: 'Kurz-Check',
@@ -886,6 +907,12 @@ UR.TEXTE = {
   lzkErgebnisse: 'Ergebnisse:',
   lzkWeg: 'Weg:',
   lzkGeprueft: 'Geprüft:',
+  lzkNeueSeite: '⤓ neue Seite',
+  lzkNeueSeiteTitel: 'Diese Kompetenz beginnt auf einer neuen Seite (auch in Word). Nochmal klicken hebt es auf.',
+  lzkSeiteVon: (i, n) => `Seite ${i} von ${n}`,
+  lzkKnappPasst: k => `knapp: ${k} passt gerade noch, in Word prüfen`,
+  lzkKnappRutscht: k => `knapp: ${k} rutscht auf die nächste Seite, in Word prüfen`,
+  lzkZuHoch: k => `${k} ist höher als eine Seite, Word trennt den Kasten`,
   lzkBlatt: 'LZK',
   lzkLoesungsblatt: 'Lösungsblatt',
   lzkSeiten: n => `${n} ${n===1?'Seite':'Seiten'} A4.`,
@@ -2088,7 +2115,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-03.3","datum":"03.12.2026","pruefsumme":"6e000edbc40f7677"};
+UR.version = {"nummer":"2026-12-04.13","datum":"04.12.2026","pruefsumme":"e5ab0b3f2fd9d108"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -3194,7 +3221,8 @@ function feld1(t){
   if(s.art==='rechnung') return `<div class="answer"><input class="rechnung" data-feld inputmode="text" autocomplete="off" placeholder="?" aria-label="${esc(s.kurz)}"></div>${rechenTasten}`;
   return `<div class="answer"><input class="zahl" data-feld inputmode="decimal" placeholder="?" aria-label="${esc(s.kurz)}">${s.einheit?`<span class="einheit">${s.einheit}</span>`:''}</div>`;
 }
-const ohneTags = h => String(h).replace(/<[^>]+>/g,'');
+// ohne HTML; ein waagrechter Bruch (Formel im Auswahlknopf, M-Vier-G2) wird zu „(e · f) : 2“
+const ohneTags = h => String(h).replace(/<span class="bruch"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,(m,z,n)=>`${/ /.test(z)?`(${z})`:z} : ${n}`).replace(/<[^>]+>/g,'');
 // Schritt 2 als Liste von Feldern: Zahl (mit fester Einheit oder Einheiten-Tasten) oder Auswahl
 const felder2 = t => t.s2.felder || (t.s2.art==='wahl' ? [{wahl:t.s2.wahl, ans:t.s2.ans, klasse:t.s2.klasse}]
   : [{ans:t.s2.ans, tol:t.s2.tol, stellen:t.s2.stellen, offen:t.s2.offen, exakt:t.s2.exakt, auch:t.s2.auch, einheit:t.s2.einheit, einheitAns:t.s2.einheitAns}]);
@@ -6293,6 +6321,371 @@ UR.bindungen.push(app=>{
 
 Object.assign(UR.glei, {REL, DREH, STRENG, relText, dFeld, dZahlen, anzahlFeld, pruefeOhneBruch, ohneBruchFeld, relFeld, pruefeUngleichung, ungleichungFeld,
   intervallText, beschreibung, bereichAus, intervallFeld, nMengeFeld, bereichSVG, beschreibungText, INTERVALL_MERK, INF});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/bausteine/vierecke.js */
+/* Mathe-Baustein Vierecke (3.2g, Steckbriefe M-Vier-*), 04.12.2026. Themenregeln: Mathe/3.2g Vierecke/AUSWAHL.md.
+   - Ecken A, B, C, D gegen den Uhrzeigersinn; a = AB, b = BC, c = CD, d = DA; α bei A … δ bei D; Diagonalen e = AC, f = BD.
+     Trapez: a ∥ c (a unten, c kürzer). Deltoid: e = AC ist die Symmetrieachse, a = AB = AD, b = CB = CD.
+   - Erzeuger deutlicher Vierecke jeder Art (Winkel 50° bis 130° außer rechten, Seiten höchstens 1 : 3, ungleiche Seiten
+     mindestens 15 % verschieden, Trapez c höchstens 75 % von a); jede Figur ist „typisch“: Ihre Eigenschaften sind genau
+     die ihrer Zeile in der MKH-Tabelle (ein Trapez hat keine zufällig gleich großen Winkel usw.).
+   - Eigenschaften aus den Koordinaten (Zeilen der MKH-Tabelle „Kreuze zutreffendes an“, genau gezählt wie im Lösungsblatt),
+     genauester Name, Zugehörigkeit nach dem Haus der Vierecke (Beispielsammlung G1 ⑭).
+   - Zeichnung wie UR.dreiecke.zeichne: gleich lange Seiten in einer Farbe (zweites Paar in einer zweiten), gleich große Winkel
+     gefüllt (zwei Farben), parallele Seiten mit schrägen Parallelstrichen (ein bzw. zwei Striche je Paar), rechter Winkel als
+     Bogen mit Punkt; Hilfen 'voll' | 'farbe' | 'nackt'; Seiten, Winkel, Diagonalen und Strecken antippbar.
+   - Haus der Vierecke und Baum „Weg über die Diagonalen“ als Bild, mehrere kleine Vierecke zum Antippen, Formeln. */
+(function(UR){
+const {rnd, pick, esc} = UR;
+const Dr = UR.dreiecke;
+const {rund, D, mischen, versuche, bruch, sub, rad, grad, dist, plus, minus, mal} = Dr;
+const einheitV = v => { const l=Math.hypot(v[0],v[1])||1; return [v[0]/l, v[1]/l]; };
+const kreuz = (u,v) => u[0]*v[1]-u[1]*v[0], skal = (u,v) => u[0]*v[0]+u[1]*v[1];
+const E4 = ['A','B','C','D'], S4 = ['a','b','c','d'], GR = {A:'α',B:'β',C:'γ',D:'δ'};
+const SEITE = {a:['A','B'], b:['B','C'], c:['C','D'], d:['D','A']}, DIAG = {e:['A','C'], f:['B','D']};
+const NACHBARN = {A:['D','B'], B:['A','C'], C:['B','D'], D:['C','A']};
+const zf = d => `<span class="zf">${d}</span>`;
+
+/* ---------- Maße und Eigenschaften (Rechenkoordinaten, y nach oben) ---------- */
+function winkelBei(Y,X,Z){ const u=minus(X,Y), w=minus(Z,Y); return grad(Math.acos(Math.max(-1,Math.min(1,skal(u,w)/(Math.hypot(...u)*Math.hypot(...w)))))); }
+function masse(P){
+  const m={}; for(const s of S4) m[s]=dist(P[SEITE[s][0]],P[SEITE[s][1]]);
+  for(const e of E4) m[e]=winkelBei(P[e],P[NACHBARN[e][0]],P[NACHBARN[e][1]]);
+  m.e=dist(P.A,P.C); m.f=dist(P.B,P.D); return m;
+}
+const gl = (x,y) => Math.abs(x-y) <= 1e-6*Math.max(1,Math.abs(x),Math.abs(y));
+const parallel = (p,q,r,s) => Math.abs(kreuz(minus(q,p),minus(s,r))) <= 1e-6*dist(p,q)*dist(r,s);
+const ZEILEN = ['1x2 parallele Seiten','2x2 parallele Seiten','2x2 gleich lange Seiten','4 gleich lange Seiten','Diagonalen gleich lang',
+  'Diagonalen halbieren sich','Diagonalen im rechten Winkel','1x2 gleich große Winkel','2x2 gleich große Winkel','4 gleich große Winkel'];
+// Zeilen der MKH-Tabelle, genau gezählt: „1x2 parallele Seiten“ = genau ein Paar, „2x2 gleich lange Seiten“ = zwei Paare,
+// aber nicht alle vier gleich lang; „1x2 gleich große Winkel“ = genau ein Paar
+function eigenschaften(P){
+  const m=masse(P), E=new Set(), {A,B,C,D:Dd}=P;
+  const npar=(parallel(A,B,Dd,C)?1:0)+(parallel(B,C,A,Dd)?1:0);
+  const Sl=S4.map(s=>m[s]), W=E4.map(e=>m[e]);
+  const alle4=L=>L.every(x=>gl(L[0],x)), geg=L=>gl(L[0],L[2])&&gl(L[1],L[3]), angr=L=>(gl(L[0],L[1])&&gl(L[2],L[3]))||(gl(L[0],L[3])&&gl(L[1],L[2]));
+  if(npar===1) E.add(ZEILEN[0]); if(npar===2) E.add(ZEILEN[1]);
+  if(alle4(Sl)) E.add(ZEILEN[3]); else if(geg(Sl)||angr(Sl)) E.add(ZEILEN[2]);
+  if(gl(m.e,m.f)) E.add(ZEILEN[4]);
+  const Mac=mal(plus(A,C),.5), Mbd=mal(plus(B,Dd),.5); if(dist(Mac,Mbd)<=1e-6*Math.max(m.e,m.f)) E.add(ZEILEN[5]);
+  if(Math.abs(skal(minus(C,A),minus(Dd,B)))<=1e-6*m.e*m.f) E.add(ZEILEN[6]);
+  if(alle4(W)) E.add(ZEILEN[9]); else if(geg(W)||angr(W)) E.add(ZEILEN[8]);
+  else if(gl(W[0],W[2])||gl(W[1],W[3])||[0,1,2,3].some(i=>gl(W[i],W[(i+1)%4]))) E.add(ZEILEN[7]);
+  return E;
+}
+const istDeltoid = m => (gl(m.a,m.d)&&gl(m.b,m.c))||(gl(m.a,m.b)&&gl(m.c,m.d));
+// genauester Name (wie im Unterricht)
+function name(P){
+  const m=masse(P), E=eigenschaften(P), recht=gl(m.A,90);
+  if(E.has(ZEILEN[3])) return recht?'Quadrat':'Raute';
+  if(E.has(ZEILEN[1])) return recht?'Rechteck':'Parallelogramm';
+  if(istDeltoid(m)) return 'Deltoid';
+  if(E.has(ZEILEN[0])) return 'Trapez';
+  return 'allgemeines Viereck';
+}
+// Definition der Art aus den Koordinaten (mindestens, wie im Haus der Vierecke)
+function istAuch(P, art){
+  const m=masse(P), E=eigenschaften(P), par2=E.has(ZEILEN[1]), par=par2||E.has(ZEILEN[0]), vier=E.has(ZEILEN[3]), recht=E4.every(e=>gl(m[e],90));
+  return {Quadrat:vier&&recht, Rechteck:par2&&recht, Raute:vier, Parallelogramm:par2, Deltoid:istDeltoid(m), Trapez:par,
+    'gleichschenkeliges Trapez':par&&gl(m.e,m.f)&&(gl(m.b,m.d)||gl(m.a,m.c)), 'allgemeines Viereck':true}[art];
+}
+
+/* ---------- MKH-Tabelle, Haus der Vierecke ---------- */
+const ARTEN6 = ['Quadrat','Rechteck','Raute','Parallelogramm','Deltoid','Trapez'];
+const ARTEN7 = [...ARTEN6, 'allgemeines Viereck'];
+const MKH = {
+  '1x2 parallele Seiten':['Trapez'], '2x2 parallele Seiten':['Quadrat','Rechteck','Raute','Parallelogramm'],
+  '2x2 gleich lange Seiten':['Rechteck','Parallelogramm','Deltoid'], '4 gleich lange Seiten':['Quadrat','Raute'],
+  'Diagonalen gleich lang':['Quadrat','Rechteck'], 'Diagonalen halbieren sich':['Quadrat','Rechteck','Raute','Parallelogramm'],
+  'Diagonalen im rechten Winkel':['Quadrat','Raute','Deltoid'], '1x2 gleich große Winkel':['Deltoid'],
+  '2x2 gleich große Winkel':['Raute','Parallelogramm'], '4 gleich große Winkel':['Quadrat','Rechteck']};
+const zeilenVon = art => art==='gleichschenkeliges Trapez' ? new Set(['1x2 parallele Seiten','Diagonalen gleich lang','2x2 gleich große Winkel'])
+  : new Set(ZEILEN.filter(z=>MKH[z].includes(art)));
+// Pfeil X → Y: X hat alle Eigenschaften von Y (X ist immer auch ein Y)
+const HAUS = {Quadrat:['Raute','Rechteck'], Raute:['Deltoid','Parallelogramm'], Rechteck:['Parallelogramm','gleichschenkeliges Trapez'],
+  Parallelogramm:['Trapez'], 'gleichschenkeliges Trapez':['Trapez'], Deltoid:['allgemeines Viereck'], Trapez:['allgemeines Viereck'], 'allgemeines Viereck':[]};
+function immerAuch(x){ const erg=new Set(), offen=[...HAUS[x]]; while(offen.length){ const y=offen.pop(); if(!erg.has(y)){ erg.add(y); offen.push(...HAUS[y]); } } return erg; }
+const ART = {Quadrat:'ein', Rechteck:'ein', Raute:'eine', Parallelogramm:'ein', Deltoid:'ein', Trapez:'ein', 'gleichschenkeliges Trapez':'ein', 'allgemeines Viereck':'ein'};
+const mitArt = (x, gross) => { const a=ART[x]; return `${gross?a[0].toUpperCase()+a.slice(1):a} ${x}`; };
+const MEHRZAHL = {Quadrat:'Quadrate', Rechteck:'Rechtecke', Raute:'Rauten', Parallelogramm:'Parallelogramme', Deltoid:'Deltoide', Trapez:'Trapeze'};
+
+/* ---------- Erzeuger ---------- */
+const parallelogrammP = (a,b,al) => { const Dd=[b*Math.cos(rad(al)), b*Math.sin(rad(al))]; return {A:[0,0], B:[a,0], C:plus([a,0],Dd), D:Dd}; };
+const trapezP = (a,c,h,p) => ({A:[0,0], B:[a,0], C:[p+c,h], D:[p,h]});
+// Deltoid wie im MKH: A oben, C unten, e = AC senkrecht, f = BD waagrecht, x = Abstand von A zum Schnittpunkt der Diagonalen
+const deltoidP = (e,f,x) => ({A:[0,e], B:[-f/2,e-x], C:[0,0], D:[f/2,e-x]});
+// Raute aus den Diagonalen: e = AC waagrecht
+const rauteEF = (e,f) => ({A:[-e/2,0], B:[0,-f/2], C:[e/2,0], D:[0,f/2]});
+const konvexCCW = P => E4.every((e,i)=>kreuz(minus(P[E4[(i+1)%4]],P[e]),minus(P[E4[(i+2)%4]],P[E4[(i+1)%4]]))>0);
+const zufall = (lo,hi) => lo+Math.random()*(hi-lo);
+const spitzOderStumpf = () => Math.random()<.5 ? zufall(55,75) : zufall(105,125);
+// deutlich erkennbar (Themenregel)
+function deutlich(P, art){
+  if(!konvexCCW(P)) return false;
+  const m=masse(P), Sl=S4.map(s=>m[s]), W=E4.map(e=>m[e]);
+  if(W.some(w=>!gl(w,90)&&(w<50||w>130||Math.abs(w-90)<10))) return false;
+  if(Math.max(...Sl)/Math.min(...Sl)>3) return false;
+  for(let i=0;i<4;i++) for(let j=i+1;j<4;j++){
+    if(!gl(Sl[i],Sl[j])&&Math.abs(Sl[i]-Sl[j])<.15*Math.max(Sl[i],Sl[j])) return false;
+    if(!gl(W[i],W[j])&&Math.abs(W[i]-W[j])<8) return false; }
+  if(!gl(m.e,m.f)&&Math.abs(m.e-m.f)<.1*Math.max(m.e,m.f)) return false;
+  // nicht parallele Gegenseiten deutlich schräg, Diagonalen deutlich schräg oder genau normal
+  const wk=(u,v)=>grad(Math.acos(Math.min(1,Math.abs(skal(u,v))/(Math.hypot(...u)*Math.hypot(...v)))));
+  for(const [p,q,r,s] of [[P.A,P.B,P.D,P.C],[P.B,P.C,P.A,P.D]]) if(!parallel(p,q,r,s)&&wk(minus(q,p),minus(s,r))<8) return false;
+  const dw=wk(minus(P.C,P.A),minus(P.D,P.B)); if(Math.abs(dw-90)>1e-4&&dw>82) return false;
+  if(art==='Trapez'||art==='gleichschenkeliges Trapez') if(!(m.c<=.75*m.a+1e-9)) return false;
+  return true;
+}
+// typisch: Eigenschaften genau wie in der MKH-Tabelle (gleichschenkeliges Trapez: eigene Zeilen)
+function typisch(P, art){
+  const E=eigenschaften(P), Z=zeilenVon(art);
+  if(E.size!==Z.size||[...Z].some(z=>!E.has(z))) return false;
+  if(art==='gleichschenkeliges Trapez') return name(P)==='Trapez'&&istAuch(P,art);
+  return name(P)===art;
+}
+function grundform(art){
+  switch(art){
+    case 'Quadrat': return parallelogrammP(1,1,90);
+    case 'Rechteck': return parallelogrammP(1,pick([zufall(.36,.74),zufall(1.35,2.6)]),90);
+    case 'Raute': return parallelogrammP(1,1,spitzOderStumpf());
+    case 'Parallelogramm': return parallelogrammP(1,pick([zufall(.42,.75),zufall(1.3,2.2)]),spitzOderStumpf());
+    case 'Deltoid': { const f=zufall(.55,1.15); return deltoidP(1,f,Math.random()<.5?zufall(.18,.4):zufall(.6,.8)); }
+    case 'Trapez': { const c=zufall(.3,.72), h=zufall(.4,.8); return trapezP(1,c,h,zufall(-.35*h,1-c+.35*h)); }
+    case 'gleichschenkeliges Trapez': { const c=zufall(.3,.7), h=zufall(.4,.8); return trapezP(1,c,h,(1-c)/2); }
+    default: {
+      // allgemeines Viereck aus vier Winkeln (je 52° bis 78° oder 102° bis 128°) und den Seiten a = 1 und b: Weg A → B → C → D
+      const w=()=>Math.random()<.5?zufall(52,78):zufall(102,128), al=w(), be=w(), ga=w(), de=360-al-be-ga;
+      if(de<52||de>128||Math.abs(de-90)<12) return {A:[0,0],B:[0,0],C:[0,0],D:[0,0]};
+      const b=zufall(.5,1.3), r=g=>[Math.cos(rad(g)),Math.sin(rad(g))], C=plus([1,0],mal(r(180-be),b)), u=r(360-be-ga), v=r(al);
+      // C + t·u = s·v
+      const det=kreuz(v,u), s1=kreuz(C,u)/det, t=kreuz(C,v)/det*-1;
+      return {A:[0,0], B:[1,0], C, D:mal(v,s1), _t:t};
+    }
+  }
+}
+// zufällige Lage: gedreht um den Mittelpunkt; gespiegelt mit neuen Namen B, A, D, C (bleibt gegen den Uhrzeigersinn,
+// a und c bleiben dieselben Seiten); das Deltoid ist symmetrisch und wird nur gedreht
+function lage(P, o={}){
+  const M=mal(E4.reduce((s,e)=>plus(s,P[e]),[0,0]),.25), phi=o.drehung!==undefined?rad(o.drehung):Math.random()*2*Math.PI, c=Math.cos(phi), n=Math.sin(phi);
+  const d=p=>{ const v=minus(p,M); return [v[0]*c-v[1]*n, v[0]*n+v[1]*c]; };
+  let Q={A:d(P.A), B:d(P.B), C:d(P.C), D:d(P.D)};
+  const sp = o.spiegeln ?? Math.random()<.5;
+  if(sp&&!o.deltoid){ const s=p=>[-p[0],p[1]]; Q={A:s(Q.B), B:s(Q.A), C:s(Q.D), D:s(Q.C)}; }
+  return Q;
+}
+// deutliches, typisches Viereck einer Art in zufälliger Lage (o.drehung: fester Winkel)
+function viereck(art, o={}){
+  // allgemeines Viereck und Trapez brauchen manchmal viele Versuche (viele Bedingungen zugleich)
+  for(let n=0;n<50000;n++){ const P=grundform(art); delete P._t; if(deutlich(P,art)&&typisch(P,art)) return lage(P,Object.assign({deltoid:art==='Deltoid'},o)); }
+  throw new Error('kein deutliches Viereck: '+art);
+}
+
+/* ---------- Höhe zwischen zwei parallelen Seiten: von der Gegenseite normal auf die Seite s ----------
+   f = Lage im gemeinsamen Bereich (0 bis 1). Liefert {von, bis} (bis = Fußpunkt auf s) oder null. */
+function hoehe(P, s, f=.5){
+  const [X,Y]=SEITE[s].map(e=>P[e]), g={a:'c',b:'d',c:'a',d:'b'}[s], [Z,W]=SEITE[g].map(e=>P[e]);
+  if(!parallel(X,Y,Z,W)) return null;
+  const v=minus(Y,X), L2=skal(v,v), t=p=>skal(minus(p,X),v)/L2, lo=Math.max(0,Math.min(t(Z),t(W))), hi=Math.min(1,Math.max(t(Z),t(W)));
+  const n=[-v[1],v[0]];
+  if(hi<=lo){ // kein gemeinsamer Bereich: Lot von der Mitte der Gegenseite, die Seite s wird verlängert (gestrichelt)
+    const Mg=mal(plus(Z,W),.5), tt=t(Mg), F=plus(X,mal(v,tt)), k=skal(minus(Mg,F),n)/skal(n,n);
+    return {von:Mg, bis:F, laenge:Math.abs(k)*Math.sqrt(L2), verl:[tt<0?X:Y, F]}; }
+  const tt=lo+(hi-lo)*f, F=plus(X,mal(v,tt)), dz=minus(Z,F), k=skal(dz,n)/skal(n,n);
+  return {von:plus(F,mal(n,k)), bis:F, laenge:Math.abs(k)*Math.sqrt(L2)};
+}
+
+/* ---------- Zeichnung (SVG) ----------
+   P: Ecken {A,B,C,D}. o: hilfe 'voll'|'farbe'|'nackt' (Voreinstellung für ecken, seitenNamen, farben, parallel, rechter);
+   ecken, seitenNamen, winkelNamen, farben, parallel, rechter (true/false); namen {a:'a',…} (freie Seitennamen, z. B. Deltoid
+   b statt c); seitenText {a:'5 cm'}; winkelText {A:'60°'}; diagonalen true | ['e']; diagText {e:'e = 5 cm'}; diagNamen;
+   strecken [{von,bis,text,art:'hoehe'|'hilf',nr,wg,wert,fussRecht}]; markSeite 'a'; markDiag 'e'; markWinkel ['A'];
+   frageEcke 'C'; tippSeiten, tippWinkel, tippDiag ('q0'); breite, pad, hoeheMax. */
+function zeichne(P, o={}){
+  const h=o.hilfe||'nackt', voll=h==='voll', mitFarbe=h!=='nackt';
+  const ecken=o.ecken??voll, sNamen=o.seitenNamen??voll, wNamen=o.winkelNamen??false, farben=o.farben??mitFarbe,
+    paral=o.parallel??mitFarbe, rechter=o.rechter??mitFarbe;
+  const diags = o.diagonalen===true ? ['e','f'] : (o.diagonalen||[]);
+  const W=o.breite||320, PAD=o.pad??30, alle=E4.map(e=>P[e]);
+  for(const s of o.strecken||[]) alle.push(s.von,s.bis,...(s.verl||[]));
+  const xs=alle.map(p=>p[0]), ys=alle.map(p=>p[1]), x0=Math.min(...xs), y1=Math.max(...ys);
+  const bw=Math.max(...xs)-x0||1, bh=y1-Math.min(...ys)||1;
+  const k=Math.min((W-2*PAD)/bw, (o.hoeheMax||220)/bh), H=bh*k+2*PAD, dx=(W-2*PAD-bw*k)/2;
+  const S = p => [rund(PAD+dx+(p[0]-x0)*k,1), rund(PAD+(y1-p[1])*k,1)];
+  const Q={}; for(const e of E4) Q[e]=S(P[e]);
+  const mitte=mal(E4.reduce((s,e)=>plus(s,Q[e]),[0,0]),.25), pt=p=>`${p[0]},${p[1]}`, m=masse(P);
+  const nm = s => (o.namen||{})[s]||s;
+  let svg='';
+  // Platzsuche für Beschriftungen (wie dreiecke.js): Linien und gesetzte Texte meiden, das Bild wächst bei Bedarf
+  const linien=S4.map(s=>[Q[SEITE[s][0]],Q[SEITE[s][1]]]), kasten=[], spaeter=[];
+  for(const d of diags) linien.push([Q[DIAG[d][0]],Q[DIAG[d][1]]]);
+  for(const s of o.strecken||[]) linien.push([S(s.von),S(s.bis)]);
+  const zb=(c,fs)=>fs*(c===' '?.28:/[0-9]/.test(c)?.57:/[,.]/.test(c)?.28:/[=≈]/.test(c)?.6:c==='°'?.4:c==='?'?.55:.62);
+  const breite=(html,fs)=>{ let w=0; String(html).replace(/<sub>(.*?)<\/sub>|<[^>]+>|([^<]+)/g,(mm,s,t)=>{ for(const c of s||'') w+=zb(c,fs*.7); for(const c of t||'') w+=zb(c,fs); return ''; }); return w; };
+  const aussen=(p,n,w,hh,d)=>plus(p,mal(n,d+Math.abs(n[0])*w/2+Math.abs(n[1])*hh/2));
+  const drehV=(v,g)=>{ const c=Math.cos(rad(g)), s=Math.sin(rad(g)); return [v[0]*c-v[1]*s, v[0]*s+v[1]*c]; };
+  const kreuzt=(a,b,c,d)=>{ const r=(p,q,s)=>(q[0]-p[0])*(s[1]-p[1])-(q[1]-p[1])*(s[0]-p[0]); return r(a,b,c)*r(a,b,d)<0&&r(c,d,a)*r(c,d,b)<0; };
+  const trifft=(kk,mitLinien=true)=>{ const xa=kk.x-2, ya=kk.y-2, xb=kk.x+kk.w+2, yb=kk.y+kk.h+2, drin=p=>p[0]>xa&&p[0]<xb&&p[1]>ya&&p[1]<yb,
+      r=[[xa,ya],[xb,ya],[xb,yb],[xa,yb]];
+    return (mitLinien&&linien.some(([a,b])=>drin(a)||drin(b)||r.some((c,i)=>kreuzt(a,b,c,r[(i+1)%4])))) || kasten.some(q=>q.x<xb&&xa<q.x+q.w&&q.y<yb&&ya<q.y+q.h); };
+  const setze=(html,cls,kand,extra='')=>{
+    const fs=/klein/.test(cls)?14:17, w=breite(html,fs), tief=/<sub>/.test(html)?4:0, hh=fs*.74+tief, ks=kand(w,hh).map(c=>({x:c[0]-w/2, y:c[1]-hh/2, w, h:hh, c}));
+    const kk=ks.find(q=>!trifft(q))||ks.find(q=>!trifft(q,false))||ks[0]; kasten.push(kk);
+    return `<text class="${cls}"${extra} x="${rund(kk.c[0],1)}" y="${rund(kk.c[1]+hh/2-tief,1)}">${html}</text>`; };
+  // gleich lange Seiten: Gruppen (Farbe 1 und 2)
+  const gruppen = (namen, wert) => { const g=[]; for(const x of namen){ const gr=g.find(G=>gl(wert(G[0]),wert(x))); if(gr) gr.push(x); else g.push([x]); } return g.filter(G=>G.length>1); };
+  const sGr = farben ? gruppen(S4, s=>m[s]) : [];
+  const rechtE = E4.filter(e=>gl(m[e],90));
+  const wGr = farben ? gruppen(E4.filter(e=>!rechtE.includes(e)), e=>m[e]) : [];
+  const schenkel = e => NACHBARN[e].map(n=>einheitV(minus(Q[n],Q[e])));
+  const kurzAn = e => Math.min(...NACHBARN[e].map(n=>dist(Q[e],Q[n])));
+  const sektor = (e,cls,extra='') => { const [u,w]=schenkel(e), r=Math.min(24,kurzAn(e)*.3), a=plus(Q[e],mal(u,r)), b=plus(Q[e],mal(w,r)), kr=kreuz(u,w);
+    return `<path class="${cls}"${extra} d="M${pt(Q[e])} L${pt(a)} A${rund(r,1)},${rund(r,1)} 0 0 ${kr>0?1:0} ${pt(b)} Z"/>`; };
+  wGr.forEach((G,i)=>{ for(const e of G) svg+=sektor(e,`vi-w${i+1}`); });
+  for(const e of o.markWinkel||[]) svg+=sektor(e,'vi-wmark',` data-mark="${e}"`);
+  if(rechter) for(const e of rechtE){ const [u,w]=schenkel(e), r=Math.min(18,kurzAn(e)*.28), a=plus(Q[e],mal(u,r)), b=plus(Q[e],mal(w,r)), kr=kreuz(u,w), pu=plus(Q[e],mal(einheitV(plus(u,w)),r*.5));
+    svg+=`<g class="vi-rb" data-recht="${e}"><path d="M${pt(a)} A${rund(r,1)},${rund(r,1)} 0 0 ${kr>0?1:0} ${pt(b)}"/><circle cx="${rund(pu[0],1)}" cy="${rund(pu[1],1)}" r="2.3"/></g>`; }
+  // Diagonalen
+  for(const d of diags){ const [p,q]=DIAG[d].map(e=>Q[e]); svg+=`<line class="vi-diag${o.markDiag===d?' vi-dmark':''}" data-diag="${d}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }
+  if(o.markDiag&&!diags.includes(o.markDiag)){ const [p,q]=DIAG[o.markDiag].map(e=>Q[e]); svg+=`<line class="vi-diag vi-dmark" data-diag="${o.markDiag}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; linien.push([p,q]); }
+  svg+=`<polygon class="dr vi" data-ecken="${E4.map(e=>pt(Q[e])).join(' ')}" points="${E4.map(e=>pt(Q[e])).join(' ')}"/>`;
+  sGr.forEach((G,i)=>{ for(const s of G){ const [p,q]=SEITE[s].map(e=>Q[e]); svg+=`<line class="vi-s${i+1}" data-gleich="${i+1}" data-seite="${s}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; } });
+  if(o.markSeite){ for(const s of [].concat(o.markSeite)){ const [p,q]=SEITE[s].map(e=>Q[e]); svg+=`<line class="dr-mark" data-mark="${s}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; } }
+  // Parallelstriche: je Paar paralleler Seiten ein bzw. zwei schräge Striche in der Mitte der Seite
+  if(paral){ let nr=0;
+    for(const [s,t] of [['a','c'],['b','d']]){ const [p,q]=SEITE[s].map(e=>P[e]), [r,u]=SEITE[t].map(e=>P[e]); if(!parallel(p,q,r,u)) continue; nr++;
+      for(const x of [s,t]){ const [A1,B1]=SEITE[x].map(e=>Q[e]), v=einheitV(minus(B1,A1)), n=[-v[1],v[0]], M=mal(plus(A1,B1),.5);
+        for(let i=0;i<nr;i++){ const c=plus(M,mal(v,(i-(nr-1)/2)*7)), dd=plus(mal(n,7),mal(v,4));
+          const a1=minus(c,dd), b1=plus(c,dd); svg+=`<line class="vi-par" data-par="${nr}" data-seite="${x}" x1="${rund(a1[0],1)}" y1="${rund(a1[1],1)}" x2="${rund(b1[0],1)}" y2="${rund(b1[1],1)}"/>`; linien.push([a1,b1]); } } } }
+  // Strecken (Höhen, Hilfslinien)
+  for(const s of o.strecken||[]) if(s.verl){ const [p,q]=s.verl.map(S); svg+=`<line class="dr-verl" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }
+  for(const [i,s] of (o.strecken||[]).entries()){
+    const a=S(s.von), b=S(s.bis);
+    svg+=`<line class="dr-${s.art||'hoehe'}" data-strecke="${s.nr||''}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+    if(s.fussRecht){ const u=einheitV(minus(a,b)), w=[-u[1],u[0]], q=9; const v2=skal(w,minus(mitte,b))>=0?w:mal(w,-1);
+      svg+=`<path class="dr-recht" d="M${pt(plus(b,mal(u,q)))} L${pt(plus(plus(b,mal(u,q)),mal(v2,q)))} L${pt(plus(b,mal(v2,q)))}"/>`; }
+    const mm=plus(a,mal(minus(b,a),s.nr?[.42,.6,.78][i%3]:.5)), n=einheitV([-(b[1]-a[1]), b[0]-a[0]]);
+    if(s.nr){ const tp=plus(mm,mal(n,13)); svg+=`<circle class="dr-nr" cx="${rund(tp[0],1)}" cy="${rund(tp[1],1)}" r="10"/><text class="dr-nrt" x="${rund(tp[0],1)}" y="${rund(tp[1]+5,1)}">${s.nr}</text>`; kasten.push({x:tp[0]-10,y:tp[1]-10,w:20,h:20}); }
+    else if(s.text) spaeter.push(()=>{ svg+=setze(s.text,'dr-t klein',(w,hh)=>[.5,.4,.6,.3,.7,.8,.2].flatMap(f=>[n,mal(n,-1)].flatMap(nn=>[4,9].map(d=>aussen(plus(a,mal(minus(b,a),f)),nn,w,hh,d))))); });
+    if(s.wg) svg+=`<line class="tipp" data-wg="${s.wg}" data-wert="${s.wert}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+  }
+  for(const f of spaeter) f();
+  // Beschriftung: Ecken außen, Seiten außen neben der Mitte, Winkel innen, Diagonalen neben der Linie
+  for(const e of E4){
+    if(!ecken&&o.frageEcke!==e) continue;
+    const aus=einheitV(mal(plus(...schenkel(e)),-1));
+    svg+=setze(o.frageEcke===e?'?':e,'dr-t ecke',(w,hh)=>[0,25,-25,50,-50,80,-80,115,-115].flatMap(g=>[3,8,14].map(d=>aussen(Q[e],drehV(aus,g),w,hh,d))),` data-ecke="${e}"`);
+  }
+  for(const s of S4){
+    const st=(o.seitenText||{})[s]; if(!st&&!sNamen) continue;
+    const [p,q]=SEITE[s].map(e=>Q[e]), sm=mal(plus(p,q),.5);
+    let n=einheitV([-(q[1]-p[1]), q[0]-p[0]]); if(skal(minus(sm,mitte),n)<0) n=mal(n,-1);
+    const txt=st?(/[=≈]/.test(st)||o.ohneNamen?st:`${nm(s)} = ${st}`):nm(s), an=f=>plus(p,mal(minus(q,p),f));
+    svg+=setze(txt,st?'dr-t klein':'dr-t',(w,hh)=>[...[.5,.4,.6,.3,.7].flatMap(f=>[4,9,16].map(d=>aussen(an(f),n,w,hh,d))), aussen(sm,mal(n,-1),w,hh,6)],` data-stext="${s}"`);
+  }
+  for(const d of diags){
+    const dt=(o.diagText||{})[d]; if(!dt&&!o.diagNamen&&!voll) continue;
+    const [p,q]=DIAG[d].map(e=>Q[e]), n=einheitV([-(q[1]-p[1]), q[0]-p[0]]);
+    svg+=setze(dt||d,'dr-t klein',(w,hh)=>[.3,.7,.22,.78,.4,.6].flatMap(f=>[n,mal(n,-1)].flatMap(nn=>[3,8].map(dd=>aussen(plus(p,mal(minus(q,p),f)),nn,w,hh,dd)))),` data-dtext="${d}"`);
+  }
+  for(const e of E4){
+    const wt=(o.winkelText||{})[e]; if(!wNamen&&!wt) continue;
+    const [u,w]=schenkel(e), bi=einheitV(plus(u,w)), s2=Math.sin(rad(m[e])/2), kurz=kurzAn(e);
+    svg+=setze(wt||GR[e],'dr-t klein',(bw,bh)=>{ const r0=Math.max(20,Math.hypot(bw,bh)/2/Math.max(s2,.05)+3), innen=[];
+      for(let r=r0;r<=.45*kurz;r+=4) innen.push(plus(Q[e],mal(bi,r)));
+      return [...innen, ...[90,-90,60,-60,120,-120].flatMap(g=>[4,10].map(d=>aussen(Q[e],drehV(mal(bi,-1),g),bw,bh,d))), ...[0,8,16,26].map(x=>plus(Q[e],mal(bi,r0+x)))]; },` data-wtext="${e}"`);
+  }
+  // antippbare Seiten, Diagonalen, Winkel (Frage q0 …)
+  if(o.tippSeiten) for(const s of S4){ const [p,q]=SEITE[s].map(e=>Q[e]); svg+=`<line class="tipp" data-wg="${o.tippSeiten}" data-wert="${s}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }
+  if(o.tippDiag) for(const d of ['e','f']){ const [p,q]=DIAG[d].map(e=>Q[e]), a=plus(p,mal(minus(q,p),.12)), b=plus(p,mal(minus(q,p),.88));
+    svg+=`<line class="tipp" data-wg="${o.tippDiag}" data-wert="${d}" x1="${rund(a[0],1)}" y1="${rund(a[1],1)}" x2="${rund(b[0],1)}" y2="${rund(b[1],1)}"/>`; }
+  if(o.tippWinkel) for(const e of E4){ const t=plus(Q[e],mal(einheitV(minus(mitte,Q[e])),22)); svg+=`<circle class="tipp" data-wg="${o.tippWinkel}" data-wert="${e}" cx="${rund(t[0],1)}" cy="${rund(t[1],1)}" r="19"/>`; }
+  svg=svg.replace(/<sub>(.*?)<\/sub>/g,'<tspan class="tief" dy="4">$1</tspan><tspan dy="-4"> </tspan>');
+  const vx0=Math.min(0,...kasten.map(q=>q.x-4)), vy0=Math.min(0,...kasten.map(q=>q.y-4)), vx1=Math.max(W,...kasten.map(q=>q.x+q.w+4)), vy1=Math.max(H,...kasten.map(q=>q.y+q.h+4));
+  return `<svg class="dreieck viereck" viewBox="${rund(vx0,1)} ${rund(vy0,1)} ${rund(vx1-vx0,1)} ${rund(vy1-vy0,1)}" role="img" aria-label="Viereck"${o.ohneNamen?' data-namen="aus"':''}>${svg}</svg>`;
+}
+
+/* ---------- kleine Vierecke in einem Bild (Antippen, G1-A09) ----------
+   liste [P]; o.wg (Frage), o.richtig (Nummern, farbig umrandet), o.spalten (3) */
+const NR = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫'];
+function eingepasst(P, x, y, w, h, pad=10){
+  const xs=E4.map(e=>P[e][0]), ys=E4.map(e=>P[e][1]), bw=Math.max(...xs)-Math.min(...xs), bh=Math.max(...ys)-Math.min(...ys);
+  const k=Math.min((w-2*pad)/bw,(h-2*pad)/bh), ox=x+(w-bw*k)/2, oy=y+(h-bh*k)/2, x0=Math.min(...xs), y1=Math.max(...ys);
+  return E4.map(e=>[rund(ox+(P[e][0]-x0)*k,1), rund(oy+(y1-P[e][1])*k,1)].join(',')).join(' ');
+}
+function vieleBild(liste, o={}){
+  const sp=o.spalten||3, zw=112, zh=96, zeilen=Math.ceil(liste.length/sp); let s='';
+  liste.forEach((P,i)=>{ const x=(i%sp)*zw, y=Math.floor(i/sp)*zh, pts=eingepasst(P,x+6,y+14,zw-12,zh-18,8), an=(o.richtig||[]).includes(i);
+    s+=`<g class="vi-zelle${an?' an':''}"><polygon class="vi-klein" data-nr="${i+1}" data-ecken="${pts}" points="${pts}"/><text class="dr-nrt vi-nr" x="${x+12}" y="${y+16}">${i+1}</text>${
+      o.wg?`<polygon class="tipp" data-wg="${o.wg}" data-wert="${i+1}" points="${pts}"/>`:''}</g>`; });
+  return `<svg class="viele" viewBox="0 0 ${sp*zw} ${zeilen*zh}" role="img" aria-label="Vierecke">${s}</svg>`;
+}
+
+/* ---------- Haus der Vierecke (Bild): unten das Quadrat, oben das allgemeine Viereck; Pfeil = „ist immer auch ein“ ----------
+   o.leer [Feld-IDs]: statt des Namens die Feldnummer; o.weg: Art, deren Weg nach oben farbig ist; o.nurNummern */
+const FELDER = [
+  {id:'1', art:'Quadrat', x:170, y:362}, {id:'2a', art:'Raute', x:114, y:278}, {id:'2b', art:'Rechteck', x:226, y:278},
+  {id:'3a', art:'Deltoid', x:58, y:194}, {id:'3b', art:'Parallelogramm', x:170, y:194}, {id:'3c', art:'gleichschenkeliges Trapez', x:282, y:194},
+  {id:'4', art:'Trapez', x:226, y:110}, {id:'5', art:'allgemeines Viereck', x:170, y:30}];
+const TYPISCH = {Quadrat:parallelogrammP(4,4,90), Rechteck:parallelogrammP(6,3.4,90), Raute:parallelogrammP(4.6,4.6,62), Parallelogramm:parallelogrammP(6,3.4,62),
+  Deltoid:deltoidP(7,5,2), Trapez:trapezP(7,3.4,3.2,1), 'gleichschenkeliges Trapez':trapezP(7,3.4,3.2,1.8), 'allgemeines Viereck':{A:[0,0], B:[6,.5], C:[5,4], D:[1,3]}};
+const ZEILEN_NAME = {'gleichschenkeliges Trapez':['gleichschenkeliges','Trapez'], 'allgemeines Viereck':['allgemeines','Viereck']};
+function hausBild(o={}){
+  const leer=new Set(o.leer||[]), BW=104, BH=66;
+  const anArt = new Set(o.weg ? [o.weg, ...immerAuch(o.weg)] : []);
+  const f = a => FELDER.find(x=>x.art===a);
+  let s=`<defs><marker id="vipf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+    <marker id="vipf2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--cop)"/></marker></defs>`;
+  for(const [x,ys] of Object.entries(HAUS)) for(const y of ys){ const a=f(x), b=f(y), an=anArt.has(x)&&anArt.has(y);
+    const p=[a.x, a.y-BH/2], q=[b.x, b.y+BH/2], v=einheitV(minus(q,p)), q2=minus(q,mal(v,3));
+    s+=`<line class="vi-pfeil${an?' an':''}" data-von="${x}" data-nach="${y}" x1="${p[0]}" y1="${p[1]}" x2="${rund(q2[0],1)}" y2="${rund(q2[1],1)}" marker-end="url(#${an?'vipf2':'vipf'})"/>`; }
+  for(const F of FELDER){
+    const x=F.x-BW/2, y=F.y-BH/2, an=anArt.has(F.art), istLeer=leer.has(F.id);
+    s+=`<g class="vi-feld${an?' an':''}${o.weg===F.art?' start':''}" data-feld="${F.id}" data-art="${istLeer?'':F.art}"><rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="8"/>`;
+    s+=`<polygon class="vi-mini" points="${eingepasst(TYPISCH[F.art],x,y+2,BW,BH-26,6)}"/>`;
+    if(istLeer) s+=`<text class="vi-fnr" x="${F.x}" y="${y+BH-8}">${F.id}</text>`;
+    else { const z=ZEILEN_NAME[F.art]||[F.art]; s+=z.map((t,i)=>`<text class="vi-fname" x="${F.x}" y="${y+BH-(z.length-i-1)*11-6}">${t}</text>`).join(''); }
+    s+='</g>';
+  }
+  return `<svg class="vi-haus" viewBox="0 -6 340 408" role="img" aria-label="Haus der Vierecke">${s}</svg>`;
+}
+
+/* ---------- Baum „Weg über die Diagonalen“ (Beispielsammlung G1 ⑦); weg = ['normal'|'beliebig', 'gleich'|'ungleich'] ---------- */
+const BAUM_ENDE = {'normal|gleich':'Quadrat', 'normal|ungleich':'Raute', 'beliebig|gleich':'Rechteck', 'beliebig|ungleich':'Parallelogramm'};
+function baumBild(weg){
+  const [w1,w2]=weg||[], an=(a,b)=>w1===a&&(b===undefined||w2===b);
+  const T=(x,y,z,cls='')=>`<text class="vi-bt${cls}" x="${x}" y="${y}">${z}</text>`;
+  const L=(x1,y1,x2,y2,on)=>`<line class="vi-ast${on?' an':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  let s=T(170,16,'Die Diagonalen halbieren einander.',w1?' an':'');
+  const k1={normal:88, beliebig:250}, k2={'normal|gleich':44, 'normal|ungleich':130, 'beliebig|gleich':206, 'beliebig|ungleich':284};
+  for(const a of ['normal','beliebig']){ s+=L(170,24,k1[a],52,an(a));
+    s+=T(k1[a],66,a==='normal'?'stehen normal':'bilden einen',an(a)?' an':'')+T(k1[a],80,a==='normal'?'aufeinander':'beliebigen Winkel',an(a)?' an':'');
+    for(const b of ['gleich','ungleich']){ const x=k2[`${a}|${b}`], on=an(a,b); s+=L(k1[a],86,x,112,on);
+      s+=T(x,126,b==='gleich'?'gleich lang':'ungleich lang',on?' an':'')+L(x,132,x,146,on)+T(x,162,BAUM_ENDE[`${a}|${b}`],on?' an ende':' ende'); } }
+  return `<svg class="vi-baum" viewBox="0 0 340 172" role="img" aria-label="Weg über die Diagonalen">${s}</svg>`;
+}
+
+/* ---------- MKH-Tabelle als Merkkarte (zeilen: Auswahl, arten: Spalten) ---------- */
+const KURZ = {Quadrat:'Qu', Rechteck:'Re', Raute:'Ra', Parallelogramm:'Pa', Deltoid:'De', Trapez:'Tr'};
+function tabelleHTML(zeilen=ZEILEN, arten=ARTEN6){
+  return `<div class="tablewrap"><table class="mini vi-tab"><thead><tr><th></th>${arten.map(a=>`<th title="${a}">${KURZ[a]}</th>`).join('')}</tr></thead><tbody>${
+    zeilen.map(z=>`<tr><th>${z}</th>${arten.map(a=>`<td>${MKH[z].includes(a)?'✓':''}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <p class="small muted">${arten.map(a=>`${KURZ[a]} = ${a}`).join(', ')}</p></div>`;
+}
+
+/* ---------- Formeln (MKH-Tabelle), Brüche waagrecht ---------- */
+const hA = sub('h','a'), hB = sub('h','b');
+const FORMELN = {
+  Quadrat:{u:'u = 4 · a', A:'A = a²'}, Rechteck:{u:'u = 2 · (a + b)', A:'A = a · b'},
+  Raute:{u:'u = 4 · a', A:'A = a · h', A2:`A = ${bruch('e · f','2')}`}, Parallelogramm:{u:'u = 2 · (a + b)', A:`A = a · ${hA}`, A2:`A = b · ${hB}`},
+  Deltoid:{u:'u = 2 · (a + b)', A:`A = ${bruch('e · f','2')}`}, Trapez:{u:'u = a + b + c + d', A:`A = ${bruch('(a + c) · h','2')}`}};
+const formelTabelle = () => `<div class="tablewrap"><table class="mini vi-ftab"><thead><tr><th></th><th>Umfang</th><th>Flächeninhalt</th></tr></thead><tbody>${
+  ARTEN6.map(a=>`<tr><th>${a}</th><td>${FORMELN[a].u}</td><td>${FORMELN[a].A}${FORMELN[a].A2?`<br>${FORMELN[a].A2}`:''}${a==='Quadrat'?`<br>A = ${bruch('e · f','2')}`:''}</td></tr>`).join('')}</tbody></table></div>`;
+
+UR.vier = {E4, S4, GR, SEITE, DIAG, ZEILEN, MKH, HAUS, ARTEN6, ARTEN7, ART, MEHRZAHL, mitArt, FELDER, TYPISCH, FORMELN, BAUM_ENDE, NR,
+  masse, eigenschaften, name, istAuch, immerAuch, zeilenVon, deutlich, typisch, viereck, lage, parallelogrammP, trapezP, deltoidP, rauteEF,
+  hoehe, zeichne, vieleBild, hausBild, baumBild, tabelleHTML, formelTabelle, zf, winkelBei, konvexCCW};
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -18405,6 +18798,733 @@ const erklaerung = {
 
 UR.kompetenzAnmelden({id:'M-Glei-X2', typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
 UR.glei.x2 = {loesung, uweg, urechnung, positivUg, negativUg, lzkUg, ugT};
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/3.2g Vierecke/M-Vier-G1.js */
+/* Baustein M-Vier-G1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend Vierecke und kann sie erklären.“
+   Steckbrief: M-Vier-G1.md, Auswahl der Lehrkraft: AUSWAHL.md (04.12.2026). Eigenschaften zählen genau wie in der
+   MKH-Tabelle, Zugehörigkeit nach dem Haus der Vierecke; bei „Wie heißt das Viereck?“ zählt der genaueste Name. */
+(function(UR){
+const {rnd, pick} = UR;
+const {mischen, versuche, sub, NAMEN, aufg, hilfe} = UR.dreiecke;
+const V = UR.vier;
+const {E4, S4, GR, SEITE, ZEILEN, MKH, ARTEN6, ARTEN7, MEHRZAHL, mitArt, viereck, zeichne, hausBild, baumBild, vieleBild, tabelleHTML,
+  immerAuch, eigenschaften, masse, istAuch, hoehe, BAUM_ENDE} = V;
+
+const SH = '­';
+const merk = s => `<span class="merk">${s}</span>`;
+const MERK_ABCD = merk('Merke: A, B, C, D laufen gegen den Uhrzeigersinn. a = AB, b = BC, c = CD, d = DA. α liegt bei A, β bei B, γ bei C, δ bei D. Diagonalen: e = AC, f = BD.');
+const knopf = a => a.replace('Parallelogramm',`Parallelo${SH}gramm`).replace('allgemeines Viereck','allgemeines Viereck');
+const NAMEN_OPT = ARTEN7.map(a=>[a, knopf(a)]);
+// Merksatz zu jeder Art (Begründung bei „Viereck benennen“)
+const WARUM_ART = {
+  Quadrat:'Vier gleich lange Seiten und vier rechte Winkel → Quadrat.',
+  Rechteck:'Vier rechte Winkel, aber nicht alle Seiten gleich lang → Rechteck.',
+  Raute:'Vier gleich lange Seiten, aber keine rechten Winkel → Raute.',
+  Parallelogramm:'Gegenüberliegende Seiten parallel und gleich lang, keine rechten Winkel, nicht alle Seiten gleich lang → Parallelogramm.',
+  Deltoid:'Zwei Paare gleich langer Nachbarseiten (AB = AD, CB = CD), e = AC ist Symmetrieachse → Deltoid.',
+  Trapez:'Genau zwei Seiten sind parallel (a ∥ c) → Trapez.',
+  'allgemeines Viereck':'Keine parallelen Seiten und keine gleich langen Seiten → allgemeines Viereck.'};
+// Begründung je Zeile der MKH-Tabelle
+const WARUM_ZEILE = {
+  '1x2 parallele Seiten':'Nur ein Seitenpaar ist parallel: das Trapez.',
+  '2x2 parallele Seiten':'Beide Paare gegenüberliegender Seiten sind parallel: Quadrat, Rechteck, Raute, Parallelogramm.',
+  '2x2 gleich lange Seiten':'Zwei Paare gleich langer Seiten (aber nicht alle vier): Rechteck, Parallelogramm (gegenüber), Deltoid (benachbart).',
+  '4 gleich lange Seiten':'Alle vier Seiten gleich lang: Quadrat und Raute.',
+  'Diagonalen gleich lang':'e = f gilt im Quadrat und im Rechteck.',
+  'Diagonalen halbieren sich':'Die Diagonalen schneiden sich in ihrer Mitte: Quadrat, Rechteck, Raute, Parallelogramm.',
+  'Diagonalen im rechten Winkel':'Die Diagonalen stehen normal aufeinander: Quadrat, Raute, Deltoid.',
+  '1x2 gleich große Winkel':'Genau ein Paar gleich großer Winkel (β = δ): das Deltoid.',
+  '2x2 gleich große Winkel':'Zwei Paare gleich großer Winkel (α = γ, β = δ), aber nicht alle vier: Raute und Parallelogramm.',
+  '4 gleich große Winkel':'Vier rechte Winkel: Quadrat und Rechteck.'};
+const OPT_ZEILE = ZEILEN.map((z,i)=>['z'+i, z]);
+const zId = z => 'z'+ZEILEN.indexOf(z);
+// alle Hilfen und die Diagonalen (Lösungsbild)
+const loesung = (P,o={}) => zeichne(P, Object.assign({hilfe:'voll', diagonalen:true}, o));
+
+/* ---------- Pools ---------- */
+// [Satz mit …, Wort, Ablenker (3), Art fürs kleine Bild]
+const LUECKEN = [
+  ['Die Verbindung zwischen zwei gegenüberliegenden Eckpunkten heißt …','Diagonale',['Höhe','Seite','Schenkel'],'Parallelogramm'],
+  ['Sobald ein Viereck zwei parallele Seiten hat, ist es ein …','Trapez',['Deltoid','Quadrat','Rechteck'],'Trapez'],
+  ['Die Winkelsumme im Viereck beträgt immer … Grad.','360',['180','90','270'],'allgemeines Viereck'],
+  ['Ein Viereck mit vier gleich langen Seiten heißt …','Raute',['Quadrat','Rechteck','gleichschenkeliges Trapez'],'Raute'],
+  ['Ein Parallelogramm mit vier rechten Winkeln heißt …','Rechteck',['Raute','Deltoid','Quadrat'],'Rechteck'],
+  ['Ein Parallelogramm mit vier gleich langen Seiten heißt …','Raute',['Rechteck','Quadrat','gleichschenkeliges Trapez'],'Raute'],
+  ['Die Höhe ist der Abstand zweier … Seiten.','paralleler',['gleich langer','benachbarter','kurzer'],'Trapez'],
+  ['Die Diagonale e verbindet die Ecken A und …','C',['B','D','E'],'Parallelogramm'],
+  ['Die Diagonale f verbindet die Ecken B und …','D',['A','C','F'],'Parallelogramm'],
+  ['Der Winkel δ liegt bei der Ecke …','D',['A','B','C'],'allgemeines Viereck'],
+  ['Die Seite c verbindet die Ecken C und …','D',['A','B','E'],'allgemeines Viereck'],
+  ['Im Deltoid ist die Diagonale e eine …','Symmetrieachse',['Höhe','Seite','Schenkel'],'Deltoid'],
+  ['Im Parallelogramm sind gegenüberliegende Seiten … und gleich lang.','parallel',['normal','benachbart','gekrümmt'],'Parallelogramm'],
+  ['In der Raute stehen die Diagonalen … aufeinander.','normal',['parallel','schräg','gleich'],'Raute'],
+  ['Im Rechteck sind die beiden Diagonalen …','gleich lang',['normal aufeinander','parallel','verschieden lang'],'Rechteck'],
+  ['Beim Trapez heißen die zwei nicht parallelen Seiten …','Schenkel',['Diagonalen','Höhen','Grundseiten'],'Trapez'],
+  ['Ein Viereck mit zwei Paaren gleich langer Nachbarseiten heißt …','Deltoid',['Parallelogramm','Trapez','Rechteck'],'Deltoid'],
+  ['Im Parallelogramm halbieren die Diagonalen …','einander',['die Seiten','die Höhe','den Umfang'],'Parallelogramm']
+];
+// [Aussage, richtig?, Begründung]
+const STIMMT = [
+  ['Jedes Deltoid besteht aus zwei gleichschenkeligen Dreiecken.', true, 'Die Diagonale f teilt es in die gleichschenkeligen Dreiecke ABD (AB = AD) und CBD (CB = CD).'],
+  ['In jedem Deltoid sind gegenüberliegende Winkel gleich groß.', false, 'Nur β = δ; α und γ sind verschieden groß.'],
+  ['Ein Rechteck hat 4 Symmetrieachsen.', false, 'Ein Rechteck hat 2 Symmetrieachsen (durch die Seitenmitten), nur das Quadrat hat 4.'],
+  ['Ist der Winkel α in einem Trapez stumpf, dann ist δ spitz.', true, 'Im Trapez gilt α + δ = 180°, also bleibt für δ weniger als 90°.'],
+  ['Jedes Quadrat ist eine Raute.', true, 'Das Quadrat hat vier gleich lange Seiten.'],
+  ['Jede Raute ist ein Quadrat.', false, 'Eine Raute braucht keine rechten Winkel.'],
+  ['Jedes Parallelogramm ist ein Trapez.', true, 'Es hat (sogar zwei Paare) parallele Seiten. Sobald zwei Seiten parallel sind, ist es ein Trapez.'],
+  ['Jedes Trapez ist ein Parallelogramm.', false, 'Beim Trapez ist oft nur ein Seitenpaar parallel.'],
+  ['Im Rechteck sind die Diagonalen gleich lang.', true, 'Im Rechteck (und im Quadrat) gilt e = f.'],
+  ['In jedem Parallelogramm stehen die Diagonalen normal aufeinander.', false, 'Das gilt nur in der Raute und im Quadrat.'],
+  ['Ein Quadrat hat 4 Symmetrieachsen.', true, 'Die zwei Diagonalen und die zwei Linien durch die Seitenmitten.'],
+  ['Eine Raute hat 2 Symmetrieachsen.', true, 'Ihre beiden Diagonalen sind Symmetrieachsen.'],
+  ['Ein Deltoid hat 2 Symmetrieachsen.', false, 'Nur die Diagonale e = AC ist Symmetrieachse.'],
+  ['Ein Parallelogramm ohne rechte Winkel und mit verschieden langen Seiten hat keine Symmetrieachse.', true, 'Man kann es nicht so falten, dass beide Hälften aufeinander passen.'],
+  ['Die Winkelsumme im Viereck beträgt 180°.', false, 'α + β + γ + δ = 360°; 180° gilt im Dreieck.'],
+  ['Jedes Rechteck ist ein Parallelogramm.', true, 'Gegenüberliegende Seiten sind parallel und gleich lang.'],
+  ['Jede Raute ist ein Deltoid.', true, 'Benachbarte Seiten sind gleich lang (sogar alle vier).'],
+  ['In der Raute halbieren die Diagonalen einander.', true, 'Die Raute ist ein Parallelogramm, dort halbieren die Diagonalen einander.'],
+  ['Jedes Deltoid ist ein Trapez.', false, 'Ein Deltoid hat im Allgemeinen keine parallelen Seiten.'],
+  ['Im gleichschenkeligen Trapez sind die Diagonalen gleich lang.', true, 'Es ist symmetrisch, darum gilt e = f.'],
+  ['Im Parallelogramm sind benachbarte Winkel gleich groß.', false, 'Benachbarte Winkel ergeben zusammen 180°; gleich groß sind die gegenüberliegenden.'],
+  ['Ein Trapez kann zwei rechte Winkel haben.', true, 'Das rechtwinkelige Trapez hat bei A und D je 90°.']
+];
+// Winkelangaben für „Welche Vierecke kommen in Frage?“
+const WINKEL_ANGABEN = [
+  {text:w=>`Bei einem Viereck sind die Winkel β und δ jeweils ${w}° groß.`, arten:['Raute','Parallelogramm','Deltoid'], warum:'β = δ gilt im Deltoid, im Parallelogramm und in der Raute (nicht 90°, also kein Quadrat, kein Rechteck).'},
+  {text:w=>`Bei einem Viereck sind die Winkel α und γ jeweils ${w}° groß.`, arten:['Raute','Parallelogramm'], warum:'α = γ gilt im Parallelogramm und in der Raute (nicht 90°, also kein Quadrat, kein Rechteck; im Deltoid ist β = δ).'},
+  {text:()=>'Bei einem Viereck sind alle vier Winkel 90° groß.', arten:['Quadrat','Rechteck'], warum:'Vier rechte Winkel haben nur Quadrat und Rechteck.'},
+  {text:w=>`Bei einem Viereck ist α = ${w}° und δ = ${180-w}°.`, arten:['Raute','Parallelogramm','Trapez'], warum:'α + δ = 180°: Dann ist a ∥ c. Das gilt im Trapez, im Parallelogramm und in der Raute (nicht 90°, also kein Quadrat, kein Rechteck).'}
+];
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // G1-A01 Viereck benennen
+  benennen(ctx){
+    const art=pick(ARTEN7), P=viereck(art), leicht=ctx&&ctx.leicht;
+    const opt = leicht ? mischen([art, ...mischen(ARTEN7.filter(a=>a!==art)).slice(0,3)]).map(a=>[a,knopf(a)]) : NAMEN_OPT;
+    return aufg({kind:'fragen', q:'Wie heißt dieses Viereck? Wähle den genauesten Namen!', text:true, lead:leicht?merk('Gleich lange Seiten haben dieselbe Farbe, parallele Seiten haben Striche, rechte Winkel einen Bogen mit Punkt.'):'',
+      bild:zeichne(P,{hilfe:hilfe(ctx)}), daten:{P}, pruef:'benennen', art,
+      gruppen:[{optionen:opt, ans:art, klasse:'lang'}],
+      why:WARUM_ART[art], loesungBild:loesung(P,{diagonalen:art==='Deltoid'?['e']:[]})});
+  },
+  // G1-A02 Ecken, Seiten, Winkel und Diagonalen
+  bezeichnen(ctx){
+    const arten=['seite','winkel','winkelTipp','diag','ecke','parallel','schenkel','achse','hoehe'], wahl=pick(arten);
+    const lead=ctx&&ctx.leicht?MERK_ABCD:'', basis={kind:'fragen', text:true, lead, pruef:'bezeichnen', wahl,
+      why:'A, B, C, D laufen gegen den Uhrzeigersinn. a = AB, b = BC, c = CD, d = DA; α bei A, β bei B, γ bei C, δ bei D; e = AC, f = BD.'};
+    const SOPT=S4.map(s=>[s,`Seite ${s}`]);
+    if(wahl==='seite'){ const P=viereck(pick(ARTEN7)), s=pick(S4), [x,y]=SEITE[s];
+      return aufg(Object.assign(basis,{q:`Tippe auf die Seite zwischen ${[x,y].sort().join(' und ')}!`, daten:{P}, bild:zeichne(P,{ecken:true, tippSeiten:'q0'}),
+        gruppen:[{imBild:true, optionen:SOPT, ans:s}], loesungBild:zeichne(P,{ecken:true, seitenNamen:true, markSeite:s})})); }
+    if(wahl==='winkel'){ const P=viereck(pick(ARTEN7)), e=pick(E4);
+      return aufg(Object.assign(basis,{q:`Wie heißt der Winkel bei ${e}?`, daten:{P,e}, bild:zeichne(P,{ecken:true, markWinkel:[e]}),
+        gruppen:[{optionen:E4.map(x=>[x,GR[x]]), ans:e, klasse:'drei'}], loesungBild:zeichne(P,{ecken:true, winkelNamen:true, markWinkel:[e]})})); }
+    if(wahl==='winkelTipp'){ const P=viereck(pick(ARTEN7)), e=pick(E4);
+      return aufg(Object.assign(basis,{q:`Tippe den Winkel ${GR[e]} an!`, daten:{P,e}, bild:zeichne(P,{ecken:true, tippWinkel:'q0'}),
+        gruppen:[{imBild:true, optionen:E4.map(x=>[x,GR[x]]), ans:e}], loesungBild:zeichne(P,{ecken:true, winkelNamen:true, markWinkel:[e]})})); }
+    if(wahl==='diag'){ const art=pick(ARTEN6), P=viereck(art), d=pick(['e','f']);
+      return aufg(Object.assign(basis,{q:`${mitArt(art,true)} ABCD: Tippe auf die Diagonale ${d}!`, daten:{P,d}, bild:zeichne(P,{ecken:true, diagonalen:true, tippDiag:'q0'}),
+        gruppen:[{imBild:true, optionen:[['e','Diagonale e'],['f','Diagonale f']], ans:d}], loesungBild:zeichne(P,{ecken:true, diagonalen:true, diagNamen:true, markDiag:d}),
+        why:`Die Diagonale e verbindet A und C, die Diagonale f verbindet B und D. Gesucht ist ${d} = ${d==='e'?'AC':'BD'}.`})); }
+    if(wahl==='ecke'){ const P=viereck(pick(ARTEN7)), e=pick(E4);
+      return aufg(Object.assign(basis,{q:'Wie heißt die Ecke mit dem Fragezeichen?', daten:{P,e}, bild:zeichne(P,{ecken:true, frageEcke:e}),
+        gruppen:[{optionen:E4.map(x=>[x,x]), ans:e, klasse:'drei'}], loesungBild:zeichne(P,{ecken:true})})); }
+    if(wahl==='parallel'){ const art=pick(['Trapez','Parallelogramm','Rechteck']), P=viereck(art), s=art==='Trapez'?pick(['a','c']):pick(S4), g={a:'c',b:'d',c:'a',d:'b'}[s];
+      return aufg(Object.assign(basis,{q:`${mitArt(art,true)} ABCD: Welche Seite ist parallel zu ${s}?`, daten:{P,s,art}, bild:zeichne(P,{ecken:true, seitenNamen:true}),
+        gruppen:[{optionen:S4.filter(x=>x!==s).map(x=>[x,x]), ans:g, klasse:'drei'}], loesungBild:zeichne(P,{ecken:true, seitenNamen:true, parallel:true, markSeite:[s,g]}),
+        why:`Parallel sind gegenüberliegende Seiten: ${s} ∥ ${g}.${art==='Trapez'?' Beim Trapez ist a ∥ c.':''}`})); }
+    if(wahl==='schenkel'){ const P=viereck('Trapez');
+      return aufg(Object.assign(basis,{q:'Trapez ABCD (a ∥ c): Tippe auf die beiden Schenkel!', daten:{P}, bild:zeichne(P,{ecken:true, tippSeiten:'q0'}),
+        gruppen:[{imBild:true, mehrfach:true, optionen:SOPT, ans:'b,d'}], loesungBild:zeichne(P,{ecken:true, seitenNamen:true, parallel:true, markSeite:['b','d']}),
+        why:'Die Schenkel sind die zwei Seiten, die nicht parallel sind: b und d.'})); }
+    if(wahl==='achse'){ const P=viereck('Deltoid');
+      return aufg(Object.assign(basis,{q:'Deltoid ABCD: Welche Diagonale ist die Symmetrieachse?', daten:{P}, bild:zeichne(P,{ecken:true, diagonalen:true, diagNamen:true}),
+        gruppen:[{optionen:[['e','e (AC)'],['f','f (BD)']], ans:'e', klasse:'drei'}], loesungBild:zeichne(P,{hilfe:'voll', diagonalen:true, markDiag:'e'}),
+        why:'Beim Deltoid ist e = AC die Symmetrieachse: AB = AD und CB = CD.'})); }
+    // Höhe: drei Strecken von einem Punkt der Gegenseite, nur eine steht normal
+    return versuche(()=>{
+      const art=pick(['Trapez','Parallelogramm']), P=viereck(art), f=Math.random()*.6+.2, h=hoehe(P,'a',f); if(!h) return null;
+      const v=V.SEITE.a.map(e=>P[e]), L=Math.hypot(v[1][0]-v[0][0],v[1][1]-v[0][1]), dir=[(v[1][0]-v[0][0])/L,(v[1][1]-v[0][1])/L];
+      const sch=k=>[h.bis[0]+dir[0]*k*h.laenge, h.bis[1]+dir[1]*k*h.laenge], k1=pick([.45,.6]), k2=-pick([.45,.6]);
+      // schräge Strecken müssen auf der Seite a landen
+      const auf=p=>{ const t=((p[0]-v[0][0])*dir[0]+(p[1]-v[0][1])*dir[1])/L; return t>.05&&t<.95; };
+      if(!auf(sch(k1))||!auf(sch(k2))) return null;
+      const nr=mischen(['1','2','3']), str=mischen([{bis:h.bis, nr:nr[0]},{bis:sch(k1), nr:nr[1]},{bis:sch(k2), nr:nr[2]}]).map(x=>Object.assign(x,{von:h.von, art:'hilf', wg:'q0', wert:x.nr}));
+      return aufg(Object.assign(basis,{q:`${mitArt(art,true)} ABCD: Welche Strecke ist die Höhe auf a?`, qh:`${mitArt(art,true)} ABCD: Welche Strecke ist die Höhe auf a? Tippe sie an.`,
+        daten:{P,h,art}, bild:zeichne(P,{ecken:true, seitenNamen:true, strecken:str}),
+        gruppen:[{imBild:true, optionen:[['1','Strecke ①'],['2','Strecke ②'],['3','Strecke ③']], ans:nr[0]}],
+        loesungBild:zeichne(P,{ecken:true, seitenNamen:true, parallel:true, strecken:[{von:h.von, bis:h.bis, art:'hoehe', text:'h', fussRecht:true}]}),
+        why:'Die Höhe ist der Abstand der parallelen Seiten a und c: Sie steht normal (im rechten Winkel) auf a.'}));
+    });
+  },
+  // G1-A03 Begriffe in Lücken
+  luecken(ctx){
+    const leicht=ctx&&ctx.leicht, saetze=mischen(LUECKEN).slice(0,leicht?1:2);
+    const gr=saetze.map(([s,w,abl],i)=>({frage:`${saetze.length>1?`${i+1}. `:''}${s}`, optionen:mischen([w,...mischen(abl).slice(0,leicht?2:3)]).map(x=>[x,x]), ans:w, klasse:'lang'}));
+    return aufg({kind:'fragen', q:saetze.map(x=>x[0]).join(' '), text:true, pruef:'luecken', saetze, lead:'Setze die richtigen Wörter ein!',
+      gruppen:gr, why:saetze.map(([s,w])=>s.replace('…',`<b>${w}</b>`)).join(' '),
+      loesungBild:zeichne(viereck(saetze[0][3]),{hilfe:'voll', diagonalen:true, breite:220})});
+  },
+  // G1-A04 Eigenschaften ankreuzen
+  eigenschaften(ctx){
+    const leicht=ctx&&ctx.leicht, art=pick(ARTEN6), mitBild=leicht||Math.random()<.6, P=viereck(art);
+    return versuche(()=>{
+      const n=leicht?4:rnd(4,6), z=mischen(ZEILEN).slice(0,n), ja=z.filter(x=>MKH[x].includes(art));
+      if(!ja.length||ja.length===n) return null;
+      const opt=z.map(x=>[zId(x),x]);
+      return aufg({kind:'fragen', q:mitBild?'Welche Eigenschaften hat dieses Viereck? Kreuze alle zutreffenden an!':`Welche Eigenschaften hat ${mitArt(art)}? Kreuze alle zutreffenden an!`,
+        qh:mitBild?undefined:`Welche Eigenschaften hat <b>${mitArt(art)}</b>? Kreuze alle zutreffenden an!`, text:true, pruef:'eigenschaften', art, zeilen:z, mitBild,
+        lead:leicht?tabelleHTML(z):'', bild:mitBild?zeichne(P,{hilfe:hilfe(ctx), diagonalen:true}):undefined, daten:mitBild?{P}:{},
+        gruppen:[{mehrfach:true, optionen:opt, ans:ja.map(zId).sort().join(','), klasse:'lang'}],
+        why:`${art}: ${z.map(x=>`${MKH[x].includes(art)?'✓':'✗'} ${x}`).join('; ')}. ${ja.map(x=>WARUM_ZEILE[x]).join(' ')}`,
+        loesungBild:loesung(mitBild?P:viereck(art))});
+    });
+  },
+  // G1-A05 Welche Vierecke kommen in Frage?
+  in_frage(ctx){
+    const leicht=ctx&&ctx.leicht;
+    return versuche(()=>{
+      let text, arten, warum, zeilen=[];
+      if(!leicht&&Math.random()<.35){ const W=pick(WINKEL_ANGABEN), w=pick([...Array(26)].map((_,i)=>50+i).concat([...Array(26)].map((_,i)=>105+i)));
+        text=W.text(w); arten=W.arten; warum=W.warum; }
+      else { zeilen=mischen(ZEILEN).slice(0,leicht?1:pick([1,2])); arten=ARTEN6.filter(a=>zeilen.every(z=>MKH[z].includes(a)));
+        if(!arten.length) return null;
+        text=zeilen.length===1?`Ein Viereck hat diese Eigenschaft: „${zeilen[0]}“.`:`Ein Viereck hat diese Eigenschaften: „${zeilen[0]}“ und „${zeilen[1]}“.`;
+        warum=zeilen.map(z=>WARUM_ZEILE[z]).join(' '); }
+      return aufg({kind:'fragen', q:`${text} Welche Vierecke kommen in Frage?`, text:true, pruef:'in_frage', zeilen, arten,
+        lead:leicht?tabelleHTML(zeilen):'Kreuze alle an!',
+        gruppen:[{mehrfach:true, optionen:ARTEN6.map(a=>[a,knopf(a)]), ans:[...arten].sort().join(',')}],
+        why:`${warum} Passend: ${arten.join(', ')}.`, loesungBild:zeilen.length?tabelleHTML(zeilen):''});
+    });
+  },
+  // G1-A06 Ist immer auch ein …
+  immer_auch(ctx){
+    const leicht=ctx&&ctx.leicht;
+    return versuche(()=>{
+      const x=pick(['Quadrat','Rechteck','Raute','Parallelogramm','gleichschenkeliges Trapez','Deltoid','Trapez']), ja=immerAuch(x);
+      const andere=mischen(V.FELDER.map(f=>f.art).filter(a=>a!==x)).slice(0,leicht?3:4), richtig=andere.filter(a=>ja.has(a));
+      if(!richtig.length||richtig.length===andere.length) return null;
+      return aufg({kind:'fragen', q:`${mitArt(x,true)} ist immer auch …`, text:true, pruef:'immer_auch', x, andere,
+        lead:'Kreuze alle richtigen an!', bild:leicht?hausBild():undefined,
+        gruppen:[{mehrfach:true, optionen:andere.map(a=>[a,mitArt(a)]), ans:[...richtig].sort().join(',')}],
+        why:`Im Haus der Vierecke führen die Pfeile von ${x==='Raute'?'der':'dem'} ${x} nach oben zu: ${[...ja].join(', ')}. Richtig hier: ${richtig.join(', ')}.`,
+        loesungBild:hausBild({weg:x})});
+    });
+  },
+  // G1-A07 (Plus) Haus der Vierecke
+  haus(){
+    const leer=mischen(V.FELDER).slice(0,rnd(4,8)).sort((a,b)=>V.FELDER.indexOf(a)-V.FELDER.indexOf(b));
+    return aufg({kind:'zuordnen', q:`Haus der Vierecke: Ordne den leeren Feldern ${leer.map(f=>f.id).join(', ')} die Namen zu.`, text:true, pruef:'haus',
+      lead:'Ein Pfeil heißt: „ist immer auch ein“. Tippe zuerst ein Feld an, dann den passenden Namen.', bild:hausBild({leer:leer.map(f=>f.id)}),
+      dinge:leer.map(f=>({id:f.id, html:`Feld ${f.id}`, kurz:`Feld ${f.id}`})), ziele:mischen(leer.map(f=>({id:f.art, text:f.art}))),
+      ans:Object.fromEntries(leer.map(f=>[f.id,f.art])),
+      why:'Unten das Quadrat (es hat alle Eigenschaften), oben das allgemeine Viereck. Jeder Pfeil zeigt zu einem Viereck mit weniger Eigenschaften.',
+      loesungBild:hausBild()});
+  },
+  // G1-A08 (Plus) Weg über die Diagonalen
+  diagonalen_weg(){
+    const [w1,w2]=pick([['normal','gleich'],['normal','ungleich'],['beliebig','gleich'],['beliebig','ungleich']]), ende=BAUM_ENDE[`${w1}|${w2}`];
+    const W1={normal:'Sie stehen normal aufeinander.', beliebig:'Sie bilden einen beliebigen Winkel (nicht 90°).'}, W2={gleich:'Sie sind gleich lang.', ungleich:'Sie sind ungleich lang.'};
+    const basis={kind:'fragen', text:true, pruef:'diagonalen_weg', weg:[w1,w2], ende, loesungBild:baumBild([w1,w2])};
+    if(Math.random()<.5) return aufg(Object.assign(basis,{q:`Die Diagonalen halbieren einander. ${W1[w1]} ${W2[w2]} Welches Viereck ist das?`, richtung:'weg',
+      gruppen:[{optionen:['Rechteck','Parallelogramm','Quadrat','Raute'].map(a=>[a,knopf(a)]), ans:ende}],
+      why:`Der Weg im Baum: halbieren einander → ${w1==='normal'?'stehen normal aufeinander':'beliebiger Winkel'} → ${w2==='gleich'?'gleich lang':'ungleich lang'} → ${ende}.`}));
+    const P=viereck(ende);
+    return aufg(Object.assign(basis,{q:`${mitArt(ende,true)}: Welchen Weg nimmt es im Baum?`, richtung:'figur', bild:zeichne(P,{hilfe:'farbe', diagonalen:true}), daten:{P},
+      gruppen:[{frage:'Welchen Winkel bilden die Diagonalen?', optionen:[['normal','normal (90°)'],['beliebig','beliebig']], ans:w1, klasse:'drei'},
+        {frage:'Wie lang sind die Diagonalen?', optionen:[['gleich','gleich lang'],['ungleich','ungleich lang']], ans:w2, klasse:'drei'}],
+      why:`${mitArt(ende,true)}: Diagonalen ${w1==='normal'?'normal aufeinander':'in beliebigem Winkel'}, ${w2==='gleich'?'gleich lang':'ungleich lang'}.`,
+      loesungBild:baumBild([w1,w2])+zeichne(P,{hilfe:'voll', diagonalen:true, breite:220})}));
+  },
+  // G1-A09 (Plus) Alle … kennzeichnen
+  kennzeichnen(){
+    const n=rnd(8,10), arten=mischen([...ARTEN7, ...mischen(['Quadrat','Rechteck','Raute','Parallelogramm','Trapez','Deltoid','gleichschenkeliges Trapez']).slice(0,n-7)]);
+    const liste=arten.map(a=>viereck(a)), ges=pick(['Parallelogramm','Rechteck','Raute','Quadrat','Trapez']);
+    const richtig=liste.map((P,i)=>istAuch(P,ges)?i:-1).filter(i=>i>=0);
+    return aufg({kind:'fragen', q:`Tippe alle ${MEHRZAHL[ges]} an!`, text:true, pruef:'kennzeichnen', ges, arten,
+      lead:'Denk an das Haus der Vierecke: Ein Quadrat ist auch eine Raute und ein Rechteck.', bild:vieleBild(liste,{wg:'q0'}), daten:{liste},
+      gruppen:[{imBild:true, mehrfach:true, optionen:liste.map((_,i)=>[String(i+1),`Viereck ${i+1}`]), ans:richtig.map(i=>String(i+1)).sort().join(',')}],
+      why:`${MEHRZAHL[ges]}: ${richtig.map(i=>`${i+1} (${V.name(liste[i])})`).join(', ')}.${ges==='Trapez'?' Jedes Parallelogramm ist auch ein Trapez.':ges==='Parallelogramm'?' Auch Rechtecke, Rauten und Quadrate sind Parallelogramme.':ges==='Raute'?' Auch das Quadrat ist eine Raute.':ges==='Rechteck'?' Auch das Quadrat ist ein Rechteck.':''}`,
+      loesungBild:vieleBild(liste,{richtig})});
+  },
+  // G1-N01 (Plus) Stimmt das?
+  stimmt(){
+    const a=versuche(()=>{ const l=mischen(STIMMT).slice(0,4), r=l.filter(x=>x[1]).length; return r>=1&&r<=3?l:null; });
+    return aufg({kind:'fragen', q:a.map(x=>x[0]).join(' '), text:true, pruef:'stimmt', aussagen:a, lead:'Welche Aussagen sind richtig?',
+      gruppen:a.map(([s,w],i)=>({frage:`${i+1}. ${s}`, optionen:[['ja','richtig'],['nein','falsch']], ans:w?'ja':'nein', klasse:'drei'})),
+      why:a.map(([s,w,g],i)=>`${i+1}. ${w?'Richtig':'Falsch'}: ${g}`).join(' ')});
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Vierecke erkennen', hint:'vier gleich lange Seiten, kein rechter Winkel → Raute', types:['benennen']},
+  {id:'S2', name:'Ecken, Seiten, Winkel, Diagonalen', hint:'e = AC, f = BD, Höhe h', types:['bezeichnen','luecken']},
+  {id:'S3', name:'Eigenschaften', hint:'Raute: Diagonalen im rechten Winkel', types:['eigenschaften']},
+  {id:'S4', name:'Haus der Vierecke', hint:'Eine Raute ist immer auch ein Parallelogramm und ein Deltoid.', types:['immer_auch','in_frage']}
+];
+const kern = ['benennen','bezeichnen','luecken','eigenschaften','in_frage','immer_auch'];
+const leicht = ['benennen','bezeichnen','luecken','eigenschaften','in_frage','immer_auch'];
+const plus = ['haus','diagonalen_weg','kennzeichnen','stimmt'];
+const plusHint = 'Haus der Vierecke · Weg über die Diagonalen · Alle … kennzeichnen · Stimmt das?';
+
+/* ---------- Erklärung ---------- */
+const klein = art => `<div class="mini-dr">${zeichne(viereck(art),{hilfe:'farbe', breite:170, pad:12})}<p class="small" style="text-align:center">${art}</p></div>`;
+const erklaerung = {
+  beispiele: ()=>({P:viereck(pick(['Parallelogramm','Trapez','allgemeines Viereck','Deltoid']))}),
+  neu(kind,E){ if(kind==='viereck') E.P=viereck(pick(['Parallelogramm','Trapez','allgemeines Viereck','Deltoid'])); },
+  html(E){
+    return `<section class="sheet"><h2>Vierecke</h2>
+    <div class="rule"><h3>Beschriften</h3><p>Die Ecken A, B, C, D laufen <b>gegen den Uhrzeigersinn</b>. Die Seiten: a = AB, b = BC, c = CD, d = DA. Die Winkel: α bei A, β bei B, γ bei C, δ bei D. Die <b>Diagonalen</b> verbinden gegenüberliegende Ecken: e = AC, f = BD.</p>
+      ${zeichne(E.P,{ecken:true, seitenNamen:true, winkelNamen:true, diagonalen:true, diagNamen:true})}<button class="newex" data-newex="viereck">Neues Beispiel</button>
+      <p class="ex">α + β + γ + δ = 360°</p><p>Die <b>Höhe</b> ist der Abstand zweier paralleler Seiten; sie steht normal auf beide.</p></div>
+    <div class="rule"><h3>Die Vierecke</h3><p>Sobald zwei Seiten parallel sind, ist es ein <b>Trapez</b>. Sind gegenüberliegende Seiten parallel und gleich lang: <b>Parallelogramm</b>. Sind benachbarte Seiten paarweise gleich lang: <b>Deltoid</b>. Ein Parallelogramm mit vier rechten Winkeln ist ein <b>Rechteck</b>, mit vier gleich langen Seiten eine <b>Raute</b>. Hat es beides: <b>Quadrat</b>.</p>
+      <p class="small muted">Gleich lange Seiten haben dieselbe Farbe, gleich große Winkel auch. Parallele Seiten haben Striche, ein rechter Winkel einen Bogen mit Punkt.</p>
+      <div class="row">${['Quadrat','Rechteck','Raute','Parallelogramm','Deltoid','Trapez'].map(klein).join('')}</div></div>
+    <div class="rule"><h3>Kreuze zutreffendes an</h3>${tabelleHTML()}</div>
+    <div class="rule"><h3>Haus der Vierecke</h3><p>Ein Pfeil heißt „ist immer auch ein“. Ein Quadrat ist also auch Raute, Rechteck, Parallelogramm, Deltoid und Trapez; ein Parallelogramm ist auch ein Trapez.</p>${hausBild()}</div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Vierecke.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Vier-G1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, festeAuswahl:['luecken','haus','diagonalen_weg','stimmt']});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/3.2g Vierecke/M-Vier-G2.js */
+/* Baustein M-Vier-G2: „Ich kann Umfang und Flächeninhalt von Vierecken berechnen.“
+   Steckbrief: M-Vier-G2.md, Auswahl der Lehrkraft: AUSWAHL.md (04.12.2026). Themenregeln: Schritt 1 die passende Formel
+   wählen (drei Möglichkeiten mit typischen Fehlern, im Einstieg zwei), Schritt 2 das Ergebnis mit Einheiten-Tasten (Fall B).
+   Jede Aufgabe entsteht aus einer echten Figur: Seiten, Höhen und Diagonalen passen zusammen. */
+(function(UR){
+const {rnd, pick, esc} = UR;
+const {rund, D, stellen, mischen, versuche, bruch, sub, NAMEN, EINHEITEN, aufg} = UR.dreiecke;
+const V = UR.vier;
+const {zeichne, viereck, lage, parallelogrammP, trapezP, deltoidP, rauteEF, hoehe, deutlich, typisch, FORMELN, formelTabelle} = V;
+
+const merk = s => `<span class="merk">${s}</span>`;
+const hA = sub('h','a'), hB = sub('h','b');
+const LE = ['mm','cm','dm','m'], REIHE = ['mm','cm','dm','m','km'];
+const zahl = (lo,hi,d) => d===0 ? rnd(Math.ceil(lo),Math.floor(hi)) : rnd(Math.ceil(lo*10**d),Math.floor(hi*10**d))/10**d;
+const dez = ctx => ctx&&ctx.einstieg ? 0 : pick([0,1,1,2]);
+const gemischt = ctx => !(ctx&&ctx.einstieg) && Math.random()<.3;
+const Hq = n => n.replace(/^h([ab])$/,'h$1');                       // Name im Text (q): ha
+const Hh = n => n.replace(/^h([ab])$/,(m,x)=>sub('h',x));          // Name im Bild/HTML: hₐ
+// Maß {n: Name, v: Wert in der Rechen-Einheit k, e: angezeigte Einheit, w: angezeigter Wert}
+const mass = (n,v,k) => ({n, v, e:k, w:v});
+// ein bzw. zwei Maße in der Nachbar-Einheit zeigen (umrechnen nötig); Werte mit höchstens 3 Nachkommastellen
+function umstellen(L, k, anzahl=1){
+  const i=REIHE.indexOf(k), wahl=mischen(L.map((_,j)=>j)).slice(0,anzahl);
+  for(const j of wahl){ const ziel = k==='mm' ? 'cm' : k==='m' ? 'dm' : pick([REIHE[i-1],REIHE[i+1]]);
+    const w = rund(L[j].v*UR.umrechner(1,k,ziel)); if(stellen(w)>3) continue; L[j]=Object.assign({},L[j],{e:ziel, w}); }
+  return L;
+}
+const text = m => `${Hq(m.n)} = ${D(m.w)} ${m.e}`, html = m => `${Hh(m.n)} = ${D(m.w)} ${m.e}`;
+const nachName = L => Object.fromEntries(L.map(m=>[m.n,m]));
+
+/* ---------- Schritt 1: Formel wählen, Schritt 2: Ergebnis mit Einheit ----------
+   o: {art, gr:'u'|'A', L (Maße), richtig:[Formel, f(werte)], falsch:[[Formel, f, Hinweis] …], k, bild, why, einsetzen(werte)} */
+function rechnen(o, ctx){
+  const leicht=ctx&&ctx.einstieg, W=Object.fromEntries(o.L.map(m=>[m.n,m.v])), roh=Object.fromEntries(o.L.map(m=>[m.n,m.w]));
+  const soll=rund(o.richtig[1](W)), falsch=o.falsch.slice(0,leicht?1:2);
+  const opt=mischen([['f0',o.richtig[0]], ...falsch.map((f,i)=>['f'+(i+1),f[0]])]);
+  const ein=o.gr==='A'?o.k+'²':o.k, gesucht=o.gr==='A'?'den Flächeninhalt A':'den Umfang u';
+  const fehler=[];
+  for(const f of o.falsch){ const w=rund(f[1](W)); if(Math.abs(w-soll)>1e-9) fehler.push([w,f[2]]); }
+  if(o.L.some(m=>m.e!==o.k)){ const w=rund(o.richtig[1](roh)); if(Math.abs(w-soll)>1e-9) fehler.push([w,'Rechne zuerst alle Maße in dieselbe Einheit um, dann setze ein.']); }
+  const umr = o.L.filter(m=>m.e!==o.k).map(m=>`${D(m.w)} ${m.e} = ${D(m.v)} ${o.k}`).join(', ');
+  return aufg({kind:'schritte', papierLead:`Berechne ${gesucht}!`, q:`${o.art}: ${o.L.map(text).join(', ')}. Berechne ${gesucht.replace('den ','')}!`,
+    qh:`${o.art}: ${o.L.map(html).join(', ')}. Berechne ${gesucht.replace('den ','')}!`, text:true,
+    lead:leicht?merk(`Formel: ${o.richtig[0]}`):'', bild:o.bild, pruef:o.pruef, art:o.art, gr:o.gr, k:o.k, L:o.L,
+    s1:{label:'Schritt 1: Welche Formel passt?', kurz:'Formel', art:'wahl', wahl:opt, ans:'f0', ansText:o.richtig[0], klasse:'lang'},
+    s2:{label:'Schritt 2: Ergebnis mit Einheit', ans:soll, offen:true, einheitAns:ein, ansText:`${o.gr} = ${D(soll)} ${ein}`, fehler},
+    pre:{ans:'f0', optionen:opt, klasse:'lang'},
+    schritt:'Formel wählen', alleinText:'Ab der nächsten Aufgabe wählst du die Formel und rechnest gleich weiter.',
+    why:`${o.why} Die Formel: ${o.richtig[0]}.${o.gr==='A'?' Eine Fläche hat eine Einheit hoch 2.':' Ein Umfang ist eine Länge (ohne ²).'}`,
+    stepsh:`${umr?umr+'; ':''}${o.richtig[0]} = ${o.einsetzen(W)} = ${D(soll)} ${ein}`});
+}
+// Bild mit Lage: gerade oder leicht bzw. ganz gedreht
+const drehung = (ganz) => ganz ? rnd(0,359) : pick([0,0,rnd(-20,20)]);
+
+/* ---------- Zahlen für stimmige Figuren ---------- */
+// pythagoräische Tripel (x, y, z) mit z ≤ 60
+const TRIPEL = (()=>{ const l=[]; for(let m=2;m<9;m++) for(let n=1;n<m;n++){ if((m-n)%2===0) continue; const g=(a,b)=>b?g(b,a%b):a; if(g(m,n)!==1) continue;
+  const a=m*m-n*n, b=2*m*n, c=m*m+n*n; for(let k=1;k*c<=60;k++){ l.push([k*a,k*b,k*c]); l.push([k*b,k*a,k*c]); } } return l; })();
+const SKALA = [[1,0],[.5,1],[.1,1],[.2,1],[2,0],[.25,2],[1.5,1],[.3,1]];
+// Trapez mit ganzen bzw. glatten Seiten: D = (p, h), C = (a − q, h); b, d aus Tripeln mit derselben Höhe
+let TRAPEZE=null;
+function trapezGlatt(){
+  if(!TRAPEZE){ TRAPEZE=[];   // alle passenden Grundformen einmal aufzählen (deutlich, typisch, c höchstens 75 % von a)
+    for(const t1 of TRIPEL) for(const t2 of TRIPEL) if(t1[1]===t2[1]&&t1!==t2) for(const sp of [1,-1]) for(const sq of [1,-1]){
+      const h=t1[1], p=sp*t1[0], q=sq*t2[0]; if(p+q<=0) continue;
+      for(let c=2;c<=40;c++){ const a=p+c+q; if(c>.75*a) continue; const P=trapezP(a,c,h,p); if(deutlich(P,'Trapez')&&typisch(P,'Trapez')) TRAPEZE.push({a,b:t2[2],c,d:t1[2],h,p}); } } }
+  return versuche(()=>{
+    const T=pick(TRAPEZE), [s]=pick(SKALA), S=x=>rund(x*s);
+    if(S(T.a)>60||S(T.a)<3) return null;
+    return {a:S(T.a), b:S(T.b), c:S(T.c), d:S(T.d), h:S(T.h), p:S(T.p), P:trapezP(S(T.a),S(T.c),S(T.h),S(T.p))};
+  });
+}
+// Deltoid mit glatten Seiten: f/2 = s gemeinsame Kathete, x = Abstand A bis Mitte, y = Mitte bis C
+function deltoidGlatt(){
+  return versuche(()=>{
+    const t1=pick(TRIPEL), s=t1[1], t2=pick(TRIPEL.filter(t=>t[1]===s&&t[2]!==t1[2])); if(!t2) return null;
+    const [k]=pick(SKALA), x=t1[0], y=t2[0], e=x+y, P=deltoidP(e,2*s,x);
+    if(!deutlich(P,'Deltoid')||!typisch(P,'Deltoid')) return null;
+    const S=v=>rund(v*k); if(S(e)>70||S(t1[2])<1) return null;
+    return {a:S(t1[2]), b:S(t2[2]), e:S(e), f:S(2*s), x:S(x), P:deltoidP(S(e),S(2*s),S(x))};
+  });
+}
+// Raute mit glatter Seite und glatten Diagonalen: e/2, f/2, a aus einem Tripel
+function rauteGlatt(){
+  return versuche(()=>{
+    const t=pick(TRIPEL.filter(t=>{ const r=t[1]/t[0]; return (r>=.47&&r<=.76)||(r>=1.31&&r<=2.14); })), [k]=pick([[.5],[1],[1.5],[2],[.2],[.3],[2.5],[.9],[2.7]]);
+    const S=v=>rund(v*k), e=S(2*t[0]), f=S(2*t[1]), a=S(t[2]); if(e>70||f>70||a<1) return null;
+    return {a, e, f, P:rauteEF(e,f)};
+  });
+}
+// Parallelogramm (bzw. Raute bei a = b): Höhe auf a mit h : b zwischen sin 55° und sin 75°
+function hoeheZu(b,d){ return versuche(()=>{ const h=zahl(.82*b,.96*b,Math.max(1,d)); return h>0&&h/b>=.8192&&h/b<=.9659&&stellen(h)<=Math.max(1,d)?h:null; }); }
+const winkelAus = (h,b) => { const w=Math.asin(h/b)*180/Math.PI; return Math.random()<.5?w:180-w; };
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // G2-A01 Quadrat und Rechteck
+  quadrat_rechteck(ctx){
+    const art=pick(['Quadrat','Rechteck']), gr=pick(['u','A']), k=pick(LE), d=dez(ctx);
+    if(art==='Quadrat'){
+      const a=zahl(1,60,d), L=[mass('a',a,k)], P=lage(parallelogrammP(1,1,90),{drehung:drehung(),spiegeln:false});
+      const bild=zeichne(P,{hilfe:'farbe', seitenText:{a:`${D(a)} ${k}`}});
+      return gr==='u'
+        ? rechnen({art, gr, L, k, bild, pruef:'quadrat', richtig:['u = 4 · a', W=>4*W.a], einsetzen:W=>`4 · ${D(W.a)}`,
+            falsch:[['u = 2 · a', W=>2*W.a, 'Das Quadrat hat vier Seiten: u = 4 · a.'], ['u = a²', W=>W.a*W.a, 'a² ist die Fläche, nicht der Umfang.']],
+            why:'Der Umfang ist der Weg rundherum: vier gleich lange Seiten.'}, ctx)
+        : rechnen({art, gr, L, k, bild, pruef:'quadrat', richtig:['A = a²', W=>W.a*W.a], einsetzen:W=>`${D(W.a)} · ${D(W.a)}`,
+            falsch:[['A = 4 · a', W=>4*W.a, '4 · a ist der Umfang, nicht die Fläche.'], ['A = 2 · a', W=>2*W.a, 'Die Fläche ist a · a = a².']],
+            why:'Die Fläche ist Seite mal Seite: a · a = a².'}, ctx);
+    }
+    return versuche(()=>{
+      const a=zahl(1,60,d), b=zahl(1,60,d), r=a/b; if(Math.max(r,1/r)>3||Math.abs(a-b)<.15*Math.max(a,b)) return null;
+      const L=gemischt(ctx)?umstellen([mass('a',a,k),mass('b',b,k)],k):[mass('a',a,k),mass('b',b,k)];
+      const P=lage(parallelogrammP(a,b,90),{drehung:drehung(),spiegeln:false}), bild=zeichne(P,{hilfe:'farbe', seitenText:{a:`${D(L[0].w)} ${L[0].e}`, b:`${D(L[1].w)} ${L[1].e}`}});
+      return gr==='u'
+        ? rechnen({art, gr, L, k, bild, pruef:'rechteck', richtig:['u = 2 · (a + b)', W=>2*(W.a+W.b)], einsetzen:W=>`2 · (${D(W.a)} + ${D(W.b)})`,
+            falsch:[['u = a + b', W=>W.a+W.b, 'Jede Seite kommt zweimal vor: u = 2 · (a + b).'], ['u = a · b', W=>W.a*W.b, 'a · b ist die Fläche, nicht der Umfang.']],
+            why:'Der Umfang ist der Weg rundherum: a + b + a + b = 2 · (a + b).'}, ctx)
+        : rechnen({art, gr, L, k, bild, pruef:'rechteck', richtig:['A = a · b', W=>W.a*W.b], einsetzen:W=>`${D(W.a)} · ${D(W.b)}`,
+            falsch:[['A = 2 · (a + b)', W=>2*(W.a+W.b), '2 · (a + b) ist der Umfang, nicht die Fläche.'], ['A = a + b', W=>W.a+W.b, 'Die Fläche ist Länge mal Breite: a · b.']],
+            why:'Die Fläche ist Länge mal Breite: a · b.'}, ctx);
+    });
+  },
+  // G2-A02 Parallelogramm
+  parallelogramm(ctx){
+    const gr=pick(['A','A','u']), k=pick(LE), d=ctx&&ctx.einstieg?0:pick([0,1]);
+    return versuche(()=>{
+      const auf=gr==='A'?pick(['a','b']):'a';                     // Höhe auf a oder auf b
+      const s=zahl(2,60,d), t=zahl(2,60,d), r=s/t; if(Math.max(r,1/r)>3||Math.abs(s-t)<.15*Math.max(s,t)) return null;
+      // s = Grundseite (auf der die Höhe steht), t = andere Seite; Höhe zwischen sin 55° und sin 75° von t
+      const h=hoeheZu(t,d), al=winkelAus(h,t), a=auf==='a'?s:t, b=auf==='a'?t:s, P0=parallelogrammP(a,b,al);
+      if(!deutlich(P0,'Parallelogramm')||!typisch(P0,'Parallelogramm')) return null;
+      const hN='h'+auf, ext=Math.random()<.5;
+      let L=[mass(auf,s,k), mass(hN,h,k)]; if(gr==='u') L=[mass('a',a,k), mass('b',b,k)].concat(ext?[mass('ha',rund(b*Math.sin(al*Math.PI/180)),k)].filter(m=>stellen(m.v)<=2):[]);
+      else if(ext) L.splice(1,0,mass(auf==='a'?'b':'a',auf==='a'?b:a,k));
+      if(gemischt(ctx)) L=umstellen(L,k);
+      const M=nachName(L), P=lage(P0,{drehung:drehung(),spiegeln:false}), strecken=[];
+      for(const n of ['ha','hb']) if(M[n]){ const ho=hoehe(P,n[1],.5); strecken.push({von:ho.von, bis:ho.bis, verl:ho.verl, art:'hoehe', text:`${Hh(n)} = ${D(M[n].w)} ${M[n].e}`, fussRecht:true}); }
+      const bild=zeichne(P,{hilfe:'farbe', farben:false, seitenText:Object.fromEntries(['a','b'].filter(n=>M[n]).map(n=>[n,`${D(M[n].w)} ${M[n].e}`])), strecken});
+      if(gr==='u') return rechnen({art:'Parallelogramm', gr, L, k, bild, pruef:'parallelogramm', richtig:['u = 2 · (a + b)', W=>2*(W.a+W.b)], einsetzen:W=>`2 · (${D(W.a)} + ${D(W.b)})`,
+        falsch:[['u = a + b', W=>W.a+W.b, 'Jede Seite kommt zweimal vor: u = 2 · (a + b).'], ['u = 4 · a', W=>4*W.a, 'Nur bei der Raute sind alle vier Seiten gleich lang.']],
+        why:'Gegenüberliegende Seiten sind gleich lang: u = a + b + a + b. Die Höhe brauchst du für den Umfang nicht.'}, ctx);
+      const x=auf, hx=x==='a'?hA:hB, y=x==='a'?'b':'a';
+      return rechnen({art:'Parallelogramm', gr, L, k, bild, pruef:'parallelogramm', richtig:[`A = ${x} · ${hx}`, W=>W[x]*W['h'+x]], einsetzen:W=>`${D(W[x])} · ${D(W['h'+x])}`,
+        falsch:[[`A = ${bruch(`${x} · ${hx}`,'2')}`, W=>W[x]*W['h'+x]/2, 'Das Parallelogramm ist nicht halb so groß wie das Rechteck: A = Grundseite · Höhe, ohne : 2.'],
+          M.a&&M.b ? [`A = a · b`, W=>W.a*W.b, `Nimm die Höhe, nicht die schräge Seite: A = ${x} · ${hx}.`]
+            : [`A = ${x} + ${hx}`, W=>W[x]+W['h'+x], 'Die Fläche ist ein Produkt: Grundseite mal Höhe.']],
+        why:`Schneidet man ein Dreieck ab und legt es auf die andere Seite, entsteht ein Rechteck mit Grundseite ${x} und Höhe ${hx}. Die Höhe ${hx} steht normal auf ${x}${M[y]?`; die Seite ${y} brauchst du nicht`:''}.`}, ctx);
+    });
+  },
+  // G2-A03 Raute
+  raute(ctx){
+    const v=pick(['ah','ef','ef','u']), k=pick(LE), d=ctx&&ctx.einstieg?0:pick([0,1]);
+    return versuche(()=>{
+      if(v==='ef'){
+        const e=zahl(1,50,d), f=zahl(1,50,d), r=f/e; if(!((r>=.47&&r<=.76)||(r>=1.31&&r<=2.14))) return null;
+        let L=[mass('e',e,k),mass('f',f,k)]; if(gemischt(ctx)) L=umstellen(L,k);
+        const P=lage(rauteEF(e,f),{drehung:drehung(),spiegeln:false});
+        if(!deutlich(P,'Raute')) return null;
+        const bild=zeichne(P,{hilfe:'farbe', farben:false, diagonalen:true, diagText:{e:`e = ${D(L[0].w)} ${L[0].e}`, f:`f = ${D(L[1].w)} ${L[1].e}`}});
+        return rechnen({art:'Raute', gr:'A', L, k, bild, pruef:'raute', richtig:[`A = ${bruch('e · f','2')}`, W=>W.e*W.f/2], einsetzen:W=>bruch(`${D(W.e)} · ${D(W.f)}`,'2'),
+          falsch:[['A = e · f', W=>W.e*W.f, 'e · f ist das Rechteck um die Diagonalen; die Raute ist halb so groß.'], ['A = 2 · (e + f)', W=>2*(W.e+W.f), 'Die Fläche ist ein Produkt: e · f : 2.']],
+          why:'Das Rechteck um die Diagonalen ist e · f groß; die Raute füllt genau die Hälfte davon.'}, ctx);
+      }
+      const a=zahl(1,50,d), h=hoeheZu(a,d), al=winkelAus(h,a), P0=parallelogrammP(a,a,al); if(!deutlich(P0,'Raute')) return null;
+      if(v==='u'){ let L=[mass('a',a,k)].concat(Math.random()<.4?[mass('h',h,k)]:[]); if(gemischt(ctx)&&L.length>1) L=umstellen(L,k);
+        const P=lage(P0,{drehung:drehung(),spiegeln:false}), M=nachName(L), ho=hoehe(P,'a',.5);
+        const bild=zeichne(P,{hilfe:'farbe', seitenText:{a:`${D(M.a.w)} ${M.a.e}`}, strecken:M.h?[{von:ho.von, bis:ho.bis, verl:ho.verl, art:'hoehe', text:`h = ${D(M.h.w)} ${M.h.e}`, fussRecht:true}]:[]});
+        return rechnen({art:'Raute', gr:'u', L, k, bild, pruef:'raute', richtig:['u = 4 · a', W=>4*W.a], einsetzen:W=>`4 · ${D(W.a)}`,
+          falsch:[['u = 2 · a', W=>2*W.a, 'Die Raute hat vier gleich lange Seiten: u = 4 · a.'], M.h?['u = a · h', W=>W.a*W.h, 'a · h ist die Fläche, nicht der Umfang.']:['u = a²', W=>W.a*W.a, 'a² ist keine Länge; der Umfang ist 4 · a.']],
+          why:'Die Raute hat vier gleich lange Seiten.'}, ctx); }
+      let L=[mass('a',a,k),mass('h',h,k)]; if(gemischt(ctx)) L=umstellen(L,k);
+      const P=lage(P0,{drehung:drehung(),spiegeln:false}), ho=hoehe(P,'a',.5);
+      const bild=zeichne(P,{hilfe:'farbe', seitenText:{a:`${D(L[0].w)} ${L[0].e}`}, strecken:[{von:ho.von, bis:ho.bis, verl:ho.verl, art:'hoehe', text:`h = ${D(L[1].w)} ${L[1].e}`, fussRecht:true}]});
+      return rechnen({art:'Raute', gr:'A', L, k, bild, pruef:'raute', richtig:['A = a · h', W=>W.a*W.h], einsetzen:W=>`${D(W.a)} · ${D(W.h)}`,
+        falsch:[['A = a²', W=>W.a*W.a, 'Die Raute ist kein Quadrat: Nimm die Höhe, A = a · h.'], [`A = ${bruch('a · h','2')}`, W=>W.a*W.h/2, 'Die Raute ist ein Parallelogramm: A = a · h, ohne : 2.']],
+        why:'Die Raute ist ein Parallelogramm: Grundseite mal Höhe.'}, ctx);
+    });
+  },
+  // G2-A04 Deltoid
+  deltoid(ctx){
+    const gr=pick(['A','A','u']), k=pick(LE), d=ctx&&ctx.einstieg?0:pick([0,1,2]);
+    return versuche(()=>{
+      if(gr==='A'){
+        const e=zahl(.5,70,d), f=zahl(.5,70,d); if(e<1&&f<1) return null;
+        const x=e*(Math.random()<.5?.2+Math.random()*.2:.6+Math.random()*.2), P0=deltoidP(e,f,x); if(!deutlich(P0,'Deltoid')||!typisch(P0,'Deltoid')) return null;
+        let L=[mass('e',e,k),mass('f',f,k)]; if(gemischt(ctx)) L=umstellen(L,k);
+        const P=lage(P0,{drehung:drehung(true),deltoid:true});
+        const bild=zeichne(P,{hilfe:'farbe', farben:false, diagonalen:true, diagText:{e:`e = ${D(L[0].w)} ${L[0].e}`, f:`f = ${D(L[1].w)} ${L[1].e}`}});
+        return rechnen({art:'Deltoid', gr, L, k, bild, pruef:'deltoid', richtig:[`A = ${bruch('e · f','2')}`, W=>W.e*W.f/2], einsetzen:W=>bruch(`${D(W.e)} · ${D(W.f)}`,'2'),
+          falsch:[['A = e · f', W=>W.e*W.f, 'e · f ist das Rechteck um die Diagonalen; das Deltoid ist halb so groß.'], ['A = e + f', W=>W.e+W.f, 'Die Fläche ist ein Produkt: e · f : 2.']],
+          why:'Das Rechteck um die Diagonalen ist e · f groß; das Deltoid füllt genau die Hälfte davon.'}, ctx);
+      }
+      const a=zahl(1,60,d), b=zahl(1,60,d), r=a/b; if(Math.max(r,1/r)>2.6||Math.abs(a-b)<.15*Math.max(a,b)) return null;
+      const s=Math.min(a,b)*(.45+Math.random()*.45), x=Math.sqrt(a*a-s*s), y=Math.sqrt(b*b-s*s), P0=deltoidP(x+y,2*s,x);
+      if(!deutlich(P0,'Deltoid')||!typisch(P0,'Deltoid')) return null;
+      let L=[mass('a',a,k),mass('b',b,k)]; if(gemischt(ctx)) L=umstellen(L,k);
+      const P=lage(P0,{drehung:drehung(true),deltoid:true});
+      const bild=zeichne(P,{hilfe:'farbe', namen:{c:'b', d:'a'}, seitenText:{a:`${D(L[0].w)} ${L[0].e}`, b:`${D(L[1].w)} ${L[1].e}`}, seitenNamen:false});
+      return rechnen({art:'Deltoid', gr, L, k, bild, pruef:'deltoid', richtig:['u = 2 · (a + b)', W=>2*(W.a+W.b)], einsetzen:W=>`2 · (${D(W.a)} + ${D(W.b)})`,
+        falsch:[['u = a + b', W=>W.a+W.b, 'a und b kommen je zweimal vor: u = 2 · (a + b).'], ['u = 4 · a', W=>4*W.a, 'Beim Deltoid sind a und b verschieden lang: u = 2 · (a + b).']],
+        why:'Beim Deltoid sind die Nachbarseiten paarweise gleich lang: zweimal a und zweimal b.'}, ctx);
+    });
+  },
+  // G2-A05 Trapez
+  trapez(ctx){
+    const gr=pick(['A','A','u']), k=pick(LE), d=ctx&&ctx.einstieg?0:pick([0,1]);
+    return versuche(()=>{
+      if(gr==='u'){
+        const T=trapezGlatt(); if(ctx&&ctx.einstieg&&[T.a,T.b,T.c,T.d].some(v=>!Number.isInteger(v))) return null;
+        let L=['a','b','c','d'].map(n=>mass(n,T[n],k)); if(gemischt(ctx)) L=umstellen(L,k,pick([1,2]));
+        const P=lage(T.P,{drehung:drehung(),spiegeln:false}), M=nachName(L);
+        const bild=zeichne(P,{hilfe:'farbe', farben:false, seitenText:Object.fromEntries('abcd'.split('').map(n=>[n,`${D(M[n].w)} ${M[n].e}`]))});
+        return rechnen({art:'Trapez', gr, L, k, bild, pruef:'trapez', richtig:['u = a + b + c + d', W=>W.a+W.b+W.c+W.d], einsetzen:W=>`${D(W.a)} + ${D(W.b)} + ${D(W.c)} + ${D(W.d)}`,
+          falsch:[['u = 2 · (a + c)', W=>2*(W.a+W.c), 'Beim Trapez sind alle vier Seiten verschieden lang: u = a + b + c + d.'], ['u = 2 · (a + b)', W=>2*(W.a+W.b), 'Das Trapez ist kein Parallelogramm: u = a + b + c + d.']],
+          why:'Der Umfang ist der Weg rundherum: alle vier Seiten zusammen.'}, ctx);
+      }
+      const a=zahl(3,60,d), c=zahl(.2*a,.75*a,d), h=zahl(Math.max(1,a/3),Math.min(50,a),d); if(c<.2*a||c>.75*a||c<=0) return null;
+      const p=(Math.random()*.8-.15)*h, P0=trapezP(a,c,h,p); if(!deutlich(P0,'Trapez')||!typisch(P0,'Trapez')) return null;
+      let L=[mass('a',a,k),mass('c',c,k),mass('h',h,k)]; if(gemischt(ctx)) L=umstellen(L,k);
+      const P=lage(P0,{drehung:drehung(Math.random()<.25),spiegeln:false}), M=nachName(L), ho=hoehe(P,'a',.5);
+      const bild=zeichne(P,{hilfe:'farbe', farben:false, seitenText:{a:`${D(M.a.w)} ${M.a.e}`, c:`${D(M.c.w)} ${M.c.e}`}, strecken:[{von:ho.von, bis:ho.bis, verl:ho.verl, art:'hoehe', text:`h = ${D(M.h.w)} ${M.h.e}`, fussRecht:true}]});
+      return rechnen({art:'Trapez', gr, L, k, bild, pruef:'trapez', richtig:[`A = ${bruch('(a + c) · h','2')}`, W=>(W.a+W.c)*W.h/2], einsetzen:W=>bruch(`(${D(W.a)} + ${D(W.c)}) · ${D(W.h)}`,'2'),
+        falsch:[['A = (a + c) · h', W=>(W.a+W.c)*W.h, 'Du hast vergessen, durch 2 zu dividieren: (a + c) · h sind zwei Trapeze.'], ['A = a · h', W=>W.a*W.h, 'Beide parallelen Seiten zählen: A = (a + c) · h : 2.']],
+        why:'Zwei gleiche Trapeze ergeben zusammen ein Parallelogramm mit Grundseite a + c und Höhe h; ein Trapez ist die Hälfte.'}, ctx);
+    });
+  },
+  // G2-A06 Umfang und Fläche wie in der LZK
+  lzk(ctx){
+    const art=pick(V.ARTEN6), k=pick(LE), leicht=ctx&&ctx.leicht;
+    return versuche(()=>{
+      let L, u, A, P, bildO={}, wegU, wegA;
+      if(art==='Quadrat'){ const a=zahl(1,60,pick([0,1])); L=[mass('a',a,k)]; u=4*a; A=a*a; P=parallelogrammP(a,a,90); wegU=`4 · ${D(a)}`; wegA=`${D(a)} · ${D(a)}`; }
+      else if(art==='Rechteck'){ const a=zahl(1,60,pick([0,1])), b=zahl(1,60,pick([0,1])), r=a/b; if(Math.max(r,1/r)>3||Math.abs(a-b)<.15*Math.max(a,b)) return null;
+        L=[mass('a',a,k),mass('b',b,k)]; u=2*(a+b); A=a*b; P=parallelogrammP(a,b,90); wegU=`2 · (${D(a)} + ${D(b)})`; wegA=`${D(a)} · ${D(b)}`; }
+      else if(art==='Parallelogramm'){ const a=zahl(2,60,pick([0,1])), b=zahl(2,60,pick([0,1])), r=a/b; if(Math.max(r,1/r)>3||Math.abs(a-b)<.15*Math.max(a,b)) return null;
+        const h=hoeheZu(b,1); L=[mass('a',a,k),mass('b',b,k),mass('ha',h,k)]; u=2*(a+b); A=a*h; P=parallelogrammP(a,b,winkelAus(h,b)); wegU=`2 · (${D(a)} + ${D(b)})`; wegA=`${D(a)} · ${D(h)}`; }
+      else if(art==='Raute'){ const R=rauteGlatt(); L=[mass('a',R.a,k),mass('e',R.e,k),mass('f',R.f,k)]; u=4*R.a; A=R.e*R.f/2; P=R.P; bildO={diagonalen:true}; wegU=`4 · ${D(R.a)}`; wegA=bruch(`${D(R.e)} · ${D(R.f)}`,'2'); }
+      else if(art==='Deltoid'){ const T=deltoidGlatt(); L=[mass('a',T.a,k),mass('b',T.b,k),mass('e',T.e,k),mass('f',T.f,k)]; u=2*(T.a+T.b); A=T.e*T.f/2; P=T.P; bildO={diagonalen:true, namen:{c:'b',d:'a'}}; wegU=`2 · (${D(T.a)} + ${D(T.b)})`; wegA=bruch(`${D(T.e)} · ${D(T.f)}`,'2'); }
+      else { const T=trapezGlatt(); L=['a','b','c','d','h'].map(n=>mass(n,T[n],k)); u=T.a+T.b+T.c+T.d; A=(T.a+T.c)*T.h/2; P=T.P; wegU=`${D(T.a)} + ${D(T.b)} + ${D(T.c)} + ${D(T.d)}`; wegA=bruch(`(${D(T.a)} + ${D(T.c)}) · ${D(T.h)}`,'2'); }
+      u=rund(u); A=rund(A);
+      if(!leicht&&L.length>1) L=umstellen(L,k,L.length>2?pick([1,2]):1);
+      if(!leicht&&L.length>1&&L.every(m=>m.e===k)) return null;
+      const M=nachName(L), Q=lage(P,{drehung:drehung(),spiegeln:false,deltoid:art==='Deltoid'});
+      const strecken=[]; for(const n of ['ha','h']) if(M[n]){ const ho=hoehe(Q,'a',.5); strecken.push({von:ho.von, bis:ho.bis, verl:ho.verl, art:'hoehe', text:`${Hh(n)} = ${D(M[n].w)} ${M[n].e}`, fussRecht:true}); }
+      const sT={}; for(const n of ['a','b','c','d']) if(M[n]) sT[n]=`${D(M[n].w)} ${M[n].e}`;
+      const dT={}; for(const n of ['e','f']) if(M[n]) dT[n]=`${n} = ${D(M[n].w)} ${M[n].e}`;
+      const bild=zeichne(Q,Object.assign({hilfe:'farbe', farben:art==='Quadrat'||art==='Rechteck', seitenText:sT, diagText:dT, strecken}, bildO));
+      const umr=L.filter(m=>m.e!==k).map(m=>`${D(m.w)} ${m.e} = ${D(m.v)} ${k}`).join(', ');
+      const t=aufg({kind:'zahlen', q:`${art}: ${L.map(text).join(', ')}. Berechne Umfang und Flächeninhalt!`, qh:`${art}: ${L.map(html).join(', ')}. Berechne Umfang und Flächeninhalt!`, text:true,
+        lead:leicht?merk(`${FORMELN[art].u}; ${art==='Raute'?FORMELN.Raute.A2:FORMELN[art].A}`):'Achte auf die Einheiten!', bild, pruef:'lzk', art, k, L,
+        felder:[{label:'Umfang u', ans:u, offen:true, einheiten:EINHEITEN, einheitAns:k, ansText:`u = ${D(u)} ${k}`},
+          {label:'Flächeninhalt A', ans:A, offen:true, einheiten:EINHEITEN, einheitAns:k+'²', ansText:`A = ${D(A)} ${k}²`}],
+        why:`Zuerst alle Maße in dieselbe Einheit umrechnen, dann die Formeln: ${FORMELN[art].u}; ${art==='Raute'?FORMELN.Raute.A2:FORMELN[art].A}.`,
+        stepsh:`${umr?umr+'; ':''}u = ${wegU} = ${D(u)} ${k}; A = ${wegA} = ${D(A)} ${k}²`});
+      return t;
+    });
+  },
+  // G2-A07 Viereck im Koordinatensystem (1 Einheit = 1 cm)
+  koordinaten(ctx){
+    const leicht=ctx&&ctx.leicht, Zk=x=>UR.raza.Z(x), pt=(n,p)=>`${n}(${Zk(p[0])}|${Zk(p[1])})`, art0=pick(['Raute','Deltoid','Parallelogramm','Trapez','Punkt']);
+    let n=0;
+    return versuche(()=>{
+      const art = n++<300 ? art0 : pick(['Parallelogramm','Trapez','Punkt']);   // sehr selten: andere Art statt Fehler
+      const h2=()=>rnd(1,8)/2, ganz=()=>rnd(-7,7), halb=()=>rnd(-14,14)/2, imGitter=p=>p.every(v=>v>=-8&&v<=8);
+      let E, felder, steps, verb, formel, info={};
+      if(art==='Raute'||art==='Deltoid'){
+        const cx=halb(), cy=halb(), s=art==='Raute'?rnd(2,8)/2:rnd(1,4), t=rnd(2,10)/2, w=art==='Raute'?t:rnd(2,10)/2;
+        if(art==='Raute'){ const r=s/t; if(!((r>=.47&&r<=.76)||(r>=1.31&&r<=2.14))) return null;
+          E={A:[cx-t,cy], B:[cx,cy-s], C:[cx+t,cy], D:[cx,cy+s]}; }
+        else { if(Math.abs(t-w)<.15*Math.max(t,w)) return null; E={A:[cx,cy+t], B:[cx-s,cy], C:[cx,cy-w], D:[cx+s,cy]}; }
+        const P=E; if(!Object.values(P).every(imGitter)) return null;
+        const PP={A:P.A,B:P.B,C:P.C,D:P.D}; if(!deutlich(PP,art)||!typisch(PP,art)) return null;
+        const e=art==='Raute'?2*t:t+w, f=2*s, A=e*f/2;
+        felder=[{label:'Diagonale e = AC', ans:e, exakt:true, einheit:'cm', ansText:`e = ${Zk(e)} cm`}, {label:'Diagonale f = BD', ans:f, exakt:true, einheit:'cm', ansText:`f = ${Zk(f)} cm`},
+          {label:'Flächeninhalt A', ans:A, exakt:true, einheiten:EINHEITEN, einheitAns:'cm²', ansText:`A = ${Zk(A)} cm²`}];
+        formel=FORMELN.Deltoid.A; verb=[[...P.A,...P.C],[...P.B,...P.D]]; steps=`e = ${Zk(e)} cm, f = ${Zk(f)} cm, A = ${bruch(`${Zk(e)} · ${Zk(f)}`,'2')} = ${Zk(A)} cm²`; info={e,f,A};
+      } else {
+        let x0=ganz(), y0=ganz(), a=rnd(3,9), hh=rnd(2,7), p=rnd(-3,4)*(Math.random()<.3?.5:1), c=art==='Trapez'?rnd(1,Math.floor(.75*a)):a;
+        if(art==='Trapez'){ // Schenkel deutlich schräg: Versatz links (p) und rechts (q) zwischen 0,18 h und 0,83 h, in halben Kästchen
+          hh=rnd(2,7); const vers=()=>(Math.random()<.2?-1:1)*rnd(Math.ceil(.36*hh),Math.floor(1.66*hh))/2, q=vers(); p=vers(); c=rnd(1,8); a=p+c+q;
+          if(a>14||c>.75*a||!Number.isInteger(a)) return null; x0=rnd(-8,8-a); y0=rnd(-8,8-hh); }
+        if(art!=='Trapez'&&Math.abs(p)<.3*hh) return null;   // im Gitter deutlich schräg (nicht fast ein Rechteck)
+        E={A:[x0,y0], B:[x0+a,y0], C:[x0+p+c,y0+hh], D:[x0+p,y0+hh]};
+        if(!Object.values(E).every(imGitter)) return null;
+        const nameP=art==='Punkt'?'Parallelogramm':art; if(!deutlich(E,nameP)||!typisch(E,nameP)) return null;
+        const A=art==='Trapez'?(a+c)*hh/2:a*hh;
+        if(art==='Trapez'){ felder=[{label:'a = AB', ans:a, exakt:true, einheit:'cm', ansText:`a = ${a} cm`}, {label:'c = CD', ans:c, exakt:true, einheit:'cm', ansText:`c = ${c} cm`},
+            {label:'Höhe h', ans:hh, exakt:true, einheit:'cm', ansText:`h = ${hh} cm`}, {label:'Flächeninhalt A', ans:A, exakt:true, einheiten:EINHEITEN, einheitAns:'cm²', ansText:`A = ${Zk(A)} cm²`}];
+          formel=FORMELN.Trapez.A; steps=`a = ${a} cm, c = ${c} cm, h = ${hh} cm, A = ${bruch(`(${a} + ${c}) · ${hh}`,'2')} = ${Zk(A)} cm²`; }
+        else if(art==='Parallelogramm'){ felder=[{label:'a = AB', ans:a, exakt:true, einheit:'cm', ansText:`a = ${a} cm`}, {label:`Höhe ${hA}`, ans:hh, exakt:true, einheit:'cm', ansText:`ha = ${hh} cm`},
+            {label:'Flächeninhalt A', ans:A, exakt:true, einheiten:EINHEITEN, einheitAns:'cm²', ansText:`A = ${Zk(A)} cm²`}];
+          formel=FORMELN.Parallelogramm.A; steps=`a = ${a} cm, ${hA} = ${hh} cm, A = ${a} · ${hh} = ${Zk(A)} cm²`; }
+        else { const vz=UR.raza.vzFeld;
+          felder=[Object.assign(vz('C: x-Koordinate',E.C[0]),{exakt:true}), Object.assign(vz('C: y-Koordinate',E.C[1]),{exakt:true}),
+            {label:'Flächeninhalt A', ans:A, exakt:true, einheiten:EINHEITEN, einheitAns:'cm²', ansText:`A = ${Zk(A)} cm²`}];
+          formel=FORMELN.Parallelogramm.A; steps=`C = B + (D − A) = ${pt('C',E.C)}; a = ${a} cm, ${hA} = ${hh} cm, A = ${a} · ${hh} = ${Zk(A)} cm²`; }
+        verb=[[E.D[0],E.D[1],E.D[0],E.A[1]]]; info={a,c,hh,A};
+      }
+      const halbe=Object.values(E).some(p=>p.some(v=>!Number.isInteger(v)));
+      const zeigen=art==='Punkt'?['A','B','D']:['A','B','C','D'];
+      const ks=UR.mathe.ksSVG({halb:halbe, figur:art==='Punkt'?null:['A','B','C','D'].map(n=>E[n]), punkte:zeigen.map(n=>({x:E[n][0], y:E[n][1], name:n}))});
+      const ksL=UR.mathe.ksSVG({halb:halbe, figur:['A','B','C','D'].map(n=>E[n]), punkte:['A','B','C','D'].map(n=>({x:E[n][0], y:E[n][1], name:n})), verbindung:verb});
+      const angabe=zeigen.map(n=>pt(n,E[n])).join(', ');
+      const name=art==='Punkt'?'Parallelogramm':art;
+      const t=aufg({kind:'zahlen', q:`${name}: ${angabe}${art==='Punkt'?'. Ergänze den Punkt C.':''}`, text:true, pruef:'koordinaten', art, E,
+        lead:`${art==='Punkt'?'Finde den fehlenden Punkt C, dann ':''}Lies die nötigen Längen ab und berechne den Flächeninhalt! (1 Einheit = 1 cm)${leicht?`<br>${merk(`Formel: ${formel}`)}`:''}`,
+        bild:ks, felder, info,
+        why:`${art==='Raute'||art==='Deltoid'?'Die Diagonalen liegen waagrecht und senkrecht: Ihre Länge ist der Unterschied der x- bzw. y-Werte.':'Die Grundseite AB liegt waagrecht: a = Unterschied der x-Werte, die Höhe = Unterschied der y-Werte von AB und CD.'}${art==='Punkt'?' Im Parallelogramm ist C = B + (D − A): Gehe von B aus so weit wie von A nach D.':''} Formel: ${formel}.`,
+        stepsh:steps, loesungBild:ksL});
+      return t;
+    });
+  },
+  // G2-A08 (Plus) Formeln zuordnen
+  formeln_zuordnen(){
+    const gr=pick(['u','A']);
+    return versuche(()=>{
+      const arten=mischen(V.ARTEN6).slice(0,4);
+      // je Art alle Formeln der MKH-Tabelle; gezeigt wird je Art eine, keine darf auch zu einer anderen gezeigten Art passen
+      const ALLE={Quadrat:{u:['u = 4 · a'], A:['A = a²', `A = ${bruch('e · f','2')}`]}, Rechteck:{u:['u = 2 · (a + b)'], A:['A = a · b']},
+        Raute:{u:['u = 4 · a'], A:['A = a · h', `A = ${bruch('e · f','2')}`]}, Parallelogramm:{u:['u = 2 · (a + b)'], A:[`A = a · ${hA}`]},
+        Deltoid:{u:['u = 2 · (a + b)'], A:[`A = ${bruch('e · f','2')}`]}, Trapez:{u:['u = a + b + c + d'], A:[`A = ${bruch('(a + c) · h','2')}`]}};
+      const wahl=Object.fromEntries(arten.map(a=>[a,pick(ALLE[a][gr])])), ziele=[...new Set(Object.values(wahl))];
+      if(arten.some(a=>ALLE[a][gr].filter(f=>ziele.includes(f)).length!==1)) return null;
+      if(ziele.length<2) return null;
+      const id=f=>'z'+ziele.indexOf(f);
+      return aufg({kind:'zuordnen', q:`Welche Formel gehört zu welchem Viereck? ${arten.join(', ')}`, text:true, pruef:'formeln', gr, arten, wahl,
+        lead:`Welche ${gr==='u'?'Umfangsformel':'Flächenformel'} gehört zu welchem Viereck?`,
+        dinge:arten.map(a=>({id:a, html:a, kurz:a})), ziele:mischen(ziele.map(f=>({id:id(f), text:f}))), ans:Object.fromEntries(arten.map(a=>[a,id(wahl[a])])),
+        why:'Die Formeltabelle aus dem Mathe Know How:', loesungBild:formelTabelle()});
+    });
+  },
+  // G2-A09 (Plus) Sachaufgaben: Fläche und Preis
+  sachaufgabe(){
+    const SACHEN = [
+      {art:'Parallelogramm', satz:(m,p)=>`Ein Feld hat die Form eines Parallelogramms: Grundseite ${D(m.a)} m, Höhe ${D(m.h)} m. 1 m² kostet ${p}.`},
+      {art:'Parallelogramm', satz:(m,p)=>`Ein Grundstück ist ein Parallelogramm mit der Seite ${D(m.a)} m und dem Abstand ${D(m.h)} m zur gegenüberliegenden Seite. 1 m² kostet ${p}.`},
+      {art:'Trapez', satz:(m,p)=>`Ein Bauplatz ist ein Trapez: Die parallelen Seiten sind ${D(m.a)} m und ${D(m.c)} m lang, ihr Abstand beträgt ${D(m.h)} m. 1 m² kostet ${p}.`},
+      {art:'Trapez', satz:(m,p)=>`Ein Garten hat die Form eines Trapezes (${D(m.a)} m und ${D(m.c)} m parallel, Abstand ${D(m.h)} m). Rasen kostet ${p} je m².`},
+      {art:'Raute', satz:(m,p)=>`Ein Beet hat die Form einer Raute mit den Diagonalen ${D(m.e)} m und ${D(m.f)} m. Pflanzen kosten ${p} je m².`},
+      {art:'Deltoid', satz:(m,p)=>`Ein Grundstück hat die Form eines Deltoids mit den Diagonalen ${D(m.e)} m und ${D(m.f)} m. 1 m² kostet ${p}.`},
+      {art:'Parkplatz', satz:(m,p)=>`Ein Schrägparkplatz ist ein Parallelogramm (Seite ${D(m.a)} m, Höhe ${D(m.h)} m). ${m.n} Plätze werden asphaltiert; 1 m² kostet ${p}.`}
+    ];
+    return versuche(()=>{
+      const S=pick(SACHEN), z=(lo,hi)=>pick([rnd(lo,hi), rnd(lo*10,hi*10)/10]), cent=pick([rnd(2,150), rnd(200,15000)/100]), preis=Number.isInteger(cent)?`${cent} €`:`${UR.dreiecke.Df(cent,2)} €`;
+      let m={}, A, weg;
+      if(S.art==='Parallelogramm'){ m.a=z(2,400); m.h=z(2,400); const r=m.a/m.h; if(Math.max(r,1/r)>3) return null; A=m.a*m.h; weg=`${D(m.a)} · ${D(m.h)}`; }
+      else if(S.art==='Parkplatz'){ m.a=rnd(240,280)/100; m.h=rnd(500,560)/100; m.n=rnd(4,12); A=m.a*m.h*m.n; weg=`${D(m.a)} · ${D(m.h)} · ${m.n}`; }
+      else if(S.art==='Trapez'){ m.a=z(10,400); m.c=z(Math.ceil(.25*m.a),Math.floor(.75*m.a)); m.h=z(Math.ceil(Math.max(2,m.a/3)),Math.floor(Math.min(400,m.a))); if(m.c<.2*m.a||m.c>.75*m.a) return null; A=(m.a+m.c)*m.h/2; weg=bruch(`(${D(m.a)} + ${D(m.c)}) · ${D(m.h)}`,'2'); }
+      else { m.e=z(2,400); m.f=z(2,400); const r=m.f/m.e; if(!((r>=.47&&r<=.76)||(r>=1.31&&r<=2.14))) return null; A=m.e*m.f/2; weg=bruch(`${D(m.e)} · ${D(m.f)}`,'2'); }
+      A=rund(A); if(A>1e6) return null;
+      const Pr=UR.runde(A*cent,2), auch=[1,2].filter(k=>stellen(A)>k).map(k=>UR.runde(UR.runde(A,k)*cent,2)).filter(x=>Math.abs(x-Pr)>1e-9);
+      // Skizze aus den Maßen
+      let Q=null;
+      if(S.art==='Parallelogramm'||S.art==='Parkplatz'){ const al=pick([60,65,70,110,115]); Q=parallelogrammP(m.a,m.h/Math.sin(al*Math.PI/180),al); if(!deutlich(Q,'Parallelogramm')) return null; }
+      else if(S.art==='Trapez'){ Q=trapezP(m.a,m.c,m.h,(Math.random()*.8-.15)*m.h); if(!deutlich(Q,'Trapez')) return null; }
+      else if(S.art==='Raute') Q=rauteEF(m.e,m.f);
+      else { Q=deltoidP(m.e,m.f,m.e*(Math.random()<.5?.2+Math.random()*.2:.6+Math.random()*.2)); if(!deutlich(Q,'Deltoid')) return null; }
+      const ho=(S.art==='Parallelogramm'||S.art==='Parkplatz'||S.art==='Trapez')?hoehe(Q,'a',.5):null;
+      const bild=zeichne(Q,{seitenText:Object.fromEntries(['a','c'].filter(n=>m[n]!==undefined&&!(S.art==='Parkplatz'&&n==='c')).map(n=>[n,`${D(m[n])} m`])),
+        diagonalen:m.e!==undefined, diagText:m.e!==undefined?{e:`${D(m.e)} m`, f:`${D(m.f)} m`}:{}, strecken:ho?[{von:ho.von, bis:ho.bis, verl:ho.verl, art:'hoehe', text:`${D(m.h)} m`, fussRecht:true}]:[], ohneNamen:true});
+      return aufg({kind:'zahlen', q:S.satz(m,preis), text:true, lead:'Berechne die Fläche und den Preis!', bild, pruef:'sachaufgabe', sart:S.art, m, cent,
+        felder:[{label:'Fläche', ans:A, offen:true, einheiten:EINHEITEN, einheitAns:'m²', ansText:`A = ${D(A)} m²`},
+          {label:'Preis (auf Cent)', ans:Pr, stellen:2, einheit:'€', auch, ansText:`${UR.dreiecke.Df(Pr,2)} €`}],
+        why:`Erst die Fläche mit der passenden Formel, dann Preis = Fläche · Preis je m².${S.art==='Parkplatz'?' Bei mehreren Plätzen: Fläche eines Platzes mal Anzahl.':''}`,
+        stepsh:`A = ${weg} = ${D(A)} m²; Preis = ${D(A)} · ${D(cent)} = ${UR.dreiecke.Df(Pr,2)} €`});
+    });
+  },
+  // G2-N01 (Plus) Fehler finden
+  fehler_finden(){
+    const name=pick(NAMEN), u=pick(['cm','m','dm']), z=()=>rnd(2,20), zahlAus=r=>Number(r.match(/= ([\d,]+) \S+$/)[1].replace(',','.'));
+    const ARTEN=[['zwei','„: 2“ vergessen'],['zuviel','„: 2“ zu viel'],['hoehe','Seite statt Höhe genommen'],['einheit','falsche Einheit (Fläche ohne hoch 2)'],['verw','Umfang statt Fläche gerechnet']];
+    const F=pick([
+      ()=>{ const a=z(), c=z(), h=z(); if(c>=a) return null; return {art:'Trapez', geg:`a = ${a} ${u}, c = ${c} ${u}, h = ${h} ${u}`, rech:`A = (${a} + ${c}) · ${h} = ${(a+c)*h} ${u}²`, ans:(a+c)*h/2, f:'zwei'}; },
+      ()=>{ const e=z(), f=z(); if(e===f) return null; const r=pick(['Raute','Deltoid']); return {art:r, geg:`e = ${e} ${u}, f = ${f} ${u}`, rech:`A = ${e} · ${f} = ${e*f} ${u}²`, ans:e*f/2, f:'zwei'}; },
+      ()=>{ const a=z(), b=z(), h=rnd(1,b-1); if(b<3) return null; return {art:'Parallelogramm', geg:`a = ${a} ${u}, b = ${b} ${u}, ha = ${h} ${u}`, rech:`A = ${a} · ${b} = ${a*b} ${u}²`, ans:a*h, f:'hoehe'}; },
+      ()=>{ const a=z(), h=z(); return {art:'Parallelogramm', geg:`a = ${a} ${u}, ha = ${h} ${u}`, rech:`A = ${a} · ${h} : 2 = ${D(a*h/2)} ${u}²`, ans:a*h, f:'zuviel'}; },
+      ()=>{ const a=z(), b=z(); if(a===b) return null; return {art:'Rechteck', geg:`a = ${a} ${u}, b = ${b} ${u}`, rech:`A = ${a} · ${b} = ${a*b} ${u}`, ans:a*b, f:'einheit'}; },
+      ()=>{ const a=z(), b=z(); if(a===b||2*(a+b)===a*b) return null; return {art:'Rechteck', geg:`a = ${a} ${u}, b = ${b} ${u}`, rech:`A = 2 · (${a} + ${b}) = ${2*(a+b)} ${u}²`, ans:a*b, f:'verw'}; },
+      ()=>{ const a=z(); if(a===4) return null; return {art:'Quadrat', geg:`a = ${a} ${u}`, rech:`A = 4 · ${a} = ${4*a} ${u}²`, ans:a*a, f:'verw'}; }
+    ]);
+    // eindeutig: Die falsche Rechnung passt nur zu ihrer eigenen Fehlerart (z. B. Quadrat a = 8: 4 · 8 = 32 wäre auch 64 : 2)
+    const f=versuche(()=>{ const x=F(); if(!x) return null; const w=zahlAus(x.rech), A=x.ans, art={zwei:2*A, zuviel:A/2, einheit:A};
+      return Object.entries(art).some(([k,v])=>k!==x.f&&Math.abs(w-v)<1e-9)||(x.f!=='einheit'&&Math.abs(w-A)<1e-9) ? null : x; }), opt=mischen([ARTEN.find(x=>x[0]===f.f), ...mischen(ARTEN.filter(x=>x[0]!==f.f)).slice(0,3)]);
+    const nr={}; opt.forEach(([v],i)=>nr[v]=i+1);
+    const wahl={label:'Was ist falsch?', ans:nr[f.f], eingabe:f.f, ansText:opt.find(x=>x[0]===f.f)[1], ansHTML:opt.find(x=>x[0]===f.f)[1],
+      feldHTML:()=>`${UR.wahlFeld('vn1')}${UR.wahlGruppe('vn1', opt, {klasse:'lang'})}`, lesen:roh=>{ const s=String(roh??'').trim(); return s===''?null:(nr[s]||NaN); },
+      rohHTML:roh=>(opt.find(x=>x[0]===roh)||[,roh])[1]};
+    const GRUND={zwei:'Beim Trapez, bei der Raute und beim Deltoid wird durch 2 dividiert.', zuviel:'Beim Parallelogramm gilt A = a · ha, ohne : 2.', hoehe:'Für die Fläche brauchst du die Höhe, nicht die schräge Seite.',
+      einheit:'Eine Fläche hat eine Einheit hoch 2.', verw:'2 · (a + b) bzw. 4 · a ist der Umfang; die Fläche ist ein Produkt aus Länge und Breite.'};
+    return aufg({kind:'zahlen', q:`${f.art}: ${f.geg}. ${name} rechnet: ${f.rech}`, qh:`${f.art}: ${esc(f.geg).replace(/ha =/,`${hA} =`)}. ${name} rechnet: ${esc(f.rech)}`, text:true, pruef:'fehler_finden', fart:f.art, f,
+      lead:'Was ist falsch? Wie lautet das richtige Ergebnis?',
+      felder:[wahl, {label:'Richtiges Ergebnis', ans:f.ans, offen:true, einheiten:EINHEITEN, einheitAns:u+'²', ansText:`A = ${D(f.ans)} ${u}²`}],
+      why:`Fehler: ${opt.find(x=>x[0]===f.f)[1]}. ${GRUND[f.f]}`, steps:`A = ${D(f.ans)} ${u}²`});
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Quadrat und Rechteck', hint:'u = 2 · (a + b), A = a · b', types:['quadrat_rechteck']},
+  {id:'S2', name:'Parallelogramm und Raute', hint:'A = a · ha, A = e · f : 2', types:['parallelogramm','raute']},
+  {id:'S3', name:'Deltoid und Trapez', hint:'A = (a + c) · h : 2', types:['deltoid','trapez']},
+  {id:'S4', name:'Im Koordinatensystem', hint:'Kästchen zählen', types:['koordinaten']},
+  {id:'S5', name:'LZK-Niveau', hint:'Einheiten zuerst umrechnen', types:['lzk']}
+];
+const kern = ['quadrat_rechteck','parallelogramm','raute','deltoid','trapez','lzk','koordinaten'];
+const leicht = ['lzk','koordinaten'];
+const plus = ['formeln_zuordnen','sachaufgabe','fehler_finden'];
+const plusHint = 'Formeln zuordnen · Sachaufgaben: Fläche und Preis · Fehler finden';
+
+/* ---------- Erklärung ---------- */
+const erklaerung = {
+  beispiele: ()=>({}),
+  neu(){},
+  html(){
+    const T=V.trapezP(7,3,3,1.6), ho=hoehe(T,'a',.5);
+    return `<section class="sheet"><h2>Umfang und Flächeninhalt</h2>
+    <div class="rule"><h3>Formeln</h3>${formelTabelle()}<p class="small muted">Brüche: zuerst oben rechnen, dann durch 2 dividieren.</p></div>
+    <div class="rule"><h3>So gehst du vor</h3><p>1. Formel anschreiben. 2. Alle Maße in <b>dieselbe Einheit</b> umrechnen. 3. Einsetzen und ausrechnen. 4. Einheit dazuschreiben: Umfang in cm, m …, Fläche in cm², m² …</p></div>
+    <div class="rule"><h3>Höhe</h3><p>Die Höhe steht normal auf die Grundseite. Beim Parallelogramm gehört ${hA} zur Seite a und ${hB} zur Seite b. Die schräge Seite ist <b>nicht</b> die Höhe.</p>
+      ${zeichne(T,{seitenNamen:true, parallel:true, strecken:[{von:ho.von, bis:ho.bis, verl:ho.verl, art:'hoehe', text:'h', fussRecht:true}]})}
+      <p class="ex">A = ${bruch('(a + c) · h','2')}</p></div>
+    <div class="rule"><h3>Raute und Deltoid</h3><p>Das Rechteck um die Diagonalen ist e · f groß. Raute und Deltoid füllen genau die Hälfte: A = ${bruch('e · f','2')}.</p>
+      ${zeichne(V.deltoidP(7,5,2.2),{hilfe:'farbe', diagonalen:true, diagNamen:true})}</div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Vierecke.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Vier-G2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, festeAuswahl:['formeln_zuordnen']});
 })(window.UR = window.UR || {});
 </script>
 <script>UR.start(document.getElementById('app'));</script>
