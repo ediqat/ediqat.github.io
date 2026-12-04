@@ -1393,14 +1393,15 @@ UR.formen.reihenfolge.papier = t => {
   return {aufgabe:ganz(false), loesung:ganz(true)+andere, statt:true, kreuz:false, lead:t.lead||T.lzkNummeriere, aufwand:2};
 };
 UR.formen.zuordnen.papier = t => {
-  const nr = {}; t.dinge.forEach((d,i)=>nr[d.id]=i+1);
+  // t.papierNamen: die Dinge heißen schon im Bild (z. B. Feld 2a im Haus der Vierecke): keine Nummernliste, eingetragen wird der Name
+  const nr = {}; t.dinge.forEach((d,i)=>nr[d.id]=t.papierNamen?d.id:i+1);
   const inZiel = id => t.dinge.filter(d=>t.ans[d.id]===id).map(d=>nr[d.id]).join(', ');
   const dinge = `<div class="pz-dinge">${t.dinge.map(d=>`<div class="pz-ding">${/class="nr"/.test(d.html)?'':`<b>${nr[d.id]}</b> `}<span>${d.html}</span></div>`).join('')}</div>`;
   const tabelle = r => t.raster
     ? `<table class="pz-tab"><tr><th></th>${t.raster.spalten.map(([,s])=>`<th>${s}</th>`).join('')}</tr>${t.raster.zeilen.map(([z,zt])=>`<tr><th>${zt}</th>${
         t.raster.spalten.map(([s])=>`<td>${r?inZiel(`${z}|${s}`):''}</td>`).join('')}</tr>`).join('')}</table>`
     : `<table class="pz-tab">${t.ziele.map(z=>`<tr><th>${z.text}</th><td>${r?inZiel(z.id):''}</td></tr>`).join('')}</table>`;
-  const kopf = `${P().angabe(t)}${dinge}`;
+  const kopf = `${P().angabe(t)}${t.papierNamen?'':dinge}`;
   // mit Bild (z. B. Nummern im Koordinatensystem, M-RaZa-G3): Bild rechts daneben, in der Lösung das Lösungsbild
   return {aufgabe:P().mitBild(kopf+tabelle(false), t.bild), loesung:P().mitBild(kopf+tabelle(true), t.loesungBild||t.bild), statt:true, kreuz:false, lead:t.lead||T.lzkOrdneZu, aufwand:3};
 };
@@ -1416,7 +1417,7 @@ UR.formen.memory.papier = t => {
 UR.formen.zahlen.papier = t => ({
   aufgabe:P().mitBild(`${P().angabe(t)}${P().platz(t.papierPlatz||(t.felder.length>1&&!t.bild?2:1))}${t.zeile
     ? `<div class="pz-feld pz-zeile">${t.zeile.vor||''}${t.felder.map(()=>'<span class="pz-strich"></span>').join(t.zeile.zwischen||'')}${t.zeile.nach||''}</div>`
-    : t.felder.map(f=>P().linie(f.label, f.einheit||'')).join('')}`, t.bild),
+    : t.felder.map(f=>P().linie(f.label||f.papierLabel, f.einheit||'')).join('')}`, t.bild),
   loesung:t.felder.map(f=>(f.ansHTML||f.ansText)+(f.tol>=0.1&&f.einheit?` (± ${String(f.tol).replace('.',',')} ${f.einheit})`:'')).join('<br>'), lead:t.lead||undefined, aufwand:t.felder.length>1||t.bild?2:1});
 })(window.UR = window.UR || {});
 </script>
@@ -2128,7 +2129,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-05.3","datum":"05.12.2026","pruefsumme":"e73b4783e8878728"};
+UR.version = {"nummer":"2026-12-05.5","datum":"05.12.2026","pruefsumme":"0d28ee5548aea50b"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -5559,7 +5560,8 @@ function gleichungFeld(label, o){
 // z. B. 'genau' = zusammengefasst und geordnet), o.ansText: Lösung so anzeigen
 function formelFeld(label, links, soll, o={}){
   const vars=o.vars||[...new Set((soll.match(/[A-Za-z]/g)||[]))], z=o.zeichen||'=', vorn=z===':'?`${links}:`:`${links} =`;
-  const f={label, ans:1, ohneEinheit:true, eingabe:soll, ansText:`${vorn} ${o.ansText||anzeige(soll)}`, ansHTML:H(`${vorn} ${o.ansText||anzeige(soll)}`),
+  // papierLabel: auf Papier steht vor der Linie, was am Bildschirm vor dem Feld steht („① =“, „a =“; 05.12.2026)
+  const f={label, papierLabel:vorn, ans:1, ohneEinheit:true, eingabe:soll, ansText:`${vorn} ${o.ansText||anzeige(soll)}`, ansHTML:H(`${vorn} ${o.ansText||anzeige(soll)}`),
     feldHTML: id => `<div class="gl-feld" data-glfeld="${id}"><div class="gl-zeile"><span class="gl-gl">${esc(links)}${z===':'?':':'&nbsp;='}</span>${seiteHTML(id,'R')}</div>${o.ohneTasten?'':tastenHTML(id,vars)}<input type="hidden" id="${id}" data-feld value=""></div>`,
     lesen: roh => { const s=String(roh??'').trim(); f.hinweisText=''; if(!s){ f.grund=''; return null; }
       if(s.includes('=')){ f.grund='gleich'; return 0; }
@@ -19230,7 +19232,8 @@ const typen = {
     return aufg({kind:'zuordnen', q:`Haus der Vierecke: Ordne den leeren Feldern ${leer.map(f=>f.id).join(', ')} die Namen zu.`, text:true, pruef:'haus',
       lead:'Ein Pfeil heißt: „ist immer auch ein“. Tippe zuerst ein Feld an, dann den passenden Namen.', bild:hausBild({leer:leer.map(f=>f.id)}),
       dinge:leer.map(f=>({id:f.id, html:`Feld ${f.id}`, kurz:`Feld ${f.id}`})), ziele:mischen(leer.map(f=>({id:f.art, text:f.art}))),
-      ans:Object.fromEntries(leer.map(f=>[f.id,f.art])),
+      ans:Object.fromEntries(leer.map(f=>[f.id,f.art])), papierNamen:true,
+      papierLead:'Ein Pfeil heißt: „ist immer auch ein“. Schreib zu jedem Namen das passende Feld!',
       why:'Unten das Quadrat (es hat alle Eigenschaften), oben das allgemeine Viereck. Jeder Pfeil zeigt zu einem Viereck mit weniger Eigenschaften.',
       loesungBild:hausBild()});
   },
