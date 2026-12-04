@@ -917,6 +917,10 @@ UR.TEXTE = {
   lzkWeg: 'Weg:',
   lzkGeprueft: 'Geprüft:',
   lzkNeueSeite: '⤓ neue Seite',
+  lzkNeben: '⇆ nebeneinander',
+  lzkNebenTitel: 'Diese Aufgabe und die nächste nebeneinander (auch in Word)',
+  lzkUnter: '⇅ untereinander',
+  lzkUnterTitel: 'Diese beiden Aufgaben untereinander statt nebeneinander (auch in Word)',
   lzkNeueSeiteTitel: 'Diese Kompetenz beginnt auf einer neuen Seite (auch in Word). Nochmal klicken hebt es auf.',
   lzkSeiteVon: (i, n) => `Seite ${i} von ${n}`,
   lzkKnappPasst: k => `knapp: ${k} passt gerade noch, in Word prüfen`,
@@ -2124,7 +2128,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-04.31","datum":"04.12.2026","pruefsumme":"677c8149d87e6d8e"};
+UR.version = {"nummer":"2026-12-04.33","datum":"04.12.2026","pruefsumme":"0a0a586a1bd21047"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -3285,6 +3289,8 @@ UR.formAnmelden('schritte', {
     return {ok:preOk&&valOk, preOk, valOk, stuecke, shown:ohneTags(`${s1Text} | ${erg.map(y=>y.text).join(' | ')}`)};
   },
   loesung: t => `${t.s1.ansText} | ${t.s2.ansText}`,
+  // ansText darf HTML enthalten (Bruch, tiefgestellt): im LZK-Werkzeug („Ergebnisse“) als HTML, sonst stand dort Code (04.12.2026)
+  loesungHTML: t => `${t.s1.ansText} | ${t.s2.ansText}`,
   // LZK auf Papier: Angabe mit Bild, Platz für die Rechnung (Schritt 1), Linie fürs Ergebnis bzw. Ankreuzen
   papier: t => {
     const P=UR.papier, s1 = t.s1.art==='wahl' ? `<div class="pz-frage">${t.s1.label}</div>${P.ankreuzen(t.s1.wahl)}` : P.platz(2);
