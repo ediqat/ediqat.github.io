@@ -878,7 +878,7 @@ UR.TEXTE = {
 
   /* Lernzielkontrolle zum Ausdrucken (Lehrer-Seite) */
   lzkSeitenTitel: 'LZK erstellen',
-  lzkEinleitung: 'Wähle die Art (LZK, Kurz-Check oder GKÜ), das Thema bzw. die GKÜ und die Kompetenzen. Die LZK wird aus den Aufgaben der Übungsräume zusammengestellt (Kern-Typen, Plus-Typen auf Wunsch): möglichst eine Doppelseite, schwierige Aufgaben einmal, leichte in Varianten, keine Aufgabenart doppelt. Je Aufgabe: ↻ neu würfeln, anderer Typ, 📌 fixieren (bleibt bei „Neu zusammenstellen“), ✕ löschen. Ausgabe als Word; das PDF entsteht in Word („Speichern unter → PDF“).',
+  lzkEinleitung: 'Wähle die Art (G-checkt, LZK oder GKÜ), das Thema bzw. die GKÜ und die Kompetenzen. Die LZK wird aus den Aufgaben der Übungsräume zusammengestellt (Kern-Typen, Plus-Typen auf Wunsch): möglichst eine Doppelseite, schwierige Aufgaben einmal, leichte in Varianten, keine Aufgabenart doppelt. Je Aufgabe: ↻ neu würfeln, anderer Typ, 📌 fixieren (bleibt bei „Neu zusammenstellen“), ✕ löschen. Ausgabe als Word; das PDF entsteht in Word („Speichern unter → PDF“).',
   lzkThema: 'Thema',
   lzkArtGku: 'GKÜ',
   lzkGku: 'GKÜ',
@@ -902,7 +902,7 @@ UR.TEXTE = {
   lzkHinweis: 'Die Vorschau unten zeigt die Seiten so, wie Word sie druckt (aus der Vorlage des Fachs). Orange „knapp“: dort kann Word anders umbrechen, kurz in Word nachsehen. Den Stand speichern, um später weiterzuarbeiten.',
   lzkArt: 'Art',
   lzkArtLzk: 'LZK',
-  lzkArtKurz: 'Kurz-Check',
+  lzkArtKurz: 'G-checkt',
   lzkFassung: 'Fassung',
   lzkSchnell: 'Kompetenzen',
   lzkAnzahl: 'Aufgaben',
@@ -912,7 +912,7 @@ UR.TEXTE = {
   lzkFixAus: 'Fixiert, Klick löst',
   lzkWegTitel: 'Aufgabe löschen',
   lzkDazu: '+ Aufgabe',
-  lzkKurzTitel: name => `Kurz-Check – ${name}`,
+  lzkKurzTitel: name => `G-checkt – ${name}`,
   lzkErgebnisse: 'Ergebnisse:',
   lzkWeg: 'Weg:',
   lzkGeprueft: 'Geprüft:',
@@ -2128,7 +2128,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-04.33","datum":"04.12.2026","pruefsumme":"0a0a586a1bd21047"};
+UR.version = {"nummer":"2026-12-05.3","datum":"05.12.2026","pruefsumme":"e73b4783e8878728"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -4449,11 +4449,12 @@ function platzierer(g){
       for(const [dx,dy,anc] of kand){
         const w=breite(text,fs), bx=anc==='start'?x+dx:anc==='end'?x+dx-w:x+dx-w/2, b={x:bx, y:y+dy-fs*0.8, w, h:fs};
         const rand = b.x<2||b.y<2||b.x+b.w>g.W-2||b.y+b.h>g.H-2;
-        const n = belegt.filter(o=>ueber(o,b)).length + (rand?5:0);
+        // Text auf Text wiegt schwer (lesbar bleibt es nur ohne Überlappung), anderes leicht (05.12.2026)
+        const n = belegt.filter(o=>ueber(o,b)).reduce((s,o)=>s+(o.text?20:1),0) + (rand?5:0);
         if(!best||n<best.n) best={n, b, tx:x+dx, ty:y+dy, anc};
         if(n===0) break;
       }
-      if(!best.n||!kand.ohneNot) belegt.push(best.b);   // ohneNot: ohne freien Platz entfällt die Beschriftung
+      if(!best.n||!kand.ohneNot) belegt.push({...best.b, text:true});   // ohneNot: ohne freien Platz entfällt die Beschriftung
       return best;
     }
   };
@@ -4494,7 +4495,7 @@ function ksSVG(o={}){
   for(let v=min; v<=max; v++){ if(v===0) continue;
     s+=`<text class="ks-zahl" data-achse="x" x="${px(v)}" y="${Y0+15}" text-anchor="middle" ${halo}>${ZV(v)}</text>`;
     s+=`<text class="ks-zahl" data-achse="y" x="${X0-5}" y="${py(v)+4}" text-anchor="end" ${halo}>${ZV(v)}</text>`;
-    const w=breite(ZV(v),12); P.belegt.push({x:px(v)-w/2, y:Y0+5, w, h:12}, {x:X0-5-w, y:py(v)-6, w, h:12}); }
+    const w=breite(ZV(v),12); P.belegt.push({x:px(v)-w/2, y:Y0+5, w, h:12, text:true}, {x:X0-5-w, y:py(v)-6, w, h:12, text:true}); }
   s+=`<text class="ks-zahl ks-null" data-achse="0" x="${X0-4}" y="${Y0+15}" text-anchor="end" ${halo}>0</text>`; P.belegt.push({x:X0-13, y:Y0+5, w:9, h:12});
   // Quadranten: groß in der Mitte bzw. klein in den Ecken
   if(o.quadranten){ const e=o.quadranten==='ecke', d=e?max-0.6:(max+1)/2;
@@ -7384,7 +7385,8 @@ function teilOrt(id){
   return [s[0]*rnd(2,6), s[1]*rnd(2,6)];
 }
 // weitere Plätze für Namen im Lösungsbild, falls die nahen belegt sind
-const WEITER = [-50,-34,-18,18,34,50].flatMap(dy=>[[33,dy,'start'],[-16,dy,'end'],[50,dy,'start']]);
+// (05.12.2026 erweitert: weiter außen, sonst lag „Nullpunkt“ selten auf „y-Achse“ oder einer Achsenzahl, etwa 1 in 5000)
+const WEITER = [-50,-34,-18,18,34,50,-66,66,-82,82].flatMap(dy=>[[33,dy,'start'],[-16,dy,'end'],[50,dy,'start'],[-50,dy,'end'],[80,dy,'start']]);
 const MERK_TEILE = 'Die <b>x-Achse</b> ist waagrecht, die <b>y-Achse</b> senkrecht. Sie schneiden sich im <b>Nullpunkt</b> (Ursprung). Die <b>Quadranten</b> I bis IV zählt man gegen den Uhrzeigersinn, I liegt rechts oben.';
 
 /* ---------- Lösungswörter (A06): vier verschiedene Buchstaben, ohne I und O ---------- */
