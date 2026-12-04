@@ -2124,7 +2124,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-04.24","datum":"04.12.2026","pruefsumme":"c255b155abd420a3"};
+UR.version = {"nummer":"2026-12-04.31","datum":"04.12.2026","pruefsumme":"677c8149d87e6d8e"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -6765,9 +6765,126 @@ const FORMELN = {
 const formelTabelle = () => `<div class="tablewrap"><table class="mini vi-ftab"><thead><tr><th></th><th>Umfang</th><th>Flächeninhalt</th></tr></thead><tbody>${
   ARTEN6.map(a=>`<tr><th>${a}</th><td>${FORMELN[a].u}</td><td>${FORMELN[a].A}${FORMELN[a].A2?`<br>${FORMELN[a].A2}`:''}${a==='Quadrat'?`<br>A = ${bruch('e · f','2')}`:''}</td></tr>`).join('')}</tbody></table></div>`;
 
+/* ---------- Herleitungsbilder (X1, seit 04.12.2026): Zerlegen, Umlegen, Verdoppeln, Rechteck um die Diagonalen ----------
+   herleitungBild(art, stufe, o): art 'parallelogramm' | 'trapez' (zwei Trapeze → Parallelogramm) | 'trapez2' (zwei Dreiecke) |
+   'raute' | 'deltoid' | 'quadratA' (Quadrat aus der Diagonale) | 'diagonale' (d = a · √2); stufe 0 … 4 = Bild nach dem Schritt;
+   o.anim: Umlegen bzw. Verdoppeln bewegt sich (wie die Pythagoras-Beweise); o.klein, o.breite. Gezeichnet mit UR.pyth.svgAus
+   (Weltkoordinaten), Farben wie dort: abgeschnittenes bzw. zweites Stück violett, Teildreiecke rot/blau, Katheten rot, Hypotenuse grün.
+   HERLEITUNG[art] = {name, formel (HTML), schritte [[HTML, stufe | null]], tausch (gleichwertige Reihenfolgen)}; herleitungFolge(art)
+   liefert die Bildfolge [{bild, text}] für UR.pyth.folgeHTML. */
+const SVG_HA = 'h<tspan class="tief" dy="4">a</tspan><tspan dy="-4"> </tspan>';
+function herleitungTeile(art, stufe, o={}){
+  const Py=UR.pyth, t=[], an=!!o.anim;
+  const poly=(pk,cls,extra={})=>Object.assign({art:'poly', pkte:pk, cls},extra), L=(p,q,cls='py-l')=>({art:'l', pkte:[p,q], cls});
+  const nt=(p,q,txt,weg,ab=10,cls='py-t name')=>Py.nebenText(p,q,txt,weg,ab,cls), mt=(p,txt,cls='py-t gross')=>({art:'text', p, text:txt, cls});
+  const mz=l=>[l.reduce((s,p)=>s+p[0],0)/l.length, l.reduce((s,p)=>s+p[1],0)/l.length];
+  if(art==='parallelogramm'){
+    const a=6, h=3.4, p=1.8, A=[0,0], B=[a,0], C=[a+p,h], Dd=[p,h], F=[p,0], G=[a+p,0], M=mz([A,B,C,Dd]);
+    const dr=[A,F,Dd], weg=[B,G,C];
+    if(stufe<3){ t.push(poly([A,B,C,Dd],'py-gross')); if(stufe>=2) t.push(poly(dr,'py-dreieck'));
+      t.push(nt(A,B,'a',M,11), nt(B,C,'b',M,11)); }
+    else { t.push(poly([F,G,C,Dd],'py-gross'));
+      if(stufe===3&&an) t.push(poly(dr,'py-frei'),{art:'g', cls:'py-schieb', schiebe:[a,0], teile:[poly(dr,'py-dreieck')]});
+      else t.push(poly(weg,'py-dreieck'));
+      if(stufe===3&&!an) t.push(poly(dr,'py-frei leer'));
+      t.push(nt(F,G,'a',mz([F,G,C,Dd]),11)); }
+    if(stufe>=1){ t.push(L(Dd,F,'py-hoehe'),{art:'rb', R:F, X:B, Y:Dd}, nt(F,Dd,SVG_HA,stufe>=3?C:A,stufe>=3?-14:12)); }
+    if(stufe>=3){ t.push(L(B,C,'py-l')); }
+    if(stufe>=4) t.push(mt(mz([F,G,C,Dd]),'a · '+SVG_HA));
+    return t;
+  }
+  if(art==='trapez'||art==='trapez2'){
+    const a=6, c=3, h=3, p=1.2, A=[0,0], B=[a,0], C=[p+c,h], Dd=[p,h], M=mz([A,B,C,Dd]);
+    if(art==='trapez'){
+      const A2=[a+p+c,h], D2=[a+c,0], kopie=[C,B,D2,A2], FH=[p,0];
+      if(stufe>=2) t.push(poly([A,D2,A2,Dd],'py-gross'));
+      t.push(poly([A,B,C,Dd],stufe>=3?'py-frei qa':'py-gross'));
+      if(stufe>=1){ // anim: die gedrehte Kopie gleitet von rechts heran
+        if(stufe===1&&an) t.push({art:'g', cls:'py-schieb', schiebe:[-3,0], teile:[poly(kopie.map(q=>[q[0]+3,q[1]]),'py-dreieck')]});
+        else t.push(poly(kopie,stufe>=3?'py-frei qb':'py-dreieck'));
+        if(stufe<2) t.push(nt(B,D2,'c',M,11)); t.push(nt(C,A2,'a',M,-11)); }
+      // ab Stufe 2 steht unten nur noch a + c (sonst drängen sich a, c und a + c)
+      if(stufe<2) t.push(nt(A,B,'a',M,11)); t.push(nt(Dd,C,'c',stufe>=1?[M[0],M[1]+10]:M,stufe>=1?11:-11));
+      t.push(L(Dd,FH,'py-hoehe'), {art:'rb', R:FH, X:B, Y:Dd}, nt(FH,Dd,'h',B,10));
+      if(stufe>=2) t.push(nt(A,D2,'a + c',[M[0],h],11));
+      return t;
+    }
+    const Fc=[C[0],0], Fa=[0,h];
+    t.push(poly([A,B,C,Dd],'py-gross'));
+    if(stufe>=2) t.push(poly([A,B,C],'py-frei qa'));
+    if(stufe>=3&&stufe!==2) t.push(poly([A,C,Dd],'py-frei qb'));
+    if(stufe>=1) t.push(L(A,C,'py-l'));
+    t.push(nt(A,B,'a',M,11), nt(Dd,C,'c',M,-11));
+    if(stufe===2||stufe>=4) t.push(L(C,Fc,'py-hoehe'), {art:'rb', R:Fc, X:B, Y:C}, nt(Fc,C,'h',A,-10));
+    if(stufe>=3) t.push(L(Dd,Fa,'dr-verl'), L(A,Fa,'py-hoehe'), {art:'rb', R:Fa, X:A, Y:Dd}, nt(A,Fa,'h',B,10));
+    return t;
+  }
+  if(art==='raute'||art==='deltoid'||art==='quadratA'){
+    const Q = art==='raute' ? {A:[-4,0], B:[0,-2.6], C:[4,0], D:[0,2.6], M:[0,0]} : art==='deltoid' ? {A:[0,7], B:[-2.5,5], C:[0,0], D:[2.5,5], M:[0,5]}
+      : {A:[0,-3], B:[3,0], C:[0,3], D:[-3,0], M:[0,0]};
+    const xs=E4.map(e=>Q[e][0]), ys=E4.map(e=>Q[e][1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+    const R=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]], M=Q.M;
+    const eN = art==='quadratA'?'d':'e', fN = art==='quadratA'?'d':'f';
+    if(stufe>=1) t.push(poly(R,'py-gross'));
+    if(stufe>=2){
+      // vier Dreiecke innen (rot) und vier außen (blau), je ein Paar bildet ein kleines Rechteck
+      for(const [p,q] of [['A','B'],['B','C'],['C','D'],['D','A']]){ const P=Q[p], S=Q[q], ecke=[P[0]===M[0]?S[0]:P[0], P[1]===M[1]?S[1]:P[1]];
+        t.push(poly([P,M,S],'py-frei qa'), poly([P,ecke,S],'py-frei qb')); }
+    }
+    t.push(poly(E4.map(e=>Q[e]),stufe>=2?'py-q leer':'py-gross'));
+    t.push(L(Q.A,Q.C,'py-l'), L(Q.B,Q.D,'py-l'), {art:'rb', R:M, X:Q.C, Y:Q.D});
+    // halbe Diagonalen beschriften (weg vom rechten Winkel, der zwischen C und D liegt)
+    t.push(nt(Q.A,M,eN,Q.B,9,'py-t name'), nt(M,Q.B,fN,Q.A,9,'py-t name'));
+    if(stufe>=1) t.push(nt(R[3],R[2],eN==='e'&&art!=='deltoid'?'e':art==='deltoid'?'f':'d',M,11), nt(R[1],R[2],art==='deltoid'?'e':art==='raute'?'f':'d',M,11));
+    return t;
+  }
+  // Quadratdiagonale: d teilt das Quadrat in zwei rechtwinkelige Dreiecke
+  const a=5, A=[0,0], B=[a,0], C=[a,a], Dd=[0,a], M=[a/2,a/2];
+  if(stufe>=2) t.push(poly([A,B,C],'py-frei qc'));
+  t.push(poly([A,B,C,Dd],'py-gross'));
+  if(stufe>=2) t.push(L(A,B,'dr-kath'), L(B,C,'dr-kath'), {art:'rb', R:B, X:A, Y:C});
+  if(stufe>=1) t.push(L(A,C,stufe>=2?'dr-hyp':'py-l'), nt(A,C,'d',B,-12,'py-t name'+(stufe>=2?' hyp':'')));
+  t.push(nt(A,B,'a',M,11), nt(B,C,'a',M,11));
+  if(stufe<2) t.push(nt(C,Dd,'a',M,11), nt(Dd,A,'a',M,11));
+  return t;
+}
+const herleitungBild = (art, stufe, o={}) => UR.pyth.svgAus(herleitungTeile(art, stufe, o), {breite:o.breite||260, hoeheMax:o.hoeheMax||200, klein:o.klein, pad:o.pad,
+  titel:'Herleitung'});
+const fr = (z,n) => bruch(z,n);
+const HERLEITUNG = {
+  parallelogramm:{name:'Parallelogramm', formel:`A = a · ${hA}`, schritte:[
+    [`Zeichne die Höhe ${hA} von D normal auf a.`,1], ['Schneide links das rechtwinkelige Dreieck ab.',2], ['Lege es rechts an die Seite b an.',3],
+    [`Es entsteht ein Rechteck mit den Seiten a und ${hA}.`,4], [`Fläche des Rechtecks: A = a · ${hA}`,null]]},
+  trapez:{name:'Trapez (zwei Trapeze)', formel:`A = ${fr('(a + c) · h','2')}`, schritte:[
+    ['Lege ein zweites gleiches Trapez gedreht daneben.',1], ['Zusammen entsteht ein Parallelogramm mit der Grundseite a + c und der Höhe h.',2],
+    ['Seine Fläche ist (a + c) · h.',3], [`Das Trapez ist die Hälfte davon: A = ${fr('(a + c) · h','2')}`,null]]},
+  trapez2:{name:'Trapez (zwei Dreiecke)', formel:`A = ${fr('(a + c) · h','2')}`, schritte:[
+    ['Zeichne die Diagonale AC. Sie teilt das Trapez in zwei Dreiecke.',1], [`Dreieck ABC: Grundseite a, Höhe h, Fläche ${fr('a · h','2')}`,2],
+    [`Dreieck ACD: Grundseite c, Höhe h, Fläche ${fr('c · h','2')}`,3], [`Zusammen: A = ${fr('a · h','2')} + ${fr('c · h','2')}`,4],
+    [`${fr('h','2')} herausheben: A = ${fr('(a + c) · h','2')}`,null]], tausch:[[0,2,1,3,4]]},
+  raute:{name:'Raute', formel:`A = ${fr('e · f','2')}`, schritte:[
+    ['Zeichne die Diagonalen e und f. Sie stehen normal aufeinander.',0], ['Zeichne das Rechteck um die Diagonalen. Es hat die Seiten e und f, also die Fläche e · f.',1],
+    ['Die vier Dreiecke außen sind gleich groß wie die vier innen.',2], [`Die Raute ist die Hälfte des Rechtecks: A = ${fr('e · f','2')}`,null]]},
+  deltoid:{name:'Deltoid', formel:`A = ${fr('e · f','2')}`, schritte:[
+    ['Zeichne die Diagonalen e und f. e ist die Symmetrieachse und steht normal auf f.',0], ['Zeichne das Rechteck um die Diagonalen. Es hat die Seiten e und f, also die Fläche e · f.',1],
+    ['Die vier Dreiecke außen sind gleich groß wie die vier innen.',2], [`Das Deltoid ist die Hälfte des Rechtecks: A = ${fr('e · f','2')}`,null]]},
+  quadratA:{name:'Quadrat aus der Diagonale', formel:`A = ${fr('d²','2')}`, schritte:[
+    ['Die Diagonalen des Quadrats sind gleich lang (d) und stehen normal aufeinander.',0], ['Das Quadrat um die Diagonalen hat die Seite d, also die Fläche d · d = d².',1],
+    ['Die vier Dreiecke außen sind gleich groß wie die vier innen.',2], [`Das Quadrat ist die Hälfte davon: A = ${fr('d²','2')}`,null]]},
+  diagonale:{name:'Diagonale des Quadrats', formel:'d = a · √2', schritte:[
+    ['Die Diagonale d teilt das Quadrat in zwei rechtwinkelige Dreiecke.',1], ['Im Dreieck ABC sind a und a die Katheten, d ist die Hypotenuse: d² = a² + a²',2],
+    ['Zusammenfassen: d² = 2 · a²',null], ['Wurzel ziehen: d = √(2 · a²) = a · √2',null]]}
+};
+const HL_ARTEN = Object.keys(HERLEITUNG);
+const HL_KL = {klein:true, breite:150, hoeheMax:110, pad:20};
+const herleitungFolge = (art, o={}) => HERLEITUNG[art].schritte.map(([text, s])=>({bild:s===null?'':herleitungBild(art, s, Object.assign({}, HL_KL, o)), text}));
+// letztes Bild einer Herleitung (fertige Figur)
+const HL_ENDE = {parallelogramm:4, trapez:3, trapez2:4, raute:2, deltoid:2, quadratA:2, diagonale:2};
+
 UR.vier = {E4, S4, GR, SEITE, DIAG, ZEILEN, MKH, HAUS, ARTEN6, ARTEN7, ART, MEHRZAHL, mitArt, FELDER, TYPISCH, FORMELN, BAUM_ENDE, NR,
   masse, eigenschaften, name, istAuch, immerAuch, zeilenVon, deutlich, typisch, viereck, lage, parallelogrammP, trapezP, deltoidP, rauteEF,
-  hoehe, zeichne, konstruktion, vieleBild, hausBild, baumBild, tabelleHTML, formelTabelle, zf, winkelBei, konvexCCW};
+  hoehe, zeichne, konstruktion, vieleBild, hausBild, baumBild, tabelleHTML, formelTabelle, zf, winkelBei, konvexCCW,
+  HERLEITUNG, HL_ARTEN, HL_ENDE, herleitungTeile, herleitungBild, herleitungFolge};
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -20710,6 +20827,364 @@ const erklaerung = {
 };
 
 UR.kompetenzAnmelden({id:'M-Vier-V2', typen, stationen, kern, leicht, plus, plusHint, erklaerung});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/3.2g Vierecke/M-Vier-X1.js */
+/* Baustein M-Vier-X1: „Ich kann Formeln für Berechnungen im Viereck herleiten und begründen.“
+   Steckbrief: M-Vier-X1.md, Auswahl der Lehrkraft: AUSWAHL.md (04.12.2026). Herleitungsbilder: UR.vier.herleitungBild und
+   herleitungFolge (vierecke.js): Parallelogramm → Rechteck, zwei Trapeze → Parallelogramm, Trapez aus zwei Dreiecken,
+   Raute/Deltoid/Quadrat im Rechteck der Diagonalen, Quadratdiagonale mit Pythagoras.
+   Formel mit Bedingung (X1-A01, LZK): Stufe 1 Formel wählen (Form 'schritte'), Stufe 2 Formel A = … als Term eintippen
+   (Form 'zahlen' mit UR.glei.formelFeld, jeder gleichwertige Term). Wurzeln exakt (UR.pyth.wurzel), Fall A mit genannter
+   Stelle, glatte Wurzeln und abbrechende Flächen Fall B; ein gerundetes Zwischenergebnis (f bzw. a) zählt beim Weiterrechnen. */
+(function(UR){
+const {rnd, pick} = UR;
+const Dr = UR.dreiecke, V = UR.vier, Py = UR.pyth, PW = UR.powu, G = UR.glei;
+const {mischen, versuche, bruch, sub, EINHEITEN, aufg} = Dr;
+const {D, dZahl, dText} = PW;
+const {T, wurzel, folgeHTML} = Py;
+const {HERLEITUNG:HL, HL_ARTEN, HL_ENDE, herleitungBild, herleitungFolge, zeichne, rauteEF, deltoidP, parallelogrammP} = V;
+
+const ID = 'M-Vier-X1';
+const merk = s => `<span class="merk">${s}</span>`;
+const fr = bruch, hA = sub('h','a');
+// HTML → Text: waagrechter Bruch als „(z) : n“, Tags weg (für q, kurz, Liste nach dem Check)
+const plain = h => String(h).replace(/<span class="bruch"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,(m,z,n)=>`${/ /.test(z)?`(${z})`:z} : ${/ /.test(n)?`(${n})`:n}`)
+  .replace(/<sub>(.*?)<\/sub>/g,'$1').replace(/<[^>]+>/g,'');
+const wz = x => /^[A-Za-z0-9]$/.test(x) ? `√${x}` : `√(${x})`;
+const NRL = ['①','②','③'];
+const LE = ['cm','m','dm','mm'];
+const RUND = {1:'auf Zehntel', 2:'auf Hundertstel'};
+
+/* ---------- exakte Brüche (BigInt) ---------- */
+const ggT = (a,b) => { a=a<0n?-a:a; b=b<0n?-b:b; while(b) [a,b]=[b,a%b]; return a; };
+const Q = (n,d=1n) => { n=BigInt(n); d=BigInt(d); const t=ggT(n,d)||1n; return {n:n/t, d:d/t}; };
+const qStellen = q => { let d=q.d; for(const p of [2n,5n]) while(d%p===0n) d/=p; if(d!==1n) return null; let k=0; while((10n**BigInt(k))%q.d) k++; return k; };
+// abbrechender Bruch als Dezimalzahl (Text mit Punkt, für D)
+const qDez = q => { const k=qStellen(q), n=q.n*(10n**BigInt(k))/q.d, s=n.toString().padStart(k+1,'0'); return k ? `${s.slice(0,-k)}.${s.slice(-k)}` : s; };
+const rundZ = (x,k) => Math.round((x+1e-9)*10**k)/10**k;
+
+/* ---------- X1-A01: Formel mit Bedingung ---------- */
+const MAL = {2:'doppelt', 3:'dreimal', 4:'viermal'};
+const VARIANTEN = ['raute','raute','deltoid','rechteck','quadratD','quadratA'];
+// Formeln für Schritt 1 (HTML): [richtig, Ablenker …], Grundgröße v
+function formeln(art, k){
+  if(art==='raute'||art==='deltoid') return {v:'f', A:`A = ${fr(`${k===1?'':k}f · f`,'2')}`,
+    opt:[k===2?'f = √A':`f = ${wz(fr('2 · A',String(k)))}`, `f = ${wz(fr('A',String(k)))}`, `f = ${fr('2 · A',String(k))}`], soll:`${k}*f^2/2`, sollText:k===2?'f²':`${k} · f² : 2`};
+  if(art==='rechteck') return {v:'a', opt:[`a = ${wz(fr('A',String(k)))}`, `a = ${wz(`${k} · A`)}`, `a = ${fr('A',String(k))}`], soll:`${k}*a^2`, sollText:`${k} · a²`};
+  if(art==='quadratD') return {v:'d', opt:['d = √(2 · A)', 'd = √A', 'd = 2 · A'], soll:'d^2/2', sollText:'d² : 2'};
+  return {v:'d', opt:[`A = ${fr('d²','2')}`, 'A = d²', 'A = 2 · d'], soll:'d^2/2', sollText:'d² : 2'};
+}
+function bedingungAufgabe(ctx){
+  const einstieg=!!(ctx&&ctx.einstieg), stufe2 = !!(ctx&&ctx.modus==='station'&&!einstieg&&Math.random()<.5);
+  return versuche(()=>{
+    const art=pick(VARIANTEN), k=rnd(2,4), u=pick(LE), kk=pick([1,1,2]);
+    let A=null, d=null, ges, rad=null, wert=null, flaeche=false;
+    if(art==='quadratA'){ d=D((rnd(30,400)/10).toFixed(1)); if(dZahl(d)===4) return null;   // d = 4: d² : 2 = 2 · d (zwei Knöpfe richtig)
+      ges='A'; flaeche=true;
+      const d10=BigInt(Math.round(dZahl(d)*10)); wert=Q(d10*d10, 200n); }
+    else {
+      A=rnd(20,1000);
+      if(art==='raute'){ ges=pick(['f','e','a']); rad = ges==='f'?Q(2*A,k) : ges==='e'?Q(2*k*A,1) : Q((k*k+1)*A, 2*k); }
+      if(art==='deltoid'){ ges=pick(['f','e']); rad = ges==='f'?Q(2*A,k) : Q(2*k*A,1); }
+      if(art==='rechteck'){ ges=pick(['a','b']); rad = ges==='a'?Q(A,k) : Q(k*A,1); }
+      if(art==='quadratD'){ ges='d'; rad=Q(2*A,1); }
+      if(qStellen(rad)===null) return null;
+      // die Grundgröße (f bzw. a) braucht auch eine abbrechende Zahl unter der Wurzel
+      if(art==='raute'||art==='deltoid'){ if(qStellen(Q(2*A,k))===null) return null; }
+      if(art==='rechteck'&&qStellen(Q(A,k))===null) return null;
+    }
+    // Ergebnisfeld: Wurzel glatt → Fall B, sonst Fall A mit Stelle kk; Fläche abbrechend → Fall B
+    let feld, wText;
+    if(flaeche){ const x=D(qDez(wert)); feld={ans:dZahl(x), offen:true, ansText:`A = ${T(x)} ${u}²`}; wText=T(x); }
+    else { const w=wurzel(D(qDez(rad))); if(w.nahe) return null;
+      if(w.glatt){ feld={ans:dZahl(w.exakt), offen:true, ansText:`${ges} = ${T(w.exakt)} ${u}`}; wText=T(w.exakt); }
+      else { const r=w.rund(kk); feld={ans:dZahl(r), stellen:kk, ansText:`${ges} ≈ ${dText(r,kk)} ${u}`}; wText=dText(r,kk); } }
+    if(einstieg&&feld.stellen) return null;
+    const glatt=!feld.stellen;
+    // gerundetes Zwischenergebnis (Grundgröße auf dieselbe Stelle bzw. Zehntel) beim Weiterrechnen
+    const auch=[];
+    if(!glatt&&A!==null&&(ges==='e'||ges==='b'||(art==='raute'&&ges==='a'))){
+      const g = art==='rechteck' ? Math.sqrt(A/k) : Math.sqrt(2*A/k);
+      for(const s of [kk]){ const gr=rundZ(g,s); const v = art==='rechteck' ? k*gr : ges==='e' ? k*gr : Math.sqrt((k*gr/2)**2+(gr/2)**2);
+        const vr=rundZ(v,kk); if(Math.abs(vr-feld.ans)>1e-9) auch.push(vr); } }
+    if(auch.length) feld.auch=auch;
+    const F=formeln(art,k), einh=flaeche?`${u}²`:u;
+    const fe = Object.assign({label:`Schritt 2: ${ges} = ? (mit Einheit)`, einheiten:EINHEITEN, einheitAns:einh}, feld);
+    const stelle = glatt ? '' : ` Runde ${RUND[kk]}!`;
+    const name = {raute:'einer Raute', deltoid:'eines Deltoids'}[art];
+    const gesWort = {f:'die Diagonale f', e:'die Diagonale e', a:art==='raute'?'die Seite a':'die Seite a', b:'die Seite b', d:'die Diagonale d', A:'den Flächeninhalt A'}[ges];
+    let qtext, bild, weg;
+    const At=A!==null?`${T(D(A))} ${u}²`:'';
+    if(art==='raute'||art==='deltoid'){
+      qtext=`Die Diagonale e ${name} ist ${MAL[k]} so lang wie f (e = ${k}f). Der Flächeninhalt ist A = ${At}. Stelle eine Formel für f auf und berechne ${gesWort}!${stelle}`;
+      const P = art==='raute' ? rauteEF(2,1) : deltoidP(1.87,1.2,1.13);
+      bild = zeichne(P,{ecken:true, diagonalen:true, diagText:{e:`e = ${k}f`, f:'f'}, rechter:true, breite:240, hoeheMax:150});
+      const fRad=Q(2*A,k), fZ=Math.sqrt(2*A/k);
+      weg=[`A = ${fr('e · f','2')} = ${fr(`${k}f · f`,'2')} = ${k===2?'f²':fr(`${k}f²`,'2')}`, `f² = ${k===2?'A':fr('2 · A',String(k))}, also ${F.opt[0]}`];
+      if(ges==='f') weg.push(`f = ${wz(T(D(qDez(fRad))))} ${glatt?'=':'≈'} ${wText} ${u}`);
+      if(ges==='e') weg.push(`e = ${k}f = √(${k}² · ${T(D(qDez(fRad)))}) = ${wz(T(D(qDez(rad))))} ${glatt?'=':'≈'} ${wText} ${u}`);
+      if(ges==='a') weg.push(`Die Diagonalen halbieren einander im rechten Winkel: a² = (${fr('e','2')})² + (${fr('f','2')})² = ${fr(`${k*k}f²`,'4')} + ${fr('f²','4')} = ${fr(`${k*k+1}f²`,'4')}`,
+        `a = ${wz(`${fr(String(k*k+1),'4')} · ${T(D(qDez(fRad)))}`)} = ${wz(T(D(qDez(rad))))} ${glatt?'=':'≈'} ${wText} ${u}`);
+      void fZ;
+    } else if(art==='rechteck'){
+      qtext=`Ein Rechteck ist ${MAL[k]} so lang wie breit (b = ${k}a). Der Flächeninhalt ist A = ${At}. Stelle eine Formel für a auf und berechne ${gesWort}!${stelle}`;
+      bild = zeichne(parallelogrammP(1,2.2,90),{ecken:true, rechter:true, seitenText:{a:'a', b:`b = ${k}a`}, ohneNamen:true, breite:220, hoeheMax:150});
+      weg=[`A = a · b = a · ${k}a = ${k}a²`, `a² = ${fr('A',String(k))}, also ${F.opt[0]}`];
+      const aRad=Q(A,k);
+      if(ges==='a') weg.push(`a = ${wz(T(D(qDez(aRad))))} ${glatt?'=':'≈'} ${wText} ${u}`);
+      else weg.push(`b = ${k}a = √(${k}² · ${T(D(qDez(aRad)))}) = ${wz(T(D(qDez(rad))))} ${glatt?'=':'≈'} ${wText} ${u}`);
+    } else if(art==='quadratD'){
+      qtext=`Ein Quadrat hat den Flächeninhalt A = ${At}. Stelle eine Formel für die Diagonale d auf und berechne d!${stelle}`;
+      bild = herleitungBild('quadratA', 0, {breite:200, hoeheMax:140});
+      weg=[`Das Quadrat ist eine Raute mit e = f = d: A = ${fr('d · d','2')} = ${fr('d²','2')}`, `d² = 2 · A, also d = √(2 · A)`, `d = ${wz(T(D(qDez(rad))))} ${glatt?'=':'≈'} ${wText} ${u}`];
+    } else {
+      qtext=`Die Diagonale eines Quadrats ist d = ${T(d)} ${u} lang. Stelle eine Formel für den Flächeninhalt A auf und berechne A!`;
+      bild = herleitungBild('quadratA', 0, {breite:200, hoeheMax:140});
+      weg=[`Das Quadrat ist eine Raute mit e = f = d: A = ${fr('d · d','2')} = ${fr('d²','2')}`, `A = ${fr(`${T(d)}²`,'2')} = ${wText} ${u}²`];
+    }
+    const loesungBild = art==='rechteck' ? '' : herleitungBild(art==='raute'?'raute':art==='deltoid'?'deltoid':'quadratA', 2, {breite:220, hoeheMax:150});
+    const why = `Zeile für Zeile: ${weg.join(' → ')}`;
+    const basis = {q:qtext, text:true, bild, pruef:'bedingung', daten:{art, k, A, d:d&&T(d), ges, u, kk:glatt?null:kk}, why, stepsh:weg.join('<br>'), loesungBild};
+    if(stufe2){
+      const v=F.v, ff=G.formelFeld(`Schritt 1: Formel für A (nur mit ${v})`, 'A', F.soll, {vars:[v,'²'], ansText:F.sollText});
+      const t=Object.assign(basis, {kind:'zahlen', lead:`Schreibe A nur mit ${v} (Bedingung einsetzen), dann rechne!`, felder:[ff, fe]});
+      t.hinweisNach = G.hinweisAus(t);
+      return aufg(t);
+    }
+    const opt=mischen(F.opt.map((o,i)=>['f'+i, o]));
+    const s1Label = art==='quadratA' ? 'Schritt 1: Welche Formel gilt für A?' : `Schritt 1: Welche Formel gilt für ${F.v}?`;
+    return aufg(Object.assign(basis, {kind:'schritte', lead:einstieg?merk(`Setze die Bedingung in die Flächenformel ein, dann steht nur noch eine Unbekannte da. ${{raute:`Raute: A = ${fr('e · f','2')} mit e = ${k}f.`,
+        deltoid:`Deltoid: A = ${fr('e · f','2')} mit e = ${k}f.`, rechteck:`Rechteck: A = a · b mit b = ${k}a.`}[art]||`Das Quadrat ist eine Raute mit e = f = d: A = ${fr('e · f','2')}.`}`):'',
+      s1:{label:s1Label, kurz:'Formel', art:'wahl', wahl:opt, ans:'f0', ansText:F.opt[0], klasse:'lang'}, s2:fe,
+      pre:{ans:'f0', optionen:opt, klasse:'lang'}, schritt:'Formel wählen', alleinText:'Ab der nächsten Aufgabe wählst du die Formel und rechnest gleich weiter.'}));
+  });
+}
+
+/* ---------- X1-N02: Lücken in der Herleitung ---------- */
+// z: Zeilen (HTML, ①②③ = Lücken), l: [Soll (Term), …], vars: Tasten
+function lueckenPool(){
+  const a=rnd(3,12), c=rnd(2,a-1), h=rnd(2,9), f=2*rnd(2,7), e=pick([...Array(13)].map((x,i)=>i+3).filter(x=>Math.abs(x-f)>=2)), n=rnd(3,12);   // e ≠ f (sonst ein Quadrat)
+  const Atr=(a+c)*h/2, Ara=e*f/2;
+  return [
+    {art:'trapez2', z:[`A = ${fr('a · h','2')} + ${fr('① · h','2')} = ${fr('(a + ②) · h','③')}`], l:['c','c','2'], vars:['a','c','h']},
+    {art:'trapez', z:['Zwei gleiche Trapeze bilden ein Parallelogramm mit der Grundseite ①.', 'Seine Fläche ist (a + c) · ②.', `Das Trapez ist die Hälfte: A = ${fr('(a + c) · h','③')}`], l:['a+c','h','2'], vars:['a','c','h']},
+    {art:'raute', z:['Das Rechteck um die Diagonalen hat die Seiten e und ①, also die Fläche ②.', `Die Raute ist die Hälfte: A = ${fr('e · f','③')}`], l:['f','e·f','2'], vars:['e','f']},
+    {art:'deltoid', z:['Die Diagonale e steht normal auf ①.', 'Das Rechteck um die Diagonalen hat die Fläche ②.', `Das Deltoid ist die Hälfte: A = ${fr('e · f','③')}`], l:['f','e·f','2'], vars:['e','f']},
+    {art:'quadratA', z:[`Quadrat mit der Diagonale d: A = ${fr('d · ①','2')} = ${fr('②','2')}`], l:['d','d²'], vars:['d','²']},
+    {art:'diagonale', z:['d² = ① + a²', 'd² = ② · a²', 'd = a · √③'], l:['a²','2','2'], vars:['a','²']},
+    {art:'diagonale', z:[`Quadrat mit a = ${n} cm: d² = ${n}² + ${n}² = ①`, `d = √(①) = ${n} · √②`], l:[String(2*n*n),'2'], vars:[], zahl:true},
+    {art:'trapez2', z:[`Trapez mit a = ${a} cm, c = ${c} cm, h = ${h} cm:`, `A = ${fr(`${a} · ${h}`,'2')} + ${fr(`① · ${h}`,'2')} = ${fr(`(${a} + ${c}) · ${h}`,'2')} = ②`], l:[String(c), String(Atr).replace('.',',')], vars:[], zahl:true},
+    {art:'raute', z:[`Raute mit e = ${e} cm, f = ${f} cm: Das Rechteck um die Diagonalen hat ${e} · ${f} = ① cm².`, `A = ${fr('①','2')} = ② cm²`], l:[String(e*f), String(Ara)], vars:[], zahl:true}
+  ];
+}
+const LUECKE_H = (z, fest) => z.replace(/[①②③]/g, m => fest&&fest[m]!==undefined ? `<b class="ph">${fest[m]}</b>` : `<b class="luecke">${m}</b>`);
+const termAnzeige = s => String(s).replace(/·/g,' · ').replace(/\*/g,' · ').replace(/\^2/g,'²').replace(/\+/g,' + ').replace(/\s+/g,' ').trim();
+
+/* ---------- X1-N03: Begründung wählen ---------- */
+const BEGR = [
+  [`Warum ist beim Parallelogramm A = a · ${hA} und nicht a · b?`, `Durch Abschneiden und Anlegen entsteht ein Rechteck mit den Seiten a und ${hA}. b ist schräg und länger als die Höhe.`,
+    [`Weil b und ${hA} immer gleich lang sind.`, 'Weil das Parallelogramm vier gleich lange Seiten hat.', 'Weil man b nicht messen kann.'], 'parallelogramm'],
+  ['Warum ist das Rechteck beim Parallelogramm gleich groß wie das Parallelogramm?', 'Ein Stück wird nur abgeschnitten und auf der anderen Seite angelegt. Nichts kommt dazu, nichts fällt weg.',
+    ['Weil beide die Seite b haben.', 'Weil beide vier Ecken haben.', 'Weil das Rechteck rechte Winkel hat.'], 'parallelogramm'],
+  [`Warum steht bei der Raute „: 2“ in A = ${fr('e · f','2')}?`, 'Die Raute füllt genau die Hälfte des Rechtecks um ihre Diagonalen.',
+    ['Weil die Diagonalen einander halbieren.', 'Weil die Raute zwei Diagonalen hat.', 'Weil man bei jeder Fläche durch 2 dividiert.'], 'raute'],
+  ['Warum sind im Rechteck um die Raute die vier Dreiecke außen gleich groß wie die vier innen?', 'Je ein Dreieck innen und eines außen bilden ein kleines Rechteck. Seine Diagonale teilt es in zwei gleiche Hälften.',
+    ['Weil die Raute vier gleich lange Seiten hat.', 'Weil das Rechteck doppelt so lang wie breit ist.', 'Weil es im Bild so aussieht.'], 'raute'],
+  [`Warum gilt A = ${fr('e · f','2')} auch für das Deltoid, aber nicht für jedes Trapez?`, 'Nur wenn die Diagonalen normal aufeinander stehen, füllt das Viereck die Hälfte des Rechtecks um die Diagonalen.',
+    ['Weil das Deltoid symmetrisch ist.', 'Weil ein Trapez keine Diagonalen hat.', 'Weil das Deltoid vier gleich lange Seiten hat.'], 'deltoid'],
+  ['Warum steht in der Trapezformel a + c?', 'Zwei gleiche Trapeze bilden ein Parallelogramm mit der Grundseite a + c.',
+    ['Weil a und c gleich lang sind.', 'Weil a und c die Schenkel sind.', 'Weil man alle Seiten addiert.'], 'trapez'],
+  ['Warum dividiert man in der Trapezformel durch 2?', 'Das Trapez ist die Hälfte des Parallelogramms aus zwei gleichen Trapezen.',
+    ['Weil das Trapez zwei parallele Seiten hat.', 'Weil h die halbe Höhe ist.', 'Weil das Trapez zwei Schenkel hat.'], 'trapez'],
+  ['Warum haben die Dreiecke ABC und ACD im Trapez dieselbe Höhe h?', 'a und c sind parallel, ihr Abstand ist überall gleich h.',
+    ['Weil die beiden Dreiecke gleich groß sind.', 'Weil die Diagonale AC die Höhe ist.', 'Weil a und c gleich lang sind.'], 'trapez2'],
+  [`Warum gilt beim Quadrat auch A = ${fr('d²','2')}?`, 'Das Quadrat ist eine Raute mit e = f = d, also A = d · d : 2.',
+    ['Weil die Diagonale halb so lang ist wie die Seite.', 'Weil d = 2a ist.', 'Weil das Quadrat vier rechte Winkel hat.'], 'quadratA'],
+  ['Warum ist beim Quadrat d² = a² + a²?', 'Die Diagonale teilt das Quadrat in zwei rechtwinkelige Dreiecke mit den Katheten a und a und der Hypotenuse d (Pythagoras).',
+    ['Weil das Quadrat vier gleich lange Seiten hat.', 'Weil die Diagonalen gleich lang sind.', 'Weil d doppelt so lang ist wie a.'], 'diagonale'],
+  ['Warum ist d = a · √2 und nicht d = 2a?', 'Aus d² = 2 · a² folgt d = √(2 · a²) = a · √2. Bei d = 2a wäre d² = 4a².',
+    ['Weil 2a und a · √2 dasselbe sind.', 'Weil man aus 2 keine Wurzel ziehen kann.', 'Weil die Diagonale kürzer ist als die Seite.'], 'diagonale']
+];
+
+/* ---------- X1-N04: Formel umstellen ---------- */
+// [Art, links, rechts, gesucht, Lösung, Weg [[links, rechts, Umformung]]]; Brüche mit „/“ (Anzeige waagrecht)
+const W2 = (ges, sol, l, r, um) => [[l, r, um], [sol, ges]];
+const UMSTELLEN = [
+  ['Quadrat','u','4 · a','a','u/4', W2('a','u/4','u','4 · a',': 4')],
+  ['Rechteck','u','2 · (a + b)','a','u/2 − b', [['u','2 · (a + b)',': 2'],['u/2','a + b','− b'],['u/2 − b','a']]],
+  ['Rechteck','u','2 · (a + b)','b','u/2 − a', [['u','2 · (a + b)',': 2'],['u/2','a + b','− a'],['u/2 − a','b']]],
+  ['Rechteck','A','a · b','a','A/b', W2('a','A/b','A','a · b',': b')],
+  ['Rechteck','A','a · b','b','A/a', W2('b','A/a','A','a · b',': a')],
+  ['Raute','u','4 · a','a','u/4', W2('a','u/4','u','4 · a',': 4')],
+  ['Raute','A','a · h','a','A/h', W2('a','A/h','A','a · h',': h')],
+  ['Raute','A','a · h','h','A/a', W2('h','A/a','A','a · h',': a')],
+  ['Raute','A','(e · f)/2','e','(2 · A)/f', [['A','(e · f)/2','· 2'],['2 · A','e · f',': f'],['(2 · A)/f','e']]],
+  ['Raute','A','(e · f)/2','f','(2 · A)/e', [['A','(e · f)/2','· 2'],['2 · A','e · f',': e'],['(2 · A)/e','f']]],
+  ['Parallelogramm','u','2 · (a + b)','a','u/2 − b', [['u','2 · (a + b)',': 2'],['u/2','a + b','− b'],['u/2 − b','a']]],
+  ['Parallelogramm','u','2 · (a + b)','b','u/2 − a', [['u','2 · (a + b)',': 2'],['u/2','a + b','− a'],['u/2 − a','b']]],
+  ['Deltoid','u','2 · (a + b)','a','u/2 − b', [['u','2 · (a + b)',': 2'],['u/2','a + b','− b'],['u/2 − b','a']]],
+  ['Deltoid','u','2 · (a + b)','b','u/2 − a', [['u','2 · (a + b)',': 2'],['u/2','a + b','− a'],['u/2 − a','b']]],
+  ['Deltoid','A','(e · f)/2','e','(2 · A)/f', [['A','(e · f)/2','· 2'],['2 · A','e · f',': f'],['(2 · A)/f','e']]],
+  ['Deltoid','A','(e · f)/2','f','(2 · A)/e', [['A','(e · f)/2','· 2'],['2 · A','e · f',': e'],['(2 · A)/e','f']]],
+  ['Trapez','u','a + b + c + d','a','u − b − c − d', W2('a','u − b − c − d','u','a + b + c + d','− b − c − d')],
+  ['Trapez','u','a + b + c + d','b','u − a − c − d', W2('b','u − a − c − d','u','a + b + c + d','− a − c − d')],
+  ['Trapez','u','a + b + c + d','c','u − a − b − d', W2('c','u − a − b − d','u','a + b + c + d','− a − b − d')],
+  ['Trapez','u','a + b + c + d','d','u − a − b − c', W2('d','u − a − b − c','u','a + b + c + d','− a − b − c')],
+  ['Trapez','A','((a + c) · h)/2','h','(2 · A)/(a + c)', [['A','((a + c) · h)/2','· 2'],['2 · A','(a + c) · h',': (a + c)'],['(2 · A)/(a + c)','h']]],
+  ['Trapez','A','((a + c) · h)/2','c','(2 · A)/h − a', [['A','((a + c) · h)/2','· 2'],['2 · A','(a + c) · h',': h'],['(2 · A)/h','a + c','− a'],['(2 · A)/h − a','c']]],
+  ['Trapez','A','((a + c) · h)/2','a','(2 · A)/h − c', [['A','((a + c) · h)/2','· 2'],['2 · A','(a + c) · h',': h'],['(2 · A)/h','a + c','− c'],['(2 · A)/h − c','a']]]
+];
+const tmSoll = s => s.replace(/\s/g,'').replace(/−/g,'-');
+// Lösungstext ohne „/“ (Liste nach dem Check), die Rückmeldung zeigt den Bruch waagrecht
+const schraegWeg = s => s.replace(/\(([^()]*)\)\/\(([^()]*)\)/g,'$1 : ($2)').replace(/\(([^()]*)\)\/(\w)/g,'$1 : $2').replace(/(\w)\/(\w)/g,'$1 : $2');
+const ohneSchraeg = (f, ges, sol) => { f.ansText=`${ges} = ${schraegWeg(sol)}`; f.ansHTML=G.H(`${ges} = ${sol}`); return f; };
+const rechnungZ = w => G.rechnung(w.map(([l,r,u])=>({l, r, u})));
+
+/* ---------- X1-N05: Fehler in der Herleitung (erste falsche Zeile) ---------- */
+// [Titel, Zeilen (HTML), Index der ersten falschen Zeile, richtige Zeile, Grund]
+const FEHLER = [
+  ['Raute mit e = 2f, Formel für f', [`A = ${fr('e · f','2')}`, `A = ${fr('2f · f','2')}`, 'A = 2f²', 'f = √(2 · A)'], 2, 'A = f²', `${fr('2f²','2')} = f², nicht 2f². Richtig: f = √A.`],
+  ['Diagonale des Quadrats', ['d² = a² + a²', 'd² = 2a', 'd = √(2a)'], 1, 'd² = 2a²', 'a² + a² = 2a², nicht 2a. Richtig: d = a · √2.'],
+  ['Rechteck mit b = 3a, Formel für a', ['A = a · b', 'A = a · 3a', 'A = 3a', `a = ${fr('A','3')}`], 2, 'A = 3a²', `a · 3a = 3a². Richtig: a = ${wz(fr('A','3'))}.`],
+  ['Trapez aus zwei Dreiecken', [`Dreieck ABC: ${fr('a · h','2')}, Dreieck ACD: ${fr('c · h','2')}`, `A = ${fr('a · h','2')} + ${fr('c · h','2')}`, `A = ${fr('(a · c) · h','2')}`], 2, `A = ${fr('(a + c) · h','2')}`, 'Beim Herausheben von h bleibt a + c, nicht a · c.'],
+  ['Parallelogramm', ['Schneide links das Dreieck ab und lege es rechts an.', 'Es entsteht ein Rechteck mit den Seiten a und b.', 'A = a · b'], 1, `Es entsteht ein Rechteck mit den Seiten a und ${hA}.`, `Das Rechteck ist so hoch wie die Höhe ${hA}, nicht wie die schräge Seite b.`],
+  ['Quadrat aus der Diagonale', ['Das Quadrat ist eine Raute mit e = f = d.', `A = ${fr('e · f','2')} = ${fr('d · d','2')}`, `A = ${fr('d','2')}`], 2, `A = ${fr('d²','2')}`, 'd · d = d², nicht d.'],
+  ['Deltoid mit e = 3f, Formel für f', [`A = ${fr('e · f','2')}`, `A = ${fr('3f · f','2')}`, `A = ${fr('3f²','2')}`, `f² = ${fr('3 · A','2')}`, `f = ${wz(fr('3 · A','2'))}`], 3, `f² = ${fr('2 · A','3')}`, 'Umformen: zuerst · 2, dann : 3.'],
+  ['Trapez aus zwei Trapezen', ['Zwei gleiche Trapeze bilden ein Parallelogramm.', 'Grundseite a + c, Höhe h: Fläche (a + c) · h', 'A = (a + c) · h'], 2, `A = ${fr('(a + c) · h','2')}`, 'Ein Trapez ist nur die Hälfte des Parallelogramms.'],
+  ['Diagonale des Quadrats aus A', [`A = ${fr('d²','2')}`, `d² = ${fr('A','2')}`, `d = ${wz(fr('A','2'))}`], 1, 'd² = 2 · A', 'Umformen mit · 2: d² = 2 · A, also d = √(2 · A).']
+];
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // X1-A01 Formel mit Bedingung aufstellen und anwenden
+  bedingung(ctx){ return bedingungAufgabe(ctx); },
+  // X1-N01 Herleitung ordnen
+  ordnen(ctx){
+    const leicht=!!(ctx&&ctx.leicht), art=pick(HL_ARTEN), H=HL[art];
+    const karten=H.schritte.map(([t],i)=>({id:'s'+i, text:t, kurz:plain(t)}));
+    const ids=karten.map(k=>k.id), loesungen=[ids, ...(H.tausch||[]).map(p=>p.map(i=>ids[i]))];
+    return aufg({kind:'reihenfolge', q:`${H.name}: Bringe die Herleitung von ${plain(H.formel)} in die richtige Reihenfolge!`,
+      qh:`${H.name}: Bringe die Herleitung von ${H.formel} in die richtige Reihenfolge!`, text:true,
+      lead:leicht?'Das erste Kärtchen liegt schon richtig. Das Bild zeigt die Figur am Ende.':'Das Bild zeigt die Figur am Ende.',
+      bild:herleitungBild(art, HL_ENDE[art], {breite:240, hoeheMax:150}), pruef:'ordnen', daten:{art},
+      karten:mischen(karten), loesungen, fest:leicht?1:0,
+      why:`Richtig: ${H.schritte.map(s=>s[0]).join(' → ')}`, loesungBild:folgeHTML(herleitungFolge(art, {anim:true}))});
+  },
+  // X1-N02 Lücken in der Herleitung
+  luecken(ctx){
+    const leicht=!!(ctx&&ctx.leicht), e=pick(lueckenPool()), H=HL[e.art];
+    const nr = leicht ? [0] : e.l.map((x,i)=>i);
+    const fest = {}; e.l.forEach((s,i)=>{ if(!nr.includes(i)) fest[NRL[i]]=termAnzeige(s); });
+    const felder = nr.map(i=>G.formelFeld('', NRL[i], tmSoll(e.l[i].replace(/·/g,'*').replace(/²/g,'^2')), {vars:e.vars, ohneTasten:true, ansText:termAnzeige(e.l[i])}));
+    const voll = e.z.map(z=>LUECKE_H(z, Object.fromEntries(e.l.map((s,i)=>[NRL[i], termAnzeige(s)])))).join('<br>');
+    const t = {kind:'zahlen', q:`${H.name}, ergänze die Lücken: ${e.z.map(z=>plain(z.replace(/[①②③]/g,m=>fest[m]?fest[m]:`(${NRL.indexOf(m)+1}) …`))).join(' · ')}`,
+      qh:`<p class="ex">${e.z.map(z=>LUECKE_H(z, fest)).join('<br>')}</p>`, text:true,
+      lead:`${H.name}: Ergänze ${nr.length>1?'die Lücken':'die Lücke'} in der Herleitung!${e.zahl?'':' Jeder gleichwertige Term zählt.'}`,
+      bild:herleitungBild(e.art, HL_ENDE[e.art], {breite:220, hoeheMax:140}), pruef:'luecken', daten:{z:e.z, l:e.l, nr},
+      felder, nachFeldern:G.tastenHTML('', e.vars.length?e.vars:['²']),
+      why:`Ganz: ${voll}`, loesungBild:folgeHTML(herleitungFolge(e.art))};
+    t.hinweisNach = G.hinweisAus(t);
+    return aufg(t);
+  },
+  // X1-N03 Begründung wählen
+  begruendung(ctx){
+    const leicht=!!(ctx&&ctx.leicht), [frage, ok, falsch, art]=pick(BEGR);
+    const opt=mischen([['r', ok], ...mischen(falsch).slice(0,leicht?1:2).map((x,i)=>['f'+i, x])]);
+    return aufg({kind:'fragen', q:`Warum stimmt die Formel? ${plain(frage)}`, qh:frage, text:true, lead:'Warum stimmt die Formel? Wähle die richtige Begründung!',
+      bild:herleitungBild(art, HL_ENDE[art], {breite:220, hoeheMax:140}), pruef:'begruendung', daten:{frage:plain(frage)},
+      gruppen:[{frage:'Die Begründung:', optionen:opt, ans:'r', klasse:'lang'}], why:ok, loesungBild:folgeHTML(herleitungFolge(art))});
+  },
+  // X1-N04 Formel umstellen
+  umstellen(ctx){
+    const leicht=!!(ctx&&ctx.leicht), [art, li, re, ges, sol, weg]=pick(UMSTELLEN);
+    const vars=[...new Set((re+li).match(/[A-Za-z]/g))].filter(v=>v!==ges||true);
+    const t = {kind:'zahlen', q:`${art}: Stelle die Formel ${li} = ${re.replace(/\//g,' durch ')} nach ${ges} um!`,
+      qh:`${art}: Stelle die Formel nach ${ges} um!<div class="ex">${G.H(`${li} = ${re}`)}</div>`, text:true,
+      lead:leicht?merk(`Umformen wie eine Gleichung, bis ${ges} allein steht:${rechnungZ(weg)}`):'Was du auf einer Seite rechnest, rechnest du auch auf der anderen. Jede gleichwertige Formel zählt.',
+      pruef:'umstellen', daten:{art, li, re, ges},
+      felder:[ohneSchraeg(G.formelFeld('', ges, tmSoll(sol), {vars}), ges, sol)],
+      why:`Umformen, bis ${ges} allein steht: ${G.H(`${ges} = ${sol}`)}`, stepsh:rechnungZ(weg)};
+    t.hinweisNach = G.hinweisAus(t);
+    return aufg(t);
+  },
+  // X1-N05 (Plus) Fehler in der Herleitung
+  fehler(){
+    const [titel, z, f, richtig, grund]=pick(FEHLER);
+    return aufg({kind:'fragen', q:`${titel}: In welcher Zeile ist der erste Fehler? ${z.map((x,i)=>`(${i+1}) ${plain(x)}`).join('; ')}`,
+      qh:`${titel}: In welcher Zeile ist der erste Fehler?<ol class="kon-liste">${z.map(x=>`<li>${x}</li>`).join('')}</ol>`, text:true, pruef:'fehler', daten:{titel},
+      gruppen:[{frage:'Der erste Fehler ist in', optionen:z.map((x,i)=>['z'+(i+1), `Zeile ${i+1}`]), ans:'z'+(f+1)}],
+      why:`Zeile ${f+1}: ${grund} Richtig: ${richtig}`});
+  },
+  // X1-N06 (Plus) Selbst herleiten (Selbstkontrolle)
+  selbst(){
+    const art=pick(HL_ARTEN), H=HL[art], l=H.schritte.map(s=>s[0]);
+    return aufg({kind:'fragen', q:`${H.name}: Leite die Formel ${plain(H.formel)} in deinem Heft her (z. B. als Steckbrief). Hake ab, was du hast!`,
+      qh:`${H.name}: Leite die Formel ${H.formel} in deinem Heft her (z. B. als Steckbrief) und hake ab, was du hast!`, text:true,
+      lead:'Erst auf Papier herleiten, dann vergleichen.', pruef:'selbst', daten:{art},
+      gruppen:[{frage:'Das steht in meiner Herleitung:', mehrfach:true, optionen:l.map((x,i)=>['p'+i, x]), ans:l.map((x,i)=>'p'+i).sort().join(','), klasse:'lang'}],
+      why:'Eine vollständige Herleitung hat alle Punkte, mit Skizze. Zeige sie einer Lehrperson.', loesungBild:folgeHTML(herleitungFolge(art, {anim:true}))});
+  },
+  // X1-N07 (Plus) Quadratdiagonale d = a · √2
+  diagonale(){
+    const B=PW.bau(), u=pick(LE);
+    if(Math.random()<.65){
+      const a=rnd(2,20), g=PW.wurzelRund(D(2*a*a),2,2).r;
+      const zeile=`<span class="zt">d =</span>${B.wurzelFeld({ans:a, ansText:String(a)}, {ans:2, ansText:'2'})}<span class="zt">≈</span>${B.zahl({ans:Number(dText(g).replace(/\s/g,'').replace(',','.')), stellen:2, ansText:dText(g,2), name:'gerundet'})}`;
+      const nach=B.einheit(['mm','cm','dm','m','cm²','m²'], u);
+      const weg=`d² = ${a}² + ${a}² = 2 · ${a}², d = ${a} · √2 ≈ ${dText(g,2)} ${u}`;
+      return aufg({kind:'pfeld', text:true, q:`Ein Quadrat hat die Seite a = ${a} ${u}. Gib die Diagonale d genau (mit Wurzel) und auf Hundertstel gerundet an!`,
+        lead:'d = a · √2: Gib die Diagonale genau und gerundet an!', zeile, felder:B.felder, nachFeldern:nach, pruef:'diagonale', daten:{a, u},
+        bild:herleitungBild('diagonale', 2, {breite:180, hoeheMax:120}),
+        hinweisNach:h=>{ if(!h[3]) return 'Wähle noch die Einheit.'; if(/²/.test(h[3])) return `Die Diagonale ist eine Länge: Die Einheit ist ${u}, nicht ${u}².`;
+          if(String(h[1]).trim()===String(2*a*a)) return `Der Wert stimmt, aber vereinfache: √${2*a*a} = ${a} · √2.`; return ''; },
+        loesungText:weg, why:`${weg}. Die Diagonale ist die Hypotenuse im halben Quadrat.`});
+    }
+    const k=rnd(2,20), zeile=`<span class="zt">a =</span>${B.zahl({ans:k, ansText:String(k), name:'Seite a'})}`, nach=B.einheit(['mm','cm','dm','m','cm²','m²'], u);
+    const weg=`d = a · √2 = ${k} · √2, also a = ${k} ${u}`;
+    return aufg({kind:'pfeld', text:true, q:`Ein Quadrat hat die Diagonale d = ${k} · √2 ${u}. Wie lang ist die Seite a?`,
+      lead:'Vergleiche mit d = a · √2!', zeile, felder:B.felder, nachFeldern:nach, pruef:'diagonale', daten:{k, u},
+      bild:herleitungBild('diagonale', 2, {breite:180, hoeheMax:120}),
+      hinweisNach:h=>{ if(!h[1]) return 'Wähle noch die Einheit.'; if(/²/.test(h[1])) return `Die Seite ist eine Länge: Die Einheit ist ${u}, nicht ${u}².`; return ''; },
+      loesungText:weg, why:`${weg}. Für jedes Quadrat gilt d = a · √2.`});
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Flächenformeln herleiten', hint:'zwei Trapeze → Parallelogramm', types:['ordnen','luecken']},
+  {id:'S2', name:'Begründen', hint:'Raute = halbes Rechteck um die Diagonalen', types:['begruendung']},
+  {id:'S3', name:'Formeln umstellen', hint:'A = (a + c) · h : 2 nach h', types:['umstellen']},
+  {id:'S4', name:'LZK-Niveau', hint:'e = 2f → f = √A', types:['bedingung']}
+];
+const kern = ['bedingung','ordnen','luecken','begruendung','umstellen'];
+const leicht = ['ordnen','luecken','begruendung','umstellen'];
+const plus = ['fehler','selbst','diagonale'];
+const plusHint = 'Fehler in der Herleitung · Selbst herleiten · Quadratdiagonale d = a · √2';
+
+/* ---------- Erklärung ---------- */
+const erklaerung = {
+  beispiele: ()=>({}),
+  neu(){},
+  html(){
+    const karte = art => `<div class="rule"><h3>${HL[art].name}: ${HL[art].formel}</h3>${herleitungBild(art, HL_ENDE[art], {breite:240, hoeheMax:150, anim:art==='parallelogramm'})}
+      <details><summary>Schritt für Schritt</summary>${folgeHTML(herleitungFolge(art, {anim:true}))}</details></div>`;
+    return `<section class="sheet"><h2>Formeln herleiten und begründen</h2>
+    <div class="rule"><p>Flächenformeln entstehen durch <b>Zerlegen und Umlegen</b> oder <b>Ergänzen</b>: Die Fläche ändert sich nicht, wenn man Stücke nur verschiebt.</p></div>
+    ${['parallelogramm','trapez','trapez2','raute','deltoid','quadratA','diagonale'].map(karte).join('')}
+    <div class="rule"><h3>Formel mit Bedingung (LZK)</h3><p>Setze die Bedingung in die Formel ein, dann bleibt nur eine Unbekannte:</p>
+      <p class="ex">Raute mit e = 2f: A = ${fr('e · f','2')} = ${fr('2f · f','2')} = f², also f = √A.<br>A = 380 cm²: f = √380 ≈ 19,5 cm, e = 2f ≈ 39,0 cm, a = √(${fr('A','4')} + A) = √475 ≈ 21,8 cm</p></div>
+    <div class="rule"><h3>Formel umstellen</h3><p>Wie eine Gleichung: Was du auf einer Seite rechnest, rechnest du auch auf der anderen.</p>
+      ${rechnungZ([['A','((a + c) · h)/2','· 2'],['2 · A','(a + c) · h',': (a + c)'],['(2 · A)/(a + c)','h']])}</div>
+    <div class="rule"><h3>Dein Steckbrief</h3><p>Das Mathe Know How verlangt ein Endprodukt (Steckbrief oder Poster) mit Skizze und Herleitung. Das machst du im Heft.</p></div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How und im Lernpaket 3.2 Vierecke.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:ID, typen, stationen, kern, leicht, plus, plusHint, erklaerung,
+  festeAuswahl:['ordnen','luecken','begruendung','umstellen','fehler','selbst']});
 })(window.UR = window.UR || {});
 </script>
 <script>UR.start(document.getElementById('app'));</script>
