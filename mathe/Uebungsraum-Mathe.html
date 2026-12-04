@@ -714,6 +714,8 @@ svg.gl-zg{width:100%;max-width:340px;height:auto;display:block;margin:4px auto} 
 .vi-rb path{fill:none;stroke:var(--text);stroke-width:1.8} .vi-rb circle{fill:var(--text)}
 .vi-par{stroke:var(--text);stroke-width:2.2;stroke-linecap:round}
 .vi-diag{stroke:var(--muted);stroke-width:1.8} .vi-dmark{stroke:var(--ink);stroke-width:5;stroke-opacity:.6}
+.vi-teil,.vi-t1{fill:var(--x);fill-opacity:.14;stroke:none} .vi-t2{fill:var(--c1);fill-opacity:.16;stroke:none}
+.vi-wgeg{fill:var(--c2);fill-opacity:.5;stroke:none} .vi-wges{fill:var(--v);fill-opacity:.45;stroke:none}
 svg.viele,svg.vi-haus,svg.vi-baum{width:100%;max-width:360px;height:auto;display:block;margin:0 auto}
 .vi-klein{fill:var(--ink-soft);fill-opacity:.5;stroke:var(--text);stroke-width:2;stroke-linejoin:round}
 .vi-zelle.an .vi-klein{stroke:var(--g);stroke-width:4;fill:var(--g-soft)}
@@ -2122,7 +2124,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-04.15","datum":"04.12.2026","pruefsumme":"66d8ab255cb85852"};
+UR.version = {"nummer":"2026-12-04.24","datum":"04.12.2026","pruefsumme":"c255b155abd420a3"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -6508,13 +6510,23 @@ function hoehe(P, s, f=.5){
    ecken, seitenNamen, winkelNamen, farben, parallel, rechter (true/false); namen {a:'a',…} (freie Seitennamen, z. B. Deltoid
    b statt c); seitenText {a:'5 cm'}; winkelText {A:'60°'}; diagonalen true | ['e']; diagText {e:'e = 5 cm'}; diagNamen;
    strecken [{von,bis,text,art:'hoehe'|'hilf',nr,wg,wert,fussRecht}]; markSeite 'a'; markDiag 'e'; markWinkel ['A'];
-   frageEcke 'C'; tippSeiten, tippWinkel, tippDiag ('q0'); breite, pad, hoeheMax. */
+   frageEcke 'C'; tippSeiten, tippWinkel, tippDiag ('q0'); breite, pad, hoeheMax.
+   Konstruktionen und Teildreiecke (V1, V2, seit 04.12.2026): nurSeiten ['a','e'] (nur diese Seiten bzw. Diagonalen, Viereck
+   unsichtbar), eckenNur ['A','C'], punkte [{p, text}], boegen [{mitte, durch, spanne, nr, wg}] (Zirkelbogen um mitte durch den
+   Punkt durch), geraden [{von, bis, nr, wg}] (Winkelschenkel, Parallele, Normale), winkelBei [{bei, von, nach, text, cls}]
+   (Winkel an beliebiger Stelle, z. B. zwischen Diagonale und Seite), flaechen [{pkte, cls}] (Teildreieck), rollen {a:'k', e:'h'}
+   (Seite/Diagonale als Kathete rot bzw. Hypotenuse grün); strecken mit rolle 'k' | 'h'; markDiag auch als Liste. */
 function zeichne(P, o={}){
   const h=o.hilfe||'nackt', voll=h==='voll', mitFarbe=h!=='nackt';
   const ecken=o.ecken??voll, sNamen=o.seitenNamen??voll, wNamen=o.winkelNamen??false, farben=o.farben??mitFarbe,
     paral=o.parallel??mitFarbe, rechter=o.rechter??mitFarbe;
   const diags = o.diagonalen===true ? ['e','f'] : (o.diagonalen||[]);
   const W=o.breite||320, PAD=o.pad??30, alle=E4.map(e=>P[e]);
+  const bogenPunkte = b => { const r=dist(b.mitte,b.durch), v=minus(b.durch,b.mitte), w0=Math.atan2(v[1],v[0]), sp=rad(b.spanne||18);
+    return [-1,-.5,0,.5,1].map(f=>plus(b.mitte,[r*Math.cos(w0+f*sp), r*Math.sin(w0+f*sp)])); };
+  for(const b of o.boegen||[]) alle.push(...bogenPunkte(b));
+  for(const g of o.geraden||[]) alle.push(g.von,g.bis);
+  for(const p of o.punkte||[]) alle.push(p.p);
   for(const s of o.strecken||[]) alle.push(s.von,s.bis,...(s.verl||[]));
   const xs=alle.map(p=>p[0]), ys=alle.map(p=>p[1]), x0=Math.min(...xs), y1=Math.max(...ys);
   const bw=Math.max(...xs)-x0||1, bh=y1-Math.min(...ys)||1;
@@ -6528,6 +6540,11 @@ function zeichne(P, o={}){
   const linien=S4.map(s=>[Q[SEITE[s][0]],Q[SEITE[s][1]]]), kasten=[], spaeter=[];
   for(const d of diags) linien.push([Q[DIAG[d][0]],Q[DIAG[d][1]]]);
   for(const s of o.strecken||[]) linien.push([S(s.von),S(s.bis)]);
+  for(const g of o.geraden||[]) linien.push([S(g.von),S(g.bis)]);
+  for(const b of o.boegen||[]){ const pk=bogenPunkte(b).map(S); for(let i=0;i<4;i++) linien.push([pk[i],pk[i+1]]); }
+  const nur = o.nurSeiten ? new Set(o.nurSeiten) : null;
+  if(nur) for(const s of S4) if(!nur.has(s)) { const i=linien.findIndex(([p,q])=>p===Q[SEITE[s][0]]&&q===Q[SEITE[s][1]]); if(i>=0) linien.splice(i,1); }
+  if(nur) for(const d of ['e','f']) if(nur.has(d)&&!diags.includes(d)) linien.push([Q[DIAG[d][0]],Q[DIAG[d][1]]]);
   const zb=(c,fs)=>fs*(c===' '?.28:/[0-9]/.test(c)?.57:/[,.]/.test(c)?.28:/[=≈]/.test(c)?.6:c==='°'?.4:c==='?'?.55:.62);
   const breite=(html,fs)=>{ let w=0; String(html).replace(/<sub>(.*?)<\/sub>|<[^>]+>|([^<]+)/g,(mm,s,t)=>{ for(const c of s||'') w+=zb(c,fs*.7); for(const c of t||'') w+=zb(c,fs); return ''; }); return w; };
   const aussen=(p,n,w,hh,d)=>plus(p,mal(n,d+Math.abs(n[0])*w/2+Math.abs(n[1])*hh/2));
@@ -6542,7 +6559,7 @@ function zeichne(P, o={}){
     return `<text class="${cls}"${extra} x="${rund(kk.c[0],1)}" y="${rund(kk.c[1]+hh/2-tief,1)}">${html}</text>`; };
   // gleich lange Seiten: Gruppen (Farbe 1 und 2)
   const gruppen = (namen, wert) => { const g=[]; for(const x of namen){ const gr=g.find(G=>gl(wert(G[0]),wert(x))); if(gr) gr.push(x); else g.push([x]); } return g.filter(G=>G.length>1); };
-  const sGr = farben ? gruppen(S4, s=>m[s]) : [];
+  const sGr = farben&&!o.nurSeiten ? gruppen(S4, s=>m[s]) : [];
   const rechtE = E4.filter(e=>gl(m[e],90));
   const wGr = farben ? gruppen(E4.filter(e=>!rechtE.includes(e)), e=>m[e]) : [];
   const schenkel = e => NACHBARN[e].map(n=>einheitV(minus(Q[n],Q[e])));
@@ -6553,10 +6570,39 @@ function zeichne(P, o={}){
   for(const e of o.markWinkel||[]) svg+=sektor(e,'vi-wmark',` data-mark="${e}"`);
   if(rechter) for(const e of rechtE){ const [u,w]=schenkel(e), r=Math.min(18,kurzAn(e)*.28), a=plus(Q[e],mal(u,r)), b=plus(Q[e],mal(w,r)), kr=kreuz(u,w), pu=plus(Q[e],mal(einheitV(plus(u,w)),r*.5));
     svg+=`<g class="vi-rb" data-recht="${e}"><path d="M${pt(a)} A${rund(r,1)},${rund(r,1)} 0 0 ${kr>0?1:0} ${pt(b)}"/><circle cx="${rund(pu[0],1)}" cy="${rund(pu[1],1)}" r="2.3"/></g>`; }
+  // Teildreiecke (Flächen) zuerst, darüber die Linien
+  for(const F of o.flaechen||[]) svg+=`<polygon class="${F.cls||'vi-teil'}" points="${F.pkte.map(p=>pt(S(p))).join(' ')}"/>`;
+  // Winkel an beliebiger Stelle (Sektor zwischen zwei Richtungen)
+  const wbSpaeter=[];
+  for(const w of o.winkelBei||[]){ const b=S(w.bei), u=einheitV(minus(S(w.von),b)), v=einheitV(minus(S(w.nach),b)), r=w.r||22, a1=plus(b,mal(u,r)), a2=plus(b,mal(v,r)), kr=kreuz(u,v);
+    const gross=Math.acos(Math.max(-1,Math.min(1,skal(u,v))));
+    svg+=`<path class="${w.cls||'vi-wmark'}" data-wb="${w.id||''}" d="M${pt(b)} L${pt(a1)} A${r},${r} 0 0 ${kr>0?1:0} ${pt(a2)} Z"/>`;
+    if(w.text) wbSpaeter.push(()=>{ const bi=einheitV(plus(u,v)), s2=Math.sin(gross/2);
+      svg+=setze(w.text,'dr-t klein',(bw,bh)=>{ const r0=Math.max(r+6,Math.hypot(bw,bh)/2/Math.max(s2,.08)+2); return [0,6,12,20,30].map(x=>plus(b,mal(bi,r0+x))).concat([0,10].map(x=>plus(b,mal(bi,-(r0+x))))); },` data-wbtext="${w.id||''}"`); }); }
   // Diagonalen
-  for(const d of diags){ const [p,q]=DIAG[d].map(e=>Q[e]); svg+=`<line class="vi-diag${o.markDiag===d?' vi-dmark':''}" data-diag="${d}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }
-  if(o.markDiag&&!diags.includes(o.markDiag)){ const [p,q]=DIAG[o.markDiag].map(e=>Q[e]); svg+=`<line class="vi-diag vi-dmark" data-diag="${o.markDiag}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; linien.push([p,q]); }
-  svg+=`<polygon class="dr vi" data-ecken="${E4.map(e=>pt(Q[e])).join(' ')}" points="${E4.map(e=>pt(Q[e])).join(' ')}"/>`;
+  const mD = [].concat(o.markDiag||[]);
+  for(const d of diags){ const [p,q]=DIAG[d].map(e=>Q[e]); svg+=`<line class="vi-diag${mD.includes(d)?' vi-dmark':''}" data-diag="${d}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }
+  for(const d of mD) if(!diags.includes(d)){ const [p,q]=DIAG[d].map(e=>Q[e]); svg+=`<line class="vi-diag vi-dmark" data-diag="${d}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; linien.push([p,q]); }
+  svg+=`<polygon class="dr vi" data-ecken="${E4.map(e=>pt(Q[e])).join(' ')}" points="${E4.map(e=>pt(Q[e])).join(' ')}"${nur?' style="stroke:none;fill:none"':''}/>`;
+  if(nur) for(const s of [...S4,'e','f']) if(nur.has(s)){ const [p,q]=(SEITE[s]||DIAG[s]).map(e=>Q[e]); svg+=`<line class="dr-seite" data-nur="${s}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }
+  // Kathete rot, Hypotenuse grün (wie Pythagoras)
+  for(const [s,r] of Object.entries(o.rollen||{})){ const [p,q]=(SEITE[s]||DIAG[s]).map(e=>Q[e]); svg+=`<line class="${r==='h'?'dr-hyp':'dr-kath'}" data-rolle="${s}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }
+  // Konstruktion: Zirkelbögen, Geraden (Schenkel, Parallele, Normale), Punkte; Nummern zum Antippen
+  const nummer = (p,nr,wg) => { kasten.push({x:p[0]-11,y:p[1]-11,w:22,h:22}); return `<circle class="dr-nr" cx="${rund(p[0],1)}" cy="${rund(p[1],1)}" r="11"/><text class="dr-nrt" x="${rund(p[0],1)}" y="${rund(p[1]+5,1)}">${nr}</text>${
+    wg?`<circle class="tipp" data-wg="${wg}" data-wert="${nr}" cx="${rund(p[0],1)}" cy="${rund(p[1],1)}" r="20"/>`:''}`; };
+  const nrSpaeter=[];
+  for(const b of o.boegen||[]){
+    const pk=bogenPunkte(b).map(S), m=S(b.mitte), R=rund(dist(m,pk[2]),2), a=pk[0], e=pk[4], kr=(a[0]-m[0])*(e[1]-m[1])-(a[1]-m[1])*(e[0]-m[0]);
+    svg+=`<path class="dr-bogen" data-mitte="${pt(m)}" data-r="${R}" d="M${pt(a)} A${R},${R} 0 0 ${kr>0?1:0} ${pt(e)}"/>`;
+    if(b.nr) nrSpaeter.push(()=>{ svg+=nummer(plus(pk[4],mal(einheitV(minus(pk[4],m)),15)),b.nr,b.wg); });
+  }
+  for(const g of o.geraden||[]){
+    const a=S(g.von), b=S(g.bis); svg+=`<line class="dr-strahl" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+    if(g.nr) nrSpaeter.push(()=>{ const n=einheitV([-(b[1]-a[1]), b[0]-a[0]]), f=g.nrAn??.8, mm=plus(a,mal(minus(b,a),f));
+      const kand=[n,mal(n,-1)].map(nn=>plus(mm,mal(nn,16))), frei=kand.find(c=>skal(minus(c,mitte),minus(c,mitte))>0&&!kasten.some(q=>Math.abs(q.x+q.w/2-c[0])<20&&Math.abs(q.y+q.h/2-c[1])<20));
+      svg+=nummer(frei||kand[0],g.nr,g.wg); });
+  }
+  for(const p of o.punkte||[]){ const q=S(p.p); svg+=`<circle class="dr-punkt" cx="${q[0]}" cy="${q[1]}" r="3.5"/>`; kasten.push({x:q[0]-4,y:q[1]-4,w:8,h:8}); }
   sGr.forEach((G,i)=>{ for(const s of G){ const [p,q]=SEITE[s].map(e=>Q[e]); svg+=`<line class="vi-s${i+1}" data-gleich="${i+1}" data-seite="${s}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; } });
   if(o.markSeite){ for(const s of [].concat(o.markSeite)){ const [p,q]=SEITE[s].map(e=>Q[e]); svg+=`<line class="dr-mark" data-mark="${s}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; } }
   // Parallelstriche: je Paar paralleler Seiten ein bzw. zwei schräge Striche in der Mitte der Seite
@@ -6569,18 +6615,22 @@ function zeichne(P, o={}){
   for(const s of o.strecken||[]) if(s.verl){ const [p,q]=s.verl.map(S); svg+=`<line class="dr-verl" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; }
   for(const [i,s] of (o.strecken||[]).entries()){
     const a=S(s.von), b=S(s.bis);
-    svg+=`<line class="dr-${s.art||'hoehe'}" data-strecke="${s.nr||''}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+    svg+=`<line class="${s.rolle?(s.rolle==='h'?'dr-hyp':'dr-kath'):'dr-'+(s.art||'hoehe')}" data-strecke="${s.nr||''}"${s.rolle?` data-rolle="${s.name||''}"`:''} x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
     if(s.fussRecht){ const u=einheitV(minus(a,b)), w=[-u[1],u[0]], q=9; const v2=skal(w,minus(mitte,b))>=0?w:mal(w,-1);
       svg+=`<path class="dr-recht" d="M${pt(plus(b,mal(u,q)))} L${pt(plus(plus(b,mal(u,q)),mal(v2,q)))} L${pt(plus(b,mal(v2,q)))}"/>`; }
     const mm=plus(a,mal(minus(b,a),s.nr?[.42,.6,.78][i%3]:.5)), n=einheitV([-(b[1]-a[1]), b[0]-a[0]]);
     if(s.nr){ const tp=plus(mm,mal(n,13)); svg+=`<circle class="dr-nr" cx="${rund(tp[0],1)}" cy="${rund(tp[1],1)}" r="10"/><text class="dr-nrt" x="${rund(tp[0],1)}" y="${rund(tp[1]+5,1)}">${s.nr}</text>`; kasten.push({x:tp[0]-10,y:tp[1]-10,w:20,h:20}); }
-    else if(s.text) spaeter.push(()=>{ svg+=setze(s.text,'dr-t klein',(w,hh)=>[.5,.4,.6,.3,.7,.8,.2].flatMap(f=>[n,mal(n,-1)].flatMap(nn=>[4,9].map(d=>aussen(plus(a,mal(minus(b,a),f)),nn,w,hh,d))))); });
+    else if(s.text) spaeter.push(()=>{ svg+=setze(s.text,'dr-t klein',(w,hh)=>[.5,.4,.6,.3,.7,.8,.2].flatMap(f=>[n,mal(n,-1)].flatMap(nn=>[4,9].map(d=>aussen(plus(a,mal(minus(b,a),f)),nn,w,hh,d)))), s.name?` data-ltext="${s.name}"`:''); });
     if(s.wg) svg+=`<line class="tipp" data-wg="${s.wg}" data-wert="${s.wert}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
   }
   for(const f of spaeter) f();
+  for(const f of nrSpaeter) f();
+  for(const f of wbSpaeter) f();
+  for(const p of o.punkte||[]) if(p.text){ const q=S(p.p);
+    svg+=setze(p.text,'dr-t ecke',(w,hh)=>[6,12,18].flatMap(d=>[[1,-1],[-1,-1],[1,1],[-1,1],[0,-1],[0,1],[1,0],[-1,0]].map(r=>aussen(q,einheitV(r),w,hh,d))),` data-punkt="${p.text}"`); }
   // Beschriftung: Ecken außen, Seiten außen neben der Mitte, Winkel innen, Diagonalen neben der Linie
   for(const e of E4){
-    if(!ecken&&o.frageEcke!==e) continue;
+    if((!ecken||(o.eckenNur&&!o.eckenNur.includes(e)))&&o.frageEcke!==e) continue;
     const aus=einheitV(mal(plus(...schenkel(e)),-1));
     svg+=setze(o.frageEcke===e?'?':e,'dr-t ecke',(w,hh)=>[0,25,-25,50,-50,80,-80,115,-115].flatMap(g=>[3,8,14].map(d=>aussen(Q[e],drehV(aus,g),w,hh,d))),` data-ecke="${e}"`);
   }
@@ -6591,7 +6641,7 @@ function zeichne(P, o={}){
     const txt=st?(/[=≈]/.test(st)||o.ohneNamen?st:`${nm(s)} = ${st}`):nm(s), an=f=>plus(p,mal(minus(q,p),f));
     svg+=setze(txt,st?'dr-t klein':'dr-t',(w,hh)=>[...[.5,.4,.6,.3,.7].flatMap(f=>[4,9,16].map(d=>aussen(an(f),n,w,hh,d))), aussen(sm,mal(n,-1),w,hh,6)],` data-stext="${s}"`);
   }
-  for(const d of diags){
+  for(const d of [...diags, ...['e','f'].filter(x=>!diags.includes(x)&&(nur&&nur.has(x)||mD.includes(x))&&(o.diagText||{})[x])]){
     const dt=(o.diagText||{})[d]; if(!dt&&!o.diagNamen&&!voll) continue;
     const [p,q]=DIAG[d].map(e=>Q[e]), n=einheitV([-(q[1]-p[1]), q[0]-p[0]]);
     svg+=setze(dt||d,'dr-t klein',(w,hh)=>[.3,.7,.22,.78,.4,.6].flatMap(f=>[n,mal(n,-1)].flatMap(nn=>[3,8].map(dd=>aussen(plus(p,mal(minus(q,p),f)),nn,w,hh,dd)))),` data-dtext="${d}"`);
@@ -6611,6 +6661,31 @@ function zeichne(P, o={}){
   svg=svg.replace(/<sub>(.*?)<\/sub>/g,'<tspan class="tief" dy="4">$1</tspan><tspan dy="-4"> </tspan>');
   const vx0=Math.min(0,...kasten.map(q=>q.x-4)), vy0=Math.min(0,...kasten.map(q=>q.y-4)), vx1=Math.max(W,...kasten.map(q=>q.x+q.w+4)), vy1=Math.max(H,...kasten.map(q=>q.y+q.h+4));
   return `<svg class="dreieck viereck" viewBox="${rund(vx0,1)} ${rund(vy0,1)} ${rund(vx1-vx0,1)} ${rund(vy1-vy0,1)}" role="img" aria-label="Viereck"${o.ohneNamen?' data-namen="aus"':''}>${svg}</svg>`;
+}
+
+/* ---------- Konstruktion Schritt für Schritt (V1) ----------
+   K: Punkte {A, B, C, D, M, …} (Rechenkoordinaten); ops: Liste der Zeichenschritte, die bis jetzt ausgeführt sind:
+   {art:'seite', s:'a'|'e'…} Strecke (Enden werden beschriftet); {art:'bogen', um, durch, spanne} Zirkelbogen;
+   {art:'strahl', von, durch, f} Winkelschenkel (über den Punkt hinaus); {art:'gerade', durch, wie:[p,q], t:[t0,t1]} Parallele zu pq;
+   {art:'normale', durch, auf:[p,q], t:[t0,t1]} Normale auf pq; {art:'punkt', p:'M'} Hilfspunkt mit Namen; {art:'ecke', e:'D'}
+   Ecke gefunden; {art:'winkel', e:'A'} Winkel bei der Ecke; {art:'wb', bei, von, nach} Winkel an beliebiger Stelle.
+   nr, wg an bogen, strahl, gerade, normale: Nummer im Bild zum Antippen. Liefert Optionen für zeichne. */
+function konstruktion(K, ops){
+  const o={nurSeiten:[], eckenNur:[], boegen:[], geraden:[], punkte:[], markWinkel:[], winkelBei:[]}, P=n=>typeof n==='string'?K[n]:n;
+  const ecke=e=>{ if(E4.includes(e)&&!o.eckenNur.includes(e)) o.eckenNur.push(e); };
+  for(const x of ops){
+    if(x.art==='seite'){ if(!o.nurSeiten.includes(x.s)) o.nurSeiten.push(x.s); (SEITE[x.s]||DIAG[x.s]).forEach(ecke);
+      if(x.nr){ const [p,q]=(SEITE[x.s]||DIAG[x.s]).map(P); o.geraden.push({von:p, bis:q, nr:x.nr, wg:x.wg, nrAn:.5}); } }
+    if(x.art==='bogen') o.boegen.push({mitte:P(x.um), durch:P(x.durch), spanne:x.spanne, nr:x.nr, wg:x.wg});
+    if(x.art==='strahl'){ const a=P(x.von), b=P(x.durch); o.geraden.push({von:a, bis:plus(a,mal(minus(b,a),x.f||1.3)), nr:x.nr, wg:x.wg}); }
+    if(x.art==='gerade'||x.art==='normale'){ const [p,q]=(x.wie||x.auf).map(P), d=P(x.durch), v=minus(q,p), u=x.art==='gerade'?v:[-v[1],v[0]], [t0,t1]=x.t||[-.25,1.25];
+      o.geraden.push({von:plus(d,mal(u,t0)), bis:plus(d,mal(u,t1)), nr:x.nr, wg:x.wg}); }
+    if(x.art==='punkt') o.punkte.push({p:P(x.p), text:x.text??x.p});
+    if(x.art==='ecke'){ ecke(x.e); o.punkte.push({p:P(x.e)}); }
+    if(x.art==='winkel'&&!o.markWinkel.includes(x.e)) o.markWinkel.push(x.e);
+    if(x.art==='wb') o.winkelBei.push({bei:P(x.bei), von:P(x.von), nach:P(x.nach), text:x.text, cls:x.cls});
+  }
+  return o;
 }
 
 /* ---------- kleine Vierecke in einem Bild (Antippen, G1-A09) ----------
@@ -6692,7 +6767,7 @@ const formelTabelle = () => `<div class="tablewrap"><table class="mini vi-ftab">
 
 UR.vier = {E4, S4, GR, SEITE, DIAG, ZEILEN, MKH, HAUS, ARTEN6, ARTEN7, ART, MEHRZAHL, mitArt, FELDER, TYPISCH, FORMELN, BAUM_ENDE, NR,
   masse, eigenschaften, name, istAuch, immerAuch, zeilenVon, deutlich, typisch, viereck, lage, parallelogrammP, trapezP, deltoidP, rauteEF,
-  hoehe, zeichne, vieleBild, hausBild, baumBild, tabelleHTML, formelTabelle, zf, winkelBei, konvexCCW};
+  hoehe, zeichne, konstruktion, vieleBild, hausBild, baumBild, tabelleHTML, formelTabelle, zf, winkelBei, konvexCCW};
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -19536,6 +19611,1105 @@ const erklaerung = {
 };
 
 UR.kompetenzAnmelden({id:'M-Vier-G2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, festeAuswahl:['formeln_zuordnen']});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/3.2g Vierecke/M-Vier-V1.js */
+/* Baustein M-Vier-V1: „Ich kann Vierecke konstruieren.“
+   Steckbrief: M-Vier-V1.md, Auswahl der Lehrkraft: AUSWAHL.md (04.12.2026). Themenregeln: Konstruieren auf Papier mit Zirkel
+   und Geodreieck (die Aufgabe sagt das vorher), Messwert ± 2 mm bzw. ± 2°, Einheit fest; Planskizze zuerst; nur eindeutige
+   Konstruktionen und deutliche Figuren (Winkel 50° bis 130° außer rechten, Themenregel vor Steckbrief 40° bis 140°).
+   Jede Konstruktion ist ein Eintrag im Katalog KON: gegebene Stücke, Figur aus den Stücken (bau), Schritte mit Zeichenteilen
+   (UR.vier.konstruktion). Schlüssel der Stücke: a … d Seiten, e, f Diagonalen, h Höhe, x Abstand von A zum Schnittpunkt der
+   Diagonalen (Deltoid), A … D Winkel bei der Ecke. Beim Rechteck und Quadrat heißt die Diagonale d (wie LZK), im Code e. */
+(function(UR){
+const {rnd, pick} = UR;
+const Dr = UR.dreiecke, V = UR.vier;
+const {rund, D, mischen, versuche, rad, plus:vplus, minus, mal, dist, NAMEN, aufg} = Dr;
+const {zeichne, konstruktion, parallelogrammP, trapezP, deltoidP, rauteEF, deutlich, typisch, masse, GR} = V;
+
+const merk = s => `<span class="merk">${s}</span>`;
+const WINKEL = ['A','B','C','D'], istW = k => WINKEL.includes(k);
+const halbeCm = () => rnd(6,20)/2;                     // 3 bis 10 cm, ganz oder ,5
+const winkel = () => { const w=rnd(50,130); return Math.abs(w-90)<10 ? null : w; };
+const schnitt = (P,Q) => { const s=a=>[a.A,a.C,a.B,a.D]; const [A,C,B,Dd]=s(P), u=minus(C,A), v=minus(Dd,B), w=minus(B,A), det=u[0]*v[1]-u[1]*v[0], t=(w[0]*v[1]-w[1]*v[0])/det; return vplus(A,mal(u,t)); };
+const M = P => schnitt(P);
+
+/* ---------- Katalog der Konstruktionen ----------
+   geg: gegebene Stücke (Reihenfolge der Angabe); bau(w) → Ecken {A,B,C,D} oder null; extra(P, w) → Hilfspunkte;
+   schritte(w, T) → [{id, text, kurz, ops}] (T(k) = Wert mit Einheit); miss: Stücke, die gemessen werden können;
+   a04: Deltoid und Trapez (V1-A04); ordnen: auch in V1-A02. Gleichwertige Reihenfolgen: zwei Kreisbögen hintereinander,
+   die noch keinen Punkt festlegen, dürfen getauscht werden (tausch: Index des ersten). */
+const ab = (id,text,kurz,ops) => ({id, text, kurz, ops});
+const S = (s,o={}) => Object.assign({art:'seite', s}, o);
+const KON = {
+  P_abA:{art:'Parallelogramm', geg:['a','b','A'], ordnen:true, miss:['e','f','B'],
+    bau:w=>parallelogrammP(w.a,w.b,w.A),
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('wA',`Trage bei A den Winkel α = ${T('A')} an.`,'α bei A',[{art:'strahl', von:'A', durch:'D', f:1.35},{art:'winkel', e:'A'}]),
+      ab('abD',`Trage auf dem freien Schenkel die Länge b = ${T('b')} ab. Der Endpunkt ist D.`,'b abtragen → D',[{art:'bogen', um:'A', durch:'D', spanne:9},{art:'ecke', e:'D'},S('d')]),
+      ab('par',`Zeichne durch D die Parallele zu AB und durch B die Parallele zu AD. Ihr Schnittpunkt ist C.`,'Parallelen → C',
+        [{art:'gerade', durch:'D', wie:['A','B'], t:[-.15,1.3]},{art:'gerade', durch:'B', wie:['A','D'], t:[-.15,1.3]},{art:'ecke', e:'C'},S('b'),S('c')])]},
+  P_abB:{art:'Parallelogramm', geg:['a','b','B'], ordnen:true, miss:['e','f','A'],
+    bau:w=>parallelogrammP(w.a,w.b,180-w.B),
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('wB',`Trage bei B den Winkel β = ${T('B')} an.`,'β bei B',[{art:'strahl', von:'B', durch:'C', f:1.35},{art:'winkel', e:'B'}]),
+      ab('abC',`Trage auf dem freien Schenkel die Länge b = ${T('b')} ab. Der Endpunkt ist C.`,'b abtragen → C',[{art:'bogen', um:'B', durch:'C', spanne:9},{art:'ecke', e:'C'},S('b')]),
+      ab('par',`Zeichne durch C die Parallele zu AB und durch A die Parallele zu BC. Ihr Schnittpunkt ist D.`,'Parallelen → D',
+        [{art:'gerade', durch:'C', wie:['B','A'], t:[-.15,1.3]},{art:'gerade', durch:'A', wie:['B','C'], t:[-.15,1.3]},{art:'ecke', e:'D'},S('c'),S('d')])]},
+  P_abe:{art:'Parallelogramm', geg:['a','b','e'], ordnen:true, miss:['f','A','B'], tausch:[1],
+    bau:w=>{ const u=(w.e*w.e-w.b*w.b+w.a*w.a)/(2*w.a), v2=w.e*w.e-u*u; if(v2<=0) return null; const C=[u,Math.sqrt(v2)]; return {A:[0,0], B:[w.a,0], C, D:[u-w.a,C[1]]}; },
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('kA',`Zeichne um A einen Kreisbogen mit dem Radius e = ${T('e')}.`,'Kreisbogen um A',[{art:'bogen', um:'A', durch:'C'}]),
+      ab('kB',`Zeichne um B einen Kreisbogen mit dem Radius b = ${T('b')}.`,'Kreisbogen um B',[{art:'bogen', um:'B', durch:'C'}]),
+      ab('par',`Der Schnittpunkt der Kreisbögen ist C. Zeichne durch C die Parallele zu AB und durch A die Parallele zu BC. Ihr Schnittpunkt ist D.`,'C, Parallelen → D',
+        [{art:'ecke', e:'C'},S('e'),S('b'),{art:'gerade', durch:'C', wie:['B','A'], t:[-.15,1.3]},{art:'gerade', durch:'A', wie:['B','C'], t:[-.15,1.3]},{art:'ecke', e:'D'},S('c'),S('d')])]},
+  R_aA:{art:'Raute', geg:['a','A'], ordnen:true, miss:['e','f'],
+    bau:w=>parallelogrammP(w.a,w.a,w.A),
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('wA',`Trage bei A den Winkel α = ${T('A')} an.`,'α bei A',[{art:'strahl', von:'A', durch:'D', f:1.35},{art:'winkel', e:'A'}]),
+      ab('abD',`Trage auf dem freien Schenkel die Länge a = ${T('a')} ab. Der Endpunkt ist D.`,'a abtragen → D',[{art:'bogen', um:'A', durch:'D', spanne:9},{art:'ecke', e:'D'},S('d')]),
+      ab('kBD',`Zeichne um B und um D Kreisbögen mit dem Radius a. Ihr Schnittpunkt ist C.`,'Kreisbögen → C',[{art:'bogen', um:'B', durch:'C'},{art:'bogen', um:'D', durch:'C'},{art:'ecke', e:'C'},S('b'),S('c')])]},
+  R_ef:{art:'Raute', geg:['e','f'], ordnen:true, miss:['a','A','B'],
+    bau:w=>rauteEF(w.e,w.f), extra:P=>({M:M(P)}),
+    schritte:(w,T)=>[ab('basis',`Zeichne die Diagonale e = ${T('e')}. Die Enden heißen A und C.`,'e zeichnen',[S('e')]),
+      ab('mitte',`Halbiere die Diagonale (Streckensymmetrale). Der Mittelpunkt ist M.`,'Mittelpunkt M',[{art:'bogen', um:'A', durch:'D', spanne:14},{art:'bogen', um:'C', durch:'D', spanne:14},{art:'bogen', um:'A', durch:'B', spanne:14},{art:'bogen', um:'C', durch:'B', spanne:14},{art:'punkt', p:'M'}]),
+      ab('norm',`Zeichne durch M die Normale auf AC.`,'Normale durch M',[{art:'normale', durch:'M', auf:['A','C'], t:[-.42*w.f/w.e-.12,.42*w.f/w.e+.12]}]),
+      ab('abBD',`Trage auf der Normalen von M aus nach beiden Seiten die halbe Diagonale f ab (${T('f',.5)}). Die Endpunkte sind B und D.`,'halbe f → B, D',[{art:'bogen', um:'M', durch:'B', spanne:9},{art:'bogen', um:'M', durch:'D', spanne:9},{art:'ecke', e:'B'},{art:'ecke', e:'D'}]),
+      ab('verb',`Verbinde A, B, C und D.`,'verbinden',[S('a'),S('b'),S('c'),S('d')])]},
+  R_ae:{art:'Raute', geg:['a','e'], ordnen:true, miss:['f','A','B'], tausch:[1],
+    bau:w=>{ const s2=w.a*w.a-w.e*w.e/4; return s2>0?rauteEF(w.e,2*Math.sqrt(s2)):null; },
+    schritte:(w,T)=>[ab('basis',`Zeichne die Diagonale e = ${T('e')}. Die Enden heißen A und C.`,'e zeichnen',[S('e')]),
+      ab('kA',`Zeichne um A Kreisbögen mit dem Radius a = ${T('a')} (oberhalb und unterhalb von AC).`,'Kreisbögen um A',[{art:'bogen', um:'A', durch:'B'},{art:'bogen', um:'A', durch:'D'}]),
+      ab('kC',`Zeichne um C Kreisbögen mit dem Radius a = ${T('a')} (oberhalb und unterhalb von AC).`,'Kreisbögen um C',[{art:'bogen', um:'C', durch:'B'},{art:'bogen', um:'C', durch:'D'}]),
+      ab('verb',`Die Schnittpunkte der Kreisbögen sind B und D. Verbinde A, B, C und D.`,'B, D, verbinden',[{art:'ecke', e:'B'},{art:'ecke', e:'D'},S('a'),S('b'),S('c'),S('d')])]},
+  Re_ab:{art:'Rechteck', geg:['a','b'], ordnen:true, miss:['e'],
+    bau:w=>parallelogrammP(w.a,w.b,90),
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('norm',`Zeichne in A und in B die Normale auf AB.`,'Normalen in A und B',[{art:'normale', durch:'A', auf:['A','B'], t:[0,1.25*w.b/w.a]},{art:'normale', durch:'B', auf:['A','B'], t:[0,1.25*w.b/w.a]}]),
+      ab('ab',`Trage auf beiden Normalen die Länge b = ${T('b')} ab. Die Endpunkte sind D und C.`,'b abtragen → D, C',[{art:'bogen', um:'A', durch:'D', spanne:9},{art:'bogen', um:'B', durch:'C', spanne:9},{art:'ecke', e:'C'},{art:'ecke', e:'D'}]),
+      ab('verb',`Verbinde C und D.`,'verbinden',[S('b'),S('c'),S('d')])]},
+  Re_ad:{art:'Rechteck', geg:['a','e'], namen:{e:'d'}, ordnen:true, miss:['b'],
+    bau:w=>{ const b2=w.e*w.e-w.a*w.a; return b2>0?parallelogrammP(w.a,Math.sqrt(b2),90):null; },
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('norm',`Zeichne in B die Normale auf AB.`,'Normale in B',[{art:'normale', durch:'B', auf:['A','B'], t:[0,1.3*Math.sqrt(w.e*w.e-w.a*w.a)/w.a]}]),
+      ab('kA',`Zeichne um A einen Kreisbogen mit dem Radius d = ${T('e')}. Der Schnittpunkt mit der Normalen ist C.`,'Kreisbogen → C',[{art:'bogen', um:'A', durch:'C'},{art:'ecke', e:'C'},S('e'),S('b')]),
+      ab('par',`Zeichne durch C die Parallele zu AB und in A die Normale auf AB. Ihr Schnittpunkt ist D.`,'Parallele, Normale → D',
+        [{art:'gerade', durch:'C', wie:['B','A'], t:[-.15,1.25]},{art:'normale', durch:'A', auf:['A','B'], t:[0,1.3*Math.sqrt(w.e*w.e-w.a*w.a)/w.a]},{art:'ecke', e:'D'},S('c'),S('d')])]},
+  Q_a:{art:'Quadrat', geg:['a'], ordnen:true, miss:['e'],
+    bau:w=>parallelogrammP(w.a,w.a,90),
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('norm',`Zeichne in A und in B die Normale auf AB.`,'Normalen in A und B',[{art:'normale', durch:'A', auf:['A','B'], t:[0,1.25]},{art:'normale', durch:'B', auf:['A','B'], t:[0,1.25]}]),
+      ab('ab',`Trage auf beiden Normalen die Länge a = ${T('a')} ab. Die Endpunkte sind D und C.`,'a abtragen → D, C',[{art:'bogen', um:'A', durch:'D', spanne:9},{art:'bogen', um:'B', durch:'C', spanne:9},{art:'ecke', e:'C'},{art:'ecke', e:'D'}]),
+      ab('verb',`Verbinde C und D.`,'verbinden',[S('b'),S('c'),S('d')])]},
+  Q_d:{art:'Quadrat', geg:['e'], namen:{e:'d'}, ordnen:true, miss:['a'],
+    bau:w=>rauteEF(w.e,w.e), extra:P=>({M:M(P)}),
+    schritte:(w,T)=>[ab('basis',`Zeichne die Diagonale d = ${T('e')}. Die Enden heißen A und C.`,'d zeichnen',[S('e')]),
+      ab('mitte',`Halbiere die Diagonale (Streckensymmetrale). Der Mittelpunkt ist M.`,'Mittelpunkt M',[{art:'bogen', um:'A', durch:'D', spanne:14},{art:'bogen', um:'C', durch:'D', spanne:14},{art:'bogen', um:'A', durch:'B', spanne:14},{art:'bogen', um:'C', durch:'B', spanne:14},{art:'punkt', p:'M'}]),
+      ab('norm',`Zeichne durch M die Normale auf AC.`,'Normale durch M',[{art:'normale', durch:'M', auf:['A','C'], t:[-.62,.62]}]),
+      ab('abBD',`Trage auf der Normalen von M aus nach beiden Seiten die halbe Diagonale ab (${T('e',.5)}). Die Endpunkte sind B und D.`,'halbe d → B, D',[{art:'bogen', um:'M', durch:'B', spanne:9},{art:'bogen', um:'M', durch:'D', spanne:9},{art:'ecke', e:'B'},{art:'ecke', e:'D'}]),
+      ab('verb',`Verbinde A, B, C und D.`,'verbinden',[S('a'),S('b'),S('c'),S('d')])]},
+  D_abe:{art:'Deltoid', geg:['a','b','e'], ordnen:true, a04:true, miss:['f','A','C','B'], tausch:[1],
+    bau:w=>{ const x=(w.a*w.a-w.b*w.b+w.e*w.e)/(2*w.e), s2=w.a*w.a-x*x; return s2>0&&x>0&&x<w.e?deltoidP(w.e,2*Math.sqrt(s2),x):null; },
+    schritte:(w,T)=>[ab('basis',`Zeichne die Diagonale e = ${T('e')}. Die Enden heißen A und C.`,'e zeichnen',[S('e')]),
+      ab('kA',`Zeichne um A Kreisbögen mit dem Radius a = ${T('a')} (links und rechts von AC).`,'Kreisbögen um A',[{art:'bogen', um:'A', durch:'B'},{art:'bogen', um:'A', durch:'D'}]),
+      ab('kC',`Zeichne um C Kreisbögen mit dem Radius b = ${T('b')} (links und rechts von AC).`,'Kreisbögen um C',[{art:'bogen', um:'C', durch:'B'},{art:'bogen', um:'C', durch:'D'}]),
+      ab('verb',`Die Schnittpunkte der Kreisbögen sind B und D. Verbinde A, B, C und D.`,'B, D, verbinden',[{art:'ecke', e:'B'},{art:'ecke', e:'D'},S('a'),S('b'),S('c'),S('d')])]},
+  D_efx:{art:'Deltoid', geg:['e','f','x'], ordnen:true, a04:true, miss:['a','b','A','C','B'],
+    bau:w=>w.x<w.e?deltoidP(w.e,w.f,w.x):null, extra:P=>({M:M(P)}),
+    schritte:(w,T)=>[ab('basis',`Zeichne die Diagonale e = ${T('e')}. Die Enden heißen A und C.`,'e zeichnen',[S('e')]),
+      ab('abM',`Trage auf AC von A aus x = ${T('x')} ab. Der Endpunkt ist M.`,'x abtragen → M',[{art:'bogen', um:'A', durch:'M', spanne:9},{art:'punkt', p:'M'}]),
+      ab('norm',`Zeichne durch M die Normale auf AC.`,'Normale durch M',[{art:'normale', durch:'M', auf:['A','C'], t:[-.42*w.f/w.e-.12,.42*w.f/w.e+.12]}]),
+      ab('abBD',`Trage auf der Normalen von M aus nach beiden Seiten die halbe Diagonale f ab (${T('f',.5)}). Die Endpunkte sind B und D.`,'halbe f → B, D',[{art:'bogen', um:'M', durch:'B', spanne:9},{art:'bogen', um:'M', durch:'D', spanne:9},{art:'ecke', e:'B'},{art:'ecke', e:'D'}]),
+      ab('verb',`Verbinde A, B, C und D.`,'verbinden',[S('a'),S('b'),S('c'),S('d')])]},
+  D_aeA:{art:'Deltoid', geg:['a','e','A'], ordnen:true, a04:true, miss:['b','f','C','B'],
+    bau:w=>{ const x=w.a*Math.cos(rad(w.A/2)), s=w.a*Math.sin(rad(w.A/2)); return x<w.e-.3?deltoidP(w.e,2*s,x):null; },
+    schritte:(w,T)=>[ab('basis',`Zeichne die Diagonale e = ${T('e')}. Die Enden heißen A und C.`,'e zeichnen',[S('e')]),
+      ab('wA',`Trage bei A an AC nach beiden Seiten den halben Winkel ${D(w.A/2)}° an (zusammen α = ${T('A')}).`,'α : 2 nach beiden Seiten',[{art:'strahl', von:'A', durch:'B', f:1.3},{art:'strahl', von:'A', durch:'D', f:1.3},{art:'winkel', e:'A'}]),
+      ab('ab',`Trage auf beiden Schenkeln a = ${T('a')} ab. Die Endpunkte sind B und D.`,'a abtragen → B, D',[{art:'bogen', um:'A', durch:'B', spanne:9},{art:'bogen', um:'A', durch:'D', spanne:9},{art:'ecke', e:'B'},{art:'ecke', e:'D'}]),
+      ab('verb',`Verbinde A, B, C und D.`,'verbinden',[S('a'),S('b'),S('c'),S('d')])]},
+  D_fab:{art:'Deltoid', geg:['a','b','f'], a04:true, miss:['e','A','C'], hinweis:' (A und C auf verschiedenen Seiten von BD)',
+    bau:w=>{ const s=w.f/2; if(w.a<=s||w.b<=s) return null; const x=Math.sqrt(w.a*w.a-s*s), y=Math.sqrt(w.b*w.b-s*s); return deltoidP(x+y,w.f,x); },
+    schritte:(w,T)=>[ab('basis',`Zeichne die Diagonale f = ${T('f')}. Die Enden heißen B und D.`,'f zeichnen',[S('f')]),
+      ab('kA',`Zeichne um B und um D Kreisbögen mit dem Radius a = ${T('a')} (auf einer Seite von BD). Der Schnittpunkt ist A.`,'Kreisbögen mit a → A',[{art:'bogen', um:'B', durch:'A'},{art:'bogen', um:'D', durch:'A'},{art:'ecke', e:'A'}]),
+      ab('kC',`Zeichne um B und um D Kreisbögen mit dem Radius b = ${T('b')} (auf der anderen Seite von BD). Der Schnittpunkt ist C.`,'Kreisbögen mit b → C',[{art:'bogen', um:'B', durch:'C'},{art:'bogen', um:'D', durch:'C'},{art:'ecke', e:'C'}]),
+      ab('verb',`Verbinde A, B, C und D.`,'verbinden',[S('a'),S('b'),S('c'),S('d')])]},
+  T_achA:{art:'Trapez', geg:['a','c','h','A'], ordnen:true, a04:true, miss:['d','b','B','e','f'],
+    bau:w=>{ const p=w.h/Math.tan(rad(w.A)); return trapezP(w.a,w.c,w.h,p); }, extra:(P,w)=>({H:[0,w.h]}),
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('par',`Zeichne die Parallele zu AB im Abstand h = ${T('h')}.`,'Parallele im Abstand h',[{art:'normale', durch:'A', auf:['A','B'], t:[0,w.h/w.a]},{art:'gerade', durch:'H', wie:['A','B'], t:[-.3,1.25]}]),
+      ab('wA',`Trage bei A den Winkel α = ${T('A')} an. Der Schnittpunkt mit der Parallelen ist D.`,'α bei A → D',[{art:'strahl', von:'A', durch:'D', f:1.25},{art:'winkel', e:'A'},{art:'ecke', e:'D'},S('d')]),
+      ab('abC',`Trage auf der Parallelen von D aus c = ${T('c')} ab. Der Endpunkt ist C.`,'c abtragen → C',[{art:'bogen', um:'D', durch:'C', spanne:9},{art:'ecke', e:'C'},S('c')]),
+      ab('verb',`Verbinde B und C.`,'verbinden',[S('b')])]},
+  T_gl_ach:{art:'Trapez', gl:true, geg:['a','c','h'], ordnen:true, a04:true, miss:['b','A','e'],
+    bau:w=>trapezP(w.a,w.c,w.h,(w.a-w.c)/2), extra:(P,w)=>({M:[w.a/2,0], S:[w.a/2,w.h]}),
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('achse',`Der Mittelpunkt von AB ist M. Zeichne durch M die Normale auf AB (Symmetrieachse).`,'Symmetrieachse',[{art:'punkt', p:'M'},{art:'normale', durch:'M', auf:['A','B'], t:[-.08,1.2*w.h/w.a]}]),
+      ab('par',`Zeichne die Parallele zu AB im Abstand h = ${T('h')}. Der Schnittpunkt mit der Achse ist S.`,'Parallele → S',[{art:'gerade', durch:'S', wie:['A','B'], t:[-.4,.4]},{art:'punkt', p:'S'}]),
+      ab('ab',`Trage auf der Parallelen von S aus nach beiden Seiten die halbe Seite c ab (${T('c',.5)}). Die Endpunkte sind C und D.`,'halbe c → C, D',[{art:'bogen', um:'S', durch:'C', spanne:9},{art:'bogen', um:'S', durch:'D', spanne:9},{art:'ecke', e:'C'},{art:'ecke', e:'D'}]),
+      ab('verb',`Verbinde A, B, C und D.`,'verbinden',[S('b'),S('c'),S('d')])]},
+  T_abBc:{art:'Trapez', geg:['a','b','c','B'], a04:true, miss:['d','A','e','f'],
+    bau:w=>{ const C=[w.a-w.b*Math.cos(rad(w.B)), w.b*Math.sin(rad(w.B))]; return trapezP(w.a,w.c,C[1],C[0]-w.c); },
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('wB',`Trage bei B den Winkel β = ${T('B')} an.`,'β bei B',[{art:'strahl', von:'B', durch:'C', f:1.3},{art:'winkel', e:'B'}]),
+      ab('abC',`Trage auf dem freien Schenkel b = ${T('b')} ab. Der Endpunkt ist C.`,'b abtragen → C',[{art:'bogen', um:'B', durch:'C', spanne:9},{art:'ecke', e:'C'},S('b')]),
+      ab('par',`Zeichne durch C die Parallele zu AB.`,'Parallele durch C',[{art:'gerade', durch:'C', wie:['B','A'], t:[-.15,1.15]}]),
+      ab('abD',`Trage auf der Parallelen von C aus c = ${T('c')} ab. Der Endpunkt ist D. Verbinde D mit A.`,'c abtragen → D',[{art:'bogen', um:'C', durch:'D', spanne:9},{art:'ecke', e:'D'},S('c'),S('d')])]},
+  T_adfC:{art:'Trapez', geg:['a','d','f','C'], a04:true, miss:['c','b','e'], tausch:[1],
+    bau:w=>{ const u=(w.d*w.d-w.f*w.f+w.a*w.a)/(2*w.a), h2=w.d*w.d-u*u; if(h2<=0) return null; const h=Math.sqrt(h2), cx=w.a-h/Math.tan(rad(180-w.C)); return cx-u>0?trapezP(w.a,cx-u,h,u):null; },
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('kA',`Zeichne um A einen Kreisbogen mit dem Radius d = ${T('d')}.`,'Kreisbogen um A',[{art:'bogen', um:'A', durch:'D'}]),
+      ab('kB',`Zeichne um B einen Kreisbogen mit dem Radius f = ${T('f')}.`,'Kreisbogen um B',[{art:'bogen', um:'B', durch:'D'}]),
+      ab('par',`Der Schnittpunkt der Kreisbögen ist D. Zeichne durch D die Parallele zu AB.`,'D, Parallele',[{art:'ecke', e:'D'},S('d'),S('f'),{art:'gerade', durch:'D', wie:['A','B'], t:[-.15,1.15]}]),
+      ab('wB',`Trage bei B den Winkel β = 180° − γ = ${D(180-w.C)}° an. Der Schnittpunkt mit der Parallelen ist C.`,'β = 180° − γ → C',[{art:'strahl', von:'B', durch:'C', f:1.25},{art:'winkel', e:'B'},{art:'ecke', e:'C'},S('b'),S('c')])]},
+  T_gl_abA:{art:'Trapez', gl:true, geg:['a','b','A'], a04:true, miss:['c','e'],
+    bau:w=>{ const x=w.b*Math.cos(rad(w.A)), h=w.b*Math.sin(rad(w.A)); return w.a-2*x>0?trapezP(w.a,w.a-2*x,h,x):null; },
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite a = ${T('a')}. Die Enden heißen A und B.`,'a zeichnen',[S('a')]),
+      ab('w',`Trage bei A und bei B den Winkel α = β = ${T('A')} an.`,'α bei A und B',[{art:'strahl', von:'A', durch:'D', f:1.3},{art:'strahl', von:'B', durch:'C', f:1.3},{art:'winkel', e:'A'},{art:'winkel', e:'B'}]),
+      ab('ab',`Trage auf beiden Schenkeln b = d = ${T('b')} ab. Die Endpunkte sind D und C.`,'b abtragen → C, D',[{art:'bogen', um:'A', durch:'D', spanne:9},{art:'bogen', um:'B', durch:'C', spanne:9},{art:'ecke', e:'C'},{art:'ecke', e:'D'},S('b'),S('d')]),
+      ab('verb',`Verbinde C und D.`,'verbinden',[S('c')])]},
+  T_gl_cBb:{art:'Trapez', gl:true, geg:['b','c','B'], a04:true, miss:['a','e'],
+    bau:w=>{ if(w.B>=90) return null; const x=w.b*Math.cos(rad(w.B)), h=w.b*Math.sin(rad(w.B)); return trapezP(w.c+2*x,w.c,h,x); },
+    schritte:(w,T)=>[ab('basis',`Zeichne die Seite c = ${T('c')}. Die Enden heißen D und C.`,'c zeichnen',[S('c')]),
+      ab('w',`Trage bei C und bei D nach unten den Winkel γ = δ = 180° − β = ${D(180-w.B)}° an.`,'γ und δ nach unten',[{art:'strahl', von:'C', durch:'B', f:1.3},{art:'strahl', von:'D', durch:'A', f:1.3},{art:'winkel', e:'C'},{art:'winkel', e:'D'}]),
+      ab('ab',`Trage auf beiden Schenkeln b = d = ${T('b')} ab. Die Endpunkte sind B und A.`,'b abtragen → A, B',[{art:'bogen', um:'C', durch:'B', spanne:9},{art:'bogen', um:'D', durch:'A', spanne:9},{art:'ecke', e:'A'},{art:'ecke', e:'B'},S('b'),S('d')]),
+      ab('verb',`Verbinde A und B.`,'verbinden',[S('a')])]}
+};
+const A03 = Object.keys(KON).filter(k=>!KON[k].a04), A04 = Object.keys(KON).filter(k=>KON[k].a04), ORDNEN = Object.keys(KON).filter(k=>KON[k].ordnen);
+const artText = K => K.gl ? 'Gleichschenkeliges Trapez' : K.art;
+const nameVon = (K,k) => istW(k) ? GR[k] : (K.namen||{})[k]||k;
+
+/* ---------- eine Aufgabe: Werte würfeln, Figur bauen ----------
+   o.leicht: ganze cm; o.mm: eine gegebene Länge in mm (nur im Check). Liefert {id, K, w, P, Kp (mit Hilfspunkten), T, angabe, mmKey}. */
+const viele = fn => { for(let n=0;n<30000;n++){ const r=fn(); if(r) return r; } throw new Error('keine passende Konstruktion'); };
+function aufgabe(id, o={}){
+  const K=KON[id];
+  return viele(()=>{
+    const w={}; let mmKey=null;
+    for(const k of K.geg){ if(istW(k)){ const x=winkel(); if(x===null) return null; w[k]=x; } else w[k]=o.leicht?rnd(3,10):halbeCm(); }
+    if(o.mm){ const ls=K.geg.filter(k=>!istW(k)); mmKey=pick(ls); w[mmKey]=rnd(30,100)/10; }
+    if(K.gl&&K.geg.includes('A')) w.A=pick([rnd(55,78),rnd(55,78)]);
+    const P=K.bau(w); if(!P) return null;
+    if(!deutlich(P,K.art)||!typisch(P,K.gl?'gleichschenkeliges Trapez':K.art)) return null;
+    // passt auf ein A4-Blatt (Hochformat, mit Rand)
+    const xs=Object.values(P).map(p=>p[0]), ys=Object.values(P).map(p=>p[1]), bw=Math.max(...xs)-Math.min(...xs), bh=Math.max(...ys)-Math.min(...ys);
+    if(Math.min(bw,bh)>17||Math.max(bw,bh)>24) return null;
+    const m=masse(P); if(['a','b','c','d','e','f'].some(s=>m[s]<1.5)) return null;
+    // gegebene Stücke stimmen mit der Figur (Kontrolle der Bauformeln)
+    const Kp=Object.assign({}, P, K.extra?K.extra(P,w):{});
+    const T=(k,f=1)=>{ if(istW(k)) return `${D(w[k])}°`; const v=w[k]*f; return k===mmKey&&f===1 ? `${D(rund(v*10,6))} mm` : `${D(rund(v,6))} cm`; };
+    const angabe=K.geg.map(k=>`${nameVon(K,k)} = ${T(k)}`).join(', ');
+    return {id, K, w, P, Kp, T, angabe, mmKey, m};
+  });
+}
+// Ist-Wert eines Stücks in der Figur (cm bzw. °); h = Abstand von a und c, x = Abstand A bis Diagonalenschnitt
+function istWert(A, k){
+  if(istW(k)) return A.m[k];
+  if(k==='h') return Math.abs(A.P.D[1]-A.P.A[1]);
+  if(k==='x') return dist(A.P.A, M(A.P));
+  return A.m[k];
+}
+
+/* ---------- Bilder ---------- */
+// Texte der gegebenen Stücke (für Planskizze und Lösungsbild); gesucht: {k: Text}
+function beschriftung(A, keys, o={}){
+  const st={}, dt={}, wt={}, strecken=[];
+  for(const k of keys){
+    let txt=o.texte&&o.texte[k]!==undefined ? o.texte[k] : A.T(k);
+    if(o.mitNamen&&!istW(k)&&['e','f','h','x'].includes(k)&&!/[=≈]/.test(txt)) txt=`${nameVon(A.K,k)} = ${txt}`;
+    if(istW(k)) wt[k]=txt;
+    else if(k==='e'||k==='f') dt[k]=txt;
+    else if(k==='h'){ const ho=V.hoehe(A.P,'a',.5); strecken.push({von:ho.von, bis:ho.bis, verl:ho.verl, art:'hoehe', text:txt, fussRecht:true, name:'h'}); }
+    else if(k==='x'){ strecken.push({von:A.P.A, bis:M(A.P), art:'hilf', text:txt, name:'x'}); }
+    else st[k]=txt;
+  }
+  return {seitenText:st, diagText:dt, winkelText:wt, strecken, diagonalen:Object.keys(dt).concat(keys.includes('x')?['e','f'].filter(d=>!dt[d]):[])};
+}
+// Planskizze: Ecken beschriftet, gegebene Stücke farbig mit ihren Werten
+function skizze(A, o={}){
+  const b=beschriftung(A, A.K.geg, o);
+  const markS=A.K.geg.filter(k=>['a','b','c','d'].includes(k)), markD=A.K.geg.filter(k=>k==='e'||k==='f'), markW=A.K.geg.filter(istW);
+  return zeichne(A.P, Object.assign({ecken:true, seitenNamen:false, ohneNamen:true, farben:false, parallel:false, rechter:A.K.art==='Rechteck'||A.K.art==='Quadrat',
+    markSeite:o.farbig===false?[]:markS, markDiag:o.farbig===false?[]:markD, markWinkel:o.farbig===false?[]:markW}, b, o.extra||{}));
+}
+// Konstruktion nach k Schritten; mit k = alle: fertige Figur mit allen gegebenen Stücken (und dem gesuchten)
+function konstruiert(A, k, o={}){
+  const l=A.K.schritte(A.w, A.T), alle=k>=l.length, ops=l.slice(0,k).flatMap(s=>s.ops);
+  const kon=konstruktion(A.Kp, ops), opt=Object.assign({hilfe:'nackt', ecken:true, seitenNamen:false, farben:false, parallel:false, rechter:false,
+    breite:o.breite||320, pad:o.pad||30, hoeheMax:o.hoeheMax||240}, kon);
+  if(alle){ const b=beschriftung(A, A.K.geg.concat(o.gesucht?[o.gesucht.k]:[]), {mitNamen:true, texte:o.gesucht?{[o.gesucht.k]:o.gesucht.text}:{}});
+    Object.assign(opt, {seitenText:b.seitenText, diagText:b.diagText, winkelText:b.winkelText, strecken:b.strecken, diagonalen:b.diagonalen, rechter:A.K.art==='Rechteck'||A.K.art==='Quadrat'});
+    opt.nurSeiten=[...new Set(opt.nurSeiten.concat(['a','b','c','d']))]; }
+  else { // nur die schon gezeichneten Stücke beschriften
+    const da=new Set(opt.nurSeiten), b=beschriftung(A, A.K.geg.filter(g=>da.has(g)), {mitNamen:true});
+    Object.assign(opt, {seitenText:b.seitenText, diagText:b.diagText}); }
+  return zeichne(A.P, opt);
+}
+const schrittBilder = A => { const l=A.K.schritte(A.w,A.T);
+  return `<div class="kon-schritte">${l.map((s,i)=>`<figure class="kon-schritt"><figcaption>${i+1}. ${s.kurz}</figcaption>${konstruiert(A,i+1,{breite:220,pad:24,hoeheMax:160})}</figure>`).join('')}</div>`; };
+const PRUEF = {Parallelogramm:'Prüfe: Sind gegenüberliegende Seiten parallel und gleich lang?', Raute:'Prüfe: Sind alle vier Seiten gleich lang?',
+  Rechteck:'Prüfe: Sind alle Winkel rechte Winkel und die Diagonalen gleich lang?', Quadrat:'Prüfe: Sind alle Seiten gleich lang und alle Winkel rechte Winkel?',
+  Deltoid:'Prüfe: Steht e normal auf f und halbiert e die Diagonale f?', Trapez:'Prüfe: Ist c parallel zu a?'};
+const ablaufListe = A => `<ol class="kon-liste">${A.K.schritte(A.w,A.T).map(s=>`<li>${s.text}</li>`).join('')}</ol>`;
+function loesungen(A){
+  const ids=A.K.schritte(A.w,A.T).map(s=>s.id), l=[ids];
+  for(const i of A.K.tausch||[]){ const t=[...ids]; [t[i],t[i+1]]=[t[i+1],t[i]]; l.push(t); }
+  return l;
+}
+
+/* ---------- Gleichheit der Stücke je Art (Ablenker in der Planskizze dürfen nicht zufällig stimmen) ---------- */
+const GLEICH = {
+  Parallelogramm:[['a','c'],['b','d'],['A','C'],['B','D']], Raute:[['a','b','c','d'],['A','C'],['B','D']],
+  Rechteck:[['a','c'],['b','d'],['e','f'],['A','B','C','D']], Quadrat:[['a','b','c','d'],['e','f'],['A','B','C','D']],
+  Deltoid:[['a','d'],['b','c'],['B','D']], Trapez:[], gTrapez:[['b','d'],['A','B'],['C','D'],['e','f']]};
+const gleich = (K,x,y) => x===y || (GLEICH[K.gl?'gTrapez':K.art]||[]).some(g=>g.includes(x)&&g.includes(y));
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // V1-A01 Passende Planskizze wählen
+  skizze(ctx){
+    const leicht=ctx&&ctx.leicht;
+    return versuche(()=>{
+      const A=aufgabe(pick(Object.keys(KON).filter(k=>KON[k].geg.length>=(leicht?2:3))), {leicht:true}), K=A.K, g=K.geg;
+      // Ablenker: ein Stück an eine andere Stelle derselben Art, die nicht gleich groß sein muss; oder zwei Stücke vertauscht
+      const art = k => istW(k)?'w':k==='e'||k==='f'?'d':k==='h'||k==='x'?'n':'s', PL={w:['A','B','C','D'], d:['e','f'], s:['a','b','c','d'], n:[]};
+      const varianten=[];
+      for(const k of g) for(const z of PL[art(k)]) if(!g.includes(z)&&!gleich(K,k,z)) varianten.push(g.map(x=>x===k?z:x));
+      for(let i=0;i<g.length;i++) for(let j=i+1;j<g.length;j++) if(art(g[i])===art(g[j])&&!gleich(K,g[i],g[j])&&Math.abs(istWert(A,g[i])-istWert(A,g[j]))>.3) varianten.push(g.map(x=>x===g[i]?g[j]:x===g[j]?g[i]:x));
+      const vs=[...new Map(varianten.map(v=>[v.join(','),v])).values()];
+      if(vs.length<(leicht?1:2)) return null;
+      // Ablenker als Zuordnung Stück → Stelle
+      const opts=mischen([{pos:g, ok:true}, ...mischen(vs).slice(0,leicht?1:2).map(p=>({pos:p}))]);
+      const ids=opts.map((_,i)=>'k'+i), ans=ids[opts.findIndex(x=>x.ok)];
+      const bildVon = pos => { const texte={}; pos.forEach((z,i)=>{ texte[z]=A.T(g[i]); });
+        const b=beschriftung(A, pos, {texte});
+        return zeichne(A.P, Object.assign({ecken:true, seitenNamen:false, ohneNamen:true, farben:false, parallel:false, rechter:K.art==='Rechteck'||K.art==='Quadrat',
+          markSeite:pos.filter(z=>['a','b','c','d'].includes(z)), markDiag:pos.filter(z=>z==='e'||z==='f'), markWinkel:pos.filter(istW), breite:280, hoeheMax:150, pad:26}, b)); };
+      return aufg({kind:'fragen', q:`${artText(K)}: ${A.angabe}. Welche Skizze passt zur Angabe?`, text:true, pruef:'skizze', art:K.art, gl:!!K.gl, kon:A.id, geg:g,
+        lead:leicht?merk('Die Seite a liegt zwischen A und B, b zwischen B und C, c zwischen C und D, d zwischen D und A. α liegt bei A, β bei B, γ bei C, δ bei D. Die Diagonale e verbindet A und C, f verbindet B und D.'):'Die gegebenen Stücke sind farbig.',
+        gruppen:[{frage:'Tippe die passende Skizze an.', optionen:opts.map((o,i)=>[ids[i], `<span class="nr">Skizze ${i+1}</span>${bildVon(o.pos)}`]), ans, klasse:'skizzen'}],
+        why:`In der richtigen Skizze steht jedes Stück an seiner Stelle: a zwischen A und B, b zwischen B und C, α bei A, β bei B, e von A nach C, f von B nach D.${K.art==='Deltoid'?' Beim Deltoid ist e = AC die Symmetrieachse, a = AB = AD.':''}${K.art==='Trapez'?' Beim Trapez ist a parallel zu c.':''}`,
+        loesungBild:skizze(A)});
+    });
+  },
+  // V1-A02 Konstruktionsschritte ordnen
+  ordnen(ctx){
+    const A=aufgabe(pick(ORDNEN), {leicht:true}), l=A.K.schritte(A.w,A.T);
+    return aufg({kind:'reihenfolge', q:`${artText(A.K)}: ${A.angabe}. Bring die Konstruktionsschritte in die richtige Reihenfolge!`, text:true,
+      bild:skizze(A), karten:mischen(l.map(s=>({id:s.id, text:s.text}))), loesungen:loesungen(A), fest:ctx&&ctx.leicht?1:0, pruef:'ordnen', art:A.K.art, kon:A.id,
+      lead:ctx&&ctx.leicht?merk('Beginne mit einer gegebenen Strecke. Dann kommen die Teile, die an ihren Enden ansetzen.'):'',
+      why:`Zuerst wird eine gegebene Strecke gezeichnet, dann wird an ihren Enden weiter konstruiert.${(A.K.tausch||[]).length?' Die zwei Kreisbögen dürfen auch vertauscht sein.':''}`,
+      loesungBild:schrittBilder(A)});
+  },
+  // V1-A03 Konstruieren: Parallelogramm, Raute, Rechteck, Quadrat (Messwert)
+  kon_pr(ctx){ return messAufgabe(pick(A03), ctx, 'kon_pr'); },
+  // V1-A04 Konstruieren: Deltoid und Trapez (Messwert)
+  kon_dt(ctx){ return messAufgabe(pick(A04), ctx, 'kon_dt'); },
+  // V1-A05 (Plus) Konstruieren mit Selbstkontrolle
+  zeichnen(){
+    const A=aufgabe(pick(Object.keys(KON))), K=A.K, m=A.m;
+    const auch=(K.miss||[]).slice(0,2).map(k=>`${nameVon(K,k)} ≈ ${istW(k)?`${D(rund(istWert(A,k),0))}°`:`${D(rund(istWert(A,k),1))} cm`}`);
+    const eig={Parallelogramm:'Gegenüberliegende Seiten sind parallel.', Raute:'Alle vier Seiten sind gleich lang.', Rechteck:'Alle Winkel sind rechte Winkel.',
+      Quadrat:'Alle Seiten sind gleich lang, alle Winkel 90°.', Deltoid:'e steht normal auf f und halbiert f; a = AB = AD.', Trapez:K.gl?'a ist parallel zu c; b und d sind gleich lang.':'a ist parallel zu c.'}[K.art];
+    return aufg({kind:'zeichnen', text:true, zeug:'Du brauchst Papier, Zirkel und Geodreieck.', papierPlatz:4, pruef:'zeichnen', art:K.art, kon:A.id,
+      q:`${artText(K)}: ${A.angabe}${K.hinweis||''}. Konstruiere das Viereck und beschrifte es! Fertige zuerst eine Skizze an!`,
+      loesungBild:`<p class="small muted">Das Bild ist verkleinert. Vergleiche die Form und miss nach.</p>${konstruiert(A, 99)}`,
+      pruefliste:[`Planskizze mit allen gegebenen Stücken.`, `Gegeben: ${A.angabe}: stimmt in deiner Zeichnung.`, eig, `Gemessen: ${auch.join(', ')} (± 2 mm bzw. ± 2°).`,
+        'Ecken A, B, C, D gegen den Uhrzeigersinn beschriftet, Konstruktionslinien sichtbar.'],
+      why:`So geht es:${ablaufListe(A)}`});
+  },
+  // V1-A06 (Plus) Welche Eigenschaft verwendest du?
+  eigenschaft(){
+    const E=pick(EIG), A=aufgabe(E.kon, {leicht:true}), l=A.K.schritte(A.w,A.T), i=l.findIndex(s=>s.id===E.schritt);
+    const opt=mischen([['e0',E.richtig],['e1',E.falsch[0]],['e2',E.falsch[1]]]);
+    return aufg({kind:'fragen', q:`${artText(A.K)}: ${A.angabe}. Schritt: „${E.satz}“ Welche Eigenschaft des Vierecks verwendest du dabei?`, text:true,
+      pruef:'eigenschaft', satz:E.satz, gruppen:[{frage:'Welche Eigenschaft?', optionen:opt, ans:'e0', klasse:'lang'}],
+      why:`${E.richtig}. ${E.warum}`, loesungBild:konstruiert(A, i+1)});
+  },
+  // V1-N01 (Plus) Reichen die Angaben?
+  reichen(){
+    const F=pick(REICHEN)(), opt=[['ja','Ja, genau ein Viereck'],['wenig','Nein, es fehlen Angaben'],['nie','Nein, so ein Viereck gibt es nicht']];
+    return aufg({kind:'fragen', q:`${F.art}: ${F.angabe}. Kann man mit diesen Angaben genau ein Viereck konstruieren?`, text:true, pruef:'reichen', fall:F.fall,
+      gruppen:[{frage:'Reichen die Angaben?', optionen:opt, ans:F.fall, klasse:'lang'}], why:F.why, loesungBild:F.bild||''});
+  },
+  // V1-N02 (Plus) Fehler in der Konstruktion finden
+  fehler_konstruktion(){
+    return versuche(()=>{
+      const id=pick(Object.keys(FEHLER)), A=aufgabe(id, {leicht:true}), K=A.K, plan=FEHLER[id];
+      // ein Schritt wird mit einem falschen Wert ausgeführt
+      const i=rnd(0,plan.length-1), k=plan[i].k, w2=Object.assign({}, A.w);
+      if(istW(k)){ const andere=K.geg.find(g=>istW(g)&&g!==k); w2[k] = andere&&Math.random()<.5 ? A.w[andere] : 180-A.w[k]; if(Math.abs(w2[k]-A.w[k])<10) return null; }
+      else { const andere=K.geg.filter(g=>!istW(g)&&g!==k&&Math.abs(A.w[g]-A.w[k])>=.8); w2[k] = andere.length&&Math.random()<.6 ? A.w[pick(andere)] : rund(A.w[k]+pick([-1,1])*pick([1,1.5,2]),1);
+        if(w2[k]<2||Math.abs(w2[k]-A.w[k])<.8) return null; }
+      const P2=K.bau(w2); if(!P2||!deutlich(P2,K.art)) return null;
+      const B=Object.assign({}, A, {w:w2, P:P2, Kp:Object.assign({}, P2, K.extra?K.extra(P2,w2):{}), m:masse(P2)});
+      B.T=(kk,f=1)=>istW(kk)?`${D(w2[kk])}°`:`${D(rund(w2[kk]*f,6))} cm`;
+      const l=K.schritte(w2,B.T), ops=[];
+      // Nummern an den Zeichenteilen der Schritte mit Werten
+      const zeilen=plan.map((p,j)=>`${'①②③④'[j]} ${p.zeile(w2,B.T)}`);
+      for(const s of l){ const j=plan.findIndex(p=>p.schritt===s.id);
+        s.ops.forEach((op,n)=>{ const neu=Object.assign({}, op); if(j>=0&&n===(plan[j].op||0)){ neu.nr=String(j+1); neu.wg='q0'; } ops.push(neu); }); }
+      const kon=konstruktion(B.Kp, ops);
+      kon.nurSeiten=[...new Set(kon.nurSeiten.concat(['a','b','c','d']))];
+      const bild=zeichne(P2, Object.assign({hilfe:'nackt', ecken:true, seitenNamen:false, farben:false, parallel:false, rechter:false}, kon));
+      const name=pick(NAMEN), richtig=plan[i].zeile(A.w,A.T);
+      return aufg({kind:'fragen', q:`${artText(K)}: ${A.angabe}. ${name} hat so konstruiert: ${zeilen.join('; ')}. Welcher Schritt ist falsch?`,
+        qh:`${artText(K)}: ${A.angabe}. ${name} hat so konstruiert:<ol class="kon-liste ohne">${zeilen.map(z=>`<li>${z}</li>`).join('')}</ol>Welcher Schritt ist falsch? Tippe seine Nummer im Bild an.`, text:true,
+        bild, pruef:'fehler_konstruktion', art:K.art, kon:id, geg:K.geg, zeilen,
+        gruppen:[{imBild:true, optionen:plan.map((_,j)=>[String(j+1),`Schritt ${'①②③④'[j]}`]), ans:String(i+1)}],
+        why:`Schritt ${'①②③④'[i]} ist falsch. Richtig wäre: ${richtig}.`, loesungBild:konstruiert(A, 99)});
+    });
+  }
+};
+
+/* Messwert-Aufgabe (V1-A03, V1-A04): konstruieren auf Papier, ein nicht gegebenes Stück messen */
+function messAufgabe(id, ctx, pruef){
+  const leicht=ctx&&ctx.leicht, check=ctx&&ctx.modus==='check';
+  const A=aufgabe(id, {leicht, mm:check&&Math.random()<.4}), K=A.K, k=pick(K.miss), w=istWert(A,k), wink=istW(k), name=nameVon(K,k);
+  const soll = wink ? `${name} ≈ ${D(rund(w,0))}°` : `${name} ≈ ${D(rund(w,1))} cm`;
+  const was = wink ? `den Winkel ${name}` : k==='e'||k==='f' ? `die Diagonale ${name}` : `die Seite ${name}`;
+  return aufg({kind:'zahlen', papierPlatz:4, q:`${artText(K)}: ${A.angabe}${K.hinweis||''}. Konstruiere das Viereck und miss ${was}!`, text:true,
+    lead:`Du brauchst Papier, Zirkel und Geodreieck. Fertige zuerst eine Skizze an!${leicht?`<br>${merk(`So geht es:${ablaufListe(A)}`)}`:''}`,
+    bild:leicht?skizze(A):'', pruef, art:K.art, kon:id, gesucht:k,
+    felder:[{label:`Gemessen: ${name} =`, ans:rund(w,6), tol:wink?2:.2, einheit:wink?'°':'cm', ansText:soll}],
+    why:`Gerechnet ist ${soll}. Bis ${wink?'2°':'2 mm'} daneben zählt als richtig. ${PRUEF[K.art]}`,
+    loesungBild:konstruiert(A, 99, {gesucht:{k, text:wink?`${name} ≈ ${D(rund(w,0))}°`:`${name} ≈ ${D(rund(w,1))} cm`}})});
+}
+
+/* ---------- V1-A06: Pool der Schritte (feste Auswahl) ----------
+   Ablenker sind Eigenschaften, die für dieses Viereck nicht stimmen. */
+const EIG = [
+  {kon:'D_aeA', schritt:'wA', satz:'Ich trage an AC bei A den halben Winkel α nach beiden Seiten an.', richtig:'e ist Symmetrieachse und halbiert den Winkel α',
+    falsch:['Die Diagonalen halbieren einander','Gegenüberliegende Seiten sind parallel'], warum:'Das Deltoid ist symmetrisch zu e: Die zwei Hälften von α sind gleich groß.'},
+  {kon:'R_ef', schritt:'norm', satz:'Ich zeichne die Normale auf AC durch die Mitte von AC.', richtig:'Die Diagonalen stehen normal aufeinander und halbieren einander',
+    falsch:['Die Diagonalen sind gleich lang','Alle Winkel sind rechte Winkel'], warum:'In der Raute schneiden sich e und f im rechten Winkel genau in ihrer Mitte.'},
+  {kon:'P_abA', schritt:'par', satz:'Ich zeichne durch D die Parallele zu AB.', richtig:'Gegenüberliegende Seiten sind parallel',
+    falsch:['Die Diagonalen stehen normal aufeinander','Alle vier Seiten sind gleich lang'], warum:'Im Parallelogramm ist c parallel zu a und d parallel zu b.'},
+  {kon:'R_aA', schritt:'kBD', satz:'Ich zeichne um B und um D Kreisbögen mit dem Radius a.', richtig:'Alle vier Seiten sind gleich lang',
+    falsch:['Die Diagonalen sind gleich lang','Alle Winkel sind rechte Winkel'], warum:'In der Raute ist BC = CD = a: C ist von B und von D gleich weit entfernt.'},
+  {kon:'Re_ab', schritt:'norm', satz:'Ich zeichne in A und in B die Normale auf AB.', richtig:'Alle Winkel sind rechte Winkel',
+    falsch:['Alle vier Seiten sind gleich lang','Die Diagonalen stehen normal aufeinander'], warum:'Im Rechteck sind alle vier Winkel 90° groß.'},
+  {kon:'Q_d', schritt:'abBD', satz:'Ich trage auf der Normalen durch M die halbe Diagonale nach beiden Seiten ab.', richtig:'Die Diagonalen sind gleich lang, stehen normal aufeinander und halbieren einander',
+    falsch:['Die Diagonalen sind verschieden lang','Gegenüberliegende Winkel sind verschieden groß'], warum:'Im Quadrat ist f genauso lang wie e und halbiert e im rechten Winkel.'},
+  {kon:'D_abe', schritt:'kA', satz:'Ich zeichne um A Kreisbögen mit dem Radius a links und rechts von AC.', richtig:'Die zwei Seiten bei A sind gleich lang (AB = AD = a)',
+    falsch:['Alle vier Seiten sind gleich lang','Gegenüberliegende Seiten sind parallel'], warum:'Im Deltoid sind die Nachbarseiten bei A gleich lang, ebenso die bei C.'},
+  {kon:'D_efx', schritt:'abBD', satz:'Ich trage die halbe Diagonale f von M aus nach beiden Seiten ab.', richtig:'e ist Symmetrieachse: e halbiert f und steht normal auf f',
+    falsch:['f halbiert die Diagonale e','Die Diagonalen sind gleich lang'], warum:'Im Deltoid halbiert e die Diagonale f, aber f halbiert e nicht.'},
+  {kon:'T_gl_ach', schritt:'achse', satz:'Ich zeichne die Normale durch die Mitte von AB.', richtig:'Die Symmetrieachse geht normal durch die Mitten von a und c',
+    falsch:['Die Diagonalen halbieren einander','Alle Seiten sind gleich lang'], warum:'Das gleichschenkelige Trapez ist symmetrisch zur Normalen durch die Mitten von a und c.'},
+  {kon:'T_achA', schritt:'par', satz:'Ich zeichne die Parallele zu AB im Abstand h.', richtig:'c ist parallel zu a, h ist ihr Abstand',
+    falsch:['b ist parallel zu d','Die Diagonalen stehen normal aufeinander'], warum:'Im Trapez ist c parallel zu a; die Höhe h ist der Abstand der zwei parallelen Seiten.'},
+  {kon:'Re_ad', schritt:'kA', satz:'Ich zeichne um A einen Kreisbogen mit dem Radius d; er schneidet die Normale in B im Punkt C.', richtig:'Das Dreieck ABC hat bei B einen rechten Winkel',
+    falsch:['Die Diagonalen stehen normal aufeinander','Alle vier Seiten sind gleich lang'], warum:'Im Rechteck ist bei B ein rechter Winkel, AC = d ist die längste Seite dieses Dreiecks.'},
+  {kon:'P_abe', schritt:'kA', satz:'Ich konstruiere zuerst das Dreieck ABC aus a, b und e.', richtig:'Die Diagonale e teilt das Parallelogramm in zwei gleiche Dreiecke',
+    falsch:['Die Diagonalen sind gleich lang','Nachbarwinkel sind gleich groß'], warum:'Die Diagonale e zerlegt das Parallelogramm in die Dreiecke ABC und CDA, die gleich groß sind.'},
+  {kon:'R_ae', schritt:'kC', satz:'Ich zeichne um A und um C Kreisbögen mit dem Radius a.', richtig:'Alle vier Seiten sind gleich lang',
+    falsch:['Die Diagonalen sind gleich lang','Alle Winkel sind rechte Winkel'], warum:'In der Raute sind B und D von A und von C gleich weit entfernt (a).'},
+  {kon:'T_gl_abA', schritt:'w', satz:'Ich trage α bei A und bei B an.', richtig:'Im gleichschenkeligen Trapez sind die Winkel an a gleich groß (α = β)',
+    falsch:['α und γ sind gleich groß','Die Diagonalen stehen normal aufeinander'], warum:'Das gleichschenkelige Trapez ist symmetrisch: α = β und γ = δ.'}
+];
+
+/* ---------- V1-N01: Reichen die Angaben? (ja | wenig | nie) ---------- */
+const cmT = v => `${D(v)} cm`;
+const zwei = (P1, P2) => `<div class="row">${[P1,P2].map(P=>`<div class="mini-dr">${zeichne(P,{hilfe:'farbe', ecken:true, breite:160, pad:20, hoeheMax:110})}</div>`).join('')}</div>`;
+const REICHEN = [
+  ()=>{ const a=halbeCm(); return {art:'Quadrat', angabe:`a = ${cmT(a)}`, fall:'ja', why:'Beim Quadrat genügt eine Seite: Alle Seiten sind gleich lang, alle Winkel 90°.'}; },
+  ()=>{ const a=halbeCm(); let b; do b=halbeCm(); while(Math.abs(b-a)<1); return {art:'Rechteck', angabe:`a = ${cmT(a)}, b = ${cmT(b)}`, fall:'ja', why:'Beim Rechteck genügen zwei Nachbarseiten, die Winkel sind alle 90°.'}; },
+  ()=>{ const a=halbeCm(), w=versuche(winkel); return {art:'Raute', angabe:`a = ${cmT(a)}, α = ${w}°`, fall:'ja', why:'Bei der Raute genügen die Seite und ein Winkel.'}; },
+  ()=>{ const e=halbeCm(); let f; do f=halbeCm(); while(Math.abs(f-e)<1); return {art:'Raute', angabe:`e = ${cmT(e)}, f = ${cmT(f)}`, fall:'ja', why:'Bei der Raute genügen die zwei Diagonalen: Sie halbieren einander im rechten Winkel.'}; },
+  ()=>{ const a=halbeCm(), b=halbeCm(), w=versuche(winkel); return {art:'Parallelogramm', angabe:`a = ${cmT(a)}, b = ${cmT(b)}, α = ${w}°`, fall:'ja', why:'Beim Parallelogramm genügen zwei Nachbarseiten und der Winkel zwischen ihnen.'}; },
+  ()=>versuche(()=>{ const a=halbeCm(), b=halbeCm(), e=halbeCm(); return e<a+b-.5&&e>Math.abs(a-b)+.5&&Math.abs(a-b)>=1 ? {art:'Deltoid', angabe:`a = ${cmT(a)}, b = ${cmT(b)}, e = ${cmT(e)}`, fall:'ja', why:'Beim Deltoid genügen a, b und die Symmetrieachse e: Kreisbögen um A und C.'} : null; }),
+  ()=>{ const a=rnd(6,16)/2; let d; do d=halbeCm(); while(d<a+1); return {art:'Rechteck', angabe:`a = ${cmT(a)}, d = ${cmT(d)}`, fall:'ja', why:'Seite a und Diagonale d legen das rechtwinkelige Dreieck ABC fest.'}; },
+  ()=>{ const a=halbeCm(); let b; do b=halbeCm(); while(Math.abs(b-a)<1);
+    return {art:'Rechteck', angabe:`a = ${cmT(a)}`, fall:'wenig', why:'Es fehlt die zweite Seite b: Es gibt viele verschieden breite Rechtecke mit dieser Seite a.', bild:zwei(parallelogrammP(a,a*.45,90),parallelogrammP(a,a*.8,90))}; },
+  ()=>{ const a=halbeCm(); let b; do b=halbeCm(); while(Math.abs(b-a)<1);
+    return {art:'Parallelogramm', angabe:`a = ${cmT(a)}, b = ${cmT(b)}`, fall:'wenig', why:'Es fehlt ein Winkel oder eine Diagonale: Das Parallelogramm kann verschieden schief sein.', bild:zwei(parallelogrammP(a,b,60),parallelogrammP(a,b,115))}; },
+  ()=>{ const a=halbeCm(); return {art:'Raute', angabe:`a = ${cmT(a)}`, fall:'wenig', why:'Es fehlt ein Winkel oder eine Diagonale: Die Raute kann verschieden schief sein.', bild:zwei(parallelogrammP(a,a,60),parallelogrammP(a,a,115))}; },
+  ()=>versuche(()=>{ const a=halbeCm(), b=halbeCm(); if(Math.abs(a-b)<1) return null;
+    return {art:'Deltoid', angabe:`a = ${cmT(a)}, b = ${cmT(b)}`, fall:'wenig', why:'Es fehlt noch ein Stück (z. B. die Diagonale e oder ein Winkel): Das Deltoid kann schmal oder breit sein.', bild:zwei(deltoidP(4,2.4,1.4),deltoidP(4,4,1.6))}; }),
+  ()=>versuche(()=>{ const a=halbeCm(), c=halbeCm(), h=halbeCm(); if(c>.75*a) return null;
+    return {art:'Trapez', angabe:`a = ${cmT(a)}, c = ${cmT(c)}, h = ${cmT(h)}`, fall:'wenig', why:'Es fehlt noch ein Stück (z. B. α oder d): c kann auf der Parallelen verschoben werden.', bild:zwei(trapezP(6,3,3,.6),trapezP(6,3,3,2.2))}; }),
+  ()=>{ const a=halbeCm(), w=versuche(winkel); return {art:'Parallelogramm', angabe:`a = ${cmT(a)}, α = ${w}°`, fall:'wenig', why:'Es fehlt die Seite b: Das Parallelogramm kann verschieden lang sein.', bild:zwei(parallelogrammP(5,2,w),parallelogrammP(5,3.6,w))}; },
+  ()=>{ const a=halbeCm(), d=rund(a-pick([.5,1,1.5]),1); return {art:'Rechteck', angabe:`a = ${cmT(a)}, d = ${cmT(d)}`, fall:'nie', why:`Die Diagonale ist im Rechteck immer länger als jede Seite. ${cmT(d)} ist zu kurz.`}; },
+  ()=>{ const a=halbeCm(), e=rund(2*a+pick([0,.5,1]),1); return {art:'Raute', angabe:`a = ${cmT(a)}, e = ${cmT(e)}`, fall:'nie', why:`Die Kreisbögen um A und C mit a schneiden sich nicht: e muss kürzer sein als 2 · a = ${cmT(2*a)}.`}; },
+  ()=>versuche(()=>{ const a=halbeCm(), b=halbeCm(), e=rund(a+b+pick([0,.5,1]),1); return Math.abs(a-b)>=1&&e<=20 ? {art:'Deltoid', angabe:`a = ${cmT(a)}, b = ${cmT(b)}, e = ${cmT(e)}`, fall:'nie',
+    why:`Die Kreisbögen um A (mit a) und um C (mit b) schneiden sich nicht: e muss kürzer sein als a + b = ${cmT(a+b)}.`} : null; }),
+  ()=>{ const a=halbeCm(), d=rund(a-pick([0,.5,1]),1); return {art:'Quadrat', angabe:`d = ${cmT(d)}, a = ${cmT(a)}`, fall:'nie', why:'Die Diagonale ist im Quadrat immer länger als die Seite (etwa 1,4-mal so lang).'}; }
+];
+
+/* ---------- V1-N02: Schritte mit Werten, einer wird falsch ausgeführt ----------
+   je Konstruktion: [{schritt, k (Stück, dessen Wert verwendet wird), op (welcher Zeichenteil die Nummer bekommt), zeile(w, T)}] */
+const FEHLER = {
+  P_abA:[{schritt:'basis', k:'a', zeile:(w,T)=>`Seite AB = ${T('a')} gezeichnet`}, {schritt:'wA', k:'A', zeile:(w,T)=>`Winkel ${T('A')} bei A angetragen`}, {schritt:'abD', k:'b', zeile:(w,T)=>`AD = ${T('b')} abgetragen`}],
+  P_abB:[{schritt:'basis', k:'a', zeile:(w,T)=>`Seite AB = ${T('a')} gezeichnet`}, {schritt:'wB', k:'B', zeile:(w,T)=>`Winkel ${T('B')} bei B angetragen`}, {schritt:'abC', k:'b', zeile:(w,T)=>`BC = ${T('b')} abgetragen`}],
+  P_abe:[{schritt:'basis', k:'a', zeile:(w,T)=>`Seite AB = ${T('a')} gezeichnet`}, {schritt:'kA', k:'e', zeile:(w,T)=>`Kreisbogen um A mit dem Radius ${T('e')}`}, {schritt:'kB', k:'b', zeile:(w,T)=>`Kreisbogen um B mit dem Radius ${T('b')}`}],
+  D_abe:[{schritt:'basis', k:'e', zeile:(w,T)=>`Diagonale AC = ${T('e')} gezeichnet`}, {schritt:'kA', k:'a', zeile:(w,T)=>`Kreisbögen um A mit dem Radius ${T('a')}`}, {schritt:'kC', k:'b', zeile:(w,T)=>`Kreisbögen um C mit dem Radius ${T('b')}`}],
+  D_aeA:[{schritt:'basis', k:'e', zeile:(w,T)=>`Diagonale AC = ${T('e')} gezeichnet`}, {schritt:'wA', k:'A', zeile:(w,T)=>`bei A nach beiden Seiten je ${D(w.A/2)}° angetragen`}, {schritt:'ab', k:'a', zeile:(w,T)=>`auf beiden Schenkeln ${T('a')} abgetragen`}],
+  T_abBc:[{schritt:'basis', k:'a', zeile:(w,T)=>`Seite AB = ${T('a')} gezeichnet`}, {schritt:'wB', k:'B', zeile:(w,T)=>`Winkel ${T('B')} bei B angetragen`}, {schritt:'abC', k:'b', zeile:(w,T)=>`BC = ${T('b')} abgetragen`}],
+  T_adfC:[{schritt:'basis', k:'a', zeile:(w,T)=>`Seite AB = ${T('a')} gezeichnet`}, {schritt:'kA', k:'d', zeile:(w,T)=>`Kreisbogen um A mit dem Radius ${T('d')}`}, {schritt:'kB', k:'f', zeile:(w,T)=>`Kreisbogen um B mit dem Radius ${T('f')}`}],
+  Re_ad:[{schritt:'basis', k:'a', zeile:(w,T)=>`Seite AB = ${T('a')} gezeichnet`}, {schritt:'kA', k:'e', zeile:(w,T)=>`Kreisbogen um A mit dem Radius ${T('e')}`}]
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Planskizze', hint:'gegebene Stücke an die richtige Stelle', types:['skizze']},
+  {id:'S2', name:'Konstruktionsschritte', hint:'erst eine Strecke, dann Kreisbögen und Winkel', types:['ordnen']},
+  {id:'S3', name:'Parallelogramm, Raute, Rechteck, Quadrat', hint:'Papier, Zirkel und Geodreieck', types:['kon_pr']},
+  {id:'S4', name:'Deltoid und Trapez', hint:'Symmetrieachse e, parallele Seiten a und c', types:['kon_dt']}
+];
+const kern = ['skizze','ordnen','kon_pr','kon_dt'];
+const leicht = ['skizze','ordnen','kon_pr','kon_dt'];
+const plus = ['zeichnen','eigenschaft','reichen','fehler_konstruktion'];
+const plusHint = 'Konstruieren mit Selbstkontrolle · Welche Eigenschaft? · Reichen die Angaben? · Fehler in der Konstruktion';
+const lzk = {aufwand:{kon_pr:3, kon_dt:3}};
+
+/* ---------- Erklärung: Planskizze, Teildreieck, Eigenschaft; Bildfolge der MKH-Beispiele ---------- */
+const BSP = [['P_abB',{a:7,b:4,B:75}], ['D_abe',{a:3,b:5.4,e:6}], ['T_gl_cBb',{c:7,B:83,b:4}]];
+const bspAufgabe = i => { const [id,w]=BSP[i], K=KON[id], P=K.bau(w), Kp=Object.assign({}, P, K.extra?K.extra(P,w):{});
+  const T=(k,f=1)=>istW(k)?`${D(w[k])}°`:`${D(rund(w[k]*f,6))} cm`;
+  return {id, K, w, P, Kp, T, angabe:K.geg.map(k=>`${nameVon(K,k)} = ${T(k)}`).join(', '), m:masse(P)}; };
+const erklaerung = {
+  beispiele: ()=>({i:0, k:1}),
+  neu(kind,E){
+    if(kind==='schritt') E.k = E.k % KON[BSP[E.i][0]].schritte(BSP[E.i][1],()=>'').length + 1;
+    if(kind==='bsp'){ E.i=(E.i+1)%BSP.length; E.k=1; }
+  },
+  html(E){
+    const A=bspAufgabe(E.i), l=A.K.schritte(A.w,A.T);
+    return `<section class="sheet"><h2>Vierecke konstruieren</h2>
+    <div class="rule"><h3>1. Planskizze</h3><p>Zeichne zuerst eine Skizze: Ecken A, B, C, D gegen den Uhrzeigersinn, a zwischen A und B, α bei A, e von A nach C. Trage die gegebenen Stücke farbig ein.</p>${skizze(A)}</div>
+    <div class="rule"><h3>2. Womit beginnen?</h3><p>Suche ein Dreieck, das du schon konstruieren kannst (SSS, SWS, WSW), oder eine Diagonale. Dann hilft eine Eigenschaft weiter:
+      <b>parallele Seiten</b> (Parallelogramm, Trapez), <b>Symmetrieachse</b> (Deltoid: e halbiert f im rechten Winkel), <b>Diagonalen halbieren einander</b> (Raute, Rechteck, Quadrat).</p></div>
+    <div class="rule"><h3>3. Schritt für Schritt: ${artText(A.K)}</h3><p class="ex">${A.angabe}</p>
+      <ol class="kon-liste">${l.map((s,i)=>`<li${i+1===E.k?' class="jetzt"':i+1>E.k?' class="spaeter"':''}>${s.text}</li>`).join('')}</ol>
+      ${konstruiert(A,E.k)}
+      <div class="row"><button class="newex" data-newex="schritt">${E.k<l.length?'Nächster Schritt':'Von vorn'}</button><button class="newex" data-newex="bsp">Anderes Beispiel</button></div></div>
+    <div class="rule"><h3>4. Kontrolle</h3><p>Miss am Schluss nach und prüfe die Eigenschaften (parallele Seiten, gleich lange Seiten). Konstruktionslinien nicht wegradieren.</p></div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Vierecke.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.vier.v1 = {KON, aufgabe, konstruiert, skizze, istWert, nameVon};
+UR.kompetenzAnmelden({id:'M-Vier-V1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, festeAuswahl:['eigenschaft']});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/3.2g Vierecke/M-Vier-V2.js */
+/* Baustein M-Vier-V2: „Ich kann Längen und Winkel im Viereck berechnen.“
+   Steckbrief: M-Vier-V2.md, Auswahl der Lehrkraft: AUSWAHL.md (04.12.2026). Themenregeln: Wurzeln Fall A (die Aufgabe nennt die
+   Stelle), abbrechende Ergebnisse Fall B; gerundete Zwischenergebnisse zählen beim Weiterrechnen (Feld `auch`). Gerechnet wird
+   exakt: Dezimalzahlen und Wurzeln mit UR.powu (BigInt), Divisionen mit Brüchen (Q), Summen zweier Wurzeln mit Kontrolle,
+   dass der Wert nicht auf einer Rundungsgrenze liegt. Bilder: Teildreieck farbig (Katheten rot, Hypotenuse grün wie Pythagoras),
+   halbe Diagonalen bzw. x und h eingetragen (Einstieg). */
+(function(UR){
+const {rnd, pick, esc} = UR;
+const Dr = UR.dreiecke, V = UR.vier, Py = UR.pyth, PW = UR.powu;
+const {rund, mischen, versuche, bruch, sub, rad, plus:vplus, minus, mal, dist, NAMEN, EINHEITEN, aufg} = Dr;
+const {D, dAdd, dSub, dMul, dZahl, dText, dRund, dStellen, wurzelRund} = PW;
+const {zeichne, lage, parallelogrammP, trapezP, deltoidP, rauteEF, hoehe, deutlich, typisch, masse, GR} = V;
+const {T, quad, wurzel} = Py;
+
+const merk = s => `<span class="merk">${s}</span>`;
+const hA = sub('h','a'), hB = sub('h','b');
+const LE = ['mm','cm','dm','m'];
+const RUND = {1:'auf Zehntel', 2:'auf Hundertstel'};
+const E2 = bruch('e','2'), F2 = bruch('f','2');
+const viele = fn => { for(let n=0;n<20000;n++){ const r=fn(); if(r) return r; } throw new Error('keine passende Aufgabe'); };
+// Zahl mit höchstens d Nachkommastellen zwischen lo und hi (als Dezimalzahl D)
+const zD = (lo,hi,d) => D(d===0 ? rnd(Math.ceil(lo),Math.floor(hi)) : rnd(Math.ceil(lo*10**d),Math.floor(hi*10**d))/10**d);
+const nz = x => dZahl(D(x));
+const mitE = (x,e) => `${T(x)} ${e}`;
+// Rundung eines irrationalen Werts (Gleitkomma, genau genug): null, wenn er zu nah an einer Rundungsgrenze liegt
+const rundF = (v,k) => { const s=v*10**k, f=s-Math.floor(s); if(Math.abs(f-.5)<1e-6) return null; return D((Math.round(s)/10**k).toFixed(k)); };
+
+/* ---------- Brüche (BigInt) für Divisionen ---------- */
+const ggT = (a,b) => { a=a<0n?-a:a; b=b<0n?-b:b; while(b) [a,b]=[b,a%b]; return a; };
+const Q = (n,d=1n) => { if(d<0n){ n=-n; d=-d; } const t=ggT(n,d)||1n; return {n:n/t, d:d/t}; };
+const qD = x => { const y=D(x); return Q(y.n, 10n**BigInt(y.k)); };
+const qMul = (a,b) => Q(a.n*b.n, a.d*b.d), qDiv = (a,b) => Q(a.n*b.d, a.d*b.n);
+const qAdd = (a,b) => Q(a.n*b.d+b.n*a.d, a.d*b.d), qSub = (a,b) => qAdd(a, {n:-b.n, d:b.d});
+const qStellen = q => { let d=q.d; for(const p of [2n,5n]) while(d%p===0n) d/=p; if(d!==1n) return null; let k=0; while((10n**BigInt(k))%q.d) k++; return k; };
+const qAlsD = q => { const k=qStellen(q); return {n:q.n*(10n**BigInt(k))/q.d, k}; };          // nur abbrechend
+const qRund = (q,k) => { const neg=q.n<0n, n=neg?-q.n:q.n, P=10n**BigInt(k), r=(2n*n*P+q.d)/(2n*q.d); return {n:neg?-r:r, k}; };
+const qZahl = q => Number(q.n)/Number(q.d);
+// Ergebnisfeld zu einem Bruch: abbrechend (höchstens 4 Stellen) → Fall B, sonst Fall A mit Stelle k
+function qFeld(q, k, o){
+  const ab=qStellen(q);
+  if(ab!==null&&ab<=4){ const x=qAlsD(q); return Object.assign({ans:dZahl(x), offen:true, ansText:`${o.name} = ${T(x)} ${o.e}`, wert:x, fallB:true}, o.feld||{}); }
+  const r=qRund(q,k); return Object.assign({ans:dZahl(r), stellen:k, ansText:`${o.name} ≈ ${dText(r,k)} ${o.e}`, wert:r, fallB:false}, o.feld||{});
+}
+// Ergebnisfeld zu einer Wurzel aus x (exakte Dezimalzahl): glatt → Fall B, sonst Fall A mit Stelle k
+function wFeld(x, k, o){
+  const w=wurzel(x);
+  if(w.glatt) return Object.assign({ans:dZahl(w.exakt), offen:true, ansText:`${o.name} = ${T(w.exakt)} ${o.e}`, wert:w.exakt, fallB:true}, o.feld||{});
+  const r=w.rund(k); return Object.assign({ans:dZahl(r), stellen:k, ansText:`${o.name} ≈ ${dText(r,k)} ${o.e}`, wert:r, fallB:false, nahe:w.nahe}, o.feld||{});
+}
+const einheitFeld = (f, e) => Object.assign({einheiten:EINHEITEN, einheitAns:e}, f);
+const auchAus = (soll, liste, k) => [...new Set(liste.filter(v=>v!==null&&v!==undefined).map(v=>dZahl(dRund(D(v),k))))].filter(v=>Math.abs(v-soll)>1e-9);
+
+/* ---------- Bilder ---------- */
+const drehung = () => pick([0,0,rnd(-20,20)]);
+// Winkel-Merkkarte
+const WINKELREGELN = merk('Winkelsumme im Viereck: 360°. Parallelogramm und Raute: gegenüberliegende Winkel gleich groß, Nachbarwinkel zusammen 180°. Trapez: Winkel an einem Schenkel zusammen 180° (α + δ = 180°, β + γ = 180°). Deltoid: β = δ.');
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // V2-A01 Fehlende Winkel
+  winkel(ctx){
+    const leicht=ctx&&ctx.leicht, w1 = () => leicht||Math.random()<.5 ? D(rnd(50,130)) : zD(50,130,1), ok = x => { const v=dZahl(x); return Math.abs(v-90)>=10&&v>=50&&v<=130; };
+    return viele(()=>{
+      const art=pick(['Raute','Parallelogramm','Deltoid','Trapez','Trapez','rechtwinkeliges Trapez','gleichschenkeliges Trapez']);
+      let W={}, geg=[], P;
+      const S180 = x => dSub(D(180),x);
+      if(art==='Raute'||art==='Parallelogramm'){ const al=w1(); if(!ok(al)) return null; W={A:al, B:S180(al), C:al, D:S180(al)}; geg=[pick(['A','B','C','D'])];
+        P=art==='Raute'?parallelogrammP(1,1,dZahl(al)):parallelogrammP(1,pick([.55,.65,1.5,1.8]),dZahl(al)); }
+      else if(art==='Deltoid'){ const al=w1(), be=w1(), ga=dSub(dSub(D(360),al),dMul(be,D(2))); if(![al,be,ga].every(ok)) return null;
+        W={A:al, B:be, C:ga, D:be}; geg=pick([['A','B'],['B','C'],['A','C'],['C','D'],['A','D']]);
+        const ta=Math.tan(rad(dZahl(al)/2)), tg=Math.tan(rad(dZahl(ga)/2)), y=ta/(ta+tg), s=y*tg; P=deltoidP(1,2*s,1-y); }
+      else if(art==='Trapez'){ const al=w1(), be=w1(); if(!ok(al)||!ok(be)) return null; W={A:al, B:be, C:S180(be), D:S180(al)}; geg=pick([['A','B'],['A','C'],['B','D']]);
+        const h=.5+Math.random()*.3, p=h/Math.tan(rad(dZahl(al))), q=h/Math.tan(rad(dZahl(be))), c=1-p-q; if(c<.25) return null; P=trapezP(1,c,h,p); }
+      else if(art==='rechtwinkeliges Trapez'){ const be=w1(); if(!ok(be)) return null; W={A:D(90), B:be, C:S180(be), D:D(90)}; geg=[pick(['B','C'])];
+        const h=.45+Math.random()*.3, q=h/Math.tan(rad(dZahl(be))), c=1-q; if(c>.75||c<.3) return null; P=trapezP(1,c,h,0); }
+      else { const al=w1(); if(!ok(al)||dZahl(al)>=90) return null; W={A:al, B:al, C:S180(al), D:S180(al)}; geg=[pick(['A','B','C','D'])];
+        const h=.4+Math.random()*.3, x=h/Math.tan(rad(dZahl(al))); if(1-2*x<.3) return null; P=trapezP(1,1-2*x,h,x); }
+      const artN={Trapez:'Trapez', 'rechtwinkeliges Trapez':'Trapez', 'gleichschenkeliges Trapez':'gleichschenkeliges Trapez'}[art]||art;
+      if(!deutlich(P,artN==='gleichschenkeliges Trapez'?'Trapez':artN)) return null;
+      if(art!=='rechtwinkeliges Trapez'&&!typisch(P,artN)) return null;
+      const ges=['A','B','C','D'].filter(e=>!geg.includes(e)&&!(art==='rechtwinkeliges Trapez'&&dZahl(W[e])===90));
+      const Q2=lage(P,{drehung:drehung(), spiegeln:false, deltoid:art==='Deltoid'});
+      const wt=Object.fromEntries(['A','B','C','D'].map(e=>[e, geg.includes(e)?`${T(W[e])}°`:ges.includes(e)?`${GR[e]} = ?`:'']).filter(x=>x[1]));
+      const name = art==='rechtwinkeliges Trapez' ? 'Rechtwinkeliges Trapez (α = δ = 90°)' : art==='gleichschenkeliges Trapez' ? 'Gleichschenkeliges Trapez' : art;
+      const bild=zeichne(Q2,{hilfe:leicht?'farbe':'nackt', ecken:true, parallel:true, rechter:true, farben:!!leicht, winkelText:wt, breite:300});
+      const regel={Raute:'Gegenüberliegende Winkel sind gleich groß, Nachbarwinkel ergeben zusammen 180°.', Parallelogramm:'Gegenüberliegende Winkel sind gleich groß, Nachbarwinkel ergeben zusammen 180°.',
+        Deltoid:'β = δ (Symmetrie zu e), die Winkelsumme ist 360°.', Trapez:'Die Winkel an einem Schenkel ergeben zusammen 180°: α + δ = 180°, β + γ = 180°.',
+        'rechtwinkeliges Trapez':'α = δ = 90°; die Winkel am Schenkel b ergeben zusammen 180°: β + γ = 180°.', 'gleichschenkeliges Trapez':'α = β und γ = δ; α + δ = 180°.'}[art];
+      return aufg({kind:'zahlen', q:`${name}: ${geg.map(e=>`${GR[e]} = ${T(W[e])}°`).join(', ')}. Bestimme die fehlenden Winkel!`, text:true,
+        lead:leicht?WINKELREGELN:'', bild, pruef:'winkel', art, geg, W:Object.fromEntries(Object.entries(W).map(([e,v])=>[e,T(v)])),
+        felder:ges.map(e=>({label:`${GR[e]} =`, ans:dZahl(W[e]), exakt:true, einheit:'°', ansText:`${GR[e]} = ${T(W[e])}°`})),
+        why:regel, stepsh:ges.map(e=>`${GR[e]} = ${T(W[e])}°`).join('; '),
+        loesungBild:zeichne(Q2,{hilfe:'farbe', ecken:true, parallel:true, rechter:true, farben:true, winkelText:Object.fromEntries(['A','B','C','D'].map(e=>[e,`${T(W[e])}°`])), breite:300})});
+    });
+  },
+  // V2-A02 Fehlende Länge aus dem Flächeninhalt
+  rueckwaerts(ctx){
+    const einstieg=ctx&&ctx.einstieg;
+    return viele(()=>{
+      const F=pick(RUECK), k=pick(LE), d=einstieg?0:pick([0,1,1,2]);
+      const x=F.werte(d); if(!x) return null;
+      const res=F.rechne(x), soll=qZahl(res);
+      if(!(soll>0)) return null;
+      const P=F.bild(x, soll); if(!P||!deutlich(P,F.art)||!typisch(P,F.art)) return null;
+      const kk=pick([1,2]), feld=qFeld(res, kk, {name:F.gesT, e:k});
+      if(einstieg&&!feld.fallB) return null;
+      const stelle = feld.fallB ? '' : ` Runde ${RUND[kk]}!`;
+      const opt=mischen([['f0',F.formel], ...F.falsch.slice(0,einstieg?1:2).map((f,i)=>['f'+(i+1),f[0]])]);
+      const fehler=F.falsch.map(f=>[f[1](x), f[2]]).filter(([v])=>v!==null&&Number.isFinite(v)&&Math.abs(v-feld.ans)>1e-6);
+      const Qz=lage(P,{drehung:drehung(), spiegeln:false, deltoid:F.art==='Deltoid'});
+      const angabe=F.geg.map(n=>`${n==='A'?'A':n} = ${T(x[n])} ${n==='A'?k+'²':k}`);
+      const g=F.gesT;
+      return aufg({kind:'schritte', papierLead:'Berechne die fehlende Länge!', q:`${F.art}: ${angabe.join(', ').replace(/\bh([ab]) =/g,'h$1 =')}. Berechne ${F.gesWort} ${g}!${stelle}`,
+        qh:`${F.art}: ${angabe.join(', ').replace(/\bh([ab]) =/g,(m,s)=>`${sub('h',s)} =`)}. Berechne ${F.gesWort} ${F.gesH}!${stelle}`, text:true,
+        lead:einstieg?merk(`Flächenformel: ${F.grund}. Forme nach ${F.gesH} um.`):'', bild:F.zeigen(Qz, x, k, einstieg), pruef:'rueckwaerts', art:F.art, ges:F.ges, k,
+        s1:{label:'Schritt 1: Welche Formel passt?', kurz:'Formel', art:'wahl', wahl:opt, ans:'f0', ansText:F.formel, klasse:'lang'},
+        s2:Object.assign(einheitFeld({label:'Schritt 2: Ergebnis mit Einheit', fehler}, k), feld),
+        pre:{ans:'f0', optionen:opt, klasse:'lang'}, schritt:'Formel wählen', alleinText:'Ab der nächsten Aufgabe wählst du die Formel und rechnest gleich weiter.',
+        why:`Forme die Flächenformel um: ${F.grund}${F.um}.`, stepsh:`${F.grund}${F.um}; ${F.formel} = ${F.einsetzen(x)} ${feld.fallB?'=':'≈'} ${feld.fallB?T(feld.wert):dText(feld.wert,kk)} ${k}`});
+    });
+  },
+  // V2-A03 Diagonale in Rechteck und Quadrat
+  diagonale(ctx){
+    const einstieg=!!(ctx&&(ctx.einstieg||ctx.leicht));
+    return viele(()=>{
+      const v=pick(['re_d','re_d','re_s','qu_d','qu_a','qu_A','sache','sache']), k=pick([1,2]);
+      if(v==='re_d'||v==='re_s'||v==='sache'){
+        const S = v==='sache' ? pick(SACHEN_RE) : {u:pick(LE), namen:['a','b','d'], art:'Rechteck'};
+        const rolle = v==='sache' ? (Math.random()<.5?'d':pick(['a','b'])) : null;
+        const tr=Math.random()<.45, art=v==='re_d'||rolle==='d'?'h':'k';
+        let a,b,dd;
+        if(tr){ const t=pick(Py.tripel(60)), f=pick([1,1,2,.5,.1,10,3]), l=t.map(z=>D(rund(z*f,6))); if(l.some(z=>dStellen(z)>1)) return null; [a,b,dd]=Math.random()<.5?[l[0],l[1],l[2]]:[l[1],l[0],l[2]]; }
+        else { a=zD(S.lo||2,S.hi||90,pick([0,1])); b=zD(S.lo||2,S.hi||90,pick([0,1])); dd=null; if(art==='k'){ dd=zD(Math.max(dZahl(a),dZahl(b))+1,(S.hi||90)*1.4,pick([0,1])); } }
+        const A_=dZahl(a), B_=dZahl(b); if(Math.max(A_,B_)/Math.min(A_,B_)>3||Math.abs(A_-B_)<.15*Math.max(A_,B_)) return null;
+        const [na,nb,nd]=S.namen, u=S.u;
+        // art 'h': d aus a und b; art 'k': gesucht ist (zufällig) a oder b, gegeben d und die andere Seite
+        let x,y,ges,kn,gegeben;
+        if(art==='h'){ x=a; y=b; ges=nd; gegeben={[na]:a,[nb]:b}; }
+        else { const welche=v==='sache'?rolle:pick(['a','b']); const andere=welche==='a'?b:a; if(!tr){ if(dZahl(dd)<=dZahl(andere)+.5) return null; } x=dd; y=andere; ges=welche==='a'?na:nb; gegeben={[nd]:dd, [welche==='a'?nb:na]:andere}; }
+        const r=Py.rechne(art,x,y); if(r.rad.n<=0n) return null; const kk=r.glatt?null:k;
+        if(!r.glatt&&wurzel(r.rad).nahe) return null;
+        const zA = art==='h' ? A_ : (ges===na ? Math.sqrt(dZahl(x)**2-dZahl(y)**2) : A_), zB = art==='h' ? B_ : (ges===nb ? Math.sqrt(dZahl(x)**2-dZahl(y)**2) : B_);
+        if(Math.max(zA,zB)/Math.min(zA,zB)>3||Math.abs(zA-zB)<.15*Math.max(zA,zB)) return null;
+        const P=parallelogrammP(zA,zB,90), Qz=lage(P,{drehung:pick([0,0,rnd(-12,12)]),spiegeln:false});
+        const txt=n=>gegeben[n]!==undefined?mitE(gegeben[n],u):'?';
+        const zeig=(farbe)=>zeichne(Qz,{ecken:false, rechter:true, farben:false, parallel:false, namen:{a:na,b:nb}, seitenText:{a:txt(na), b:txt(nb)}, diagonalen:['e'], diagText:{e:`${nd} = ${txt(nd)}`},
+          flaechen:farbe?[{pkte:[Qz.A,Qz.B,Qz.C]}]:[], rollen:farbe?{a:'k', b:'k', e:'h'}:{}, breite:300});
+        const gw=Py.gleichungsWahl(nd,na,nb,ges,3);
+        const q = v==='sache' ? S.text(ges, Object.fromEntries(Object.entries(gegeben).map(([n,z])=>[n,mitE(z,u)]))) : `Rechteck: ${Object.entries(gegeben).sort().map(([n,z])=>`${n} = ${mitE(z,u)}`).join(', ')}. Berechne ${ges==='d'?'die Diagonale d':`die Seite ${ges}`}!`;
+        return rechenTyp({q:kk?`${q} Runde ${RUND[kk]}!`:q, gw, r, kk, ges, u, art, x, y, einstieg, bild:zeig(einstieg), loesungBild:zeig(true), pruef:'diagonale', daten:{v, namen:S.namen, gegeben:Object.fromEntries(Object.entries(gegeben).map(([n,z])=>[n,T(z)])), sache:S.id||null},
+          why:`Die Diagonale teilt das Rechteck in zwei rechtwinkelige Dreiecke: ${na} und ${nb} sind die Katheten, die Diagonale ${nd} ist die Hypotenuse.`});
+      }
+      // Quadrat
+      const u=pick(LE);
+      if(v==='qu_d'||v==='qu_a'){
+        const g=zD(2,90,pick([0,1,1])), x = v==='qu_d' ? dMul(quad(g),D(2)) : dMul(quad(g),D('0.5')), r=Object.assign({rad:x}, wurzel(x)); if(r.nahe) return null;
+        const kk=r.glatt?null:k, ges=v==='qu_d'?'d':'a';
+        const richtig = v==='qu_d' ? 'd = √(a² + a²)' : `a = √(${bruch('d²','2')})`;
+        const falsch = v==='qu_d' ? ['d = a + a','d = √(a² − a²)','d = 2 · a²'] : [`a = ${bruch('d','2')}`,'a = √(d² − d²)',`a = ${bruch('d²','2')}`];
+        const wahl=mischen([richtig,...mischen(falsch).slice(0,2)]).map((t,i)=>['g'+i,t]), gw={wahl, ans:wahl.find(w=>w[1]===richtig)[0], richtig};
+        const P=lage(parallelogrammP(1,1,90),{drehung:pick([0,0,rnd(-12,12)]),spiegeln:false});
+        const zeig=f=>zeichne(P,{rechter:true, farben:false, parallel:false, seitenText:{a:v==='qu_d'?mitE(g,u):'?', b:v==='qu_d'&&f?mitE(g,u):''}, diagonalen:['e'], diagText:{e:`d = ${v==='qu_a'?mitE(g,u):'?'}`},
+          flaechen:f?[{pkte:[P.A,P.B,P.C]}]:[], rollen:f?{a:'k', b:'k', e:'h'}:{}, breite:260});
+        const q=`Quadrat: ${v==='qu_d'?`a = ${mitE(g,u)}`:`d = ${mitE(g,u)}`}. Berechne ${v==='qu_d'?'die Diagonale d':'die Seite a'}!`;
+        return rechenTyp({q:kk?`${q} Runde ${RUND[kk]}!`:q, gw, r, kk, ges, u, einstieg, bild:zeig(einstieg), loesungBild:zeig(true), pruef:'diagonale', daten:{v, g:T(g)},
+          weg:`${ges} = √(${v==='qu_d'?`${T(g)}² + ${T(g)}²`:`${T(quad(g))} : 2`}) = √${T(x)}`,
+          why:v==='qu_d'?'Die Diagonale ist die Hypotenuse, beide Katheten sind a: d² = a² + a².':'Die Diagonale ist die Hypotenuse, beide Katheten sind a: a² + a² = d², also a² = d² : 2.'});
+      }
+      // Quadrat aus dem Flächeninhalt: a und u
+      const A_=zD(2,900,pick([0,0,1])), r=Object.assign({rad:A_}, wurzel(A_)); if(r.nahe) return null;
+      const kk=r.glatt?null:k;
+      const aW=r.glatt?r.exakt:r.rund(kk), u4=r.glatt?dMul(r.exakt,D(4)):wurzelRund(dMul(A_,D(16)),2,kk).r;
+      const auchU=r.glatt?[]:auchAus(dZahl(u4),[dMul(aW,D(4))],kk);
+      const fA = r.glatt ? {ans:dZahl(aW), offen:true, ansText:`a = ${T(aW)} ${u}`} : {ans:dZahl(aW), stellen:kk, ansText:`a ≈ ${dText(aW,kk)} ${u}`};
+      const fU = r.glatt ? {ans:dZahl(u4), offen:true, ansText:`u = ${T(u4)} ${u}`} : {ans:dZahl(u4), stellen:kk, auch:auchU, ansText:`u ≈ ${dText(u4,kk)} ${u}`};
+      const richtig='a = √A', wahl=mischen([richtig,...mischen([`a = ${bruch('A','4')}`,`a = ${bruch('A','2')}`,'a = A²']).slice(0,2)]).map((t,i)=>['g'+i,t]);
+      const P=lage(parallelogrammP(1,1,90),{drehung:pick([0,0,rnd(-12,12)]),spiegeln:false});
+      return aufg({kind:'schritte', q:`Quadrat: A = ${mitE(A_,u+'²')}. Berechne die Seite a und den Umfang u!${kk?` Runde ${RUND[kk]}!`:''}`, text:true,
+        papierLead:'Berechne!', lead:einstieg?merk('A = a · a = a², also a = √A. Dann u = 4 · a.'):'', bild:zeichne(P,{rechter:true, seitenText:{a:'?'}, breite:220}), pruef:'diagonale', daten:{v:'qu_A', A:T(A_), u, kk},
+        s1:{label:'Schritt 1: Wie berechnest du a?', kurz:'Formel', art:'wahl', wahl, ans:wahl.find(w=>w[1]===richtig)[0], ansText:richtig, klasse:'lang'},
+        s2:{label:'Schritt 2: Ergebnisse mit Einheit', ansText:`${fA.ansText}; ${fU.ansText}`, felder:[einheitFeld(Object.assign({label:'Seite a'},fA),u), einheitFeld(Object.assign({label:'Umfang u'},fU),u)]},
+        pre:{ans:wahl.find(w=>w[1]===richtig)[0], optionen:mischen([wahl.find(w=>w[1]===richtig), wahl.find(w=>w[1]!==richtig)]), klasse:'lang'},
+        schritt:'Formel wählen', alleinText:'Ab der nächsten Aufgabe wählst du die Formel und rechnest gleich weiter.',
+        why:'A = a², also a = √A (Taschenrechner). Der Umfang ist u = 4 · a; mit dem gerundeten a gerechnet zählt auch.', stepsh:`a = √${T(A_)} ${r.glatt?'=':'≈'} ${r.glatt?T(aW):dText(aW,kk)} ${u}; u = 4 · a ${r.glatt?'=':'≈'} ${r.glatt?T(u4):dText(u4,kk)} ${u}`});
+    });
+  },
+  // V2-A04 Seite und Diagonalen der Raute
+  raute(ctx){
+    const einstieg=!!(ctx&&(ctx.einstieg||ctx.leicht));
+    return viele(()=>{
+      const k=pick(LE), stufe2=!einstieg&&Math.random()<.25;
+      // Werte aus einem Tripel (halbe Diagonalen und Seite) oder frei mit einer Nachkommastelle
+      let e,f,a, glatt=false;
+      if(stufe2||Math.random()<.4){ const t=pick(Py.tripel(60)), s=pick([1,1,2,.5,.1,3,.2]), l=t.map(z=>D(rund(z*s,6))); if(l.some(z=>dStellen(z)>1)) return null;
+        const [p,q]=Math.random()<.5?[l[0],l[1]]:[l[1],l[0]]; e=dMul(p,D(2)); f=dMul(q,D(2)); a=l[2]; glatt=true; }
+      else { a=zD(2,90,1); f=zD(2,1.8*dZahl(a),pick([0,1])); }
+      const ges=stufe2?'f':pick(['e','f','a']);
+      if(!glatt){ if(ges==='a'){ e=zD(2,150,pick([0,1])); } else if(dZahl(f)>=2*dZahl(a)) return null; }
+      // e und f vertauschen, damit der Name zur Aufgabe passt (gegeben ist die andere Diagonale)
+      if(!glatt&&ges==='f'){ e=f; f=null; }
+      const fz = f ? dZahl(f) : 2*Math.sqrt(dZahl(a)**2-dZahl(e)**2/4), ez = e ? dZahl(e) : 2*Math.sqrt(dZahl(a)**2-fz*fz/4);
+      const r0=fz/ez; if(!((r0>=.47&&r0<=.76)||(r0>=1.31&&r0<=2.14))) return null;
+      const P=lage(rauteEF(ez,fz),{drehung:pick([0,0,rnd(-15,15)]),spiegeln:false}), Mm=vplus(P.A,mal(minus(P.C,P.A),.5));
+      if(stufe2) return raute2({e,f,a,k,P,Mm});
+      // Rechnung: e = √(4a² − f²), a = √((e² + f²) : 4); Zwischenergebnis e : 2 gerundet zählt auch
+      const x = ges==='a' ? dMul(dAdd(quad(e),quad(f)),D('0.25')) : dSub(dMul(quad(a),D(4)), quad(ges==='e'?f:e));
+      const r=Object.assign({rad:x}, wurzel(x)); if(x.n<=0n||r.nahe) return null;
+      const kk=r.glatt?null:pick([1,2]);
+      // gemischte Einheiten (MKH: m und dm): eine Angabe in der Nachbar-Einheit
+      const gegeben = ges==='a' ? {e, f} : ges==='e' ? {a, f} : {a, e};
+      const zeig={}; for(const [n,z] of Object.entries(gegeben)) zeig[n]=mitE(z,k);
+      if(!einstieg&&Math.random()<.35&&k!=='mm'){ const n=pick(Object.keys(gegeben)), z=dMul(gegeben[n],D(k==='m'?10:10)); const ziel={cm:'mm',dm:'cm',m:'dm'}[k]; zeig[n]=mitE(z,ziel); }
+      const halb = ges==='a' ? null : wurzel(dMul(x,D('0.25')));
+      const auch = ges==='a'||r.glatt ? [] : auchAus(dZahl(r.rund(kk)),[dMul(halb.rund(kk),D(2))],kk);
+      const q=`Raute: ${Object.keys(gegeben).map(n=>`${n} = ${zeig[n]}`).join(', ')}. Berechne ${ges==='a'?'die Seite a':`die Diagonale ${ges}`}!${kk?` Runde ${RUND[kk]}!`:''}`;
+      const und=ges==='e'?'f':'e';
+      const H = s => s==='e'?E2:s==='f'?F2:'a', Hq = s => `(${H(s)})²`, Q2 = s => s==='a'?'a²':Hq(s);
+      let richtig, falsch;
+      if(ges==='a'){ richtig=`a = √(${Hq('e')} + ${Hq('f')})`; falsch=['a = √(e² + f²)', `a = √(${Hq('e')} − ${Hq('f')})`, `a = ${E2} + ${F2}`]; }
+      else { richtig=`${H(ges)} = √(a² − ${Hq(und)})`; falsch=[`${H(ges)} = √(a² + ${Hq(und)})`, `${ges} = √(a² − ${und}²)`, `${H(ges)} = √(${Hq(und)} − a²)`]; }
+      const wahl=mischen([richtig,...mischen(falsch).slice(0,2)]).map((t,i)=>['g'+i,t]), gw={wahl, ans:wahl.find(w=>w[1]===richtig)[0], richtig};
+      const bildO = farbe => { const M=Mm, txt=n=>gegeben[n]!==undefined?zeig[n]:'?';
+        return zeichne(P,{ecken:true, farben:false, parallel:false, rechter:false, diagonalen:true, seitenText:{a:txt('a')}, diagText:{e:`e = ${txt('e')}`, f:`f = ${txt('f')}`},
+          flaechen:farbe?[{pkte:[P.A,M,P.B]}]:[], rollen:farbe?{a:'h'}:{},
+          strecken:farbe?[{von:P.A, bis:M, rolle:'k', name:'e2', text:gegeben.e?mitE(dMul(gegeben.e,D('0.5')),k):''}, {von:P.B, bis:M, rolle:'k', name:'f2', text:gegeben.f?mitE(dMul(gegeben.f,D('0.5')),k):''}]:[], breite:300}); };
+      const s2=Object.assign(einheitFeld({label:`Schritt 2: ${ges} = ? (mit Einheit)`}, k), r.glatt?{ans:dZahl(r.exakt), offen:true, ansText:`${ges} = ${T(r.exakt)} ${k}`}:{ans:dZahl(r.rund(kk)), stellen:kk, auch, ansText:`${ges} ≈ ${dText(r.rund(kk),kk)} ${k}`});
+      s2.fehler = ges==='a' ? [] : [[dZahl(halb.glatt?halb.exakt:halb.rund(kk||2)), `Das ist erst die halbe Diagonale ${bruch(ges,'2')}. Die ganze Diagonale ist doppelt so lang.`]];
+      const weg = ges==='a' ? `a = √(${T(dMul(e,D('0.5')))}² + ${T(dMul(f,D('0.5')))}²)` : `${bruch(ges,'2')} = √(${T(a)}² − ${T(dMul(gegeben[und],D('0.5')))}²), ${ges} = 2 · ${bruch(ges,'2')}`;
+      return aufg({kind:'schritte', q, text:true, papierLead:'Berechne!', lead:einstieg?merk(`Das Teildreieck ABM: ${E2} und ${F2} sind die Katheten, a ist die Hypotenuse.`):'',
+        bild:bildO(einstieg), pruef:'raute', daten:{ges, k, kk, gegeben:Object.fromEntries(Object.entries(gegeben).map(([n,z])=>[n,T(z)]))},
+        s1:{label:'Schritt 1: Satz des Pythagoras im Teildreieck', kurz:'Satz', art:'wahl', wahl:gw.wahl, ans:gw.ans, ansText:gw.richtig, klasse:'lang'}, s2,
+        pre:{ans:gw.ans, optionen:mischen([gw.wahl.find(w=>w[0]===gw.ans), gw.wahl.find(w=>w[0]!==gw.ans)]), klasse:'lang'},
+        schritt:'Satz aufstellen', alleinText:'Ab der nächsten Aufgabe wählst du den Satz aus drei Gleichungen.',
+        why:`Die Diagonalen der Raute halbieren einander im rechten Winkel: Im Teildreieck sind ${E2} und ${F2} die Katheten, a die Hypotenuse.${ges!=='a'?' Am Schluss verdoppeln!':''}`,
+        stepsh:`${weg}; ${s2.ansText}`, loesungBild:bildO(true)});
+    });
+  },
+  // V2-A05 Seiten im Deltoid
+  deltoid(ctx){
+    const leicht=ctx&&ctx.leicht;
+    return viele(()=>{
+      const k=pick(LE), v=pick(['efx','aef','bef']);
+      const e=zD(4,80,leicht?0:1), f=zD(2,70,leicht?0:1), x=v==='efx'?zD(1,dZahl(e)*.45,leicht?0:1):null;
+      const f4=dMul(quad(f),D('0.25'));
+      let xx, yy, aa, bb;   // exakte Quadrate bzw. Werte
+      if(v==='efx'){ xx=x; yy=dSub(e,x); }
+      else { const s=leicht?zD(2,60,0):zD(2,60,1), s2=quad(s); if(dSub(s2,f4).n<=0n) return null; const t=wurzel(dSub(s2,f4)); if(t.nahe) return null;
+        const tz=dZahl(t.glatt?t.exakt:t.rund(6)); if(tz>=dZahl(e)-.5) return null;
+        if(v==='aef'){ aa=s; xx=null; } else { bb=s; yy=null; } }
+      // Zahlwerte (Gleitkomma für Bild und Summen)
+      const fz=dZahl(f)/2, sq=z=>Math.sqrt(z);
+      const xz = v==='efx' ? dZahl(x) : v==='aef' ? sq(dZahl(aa)**2-fz*fz) : dZahl(e)-sq(dZahl(bb)**2-fz*fz);
+      const yz = dZahl(e)-xz; if(!(xz>.2&&yz>.2)) return null;
+      const P0=deltoidP(dZahl(e),dZahl(f),xz); if(!deutlich(P0,'Deltoid')||!typisch(P0,'Deltoid')) return null;
+      const P=lage(P0,{drehung:rnd(0,359), deltoid:true}), Mm=vplus(P.A,mal(minus(P.C,P.A),xz/dZahl(e)));
+      // Felder (Fall A, auf Zehntel); aus gerundeten Zwischenergebnissen zählt auch
+      const K1=1, R=z=>rundF(z,K1), feld=(n,lab,z,auch,ein)=>{ const r=typeof z==='object'?dRund(z,K1):R(z); if(r===null) return null; return einheitFeld({label:lab, ans:dZahl(r), stellen:K1, auch:auchAus(dZahl(r),auch,K1), ansText:`${n} ≈ ${dText(r,K1)} ${ein}`}, ein); };
+      const aZ=sq(xz*xz+fz*fz), bZ=sq(yz*yz+fz*fz);
+      const r1=v=>D(dZahl(R(v)??D(0)));
+      let felder=[];
+      if(v==='efx'){ felder=[feld('y','Teilstrecke y = MC',dSub(e,x),[],k), feld('a','Seite a',aZ,[],k), feld('b','Seite b',bZ,[],k),
+          feld('u','Umfang u',2*(aZ+bZ),[dMul(dAdd(r1(aZ),r1(bZ)),D(2))],k), feld('A','Flächeninhalt A',dMul(dMul(e,f),D('0.5')),[],k+'²')]; }
+      else if(v==='aef'){ const xr=r1(xz), yr=dSub(e,xr), br=sq(dZahl(yr)**2+fz*fz);
+        felder=[feld('x','Teilstrecke x = AM',xz,[],k), feld('y','Teilstrecke y = MC',yz,[yr],k), feld('b','Seite b',bZ,[D(br.toFixed(9))],k),
+          feld('u','Umfang u',2*(dZahl(aa)+bZ),[dMul(dAdd(aa,r1(bZ)),D(2)), dMul(dAdd(aa,r1(br)),D(2))],k), feld('A','Flächeninhalt A',dMul(dMul(e,f),D('0.5')),[],k+'²')]; }
+      else { const yr=r1(yz), xr=dSub(e,yr), ar=sq(dZahl(xr)**2+fz*fz);
+        felder=[feld('y','Teilstrecke y = MC',yz,[],k), feld('x','Teilstrecke x = AM',xz,[xr],k), feld('a','Seite a',aZ,[D(ar.toFixed(9))],k),
+          feld('u','Umfang u',2*(aZ+dZahl(bb)),[dMul(dAdd(r1(aZ),bb),D(2)), dMul(dAdd(r1(ar),bb),D(2))],k), feld('A','Flächeninhalt A',dMul(dMul(e,f),D('0.5')),[],k+'²')]; }
+      if(felder.some(z=>z===null)) return null;
+      const geg = v==='efx' ? {e, f, x} : v==='aef' ? {a:aa, e, f} : {b:bb, e, f};
+      const ang=Object.entries(geg).map(([n,z])=>`${n} = ${mitE(z,k)}`).join(', ');
+      const bildO = farbe => zeichne(P,{ecken:true, farben:false, parallel:false, diagonalen:true, namen:{c:'b', d:'a'},
+        seitenText:Object.fromEntries(['a','b'].map(n=>[n,geg[n]?mitE(geg[n],k):''])), seitenNamen:false,
+        diagText:{e:`e = ${mitE(e,k)}`, f:`f = ${mitE(f,k)}`}, flaechen:farbe?[{pkte:[P.A,Mm,P.B], cls:'vi-t1'},{pkte:[P.C,Mm,P.B], cls:'vi-t2'}]:[],
+        strecken:[...(farbe||geg.x?[{von:P.A, bis:Mm, art:'hilf', name:'x', text:geg.x?`x = ${mitE(geg.x,k)}`:'x'}]:[]), ...(farbe?[{von:Mm, bis:P.C, art:'hilf', name:'y', text:'y'}]:[])], breite:300});
+      return aufg({kind:'zahlen', q:`Deltoid: ${ang}. Berechne die fehlenden Teilstrecken, die Seiten, den Umfang und den Flächeninhalt! Runde auf Zehntel!`, text:true,
+        lead:leicht?merk(`x = AM und y = MC sind die Teile von e (x + y = e). Die Diagonale e halbiert f: In beiden Teildreiecken ist ${F2} eine Kathete. a² = x² + (${F2})², b² = y² + (${F2})².`):'',
+        bild:bildO(!!leicht), pruef:'deltoid', v, k, geg:Object.fromEntries(Object.entries(geg).map(([n,z])=>[n,T(z)])), felder,
+        why:`Die Symmetrieachse e halbiert f im rechten Winkel. Oberes Teildreieck: x, ${F2}, a; unteres: y, ${F2}, b. u = 2 · (a + b), A = ${bruch('e · f','2')}.`,
+        stepsh:felder.map(z=>z.ansText).join('; '), loesungBild:bildO(true)});
+    });
+  },
+  // V2-A06 Gleichschenkeliges Trapez
+  trapez(ctx){
+    const leicht=ctx&&ctx.leicht;
+    return viele(()=>{
+      const k=pick(LE), v=pick(['abh','ach','Aac','acb']), d=leicht?0:pick([0,1]);
+      // wahre Figur: a, c, h mit höchstens einer Nachkommastelle (v 'abh' und 'acb': b statt h bzw. c gegeben)
+      const a=zD(6,60,d); let c=zD(dZahl(a)*.25,dZahl(a)*.7,d), h=zD(2,dZahl(a)*.8,d), b=null;
+      const x=dMul(dSub(a,c),D('0.5'));
+      if(v==='abh'){ b=zD(dZahl(h)+.5,dZahl(a)*.9,d); }       // c ergibt sich aus b
+      if(v==='acb'){ b=zD(dZahl(x)+.5,dZahl(a)*.9,d); }       // h ergibt sich aus b
+      // Zahlwerte
+      const sq=Math.sqrt;
+      const xz = v==='abh' ? sq(dZahl(b)**2-dZahl(h)**2) : dZahl(x);
+      const cz = v==='abh' ? dZahl(a)-2*xz : dZahl(c);
+      const hz = v==='acb' ? sq(dZahl(b)**2-xz*xz) : dZahl(h);
+      const bz = b ? dZahl(b) : sq(xz*xz+hz*hz);
+      if(!(cz>.2*dZahl(a)&&cz<=.75*dZahl(a)&&hz>.5)) return null;
+      const P0=trapezP(dZahl(a),cz,hz,xz); if(!deutlich(P0,'Trapez')||!typisch(P0,'gleichschenkeliges Trapez')) return null;
+      const P=lage(P0,{drehung:pick([0,0,rnd(-15,15)]),spiegeln:false});
+      // Feld: abbrechend → Fall B; sonst auf Zehntel (in der Beschriftung)
+      const feld=(n,lab,ex,z,auch,ein)=>{ if(ex){ return einheitFeld({label:lab, ans:dZahl(ex), offen:true, auch:auchAus(dZahl(ex),auch,3).filter(()=>false), ansText:`${n} = ${T(ex)} ${ein}`}, ein); }
+        const r=rundF(z,1); if(r===null) return null; return einheitFeld({label:`${lab} (auf Zehntel)`, ans:dZahl(r), stellen:1, auch:auchAus(dZahl(r),auch,1), ansText:`${n} ≈ ${dText(r,1)} ${ein}`}, ein); };
+      const glatt = z => { const w=D(z.toFixed(6)); return Math.abs(dZahl(w)-z)<1e-9&&dStellen(w)<=3 ? w : null; };
+      const A_ = (dZahl(a)+cz)*hz/2;
+      let geg, felder;
+      if(v==='abh'){ const xw=wurzel(dSub(quad(b),quad(h))); if(xw.nahe) return null;
+        const xr=xw.glatt?xw.exakt:xw.rund(1), cr=dSub(a,dMul(xr,D(2)));
+        geg={a, b, h}; felder=[feld('x','Überstand x',xw.glatt?xw.exakt:null,xz,[],k), feld('c','Seite c',xw.glatt?dSub(a,dMul(xw.exakt,D(2))):null,cz,[cr],k),
+          feld('u','Umfang u',xw.glatt?dAdd(dAdd(a,dSub(a,dMul(xw.exakt,D(2)))),dMul(b,D(2))):null,2*dZahl(a)-2*xz+2*bz,[dAdd(dAdd(a,cr),dMul(b,D(2)))],k),
+          feld('A','Flächeninhalt A',xw.glatt?dMul(dMul(dAdd(a,dSub(a,dMul(xw.exakt,D(2)))),h),D('0.5')):null,A_,[dMul(dMul(dAdd(a,cr),h),D('0.5'))],k+'²')]; }
+      else if(v==='ach'){ const bw=wurzel(dAdd(quad(x),quad(h))); if(bw.nahe) return null; const br=bw.glatt?bw.exakt:bw.rund(1);
+        geg={a, c, h}; felder=[feld('x','Überstand x',x,0,[],k), feld('b','Schenkel b',bw.glatt?bw.exakt:null,bz,[],k),
+          feld('u','Umfang u',bw.glatt?dAdd(dAdd(a,c),dMul(bw.exakt,D(2))):null,dZahl(a)+cz+2*bz,[dAdd(dAdd(a,c),dMul(br,D(2)))],k),
+          feld('A','Flächeninhalt A',dMul(dMul(dAdd(a,c),h),D('0.5')),0,[],k+'²')]; }
+      else if(v==='Aac'){ const AA=dMul(dMul(dAdd(a,c),h),D('0.5')); if(dStellen(AA)>2) return null; const bw=wurzel(dAdd(quad(x),quad(h))); if(bw.nahe) return null;
+        geg={A:AA, a, c}; felder=[feld('h','Höhe h',h,0,[],k), feld('x','Überstand x',x,0,[],k), feld('b','Schenkel b',bw.glatt?bw.exakt:null,bz,[],k)]; }
+      else { const hw=wurzel(dSub(quad(b),quad(x))); if(hw.nahe) return null; const hr=hw.glatt?hw.exakt:hw.rund(1);
+        geg={a, c, b}; felder=[feld('x','Überstand x',x,0,[],k), feld('h','Höhe h',hw.glatt?hw.exakt:null,hz,[],k),
+          feld('A','Flächeninhalt A',hw.glatt?dMul(dMul(dAdd(a,c),hw.exakt),D('0.5')):null,A_,[dMul(dMul(dAdd(a,c),hr),D('0.5'))],k+'²')]; }
+      if(felder.some(z=>z===null)) return null;
+      const ang=Object.entries(geg).map(([n,z])=>`${n} = ${mitE(z,n==='A'?k+'²':k)}`).join(', ');
+      const ho=hoehe(P,'a',(dZahl(a)-xz)/dZahl(a)>0?(xz/dZahl(a)):.2);
+      // Höhe von D aus: Fußpunkt bei x
+      const F={von:P.D, bis:vplus(P.A,mal(minus(P.B,P.A),xz/dZahl(a)))};
+      const bildO = farbe => zeichne(P,{ecken:true, farben:false, parallel:true, rechter:false,
+        seitenText:Object.fromEntries(['a','b','c'].map(n=>[n,geg[n]?mitE(geg[n],k):''])),
+        flaechen:farbe?[{pkte:[P.A,F.bis,P.D]}]:[], rollen:farbe?{d:'h'}:{},
+        strecken:[{von:F.von, bis:F.bis, ...(farbe?{rolle:'k'}:{art:'hoehe'}), name:'h', text:geg.h?`h = ${mitE(geg.h,k)}`:'h', fussRecht:true}, ...(farbe?[{von:P.A, bis:F.bis, rolle:'k', name:'x', text:'x'}]:[])], breite:300});
+      return aufg({kind:'zahlen', q:`Gleichschenkeliges Trapez: ${ang}. Berechne die fehlenden Größen!`, text:true,
+        lead:leicht?merk(`x = ${bruch('a − c','2')} ist der Überstand links und rechts. Im Teildreieck sind x und h die Katheten, der Schenkel b ist die Hypotenuse.`):'',
+        bild:bildO(!!leicht), pruef:'trapez', v, k, geg:Object.fromEntries(Object.entries(geg).map(([n,z])=>[n,T(z)])), felder,
+        why:`Im gleichschenkeligen Trapez ist x = ${bruch('a − c','2')}, b² = x² + h², u = a + c + 2 · b, A = ${bruch('(a + c) · h','2')}.`,
+        stepsh:felder.map(z=>z.ansText).join('; '), loesungBild:bildO(true)});
+    });
+  },
+  // V2-A07 (Plus) Sachaufgaben: Platten, Gitter, Wege
+  sache(){ return viele(()=>{ try{ return pick(SACHEN_PLUS)(); }catch(e){ if(e.message==='nd') return null; throw e; } }); },
+  // V2-A08 (Plus) Winkel ohne Winkelmesser
+  winkel_bild(){ return viele(()=>pick(WBILD)()); },
+  // V2-A09 (Plus) Parallelogramm: fehlende Größen
+  parallelogramm(){
+    return viele(()=>{
+      const k=pick(LE), v=pick(['bhu','abh','abA','uah']);
+      const a=zD(3,60,pick([0,1])), b=zD(3,60,pick([0,1])); const az=dZahl(a), bz=dZahl(b);
+      if(Math.max(az,bz)/Math.min(az,bz)>3||Math.abs(az-bz)<.15*Math.max(az,bz)) return null;
+      const ha=zD(.78*bz,.96*bz,pick([0,1,1])), sinA=dZahl(ha)/bz; if(sinA<.8||sinA>.966) return null;
+      const qa=qD(a), qb=qD(b), qh=qD(ha), qA=qMul(qa,qh), qhb=qDiv(qA,qb), qu=qMul(qAdd(qa,qb),Q(2n));
+      if(qZahl(qhb)>=az) return null;
+      const AN=qAlsD(qA), UN=qAlsD(qu);
+      const al=Math.asin(sinA)*180/Math.PI, P0=parallelogrammP(az,bz,Math.random()<.5?al:180-al); if(!deutlich(P0,'Parallelogramm')||!typisch(P0,'Parallelogramm')) return null;
+      let geg, ges;
+      if(v==='bhu'){ geg={b, ha, u:UN}; ges=['a','hb','A']; }
+      else if(v==='abh'){ geg={a, b, ha}; ges=['hb','u','A']; }
+      else if(v==='abA'){ geg={a, b, A:AN}; ges=['ha','hb','u']; }
+      else { const hb=qStellen(qhb); if(hb===null||hb>2) return null; geg={u:UN, a, hb:qAlsD(qhb)}; ges=['b','A','ha']; }
+      const WERT={a:qa, b:qb, ha:qh, hb:qhb, u:qu, A:qA}, EIN=n=>n==='A'?k+'²':k, NAME={a:'a', b:'b', ha:'ha', hb:'hb', u:'u', A:'A'}, NH={a:'Seite a', b:'Seite b', ha:`Höhe ${hA}`, hb:`Höhe ${hB}`, u:'Umfang u', A:'Flächeninhalt A'};
+      const felder=ges.map(n=>{ const f=qFeld(WERT[n],2,{name:NAME[n], e:EIN(n)}); return einheitFeld(Object.assign({}, f, {label:f.fallB?NH[n]:`${NH[n]} (auf Hundertstel)`}), EIN(n)); });
+      // aus gerundetem hb (bzw. ha) weitergerechnet zählt auch
+      const P=lage(P0,{drehung:pick([0,0,rnd(-15,15)]),spiegeln:false}), h1=hoehe(P,'a',.5), h2=hoehe(P,'b',.5);
+      const bild=zeichne(P,{ecken:true, farben:false, parallel:true, seitenText:{a:geg.a?mitE(geg.a,k):'', b:geg.b?mitE(geg.b,k):''},
+        strecken:[{von:h1.von, bis:h1.bis, verl:h1.verl, art:'hoehe', name:'ha', text:geg.ha?`${hA} = ${mitE(geg.ha,k)}`:hA, fussRecht:true}, {von:h2.von, bis:h2.bis, verl:h2.verl, art:'hoehe', name:'hb', text:geg.hb?`${hB} = ${mitE(geg.hb,k)}`:hB, fussRecht:true}], breite:300});
+      const ang=Object.entries(geg).map(([n,z])=>`${NAME[n]} = ${mitE(z,EIN(n))}`).join(', ');
+      return aufg({kind:'zahlen', q:`Parallelogramm: ${ang}. Berechne die fehlenden Größen!`, qh:`Parallelogramm: ${ang.replace(/\bh([ab]) =/g,(m,s)=>`${sub('h',s)} =`)}. Berechne die fehlenden Größen!`, text:true,
+        bild, pruef:'parallelogramm', v, k, geg:Object.fromEntries(Object.entries(geg).map(([n,z])=>[n,T(z)])), felder,
+        why:`Beim Parallelogramm gilt u = 2 · (a + b) und A = a · ${hA} = b · ${hB}. Rechne zuerst, was direkt geht, dann weiter.`,
+        stepsh:felder.map(z=>z.ansText).join('; ')});
+    });
+  },
+  // V2-N01 (Plus) Fehler im Rechenweg finden
+  fehler_finden(){ return viele(()=>fehlerAufgabe()); }
+};
+
+/* ---------- gemeinsamer Aufbau: Schritt 1 Gleichung, Schritt 2 Ergebnis (wie M-Pyth-G2) ---------- */
+function rechenTyp(o){
+  const s2=Py.ergebnisFeld(o.r, o.kk, o.ges, o.u, {label:`Schritt 2: ${o.ges} = ? (mit Einheit)`});
+  if(o.art) s2.fehler=Py.typischeFehler(o.art, o.x, o.y, o.kk).filter(([w])=>Math.abs(w-s2.ans)>1e-9);
+  const weg = o.weg ? `${o.weg} ${o.r.glatt?'=':'≈'} ${o.r.glatt?T(o.r.exakt):o.kk?dText(o.r.rund(o.kk),o.kk):T(o.r.rund(2))} ${o.u}` : `${Py.rechenweg(o.ges,o.art,o.x,o.y,o.r,o.kk)} ${o.u}`;
+  return aufg({kind:'schritte', q:o.q, text:true, papierLead:'Stelle den Satz des Pythagoras auf und berechne!', lead:o.einstieg?merk('Suche das rechtwinkelige Dreieck: Die Diagonale ist die Hypotenuse, die zwei Seiten sind die Katheten.'):'',
+    bild:o.bild, pruef:o.pruef, daten:o.daten,
+    s1:{label:'Schritt 1: Satz des Pythagoras für das Dreieck', kurz:'Satz', art:'wahl', wahl:o.gw.wahl, ans:o.gw.ans, ansText:o.gw.richtig, klasse:'lang'}, s2,
+    pre:{ans:o.gw.ans, optionen:mischen([o.gw.wahl.find(w=>w[0]===o.gw.ans), o.gw.wahl.find(w=>w[0]!==o.gw.ans)]), klasse:'lang'},
+    schritt:'Satz aufstellen', alleinText:'Ab der nächsten Aufgabe wählst du den Satz aus drei Gleichungen.',
+    why:o.why, stepsh:`${o.gw.richtig}; ${weg}`, loesungBild:o.loesungBild});
+}
+
+/* ---------- V2-A03: Sachaufgaben im Rechteck ---------- */
+const SACHEN_RE = [
+  {id:'bildschirm', u:'cm', namen:['b','h','d'], lo:25, hi:160, text:(g,w)=>g==='d' ? `Ein Bildschirm ist ${w.b} breit und ${w.h} hoch. Wie lang ist seine Diagonale d?` : `Ein Fernseher hat eine Bildschirmdiagonale von ${w.d} und ${g==='b'?`eine Höhe von ${w.h}. Wie breit ist er (b)?`:`eine Breite von ${w.b}. Wie hoch ist er (h)?`}`},
+  {id:'tor', u:'m', namen:['b','h','s'], lo:1, hi:6, text:(g,w)=>g==='s' ? `Ein Gartentor ist ${w.b} breit und ${w.h} hoch. Eine Strebe geht von Ecke zu Ecke. Wie lang ist die Strebe s?` : `Eine ${w.s} lange Strebe geht von Ecke zu Ecke eines Gartentors. Das Tor ist ${g==='b'?`${w.h} hoch. Wie breit ist es (b)?`:`${w.b} breit. Wie hoch ist es (h)?`}`},
+  {id:'feld', u:'m', namen:['l','b','w'], lo:20, hi:120, text:(g,w)=>g==='w' ? `Ein rechteckiges Feld ist ${w.l} lang und ${w.b} breit. Lisa geht quer über das Feld von Ecke zu Ecke. Wie lang ist ihr Weg w?` : `Der Weg quer über ein rechteckiges Feld ist ${w.w} lang. Das Feld ist ${g==='l'?`${w.b} breit. Wie lang ist es (l)?`:`${w.l} lang. Wie breit ist es (b)?`}`},
+  {id:'platte', u:'cm', namen:['a','b','d'], lo:20, hi:120, text:(g,w)=>g==='d' ? `Eine rechteckige Tischplatte ist ${w.a} lang und ${w.b} breit. Wie lang ist ihre Diagonale d?` : `Die Diagonale einer rechteckigen Tischplatte ist ${w.d} lang, ${g==='a'?`die Breite b ${w.b}. Wie lang ist die Platte (a)?`:`die Länge a ${w.a}. Wie breit ist die Platte (b)?`}`}
+];
+
+/* ---------- V2-A02: Längen aus dem Flächeninhalt ----------
+   werte(d) → {A, …} (Dezimalzahlen); rechne(x) → Bruch; bild(x, soll) → Ecken; zeigen(P, x, k, einstieg) → Bild. */
+const flSeite = (x,n,k) => x[n]!==undefined ? `${T(x[n])} ${k}` : '?';
+const RUECK = [];
+function rueck(o){ RUECK.push(o); }
+// Parallelogramm: Höhe bzw. Seite (Grundseite s mit Höhe h auf s)
+for(const [s,hN] of [['a','ha'],['b','hb']]) for(const ges of [hN, s]){
+  const hH=sub('h',s), gesH=ges===s?s:hH, gegN=ges===s?hN:s;
+  rueck({art:'Parallelogramm', geg:['A',gegN], ges, gesT:ges===s?s:hN, gesH, gesWort:ges===s?'die Seite':'die Höhe', grund:`A = ${s} · ${hH}`, um:ges===s?` | : ${hH}`:` | : ${s}`,
+    formel:`${gesH} = ${bruch('A',ges===s?hH:s)}`,
+    falsch:[[`${gesH} = A · ${ges===s?hH:s}`, x=>dZahl(x.A)*dZahl(x[gegN]), 'Rückwärts wird dividiert: A : Grundseite bzw. A : Höhe.'],
+      [`${gesH} = ${bruch(ges===s?hH:s,'A')}`, x=>dZahl(x[gegN])/dZahl(x.A), 'A steht oben im Bruch: A : …'],
+      [`${gesH} = ${bruch('2 · A',ges===s?hH:s)}`, x=>2*dZahl(x.A)/dZahl(x[gegN]), 'Beim Parallelogramm gibt es kein : 2, also auch kein · 2.']],
+    werte:d=>{ const g=zD(2,60,Math.min(d,1)), z=zD(2,60,Math.min(d,1)); const sg=ges===s?z:g, hv=ges===s?g:z; const r=dZahl(hv)/dZahl(sg); if(r<.3||r>2.4) return null;
+      const A=dRund(dMul(sg,hv),d); if(A.n<=0n) return null; return {A, [gegN]:ges===s?hv:sg}; },
+    rechne:x=>qDiv(qD(x.A),qD(x[gegN])),
+    einsetzen:x=>bruch(T(x.A),T(x[gegN])),
+    bild:(x,soll)=>{ const sv=ges===s?soll:dZahl(x[s]), hv=ges===s?dZahl(x[hN]):soll, t=hv/Math.sin(rad(pick([62,68,72]))); const al=pick([62,68,72,108,112,118]), other=hv/Math.sin(rad(al));
+      return s==='a'?parallelogrammP(sv,other,al):(()=>{ const P=parallelogrammP(other,sv,al); return P; })(); },
+    zeigen:(P,x,k,ein)=>{ const ho=hoehe(P,s,.5); return zeichne(P,{hilfe:'nackt', ecken:true, parallel:true, seitenText:{[s]:flSeite(x,s,k)}, strecken:[{von:ho.von, bis:ho.bis, verl:ho.verl, art:'hoehe', name:hN, text:`${hH} = ${flSeite(x,hN,k)}`, fussRecht:true}], breite:300}); }});
+}
+// Raute: h, a aus A; e, f aus A
+for(const ges of ['h','a']) rueck({art:'Raute', geg:['A',ges==='h'?'a':'h'], ges, gesT:ges, gesH:ges, gesWort:ges==='h'?'die Höhe':'die Seite', grund:'A = a · h', um:` | : ${ges==='h'?'a':'h'}`,
+  formel:`${ges} = ${bruch('A',ges==='h'?'a':'h')}`,
+  falsch:[[`${ges} = A · ${ges==='h'?'a':'h'}`, x=>dZahl(x.A)*dZahl(x[ges==='h'?'a':'h']), 'Rückwärts wird dividiert.'], [`${ges} = ${bruch(ges==='h'?'a':'h','A')}`, x=>dZahl(x[ges==='h'?'a':'h'])/dZahl(x.A), 'A steht oben im Bruch.'],
+    [`${ges} = √A`, x=>Math.sqrt(dZahl(x.A)), 'Die Raute ist kein Quadrat: A = a · h.']],
+  werte:d=>{ const a=zD(3,60,Math.min(d,1)), h=D((dZahl(a)*(.83+Math.random()*.12)).toFixed(Math.min(d,1))); const A=dRund(dMul(a,h),d); const hv=dZahl(A)/dZahl(a); if(hv/dZahl(a)<.82||hv/dZahl(a)>.96) return null; return ges==='h'?{A, a}:{A, h:D(hv.toFixed(Math.min(d,1)))}; },
+  rechne:x=>qDiv(qD(x.A),qD(x[ges==='h'?'a':'h'])), einsetzen:x=>bruch(T(x.A),T(x[ges==='h'?'a':'h'])),
+  bild:(x,soll)=>{ const a=ges==='h'?dZahl(x.a):soll, h=ges==='h'?soll:dZahl(x.h); if(h>=a) return null; const al=Math.asin(h/a)*180/Math.PI; return parallelogrammP(a,a,Math.random()<.5?al:180-al); },
+  zeigen:(P,x,k)=>{ const ho=hoehe(P,'a',.5); return zeichne(P,{ecken:true, parallel:true, seitenText:{a:flSeite(x,'a',k)}, strecken:[{von:ho.von, bis:ho.bis, verl:ho.verl, art:'hoehe', name:'h', text:`h = ${flSeite(x,'h',k)}`, fussRecht:true}], breite:300}); }});
+for(const art of ['Raute','Deltoid']) for(const ges of ['e','f']){ const und=ges==='e'?'f':'e';
+  rueck({art, geg:['A',und], ges, gesT:ges, gesH:ges, gesWort:'die Diagonale', grund:`A = ${bruch('e · f','2')}`, um:` | · 2 | : ${und}`, formel:`${ges} = ${bruch('2 · A',und)}`,
+    falsch:[[`${ges} = ${bruch('A',und)}`, x=>dZahl(x.A)/dZahl(x[und]), `Du hast das · 2 vergessen: Aus A = ${bruch('e · f','2')} wird 2 · A = e · f.`], [`${ges} = ${bruch(und,'2 · A')}`, x=>dZahl(x[und])/(2*dZahl(x.A)), '2 · A steht oben im Bruch.'],
+      [`${ges} = 2 · A · ${und}`, x=>2*dZahl(x.A)*dZahl(x[und]), 'Rückwärts wird durch die andere Diagonale dividiert.']],
+    werte:d=>{ const p=zD(2,60,Math.min(d,1)), q=zD(2,60,Math.min(d,1)); const r=dZahl(q)/dZahl(p); if(art==='Raute'?!((r>=.5&&r<=.74)||(r>=1.35&&r<=2)):(r<.55||r>1.6)) return null;
+      const A=dRund(dMul(dMul(p,q),D('0.5')),d); if(A.n<=0n) return null; return {A, [und]:q}; },
+    rechne:x=>qDiv(qMul(qD(x.A),Q(2n)),qD(x[und])), einsetzen:x=>bruch(`2 · ${T(x.A)}`,T(x[und])),
+    bild:(x,soll)=>{ const g=dZahl(x[und]), ee=ges==='e'?soll:g, ff=ges==='f'?soll:g; return art==='Raute'?rauteEF(ee,ff):deltoidP(ee,ff,ee*(Math.random()<.5?.25+Math.random()*.12:.62+Math.random()*.12)); },
+    zeigen:(P,x,k)=>zeichne(P,{ecken:true, diagonalen:true, diagText:{e:`e = ${flSeite(x,'e',k)}`, f:`f = ${flSeite(x,'f',k)}`}, namen:art==='Deltoid'?{c:'b',d:'a'}:{}, breite:300})});
+}
+// Trapez: h, a, c
+for(const ges of ['h','a','c']){ const ab={h:['a','c'], a:['c','h'], c:['a','h']}[ges];
+  const formel = ges==='h' ? `h = ${bruch('2 · A','a + c')}` : `${ges} = ${bruch('2 · A','h')} − ${ges==='a'?'c':'a'}`;
+  rueck({art:'Trapez', geg:['A',...ab], ges, gesT:ges, gesH:ges, gesWort:ges==='h'?'die Höhe':'die Seite', grund:`A = ${bruch('(a + c) · h','2')}`, um:ges==='h'?' | · 2 | : (a + c)':` | · 2 | : h | − ${ges==='a'?'c':'a'}`, formel,
+    falsch: ges==='h' ? [[`h = ${bruch('A','a + c')}`, x=>dZahl(x.A)/(dZahl(x.a)+dZahl(x.c)), 'Du hast das · 2 vergessen.'], [`h = ${bruch('2 · A','a')} + c`, x=>2*dZahl(x.A)/dZahl(x.a)+dZahl(x.c), 'Dividiere durch die ganze Summe (a + c).'], ['h = 2 · A · (a + c)', x=>2*dZahl(x.A)*(dZahl(x.a)+dZahl(x.c)), 'Rückwärts wird dividiert.']]
+      : [[`${ges} = ${bruch('2 · A','h')} + ${ges==='a'?'c':'a'}`, x=>2*dZahl(x.A)/dZahl(x.h)+dZahl(x[ges==='a'?'c':'a']), `Aus a + c = ${bruch('2 · A','h')} wird ${ges} durch Subtrahieren.`],
+         [`${ges} = ${bruch('A','h')} − ${ges==='a'?'c':'a'}`, x=>dZahl(x.A)/dZahl(x.h)-dZahl(x[ges==='a'?'c':'a']), 'Du hast das · 2 vergessen.'], [`${ges} = ${bruch('2 · A','h')}`, x=>2*dZahl(x.A)/dZahl(x.h), `${bruch('2 · A','h')} ist a + c zusammen.`]],
+    werte:d=>{ const a=zD(4,60,Math.min(d,1)), c=zD(dZahl(a)*.25,dZahl(a)*.72,Math.min(d,1)), h=zD(Math.max(1,dZahl(a)/3),dZahl(a)*.9,Math.min(d,1)); if(dZahl(c)<.25*dZahl(a)) return null;
+      const A=dRund(dMul(dMul(dAdd(a,c),h),D('0.5')),d); const x={A, a, c, h}; delete x[ges]; return x; },
+    rechne:x=> ges==='h' ? qDiv(qMul(qD(x.A),Q(2n)),qAdd(qD(x.a),qD(x.c))) : qSub(qDiv(qMul(qD(x.A),Q(2n)),qD(x.h)),qD(x[ges==='a'?'c':'a'])),
+    einsetzen:x=> ges==='h' ? bruch(`2 · ${T(x.A)}`,`${T(x.a)} + ${T(x.c)}`) : `${bruch(`2 · ${T(x.A)}`,T(x.h))} − ${T(x[ges==='a'?'c':'a'])}`,
+    bild:(x,soll)=>{ const W=Object.assign({}, Object.fromEntries(['a','c','h'].filter(n=>x[n]).map(n=>[n,dZahl(x[n])])), {[ges]:soll}); if(!(W.c<=.75*W.a&&W.c>.2*W.a&&W.h>.25*W.a&&W.h<1.1*W.a)) return null;
+      return trapezP(W.a,W.c,W.h,(W.a-W.c)*(.2+Math.random()*.6)); },
+    zeigen:(P,x,k)=>{ const ho=hoehe(P,'a',.5); return zeichne(P,{ecken:true, parallel:true, seitenText:{a:flSeite(x,'a',k), c:flSeite(x,'c',k)}, strecken:[{von:ho.von, bis:ho.bis, verl:ho.verl, art:'hoehe', name:'h', text:`h = ${flSeite(x,'h',k)}`, fussRecht:true}], breite:300}); }});
+}
+// Rechteck: b aus A und a
+rueck({art:'Rechteck', geg:['A','a'], ges:'b', gesT:'b', gesH:'b', gesWort:'die Seite', grund:'A = a · b', um:' | : a', formel:`b = ${bruch('A','a')}`,
+  falsch:[['b = A · a', x=>dZahl(x.A)*dZahl(x.a), 'Rückwärts wird dividiert.'], [`b = ${bruch('a','A')}`, x=>dZahl(x.a)/dZahl(x.A), 'A steht oben im Bruch.'], ['b = A − a', x=>dZahl(x.A)-dZahl(x.a), 'Die Fläche ist ein Produkt: Rückwärts wird dividiert.']],
+  werte:d=>{ const a=zD(2,60,Math.min(d,1)), b=zD(2,60,Math.min(d,1)); const r=dZahl(a)/dZahl(b); if(Math.max(r,1/r)>2.8||Math.abs(dZahl(a)-dZahl(b))<.2*Math.max(dZahl(a),dZahl(b))) return null; return {A:dRund(dMul(a,b),d), a}; },
+  rechne:x=>qDiv(qD(x.A),qD(x.a)), einsetzen:x=>bruch(T(x.A),T(x.a)),
+  bild:(x,soll)=>{ const r=dZahl(x.a)/soll; return Math.max(r,1/r)>3||Math.abs(dZahl(x.a)-soll)<.15*Math.max(dZahl(x.a),soll)?null:parallelogrammP(dZahl(x.a),soll,90); },
+  zeigen:(P,x,k)=>zeichne(P,{ecken:true, rechter:true, seitenText:{a:flSeite(x,'a',k), b:'?'}, breite:300})});
+
+/* ---------- V2-A04 Stufe 2: aus A und e erst f, dann a und u ---------- */
+function raute2({e,f,a,k,P,Mm}){
+  const A=dMul(dMul(e,f),D('0.5')), u=dMul(a,D(4));
+  const richtig=`a = √((${E2})² + (${F2})²)`, wahl=mischen([richtig,...mischen(['a = √(e² + f²)',`a = √((${E2})² − (${F2})²)`,`a = ${E2} + ${F2}`]).slice(0,2)]).map((t,i)=>['g'+i,t]), ans=wahl.find(w=>w[1]===richtig)[0];
+  const fe=(lab,z,n,ein)=>einheitFeld({label:lab, ans:dZahl(z), offen:true, ansText:`${n} = ${T(z)} ${ein}`}, ein);
+  return aufg({kind:'schritte', q:`Raute: A = ${mitE(A,k+'²')}, e = ${mitE(e,k)}. Berechne f, die Seite a und den Umfang u!`, text:true, papierLead:'Berechne!',
+    bild:zeichne(P,{ecken:true, diagonalen:true, diagText:{e:`e = ${mitE(e,k)}`, f:'f = ?'}, seitenText:{a:'?'}, breite:300}), pruef:'raute', daten:{ges:'stufe2', k, A:T(A), e:T(e)},
+    s1:{label:'Schritt 1: Satz des Pythagoras für a', kurz:'Satz', art:'wahl', wahl, ans, ansText:richtig, klasse:'lang'},
+    s2:{label:'Schritt 2: Ergebnisse mit Einheit', ansText:`f = ${T(f)} ${k}; a = ${T(a)} ${k}; u = ${T(u)} ${k}`, felder:[fe('Diagonale f',f,'f',k), fe('Seite a',a,'a',k), fe('Umfang u',u,'u',k)]},
+    pre:{ans, optionen:mischen([wahl.find(w=>w[0]===ans), wahl.find(w=>w[0]!==ans)]), klasse:'lang'}, schritt:'Satz aufstellen', alleinText:'Ab der nächsten Aufgabe wählst du den Satz aus drei Gleichungen.',
+    why:`Erst f aus der Fläche: f = ${bruch('2 · A','e')}. Dann im Teildreieck a² = (${E2})² + (${F2})², zuletzt u = 4 · a.`,
+    stepsh:`f = ${bruch(`2 · ${T(A)}`,T(e))} = ${T(f)} ${k}; a = √(${T(dMul(e,D('0.5')))}² + ${T(dMul(f,D('0.5')))}²) = ${T(a)} ${k}; u = 4 · ${T(a)} = ${T(u)} ${k}`,
+    loesungBild:zeichne(P,{ecken:true, diagonalen:true, diagText:{e:`e = ${mitE(e,k)}`, f:`f = ${mitE(f,k)}`}, seitenText:{a:mitE(a,k)}, flaechen:[{pkte:[P.A,Mm,P.B]}], rollen:{a:'h'},
+      strecken:[{von:P.A, bis:Mm, rolle:'k', name:'e2', text:''}, {von:P.B, bis:Mm, rolle:'k', name:'f2', text:''}], breite:300})});
+}
+
+/* ---------- V2-A07: Sachaufgaben (Plus) ---------- */
+const prozentAuf = (n, p) => { // aufrunden von n · (100 + p) : 100, n als Bruch
+  const z=qMul(n,Q(BigInt(100+p),100n)); return (z.n+z.d-1n)/z.d; };
+const SACHEN_PLUS = [
+  ()=>{ // Platten oder Schindeln aus Rauten
+    const e=rnd(20,60), f=rnd(12,40), r=f/e; if(r<.5||r>.76) return null;
+    const ding=pick([['Wand','Fliesen','Eine Wand',rnd(20,90)/10,rnd(20,40)/10],['Dach','Schindeln','Eine Dachfläche',rnd(60,200)/10,rnd(40,120)/10]]), p=pick([10,15,20,25]);
+    const [wo,was,satz,l,b]=ding, Ap=Q(BigInt(e*f),2n), Aw=qMul(qMul(qD(l),qD(b)),Q(10000n)), n=qDiv(Aw,Ap), N=prozentAuf(n,p);
+    const ApD=qAlsD(Ap);
+    return aufg({kind:'zahlen', q:`${satz} (${Dr.D(l)} m × ${Dr.D(b)} m) wird mit rautenförmigen ${was} belegt (e = ${e} cm, f = ${f} cm). Für Verschnitt kommen ${p} % dazu. Wie viele ${was} braucht man?`, text:true,
+      lead:'Berechne die Fläche einer Raute und die Anzahl (aufrunden)!', pruef:'sache', sart:'raute', p,
+      bild:zeichne(rauteEF(e,f),{diagonalen:true, diagText:{e:`${e} cm`, f:`${f} cm`}, ohneNamen:true, breite:200, hoeheMax:120}),
+      felder:[einheitFeld({label:'Fläche einer Raute', ans:dZahl(ApD), offen:true, ansText:`A = ${T(ApD)} cm²`}, 'cm²'),
+        {label:`Anzahl ${was} (mit Verschnitt)`, ans:Number(N), exakt:true, einheit:'Stück', ansText:`${N} Stück`}],
+      why:`Raute: A = ${bruch('e · f','2')}. Fläche umrechnen (1 m² = 10 000 cm²), durch die Fläche einer Raute dividieren, ${p} % dazu und aufrunden.`,
+      stepsh:`A = ${bruch(`${e} · ${f}`,'2')} = ${T(ApD)} cm²; ${Dr.D(l)} · ${Dr.D(b)} = ${Dr.D(rund(l*b,4))} m² = ${Dr.D(rund(l*b*10000,2))} cm²; ${Dr.D(rund(l*b*10000,2))} : ${T(ApD)} ≈ ${Dr.D(rund(qZahl(n),2))}; · ${Dr.D(1+p/100)} ≈ ${Dr.D(rund(qZahl(n)*(1+p/100),2))} → ${N}`});
+  },
+  ()=>{ // Parallelogramm-Platten
+    const a=rnd(20,50), h=rnd(10,40); if(h>=a) return null; const l=rnd(30,120)/10, b=rnd(20,60)/10, p=pick([10,15,20]);
+    const Ap=Q(BigInt(a*h)), n=qDiv(qMul(qMul(qD(l),qD(b)),Q(10000n)),Ap), N=prozentAuf(n,p);
+    return aufg({kind:'zahlen', q:`Eine Terrasse (${Dr.D(l)} m × ${Dr.D(b)} m) wird mit Platten in Form eines Parallelogramms belegt (a = ${a} cm, Höhe ${h} cm). Für Verschnitt kommen ${p} % dazu. Wie viele Platten braucht man?`, text:true,
+      lead:'Berechne die Fläche einer Platte und die Anzahl (aufrunden)!', pruef:'sache', sart:'parallelogramm', p,
+      bild:(()=>{ const P=parallelogrammP(a,h/Math.sin(rad(65)),65), ho=hoehe(P,'a',.5); if(!deutlich(P,'Parallelogramm')) throw new Error('nd'); return zeichne(P,{seitenText:{a:`${a} cm`}, ohneNamen:true, strecken:[{von:ho.von, bis:ho.bis, art:'hoehe', text:`${h} cm`, fussRecht:true}], breite:220, hoeheMax:120}); })(),
+      felder:[einheitFeld({label:'Fläche einer Platte', ans:a*h, offen:true, ansText:`A = ${a*h} cm²`}, 'cm²'), {label:'Anzahl Platten (mit Verschnitt)', ans:Number(N), exakt:true, einheit:'Stück', ansText:`${N} Stück`}],
+      why:`Parallelogramm: A = a · ${hA}. Fläche umrechnen (1 m² = 10 000 cm²), dividieren, ${p} % dazu und aufrunden.`, stepsh:`A = ${a} · ${h} = ${a*h} cm²; Anzahl ${N}`});
+  },
+  ()=>{ // Rankgitter, Diagonalstrebe
+    const tr=Math.random()<.4; let l,b;
+    if(tr){ const t=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17]]), s=pick([.1,.2,.25,.5]); [l,b]=[D(rund(t[1]*s,4)),D(rund(t[0]*s,4))]; if(dStellen(l)>2||dStellen(b)>2) return null; }
+    else { l=zD(1,4,1); b=zD(.8,3,1); if(dZahl(b)>=dZahl(l)*.9||dZahl(b)<dZahl(l)*.35) return null; }
+    const r=Object.assign({rad:dAdd(quad(l),quad(b))}, wurzel(dAdd(quad(l),quad(b)))); if(r.nahe) return null;
+    const kk=r.glatt?null:pick([1,2]);
+    const f=Py.ergebnisFeld(r,kk,'s','m',{label:'Länge der Strebe'});
+    return aufg({kind:'zahlen', q:`Ein rechteckiges Rankgitter ist ${T(l)} m lang und ${T(b)} m hoch. Eine Strebe geht von Ecke zu Ecke. Wie lang ist die Strebe?${kk?` Runde ${kk===1?'auf Zehntel':'auf Hundertstel'}!`:''}`, text:true,
+      lead:'Löse die Sachaufgabe!', pruef:'sache', sart:'gitter', l:T(l), b:T(b), kk,
+      felder:[Object.assign(f,{einheiten:EINHEITEN})], why:'Die Strebe ist die Diagonale: s² = l² + h².', stepsh:`s = √(${T(l)}² + ${T(b)}²) ${r.glatt?'=':'≈'} ${r.glatt?T(r.exakt):dText(r.rund(kk),kk)} m`});
+  }
+];
+
+/* ---------- V2-A08: Winkel ohne Winkelmesser (Plus) ---------- */
+const WBILD = [
+  ()=>{ // Parallelogramm
+    const al=rnd(50,80), P=lage(parallelogrammP(1,pick([.6,1.6]),al),{drehung:drehung(),spiegeln:false});
+    return wbAufgabe('Parallelogramm', `α = ${al}°`, P, {winkelText:{A:`${al}°`, B:'β', C:'γ', D:'δ'}}, [['β',180-al],['γ',al],['δ',180-al]], 'Gegenüberliegende Winkel sind gleich groß, Nachbarwinkel ergeben 180°.', {al});
+  },
+  ()=>{ // Rechteck: Diagonalen schneiden sich unter φ (gegenüber der langen Seite a)
+    const ph=pick([100,104,106,110,112,116,120,124,126,130]), half=rad(ph/2), a=1, b=a/Math.tan(half); const P=lage(parallelogrammP(a,b,90),{drehung:drehung(),spiegeln:false}), M=vplus(P.A,mal(minus(P.C,P.A),.5));
+    return wbAufgabe('Rechteck', `Die Diagonalen schneiden sich unter φ = ${ph}° (gegenüber von a)`, P,
+      {diagonalen:true, rechter:true, winkelBei:[{bei:M, von:P.A, nach:P.B, text:`${ph}°`, cls:'vi-wgeg'}, {bei:P.A, von:P.B, nach:P.C, text:'ε', cls:'vi-wges', r:30}, {bei:M, von:P.B, nach:P.C, text:'μ', cls:'vi-wges'}]},
+      [['ε',(180-ph)/2],['μ',180-ph]], 'Die Diagonalen sind gleich lang und halbieren einander: Das Dreieck ABM ist gleichschenkelig. Die Winkel um M ergeben 360°.', {ph});
+  },
+  ()=>{ // Raute: e und a bilden ε
+    const ep=rnd(26,40)*(Math.random()<.5?1:1), P=lage(rauteEF(1,Math.tan(rad(ep))*1),{drehung:drehung(),spiegeln:false}), M=vplus(P.A,mal(minus(P.C,P.A),.5));
+    return wbAufgabe('Raute', `Die Diagonale e und die Seite a bilden bei A den Winkel ε = ${ep}°`, P,
+      {diagonalen:true, winkelBei:[{bei:P.A, von:P.C, nach:P.B, text:`${ep}°`, cls:'vi-wgeg', r:34}, {bei:P.B, von:P.A, nach:P.D, text:'φ', cls:'vi-wges', r:26}], winkelText:{A:'α', B:'β'}},
+      [['α',2*ep],['β',180-2*ep],['φ',90-ep]], 'e halbiert α, die Diagonalen stehen normal aufeinander: Im Dreieck ABM ist bei M ein rechter Winkel.', {ep});
+  },
+  ()=>{ // Deltoid: α und γ gegeben
+    const al=2*rnd(28,60), ga=2*rnd(28,60), be=180-al/2-ga/2; if(be<55||be>125||Math.abs(be-90)<10||Math.abs(al-ga)<10) return null;
+    const ta=Math.tan(rad(al/2)), tg=Math.tan(rad(ga/2)), y=ta/(ta+tg), s=y*tg, P0=deltoidP(1,2*s,1-y); if(!deutlich(P0,'Deltoid')) return null;
+    const P=lage(P0,{drehung:rnd(0,359), deltoid:true}), M=vplus(P.A,mal(minus(P.C,P.A),1-y));
+    return wbAufgabe('Deltoid', `α = ${al}°, γ = ${ga}°`, P,
+      {diagonalen:true, winkelText:{A:`${al}°`, C:`${ga}°`, B:'β'}, winkelBei:[{bei:P.B, von:P.A, nach:P.D, text:'φ', cls:'vi-wges', r:28}]},
+      [['β',be],['φ',90-al/2]], 'β = δ, Winkelsumme 360°. Die Symmetrieachse e halbiert α und steht normal auf f.', {al, ga});
+  }
+];
+function wbAufgabe(art, satz, P, o, ges, regel, daten){
+  const bild=zeichne(P, Object.assign({ecken:true, farben:false, parallel:art!=='Deltoid', breite:300}, o));
+  return aufg({kind:'zahlen', q:`${art}: ${satz}. Berechne die Winkel ${ges.map(g=>g[0]).join(', ')} ohne Winkelmesser!`, text:true, bild, pruef:'winkel_bild', art, daten,
+    felder:ges.map(([n,w])=>({label:`${n} =`, ans:w, exakt:true, einheit:'°', ansText:`${n} = ${w}°`})),
+    why:regel, stepsh:ges.map(([n,w])=>`${n} = ${w}°`).join('; ')});
+}
+
+/* ---------- V2-N01: Fehler im Rechenweg (Plus) ---------- */
+function fehlerAufgabe(){
+  const u=pick(['cm','m','dm']), name=pick(NAMEN), art=pick(['raute','trapez','deltoid','rechteck']);
+  const ganz=()=>D(rnd(2,30)), k=1;
+  let geg, z, zeile, x, y, opArt, gesN, warum;
+  if(art==='raute'){ const e=D(2*rnd(2,15)), f=D(2*rnd(2,15)); if(dZahl(e)===dZahl(f)) return null; geg=`Raute: e = ${mitE(e,u)}, f = ${mitE(f,u)}`; x=dMul(e,D('0.5')); y=dMul(f,D('0.5')); opArt='h'; gesN='a';
+    if(Math.random()<.6){ z=[`a² = ${T(e)}² + ${T(f)}²`, `a² = ${T(quad(e))} + ${T(quad(f))} = ${T(dAdd(quad(e),quad(f)))}`, `a = √${T(dAdd(quad(e),quad(f)))}`]; zeile=1; warum=`Zeile 1: Im Teildreieck stehen die halben Diagonalen ${E2} = ${T(x)} und ${F2} = ${T(y)}.`; }
+    else { const s=dAdd(quad(x),quad(y)); z=[`a² = ${T(x)}² + ${T(y)}²`, `a² = ${T(quad(x))} + ${T(quad(y))} = ${T(s)}`, `a = ${T(s)}`]; zeile=3; warum=`Zeile 3: Die Wurzel fehlt: a = √${T(s)}.`; } }
+  else if(art==='trapez'){ const a=D(2*rnd(8,25)), c=D(2*rnd(2,Math.floor(dZahl(a)/2*.7))); x=dMul(dSub(a,c),D('0.5')); const b=D(rnd(Math.ceil(dZahl(x))+1,Math.ceil(dZahl(x))+15)); y=x;
+    geg=`Gleichschenkeliges Trapez: a = ${mitE(a,u)}, c = ${mitE(c,u)}, b = ${mitE(b,u)}`; opArt='k'; gesN='h'; const xs=b; x=b;
+    const xx=dMul(dSub(a,c),D('0.5'));
+    if(Math.random()<.6){ const fx=dSub(a,c); if(dZahl(fx)>=dZahl(b)) return null; z=[`x = ${T(a)} − ${T(c)} = ${T(fx)}`, `h² = ${T(b)}² − ${T(fx)}² = ${T(dSub(quad(b),quad(fx)))}`, `h = √${T(dSub(quad(b),quad(fx)))}`]; zeile=1; warum=`Zeile 1: x = ${bruch('a − c','2')} = ${T(xx)}; der Überstand ist links und rechts gleich.`; }
+    else { z=[`x = ${bruch(`${T(a)} − ${T(c)}`,'2')} = ${T(xx)}`, `h² = ${T(b)}² + ${T(xx)}² = ${T(dAdd(quad(b),quad(xx)))}`, `h = √${T(dAdd(quad(b),quad(xx)))}`]; zeile=2; warum=`Zeile 2: h ist eine Kathete: h² = b² − x².`; }
+    y=xx; }
+  else if(art==='deltoid'){ const xa=ganz(), f=D(2*rnd(2,15)); y=dMul(f,D('0.5')); x=xa; const e=dAdd(xa,D(rnd(3,25))); geg=`Deltoid: e = ${mitE(e,u)}, f = ${mitE(f,u)}, x = ${mitE(xa,u)}`; opArt='h'; gesN='a';
+    z=[`a² = ${T(xa)}² + ${T(f)}²`, `a² = ${T(quad(xa))} + ${T(quad(f))} = ${T(dAdd(quad(xa),quad(f)))}`, `a = √${T(dAdd(quad(xa),quad(f)))}`]; zeile=1; warum=`Zeile 1: e halbiert f, im Teildreieck steht ${F2} = ${T(y)}.`; }
+  else { const a=ganz(), b=ganz(); if(Math.abs(dZahl(a)-dZahl(b))<2) return null; const [g1,g2]=dZahl(a)>dZahl(b)?[a,b]:[b,a]; geg=`Rechteck: a = ${mitE(a,u)}, b = ${mitE(b,u)}`; x=a; y=b; opArt='h'; gesN='d';
+    z=[`d² = ${T(g1)}² − ${T(g2)}²`, `d² = ${T(quad(g1))} − ${T(quad(g2))} = ${T(dSub(quad(g1),quad(g2)))}`, `d = √${T(dSub(quad(g1),quad(g2)))}`]; zeile=1; warum='Zeile 1: Die Diagonale ist die Hypotenuse: d² = a² + b².'; }
+  const r=Py.rechne(opArt,x,y); if(r.rad.n<=0n||r.nahe) return null; const kk=r.glatt?null:k;
+  const s2=Py.ergebnisFeld(r,kk,gesN,u,{label:`Schritt 2: Richtiges Ergebnis ${gesN} = ? (mit Einheit)`});
+  const zW=z.map((l,i)=>['z'+(i+1),`Zeile ${i+1}`]);
+  return aufg({kind:'schritte', q:`${geg}. ${name} rechnet: ${z.map((l,i)=>`(${i+1}) ${l}`).join('; ').replace(/<span class="bruch"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,'($1) : $2')}. Wo steckt der Fehler?${kk?' Runde auf Zehntel!':''}`,
+    qh:`${geg}. ${name} rechnet:<ol class="kon-liste">${z.map(l=>`<li>${l}</li>`).join('')}</ol>Wo steckt der Fehler? Wähle die Zeile und rechne richtig!${kk?' Runde auf Zehntel!':''}`, text:true,
+    pruef:'fehler_finden', daten:{art, zeile, u, kk},
+    s1:{label:'Schritt 1: In welcher Zeile ist der Fehler?', kurz:'Fehler in', art:'wahl', wahl:zW, ans:'z'+zeile, ansText:`Zeile ${zeile}`}, s2,
+    pre:{ans:'z'+zeile, optionen:mischen([zW[zeile-1], zW[zeile%3]])}, schritt:'Fehler finden', alleinText:'Ab der nächsten Aufgabe wählst du aus allen drei Zeilen.',
+    why:`${warum} Richtig: ${s2.ansText}.`, steps:s2.ansText});
+}
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Winkel', hint:'Winkelsumme 360°, Nachbarwinkel 180°', types:['winkel']},
+  {id:'S2', name:'Rückwärts aus der Fläche', hint:'Flächenformel umformen', types:['rueckwaerts']},
+  {id:'S3', name:'Diagonale im Rechteck', hint:'d² = a² + b²', types:['diagonale']},
+  {id:'S4', name:'Raute und Deltoid', hint:'halbe Diagonalen im Teildreieck', types:['raute','deltoid']},
+  {id:'S5', name:'Gleichschenkeliges Trapez', hint:'x = (a − c) : 2, b² = x² + h²', types:['trapez']}
+];
+const kern = ['winkel','rueckwaerts','diagonale','raute','deltoid','trapez'];
+const leicht = ['winkel','deltoid','trapez'];
+const plus = ['sache','winkel_bild','parallelogramm','fehler_finden'];
+const plusHint = 'Sachaufgaben: Platten, Gitter · Winkel ohne Winkelmesser · Parallelogramm: fehlende Größen · Fehler im Rechenweg';
+
+/* ---------- Erklärung ---------- */
+const erklaerung = {
+  beispiele: ()=>({}),
+  neu(){},
+  html(){
+    const R=rauteEF(8,5.6), M=[0,0], De=deltoidP(7,5,2), Md=[0,5], Tr=trapezP(8,4,3,2);
+    return `<section class="sheet"><h2>Längen und Winkel im Viereck</h2>
+    <div class="rule"><h3>Winkel</h3><p>Winkelsumme im Viereck: 360°. Parallelogramm und Raute: gegenüberliegende Winkel gleich groß, Nachbarwinkel zusammen 180°.
+      Trapez: Die Winkel an einem Schenkel ergeben 180° (α + δ = 180°, β + γ = 180°). Deltoid: β = δ.</p>
+      <p class="ex">Trapez: α = 62,3°, β = 100,5° → γ = 180° − 100,5° = 79,5°, δ = 180° − 62,3° = 117,7°</p></div>
+    <div class="rule"><h3>Rückwärts aus der Fläche</h3><p>Flächenformel aufschreiben und umformen wie eine Gleichung:</p>
+      <p class="ex">Deltoid: A = ${bruch('e · f','2')} | · 2 → 2 · A = e · f | : e → f = ${bruch('2 · A','e')}</p></div>
+    <div class="rule"><h3>Pythagoras im Teildreieck</h3><p>Rechteck: a, b und die Diagonale d. Raute: Die Diagonalen halbieren einander im rechten Winkel: ${E2}, ${F2} und a.</p>
+      ${zeichne(R,{ecken:true, diagonalen:true, flaechen:[{pkte:[R.A,M,R.B]}], rollen:{a:'h'}, strecken:[{von:R.A, bis:M, rolle:'k', text:''},{von:R.B, bis:M, rolle:'k', text:''}], seitenNamen:true, breite:260})}
+      <p class="ex">Raute a = 8,1 m, f = 56 dm: ${E2} = √(8,1² − 2,8²) ≈ 7,6 m, e ≈ 15,2 m</p>
+      <p>Deltoid: x + y = e; oben x, ${F2}, a; unten y, ${F2}, b. Gleichschenkeliges Trapez: x = ${bruch('a − c','2')}, h und b.</p>
+      <div class="row"><div class="mini-dr">${zeichne(De,{ecken:true, diagonalen:true, namen:{c:'b',d:'a'}, seitenNamen:true, flaechen:[{pkte:[De.A,Md,De.B],cls:'vi-t1'},{pkte:[De.C,Md,De.B],cls:'vi-t2'}], breite:170, pad:22, hoeheMax:150})}</div>
+        <div class="mini-dr">${zeichne(Tr,{ecken:true, seitenNamen:true, parallel:true, flaechen:[{pkte:[Tr.A,[2,0],Tr.D]}], strecken:[{von:Tr.D, bis:[2,0], rolle:'k', text:'h', fussRecht:true},{von:Tr.A, bis:[2,0], rolle:'k', text:'x'}], breite:190, pad:22, hoeheMax:120})}</div></div></div>
+    <div class="rule"><h3>Runden</h3><p>Runde erst am Schluss, so wie die Aufgabe sagt. Rechnest du mit einem gerundeten Zwischenergebnis weiter, zählt das auch.</p></div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Vierecke.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Vier-V2', typen, stationen, kern, leicht, plus, plusHint, erklaerung});
 })(window.UR = window.UR || {});
 </script>
 <script>UR.start(document.getElementById('app'));</script>
