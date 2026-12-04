@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rechentrainer – Plus, Minus und Einmaleins</title>
+<style>
+:root {
+  /* Warmes Papier, ein ruhiges Blau als Akzent, Gold nur für Sterne. Sicherheitsfarben: grau neu, orange übt, hellgrün richtig, grün sicher. */
+  --bg: #f6f3ec; --card: #ffffff; --ink: #1d2b36; --muted: #5d6b75; --line: #e0dbd0;
+  --accent: #2f6fd6; --accent-ink: #ffffff; --gold: #f2b01e; --gold-ink: #2a1d00;
+  --good: #2e9e5b; --good-bg: #e2f4e8; --bad: #c8553d; --bad-bg: #fbe8e2;
+  --z-neu: #dcd7cc; --z-uebt: #f08c2b; --z-richtig: #9fd8ae; --z-sicher: #2e9e5b;
+  --pa: #e0533d; --pb: #2f6fd6;
+  --display: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141b21; --card: #1d272f; --ink: #eef2f4; --muted: #9aabb5; --line: #2f3d47;
+    --accent: #6fa3f2; --accent-ink: #0b1726; --gold: #f4bd3c;
+    --good: #5ccb88; --good-bg: #183324; --bad: #f08a72; --bad-bg: #3a221c;
+    --z-neu: #3a4650; --z-uebt: #e8913d; --z-richtig: #6aa97c; --z-sicher: #3fbf74;
+    --pa: #f07a65; --pb: #6fa3f2;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 19px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+h1, h2 { font-family: var(--display); margin: 0; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 6vw, 2.5rem); }
+h2 { font-size: 1.3rem; }
+p { margin: 0; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 22px 16px 56px; display: flex; flex-direction: column; gap: 18px; }
+.wrap.schmal { max-width: 520px; }
+.kopf { display: flex; flex-direction: column; gap: 6px; }
+.mitte { text-align: center; align-items: center; }
+.lead { color: var(--muted); }
+.hint { color: var(--muted); font-size: .9rem; }
+.bsp { font-family: var(--display); font-size: 1.3rem; color: var(--muted); }
+.msg.neu { border-left-color: var(--accent); }
+.rueck { font-size: .9rem; color: var(--muted); }
+.sicher { margin: 0; }
+.sicher .btn { min-height: 36px; margin-left: 6px; }
+.msg { background: var(--card); border-left: 4px solid var(--bad); padding: 10px 14px; border-radius: 8px; }
+
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn { border: 2px solid var(--line); background: var(--card); border-radius: 16px; padding: 10px 20px; font-weight: 700; min-height: 56px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.gold { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+.btn.riesig { font-size: 1.3rem; min-height: 68px; font-family: var(--display); }
+.btn.klein { min-height: 44px; padding: 6px 14px; font-size: .95rem; }
+.btn.ghost { background: transparent; border-color: transparent; align-self: flex-start; }
+.btn.rot { background: var(--bad); border-color: var(--bad); color: #fff; }
+.chip { border: 2px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 18px; min-height: 44px; font-weight: 700; }
+.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.reiter { display: flex; gap: 8px; flex-wrap: wrap; }
+.knoepfe { display: flex; flex-direction: column; gap: 10px; }
+.knoepfe.zeile { flex-direction: row; flex-wrap: wrap; }
+.karte { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.karte.zu { gap: 12px; }
+.gross { font-size: 1.25rem; font-weight: 700; }
+.klein-t { font-weight: 700; font-size: .95rem; color: var(--muted); }
+.foot { border-top: 1px solid var(--line); padding-top: 14px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+/* Sterne */
+.sterne { display: inline-flex; gap: 1px; font-size: 1.05rem; line-height: 1; }
+.sterne i { font-style: normal; color: var(--z-neu); }
+.sterne i.an { color: var(--gold); }
+.sterne.gross { font-size: 3rem; gap: 6px; }
+
+/* Startseite */
+.heute { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; display: grid; gap: 16px; grid-template-columns: auto 1fr; align-items: center; }
+.serie { display: flex; flex-direction: column; align-items: center; min-width: 84px; padding: 10px; border-radius: 16px; background: var(--bg); }
+.serie b { font-family: var(--display); font-size: 2.4rem; line-height: 1; }
+.serie span { font-size: .8rem; color: var(--muted); text-align: center; }
+.hgo { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 460px) { .heute { grid-template-columns: 1fr; } .serie { flex-direction: row; gap: 10px; justify-content: center; } }
+.links { display: flex; gap: 10px; flex-wrap: wrap; }
+.wegbox { display: flex; flex-direction: column; gap: 8px; }
+
+/* Wegbild */
+.weg { position: relative; width: 100%; }
+.pfad { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pfad path { fill: none; stroke: var(--line); stroke-width: 10; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 2 16; }
+.wkopf { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--display); font-weight: 700; color: var(--muted); font-size: 1rem; }
+.wkopf::before, .wkopf::after { content: ''; display: inline-block; width: 22%; height: 2px; background: var(--line); vertical-align: middle; margin: 0 10px; }
+.stn { position: absolute; transform: translateX(-50%); width: 128px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; padding: 0; }
+.kreis { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 1.7rem;
+  background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 0 rgba(0,0,0,.15); transition: transform .12s; }
+.stn:hover .kreis { transform: scale(1.06); }
+.stn.fertig .kreis { background: var(--good); color: #fff; }
+.stn.zu .kreis { background: var(--z-neu); color: var(--muted); box-shadow: none; }
+.stn.akt .kreis { box-shadow: 0 0 0 6px var(--card), 0 0 0 10px var(--gold); animation: puls 2s ease-in-out infinite; }
+@keyframes puls { 50% { box-shadow: 0 0 0 6px var(--card), 0 0 0 14px var(--gold); } }
+.schloss { font-size: 1.5rem; }
+.stitel { font-size: .88rem; font-weight: 700; line-height: 1.15; text-align: center; background: var(--bg); border-radius: 8px; padding: 1px 4px; }
+.stn.zu .stitel { color: var(--muted); font-weight: 400; }
+
+/* Station */
+.merk { background: #fff6dc; border: 2px solid var(--gold); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; color: #3a2c00; }
+@media (prefers-color-scheme: dark) { .merk { background: #3a3014; color: #f7ecc8; } }
+.stufen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; counter-reset: s; }
+.stufen li { counter-increment: s; text-align: center; font-size: .82rem; line-height: 1.15; padding: 8px 4px; border-radius: 12px; background: var(--bg); color: var(--muted); }
+.stufen li::before { content: counter(s); display: block; font-family: var(--display); font-weight: 700; font-size: 1.3rem; }
+.stufen li.schon { background: var(--good-bg); color: var(--good); }
+.stufen li.jetzt { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.zbalken { display: flex; height: 16px; border-radius: 99px; overflow: hidden; background: var(--z-neu); gap: 2px; }
+.zbalken i, .legende i { display: block; }
+.z-neu { background: var(--z-neu); } .z-uebt { background: var(--z-uebt); } .z-richtig { background: var(--z-richtig); } .z-sicher { background: var(--z-sicher); }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: var(--muted); }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.legende i { width: 14px; height: 14px; border-radius: 4px; }
+
+/* Üben */
+.ueben { gap: 14px; }
+.tkopf { display: flex; align-items: center; gap: 8px; }
+.ttitel { font-weight: 700; flex: 1; }
+.form { color: var(--muted); font-size: .9rem; }
+.punkte { display: flex; flex-wrap: wrap; gap: 5px; }
+.punkte i { width: 12px; height: 12px; border-radius: 50%; background: var(--z-neu); }
+.punkte i.ok { background: var(--good); } .punkte i.nein { background: var(--z-uebt); } .punkte i.fertig { background: var(--accent); }
+.punkte i.jetzt { background: var(--card); box-shadow: 0 0 0 2px var(--accent); }
+.zeit { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.zeit i { display: block; height: 100%; width: 100%; background: var(--accent); opacity: .75; transition-property: width; transition-timing-function: linear; }
+.zeit i.leer { width: 0; }
+.zeit i.stopp { transition: none; }
+.aufg { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; font-family: var(--display); font-weight: 700;
+  font-size: clamp(2.4rem, 11vw, 3.4rem); line-height: 1.1; padding: 22px 0 10px; font-variant-numeric: tabular-nums; text-align: center; }
+.lueckebox { display: inline-flex; align-items: center; justify-content: center; min-width: 2.2em; min-height: 1.35em; padding: 0 .2em; border-radius: 14px;
+  border: 3px dashed var(--accent); color: var(--accent); background: var(--card); }
+.lueckebox.tipp { border-style: solid; color: var(--ink); }
+.lueckebox.tipp:not(.ok):not(.nein) #ein::after { content: ''; display: inline-block; width: 3px; height: .9em; margin-left: 3px; background: var(--accent); vertical-align: -0.08em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.lueckebox.ok { border: 3px solid var(--good); background: var(--good-bg); color: var(--good); }
+.lueckebox.nein { border: 3px solid var(--bad); background: var(--bad-bg); color: var(--bad); text-decoration: line-through; text-decoration-thickness: 3px; }
+.wahl { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+.wahl.n4 { grid-template-columns: repeat(2, 1fr); }
+.wk { min-height: 88px; border-radius: 20px; border: 3px solid var(--line); background: var(--card); font-family: var(--display); font-weight: 700; font-size: 2.2rem;
+  box-shadow: 0 4px 0 var(--line); }
+.wk:hover { border-color: var(--accent); }
+.wk:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.kk { min-height: 66px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); font-family: var(--display); font-weight: 700; font-size: 1.8rem; user-select: none; }
+.kk:active { background: var(--line); }
+.kk.fn { color: var(--muted); }
+.kk.okk { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.fb { border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.fb.gut { background: var(--good-bg); color: var(--good); font-family: var(--display); font-weight: 700; font-size: 1.5rem; text-align: center; }
+.fb.schlecht { background: var(--bad-bg); }
+.fbt { font-weight: 700; }
+.loes { font-family: var(--display); font-size: 1.9rem; font-weight: 700; text-align: center; }
+.loes b { color: var(--good); }
+.tipptext { color: var(--ink); }
+
+/* Zwanzigerfeld */
+.feld { display: flex; flex-direction: column; gap: 5px; align-items: center; padding: 6px 0; }
+.frow { display: flex; gap: 4px; }
+.pt { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); opacity: .35; }
+.pt.a { background: var(--pa); border-color: var(--pa); opacity: 1; }
+.pt.b { background: var(--pb); border-color: var(--pb); opacity: 1; }
+.pt.x { background: var(--pb); border-color: var(--pb); opacity: .45; position: relative; }
+.pt.x::after { content: ''; position: absolute; left: -3px; right: -3px; top: 8px; height: 3px; background: var(--ink); transform: rotate(-45deg); }
+.gap { width: 8px; }
+
+/* Ende */
+.erfolg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.erfolg li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; font-size: 1.1rem; }
+.verlauf { margin: 6px 0 0; padding-left: 20px; font-size: .95rem; }
+.sperre { margin: 0; }
+.erfolg li.neu { border: 2px solid var(--gold); }
+.fehler { margin: 0; padding-left: 20px; font-family: var(--display); font-size: 1.2rem; }
+
+/* Rechenkarte */
+.tafel { display: grid; gap: 3px; }
+.zelle { aspect-ratio: 1; border: 0; border-radius: 6px; padding: 0; font-size: clamp(.5rem, 1.9vw, .8rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.zelle.s0 { background: var(--z-neu); color: var(--muted); }
+.zelle.s1 { background: var(--z-uebt); color: #2b1600; }
+.zelle.s2 { background: var(--z-richtig); color: #10301c; }
+.zelle.s3 { background: var(--z-sicher); color: #fff; }
+.zelle.on { outline: 3px solid var(--ink); outline-offset: 1px; }
+.zinfo { font-size: 1.1rem; }
+
+/* Erwachsene */
+.radios { display: flex; flex-direction: column; gap: 6px; }
+.radio { display: flex; gap: 10px; align-items: center; min-height: 40px; }
+.radio input { width: 20px; height: 20px; }
+.tabwrap { overflow-x: auto; }
+.tab { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.tab th, .tab td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+label.btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+// Rechentrainer (Volksschule): das Fachliche. Wege, Abschnitte, Stationen, Einzelaufgaben, Ablenker, Tipps, Bilder.
+// Die Engine (engine.js) kennt keine Zahlen: Sie bekommt je Einheit eine Aufgabe
+//   { vor, nach, a, nah: [typische Fehler], weit: [deutlich falsche Werte], tipp, bild }
+// und baut daraus Auswahl, Eintippen und Blitz. Schlüssel der Einheiten nie ändern (Lernstand der Kinder):
+//   p:a+b  Plus (a ≤ b, Tauschaufgaben sind eine Einheit)   m:c-b  Minus   z:n=a+b  Zerlegen (a ≤ b)
+//   e:a    Ergänzen bis 10                                     h:n    Hälfte von n
+//   b3:…   Muster mit Zufallszahlen (Zehner und Einer)
+//   p:a+b / m:c-b auch für Zehner und Hunderter (30+40, 700-200)   e100:n  n + □ = 100   e1000:n  n + □ = 1000
+//   c2:…  c3:…  c4:…  c5:…  d2:…  d3:…  Muster mit Zufallszahlen bis 100 und bis 1000
+//   mal:a×b  Einmaleins (a ≤ b, Faktoren 1–10, Tauschaufgaben sind eine Einheit)   dur:c:b  c geteilt durch b (c = b · Quotient 1–10)
+//   mz:a×t   Zehner-Einmaleins (a 2–9, t = 20, 30 … 90, z. B. 3 · 40)               dz:c:b   c geteilt durch b, Quotient 20–90 (120 : 4)
+const AUFGABEN = (function () {
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const M = '−';
+  const E = {};                                         // alle Einheiten: key → { key, make }
+  const reg = (key, make) => { if (!E[key]) E[key] = { key, make }; return key; };
+
+  // ---------- Ablenker ----------
+  // nah: typische Fehler (für die knifflige Auswahl), weit: deutlich daneben (für die einfache Auswahl).
+  function werte(r, liste, max) {
+    const out = [];
+    for (const x of liste) if (Number.isInteger(x) && x >= 0 && x <= max && x !== r && !out.includes(x)) out.push(x);
+    return out;
+  }
+  // weitListe (optional): eigene Kandidaten für die einfache Auswahl; sie müssen mindestens 3 von der Lösung entfernt sein
+  function aufgabe(vor, nach, r, nah, max, tipp, bild, weitListe) {
+    const naehe = werte(r, nah.concat([r + 1, r - 1, r + 2, r - 2, r + 10, r - 10]), max + 10);
+    let weit = werte(r, weitListe || [r + 3, r - 3, r + 4, r - 4, r + 5, r - 5, r + 6, r - 6, r + 7, r + 8], Math.max(max, r + 8));
+    if (weitListe) {                                      // sicherheitshalber nicht zu nah und nicht zugleich ein typischer Fehler
+      weit = weit.filter(x => Math.abs(x - r) >= 3 && !nah.includes(x));
+      for (const x of [r + 3, r - 3, r + 5, r - 5, r + 7, r + 9]) if (weit.length < 4 && Number.isInteger(x) && x >= 0 && x !== r && !weit.includes(x)) weit.push(x);
+    }
+    return { vor, nach, a: r, nah: naehe, weit, tipp, bild };
+  }
+
+  // ---------- Bild: Zwanzigerfeld ----------
+  // Punkte in Zehnerreihen (5er-Lücke). teile: [[anzahl, klasse]]; Klassen: a (erste Zahl), b (zweite Zahl), x (weggenommen), l (leer)
+  function feld(teile, platz) {
+    const p = []; for (const [n, k] of teile) for (let i = 0; i < n; i++) p.push(k);
+    const n = Math.max(platz || 0, p.length <= 10 ? 10 : 20);
+    while (p.length < n) p.push('l');
+    let h = '<div class="feld" aria-hidden="true">';
+    for (let r = 0; r < n / 10; r++) {
+      h += '<div class="frow">';
+      for (let i = 0; i < 10; i++) h += (i === 5 ? '<i class="gap"></i>' : '') + `<i class="pt ${p[r * 10 + i]}"></i>`;
+      h += '</div>';
+    }
+    return h + '</div>';
+  }
+
+  // ---------- Aufgabenbauer ----------
+  function plus(x, y) {
+    const r = x + y, g = Math.max(x, y), k = Math.min(x, y);
+    const nah = [];
+    let tipp;
+    if (x === y) tipp = `${x} + ${y} = ${r}. Das ist das Doppelte von ${x}.`;
+    else if (g - k === 1 && g < 10) tipp = `Fast doppelt: ${k} + ${k} = ${2 * k}, und noch 1 dazu: ${r}.`;
+    else if (x === 10 || y === 10) tipp = `10 + ${k} = ${r}: ein Zehner und ${k} Einer.`;
+    else if (g > 10) tipp = `${x} + ${y}: Rechne nur die Einer: ${g - 10} + ${k} = ${g - 10 + k}. Also ${r}.`;
+    else if (r > 10) tipp = `${x} + ${y}: Zuerst bis 10: ${x} + ${10 - x} = 10. Dann noch ${y - (10 - x)} dazu: ${r}.`;
+    else tipp = `${x} + ${y} = ${r}`;
+    if (x < 10 && y < 10 && r > 10) nah.push(r - 10);                       // Zehner vergessen
+    if (g > 10) nah.push(r + 10, g - k);
+    nah.push(Math.abs(x - y));                                              // minus statt plus
+    const bild = r <= 20 && g <= 10 ? feld([[x, 'a'], [y, 'b']]) : '';
+    return aufgabe(`${x} + ${y} =`, '', r, nah, 20, tipp, bild);
+  }
+  function minus(c, b) {
+    const r = c - b, nah = [c + b];
+    let tipp;
+    if (c > 10 && b < 10 && b > c - 10) {                                   // über den Zehner zurück
+      nah.push(10 + (b - (c - 10)), r + 10);
+      tipp = c === 2 * b + 1 || c === 2 * b - 1
+        ? `${c} ${M} ${b}: Fast doppelt: ${Math.min(b, r)} + ${Math.max(b, r)} = ${c}. Also ${r}.`
+        : `${c} ${M} ${b}: Zuerst bis 10 zurück: ${c} ${M} ${c - 10} = 10. Dann noch ${b - (c - 10)} weg: ${r}.`;
+    } else if (b === 10) tipp = `${c} ${M} 10 = ${r}. Der Zehner ist weg.`;
+    else if (c > 10 && r === 10) tipp = `${c} ${M} ${b} = 10. Die Einer sind weg.`;
+    else if (c > 10) { nah.push(r - 10); tipp = `${c} ${M} ${b}: Rechne nur die Einer: ${c - 10} ${M} ${b} = ${c - 10 - b}. Also ${r}.`; }
+    else if (c === 10) tipp = `10 ${M} ${b} = ${r}, weil ${b} und ${r} zusammen 10 sind.`;
+    else tipp = `${c} ${M} ${b} = ${r}, weil ${r} + ${b} = ${c}.`;
+    const bild = c <= 20 && b < 10 ? feld([[r, 'a'], [b, 'x']]) : '';
+    return aufgabe(`${c} ${M} ${b} =`, '', r, nah, 20, tipp, bild);
+  }
+  function zerlegen(n, g) {
+    const r = n - g;
+    return aufgabe(`${n} = ${g} +`, '', r, [n, g, n + g], 10,
+      `${n} = ${g} + ${r}. Zusammen sind ${g} und ${r} genau ${n}.`, feld([[g, 'a'], [r, 'b']], 10));
+  }
+  function ergaenzen(a) {
+    const r = 10 - a, form = Math.random() < 0.6;
+    return aufgabe(form ? `${a} +` : `10 = ${a} +`, form ? '= 10' : '', r, [a, 10 + a, r + 1], 10,
+      `${a} und ${r} sind zusammen 10.`, feld([[a, 'a'], [r, 'b']], 10));
+  }
+  function haelfte(n) {
+    const r = n / 2;
+    return aufgabe(`Die Hälfte von ${n} =`, '', r, [n, n * 2, r + 1, r - 1, r + 10], 20,
+      `Die Hälfte von ${n} ist ${r}, weil ${r} + ${r} = ${n}.`, feld([[r, 'a'], [r, 'b']]));
+  }
+  // ---------- Einmaleins ----------
+  const MAL = '·';
+  const vertauscht = r => r >= 10 && r < 100 && r % 11 !== 0 ? (r % 10) * 10 + Math.floor(r / 10) : -1;   // 56 → 65
+  function weitMal(r, nah) {                              // deutlich daneben: nicht zugleich ein Nachbarfakt
+    return [r + 3, r - 3, r + 5, r - 5, r + 7, r - 7, r + 9, r - 9, r + 12, r - 12].filter(x => x >= 0 && !nah.includes(x));
+  }
+  function mal(x, y) {
+    const r = x * y, k = Math.min(x, y), g = Math.max(x, y);
+    let tipp;
+    if (k === 1) tipp = `1 ${MAL} ${g} = ${r}. Einmal ${g} ist ${g}.`;
+    else if (g === 10) tipp = `${k} ${MAL} 10 = ${r}. Hänge an die ${k} eine Null an.`;
+    else if (k === 2) tipp = `2 ${MAL} ${g} = ${r}. Das ist das Doppelte von ${g}: ${g} + ${g}.`;
+    else if (k === 5) tipp = `5 ${MAL} ${g}: Die Hälfte von 10 ${MAL} ${g} = ${10 * g} ist ${r}.`;
+    else if (g === 9) tipp = `${k} ${MAL} 9 = ${k} ${MAL} 10 ${M} ${k} = ${10 * k} ${M} ${k} = ${r}.`;
+    else if (k === 3) tipp = `3 ${MAL} ${g} = 2 ${MAL} ${g} + ${g} = ${2 * g} + ${g} = ${r}.`;
+    else if (k === 4) tipp = `4 ${MAL} ${g} = doppelt doppelt: 2 ${MAL} ${g} = ${2 * g}, noch einmal doppelt = ${r}.`;
+    else if (k === 6) tipp = `6 ${MAL} ${g} = 5 ${MAL} ${g} + ${g} = ${5 * g} + ${g} = ${r}.`;
+    else tipp = `${k} ${MAL} ${g} = 5 ${MAL} ${g} + ${k - 5} ${MAL} ${g} = ${5 * g} + ${(k - 5) * g} = ${r}.`;
+    const nah = [r - x, r + x, r - y, r + y, vertauscht(r), x + y].filter(v => v !== r);
+    return aufgabe(`${x} ${MAL} ${y} =`, '', r, nah, 100, tipp, '', weitMal(r, nah));
+  }
+  function durch(q, b) {
+    const c = q * b;
+    let tipp = `${c} : ${b} = ${q}, weil ${q} ${MAL} ${b} = ${c}.`;
+    if (b === 10) tipp = `${c} : 10 = ${q}. Streiche die Null: ${q}.`;
+    else if (b === 2) tipp = `${c} : 2 = ${q}. Die Hälfte von ${c} ist ${q}.`;
+    const nah = [vertauscht(q), c - b, b, Math.round(c / (b + 1)), b > 1 ? Math.round(c / (b - 1)) : -1];
+    if (b === 1) tipp = `${c} : 1 = ${q}. Durch 1 teilen ändert nichts.`;
+    return aufgabe(`${c} : ${b} =`, '', q, nah, 10, tipp, '', weitMal(q, nah));
+  }
+  function malZehn(a, t, umgekehrt) {
+    const r = a * t, e = t / 10;
+    const nah = [r / 10, r + 10 * a, r - 10 * a, r + 10 * e, r - 10 * e, r * 10, a + t];
+    return aufgabe(umgekehrt ? `${t} ${MAL} ${a} =` : `${a} ${MAL} ${t} =`, '', r, nah, 1000,
+      `${umgekehrt ? t : a} ${MAL} ${umgekehrt ? a : t}: Rechne ${a} ${MAL} ${e} = ${a * e}. Dann eine Null dazu: ${r}.`, '',
+      [r + 30, r - 30, r + 50, r - 50, r + 100, r - 100, r + 40, r - 40].filter(x => x > 0));
+  }
+  function durchZehn(q, b) {
+    const c = q * b, e = q / 10;
+    const nah = [q / 10, q * 10, q + 10 * b, q - 10 * b, c / 10 / b === Math.floor(c / 10 / b) ? c / 10 / b : -1, c - b];
+    return aufgabe(`${c} : ${b} =`, '', q, nah, 1000,
+      `${c} : ${b}: Rechne ${c / 10} : ${b} = ${e}. Dann eine Null dazu: ${q}.`, '',
+      [q + 30, q - 30, q + 50, q - 50, q + 100, q - 100, q + 40, q - 40].filter(x => x > 0));
+  }
+  const tausch = (a, b) => Math.random() < 0.5 ? [a, b] : [b, a];
+
+  // ---------- Bis 100 und bis 1000 ----------
+  const NAME = { 10: 'Zehner', 100: 'Hunderter' };
+  const innen = (l, max) => l.filter(x => Number.isInteger(x) && x >= 0 && x <= max);
+  function aufgabeG(vor, nach, r, nah, max, tipp, weitListe) {
+    const t = aufgabe(vor, nach, r, nah, max, tipp, '', weitListe);
+    t.nah = t.nah.filter(x => x <= max); t.weit = t.weit.filter(x => x <= max);
+    return t;
+  }
+  const weitU = (r, u) => [r + 2 * u, r - 2 * u, r + 3 * u, r - 3 * u, r + 4 * u, r - 4 * u, r + 5 * u, r - 5 * u];
+  const weitE = r => [r + 3, r - 3, r + 4, r - 4, r + 5, r - 5, r + 6, r - 6, r + 7, r - 7, r + 8, r - 8];
+  // art: z10/z100 (volle Zehner/Hunderter), setzen (40 + 7), einer (34 + 5), glatt (Einer ergeben 10), ue (über den Zehner),
+  //      zehner (34 + 20, 342 + 50), zwei (34 + 25)
+  function plusG(x, y, art, max) {
+    const r = x + y, g = Math.max(x, y), k = Math.min(x, y), eg = g % 10, ek = k % 10;
+    const nah = [Math.abs(x - y), vertauscht(r)];
+    let tipp, weit = weitE(r);
+    if (art === 'z10' || art === 'z100') {
+      const u = art === 'z10' ? 10 : 100, n = NAME[u];
+      tipp = `${x} + ${y}: ${x / u} ${n} + ${y / u} ${n} = ${r / u} ${n}. Also ${r}.`;
+      nah.push(r / u, r + u, r - u); weit = weitU(r, u);
+    } else if (art === 'setzen') {
+      tipp = g < 100 ? `${g} + ${k}: ${g / 10} Zehner und ${k} Einer sind zusammen ${r}.` : `${g} + ${k}: ${g / 100} Hunderter und ${k} sind zusammen ${r}.`;
+      nah.push(r + 10, r - 10, g - k);
+    } else if (art === 'einer') {
+      tipp = `${x} + ${y}: Rechne nur die Einer: ${eg} + ${k} = ${eg + k}. Also ${r}.`;
+      nah.push(r + 10, r - 10, g + k * 10);
+    } else if (art === 'glatt') {
+      tipp = `${x} + ${y}: Die Einer ${eg} und ${k} sind zusammen 10. Also ${r}.`;
+      nah.push(r - 10, r + 10, g + k);
+    } else if (art === 'ue') {
+      tipp = `${x} + ${y}: Zuerst bis zum vollen Zehner: ${g} + ${10 - eg} = ${g + 10 - eg}. Dann noch ${k - (10 - eg)} dazu: ${r}.`;
+      nah.push(r - 10, r + 10, r - 20);
+    } else if (art === 'zehner') {
+      tipp = `${x} + ${y}: ${eg ? 'Die Einer bleiben. ' : ''}Rechne nur die Zehner: ${Math.floor(g / 10)} Zehner + ${k / 10} Zehner = ${Math.floor(r / 10)} Zehner. Also ${r}.`;
+      nah.push(r + 10, r - 10, r + 100, r - 100, g + k / 10);
+    } else {                                                   // zwei
+      const t = y - y % 10;
+      tipp = `${x} + ${y}: Erst die Zehner: ${x} + ${t} = ${x + t}. Dann die Einer: ${x + t} + ${y % 10} = ${r}.`;
+      nah.push(r - 10, r + 10, x + t, r - 20);
+    }
+    return aufgabeG(`${x} + ${y} =`, '', r, nah, max, tipp, weit);
+  }
+  function minusG(c, b, art, max) {
+    const r = c - b, ec = c % 10, eb = b % 10;
+    const nah = [c + b, vertauscht(r)];
+    let tipp, weit = weitE(r);
+    if (art === 'z10' || art === 'z100') {
+      const u = art === 'z10' ? 10 : 100, n = NAME[u];
+      tipp = `${c} ${M} ${b}: ${c / u} ${n} ${M} ${b / u} ${n} = ${r / u} ${n}. Also ${r}.`;
+      nah.push(r / u, r + u, r - u); weit = weitU(r, u);
+    } else if (art === 'weg') {
+      tipp = b === ec ? `${c} ${M} ${b} = ${r}. Die Einer sind weg.` : `${c} ${M} ${b} = ${r}. Die Zehner sind weg.`;
+      nah.push(r + 10, c - 10);
+    } else if (art === 'einer') {
+      tipp = `${c} ${M} ${b}: Rechne nur die Einer: ${ec} ${M} ${b} = ${ec - b}. Also ${r}.`;
+      nah.push(r + 10, r - 10, c - ec + b);
+    } else if (art === 'glatt') {
+      tipp = `${c} ${M} ${b}: ${c} = ${c - 10} + 10, und 10 ${M} ${b} = ${10 - b}. Also ${c - 10} + ${10 - b} = ${r}.`;
+      nah.push(r + 10, r - 10, c - 10 + b);
+    } else if (art === 'ue') {
+      tipp = `${c} ${M} ${b}: Zuerst zurück zum vollen Zehner: ${c} ${M} ${ec} = ${c - ec}. Dann noch ${b - ec} weg: ${r}.`;
+      nah.push(r + 10, r - 10, c - ec + (b - ec));
+    } else if (art === 'zehner') {
+      tipp = `${c} ${M} ${b}: ${ec ? 'Die Einer bleiben. ' : ''}Rechne nur die Zehner: ${Math.floor(c / 10)} Zehner ${M} ${b / 10} Zehner = ${Math.floor(r / 10)} Zehner. Also ${r}.`;
+      nah.push(r + 10, r - 10, r + 100, r - 100);
+    } else {                                                   // zwei
+      const t = b - eb;
+      tipp = `${c} ${M} ${b}: Erst die Zehner: ${c} ${M} ${t} = ${c - t}. Dann die Einer: ${c - t} ${M} ${eb} = ${r}.`;
+      nah.push(r - 10, r + 10, c - t, (c - c % 10) - (b - b % 10) + Math.abs(ec - eb));
+    }
+    return aufgabeG(`${c} ${M} ${b} =`, '', r, nah, max, tipp, weit);
+  }
+  // n + □ = gesamt (gesamt 100, 1000 oder der nächste Zehner/Hunderter)
+  function ergG(n, gesamt, max) {
+    const r = gesamt - n, u = gesamt >= 1000 ? 100 : 10;
+    let tipp;
+    if (n % u === 0 && (gesamt === 100 || gesamt === 1000 || gesamt % u === 0 && r < 100 && u === 10 && n % 10 === 0 && gesamt === 100))
+      tipp = `${n} und ${r} sind zusammen ${gesamt}: ${n / u} und ${r / u} sind ${gesamt / u}.`;
+    else if (gesamt % (u * 10) !== 0 || gesamt === 100 || gesamt === 1000) {
+      const step = Math.ceil((n + 1) / u) * u;
+      tipp = step === gesamt ? `${n} + ${r} = ${gesamt}: ${n} und ${r} sind zusammen ${gesamt}.`
+        : `${n} + ${r} = ${gesamt}. Zuerst bis ${step}: ${n} + ${step - n} = ${step}. Dann noch ${gesamt - step} dazu. Zusammen: ${r}.`;
+    } else tipp = `${n} + ${r} = ${gesamt}: ${n} und ${r} sind zusammen ${gesamt}.`;
+    const nah = [n, gesamt + n, r + u, r - u, r + 10, r - 10, r + 100, r - 100, vertauscht(r)];
+    const form = Math.random() < 0.6;
+    return aufgabeG(form ? `${n} +` : `${gesamt} = ${n} +`, form ? `= ${gesamt}` : '', r, nah, max, tipp, r % 10 === 0 && r >= 20 ? weitU(r, r % 100 === 0 ? 100 : 10) : weitE(r));
+  }
+
+  // ---------- Einheiten ----------
+  const P = (a, b) => { const [k, g] = a <= b ? [a, b] : [b, a]; return reg(`p:${k}+${g}`, () => plus(...tausch(k, g))); };
+  const Mi = (c, b) => reg(`m:${c}-${b}`, () => minus(c, b));
+  const Z = (a, b) => { const [k, g] = a <= b ? [a, b] : [b, a]; return reg(`z:${k + g}=${k}+${g}`, () => zerlegen(k + g, Math.random() < 0.5 ? k : g)); };
+  const Eg = a => reg(`e:${a}`, () => ergaenzen(a));
+  const H = n => reg(`h:${n}`, () => haelfte(n));
+  const Ma = (a, b) => { const [k, g] = a <= b ? [a, b] : [b, a]; return reg(`mal:${k}×${g}`, () => mal(...tausch(k, g))); };
+  const Du = (c, b) => reg(`dur:${c}:${b}`, () => durch(c / b, b));
+  const Mz = (a, t) => reg(`mz:${a}×${t}`, () => malZehn(a, t, Math.random() < 0.5));
+  const Dz = (c, b) => reg(`dz:${c}:${b}`, () => durchZehn(c / b, b));
+  // Zehner und Hunderter: gleiche Schlüssel wie sonst (p:30+40), aber eigener Bauer
+  const Pg = (a, b, art, max) => { const [k, g] = a <= b ? [a, b] : [b, a]; return reg(`p:${k}+${g}`, () => plusG(...tausch(k, g), art, max)); };
+  const Mg = (c, b, art, max) => reg(`m:${c}-${b}`, () => minusG(c, b, art, max));
+  const Erg = (n, gesamt) => reg(`e${gesamt}:${n}`, () => ergG(n, gesamt, gesamt));
+  // Muster: Zufallszahlen nach Regel, Schlüssel = Name des Musters
+  const Mu = (key, make) => reg(key, make);
+  const ziff = (t, e) => 10 * t + e;
+  const wuerfel = l => l[Math.floor(Math.random() * l.length)];
+  const liste = f => { const l = []; f((...x) => l.push(...x)); return [...new Set(l)]; };
+
+  // ---------- Wege, Abschnitte, Stationen ----------
+  const WEGE = [
+    { id: 'pm', titel: 'Plus und Minus', start: null },
+    { id: 'mal', titel: 'Einmaleins', start: 'B5' },
+  ];
+  const ABSCHNITTE = [
+    { id: 'A', weg: 'pm', titel: 'Bis 10' },
+    { id: 'B', weg: 'pm', titel: 'Bis 20' },
+    { id: 'C', weg: 'pm', titel: 'Bis 100' },
+    { id: 'D', weg: 'pm', titel: 'Bis 1000' },
+    { id: 'E', weg: 'mal', titel: 'Die kleinen Reihen' },
+    { id: 'F', weg: 'mal', titel: 'Die großen Reihen' },
+    { id: 'G', weg: 'mal', titel: 'Alles zusammen' },
+  ];
+  const STATIONEN = [
+    { id: 'A1', abschnitt: 'A', titel: 'Zahlen zerlegen', bsp: '7 = 3 + □', zeit: 4,
+      merk: 'Eine Zahl kann man in zwei Teile zerlegen: 7 = 3 + 4 = 2 + 5 = 1 + 6.',
+      units: liste(add => { for (let n = 2; n <= 9; n++) for (let a = 1; a <= n / 2; a++) add(Z(a, n - a)); }) },
+    { id: 'A2', abschnitt: 'A', titel: 'Ergänzen bis 10', bsp: '6 + □ = 10', zeit: 4,
+      merk: 'Diese Paare ergeben 10: 1 und 9, 2 und 8, 3 und 7, 4 und 6, 5 und 5.',
+      units: liste(add => { for (let a = 1; a <= 9; a++) add(Eg(a), Mi(10, a)); }) },
+    { id: 'A3', abschnitt: 'A', titel: 'Plus und Minus bis 10', bsp: '4 + 3,  9 − 5', zeit: 4,
+      merk: 'Bei Minus hilft Plus: 9 − 5 = 4, weil 4 + 5 = 9.',
+      units: liste(add => {
+        for (let a = 1; a <= 9; a++) for (let b = a; a + b <= 10; b++) add(P(a, b));
+        for (let c = 2; c <= 10; c++) for (let b = 1; b < c; b++) add(Mi(c, b));
+      }) },
+    { id: 'B1', abschnitt: 'B', titel: 'Verdoppeln und Halbieren', bsp: '6 + 6,  die Hälfte von 14', zeit: 4,
+      merk: 'Doppelt: 6 + 6 = 12. Die Hälfte von 12 ist 6.',
+      units: liste(add => { for (let n = 1; n <= 10; n++) add(P(n, n), H(2 * n)); }) },
+    { id: 'B2', abschnitt: 'B', titel: 'Fast verdoppeln', bsp: '6 + 7,  13 − 6', zeit: 4,
+      merk: 'Fast doppelt: 6 + 7 = 6 + 6 + 1 = 13.',
+      units: liste(add => { for (let n = 1; n <= 9; n++) add(P(n, n + 1), Mi(2 * n + 1, n)); }) },
+    { id: 'B3', abschnitt: 'B', titel: 'Zehner und Einer', bsp: '10 + 7,  13 + 4,  18 − 5', zeit: 4,
+      merk: 'Bei 13 + 4 rechnest du nur die Einer: 3 + 4 = 7. Also 17.',
+      units: liste(add => {
+        for (let e = 1; e <= 9; e++) add(P(e, 10), Mi(10 + e, e), Mi(10 + e, 10));
+        add(Mi(20, 10));
+        add(reg('b3:plus-klein', () => { const e = R(1, 7), k = R(1, Math.min(3, 9 - e)); return plus(...tausch(10 + e, k)); }));
+        add(reg('b3:plus-gross', () => { const k = R(4, 8), e = R(1, 9 - k); return plus(...tausch(10 + e, k)); }));
+        add(reg('b3:minus-klein', () => { const e = R(2, 9), k = R(1, Math.min(3, e - 1)); return minus(10 + e, k); }));
+        add(reg('b3:minus-gross', () => { const e = R(5, 9), k = R(4, e - 1); return minus(10 + e, k); }));
+      }) },
+    { id: 'B4', abschnitt: 'B', titel: 'Plus über den Zehner', bsp: '9 + 8,  8 + 5', zeit: 5,
+      merk: 'Über den Zehner: 8 + 5 = 8 + 2 + 3 = 13. Zuerst bis 10, dann den Rest.',
+      units: liste(add => { for (let a = 2; a <= 9; a++) for (let b = a; b <= 9; b++) if (a + b > 10) add(P(a, b)); }) },
+    { id: 'B5', abschnitt: 'B', titel: 'Minus über den Zehner', bsp: '13 − 5,  15 − 8', zeit: 5,
+      merk: 'Über den Zehner zurück: 13 − 5 = 13 − 3 − 2 = 8. Zuerst bis 10, dann den Rest.',
+      units: liste(add => { for (let c = 11; c <= 18; c++) for (let b = c - 9; b <= 9; b++) if (b > c - 10) add(Mi(c, b)); }) },
+    { id: 'C1', abschnitt: 'C', titel: 'Zehner', bsp: '30 + 40,  80 − 50', zeit: 5,
+      merk: 'Zehner rechnest du wie Einer: 3 Zehner + 4 Zehner = 7 Zehner. Also 30 + 40 = 70.',
+      units: liste(add => {
+        for (let a = 10; a <= 90; a += 10) for (let b = a; a + b <= 100; b += 10) add(Pg(a, b, 'z10', 100));
+        for (let c = 20; c <= 100; c += 10) for (let b = 10; b < c; b += 10) add(Mg(c, b, 'z10', 100));
+      }) },
+    { id: 'C2', abschnitt: 'C', titel: 'Ergänzen bis 100', bsp: '70 + □ = 100,  62 + □ = 100', zeit: 5,
+      merk: 'Diese Paare ergeben 100: 10 und 90, 20 und 80, 30 und 70, 40 und 60, 50 und 50. Bei 62: erst bis 70 (8), dann bis 100 (30). Also 38.',
+      units: liste(add => {
+        for (let n = 10; n <= 90; n += 10) add(Erg(n, 100));
+        add(Mu('c2:fuenf', () => ergG(5 + 10 * R(0, 9), 100, 100)));
+        add(Mu('c2:einer', () => { let n; do n = R(1, 99); while (n % 5 === 0); return ergG(n, 100, 100); }));
+        add(Mu('c2:zehner', () => { let n; do n = R(11, 98); while (n % 10 === 0); return ergG(n, Math.ceil(n / 10) * 10, 100); }));
+      }) },
+    { id: 'C3', abschnitt: 'C', titel: 'Zehner und Einer', bsp: '40 + 7,  34 + 5,  47 − 5', zeit: 5,
+      merk: 'Die Einer rechnest du extra: 34 + 5 → 4 + 5 = 9. Also 39. Bei 47 − 5 → 7 − 5 = 2. Also 42.',
+      units: liste(add => {
+        add(Mu('c3:setzen', () => plusG(...tausch(R(1, 9) * 10, R(1, 9)), 'setzen', 100)));
+        add(Mu('c3:plus', () => { const e = R(1, 8); return plusG(...tausch(ziff(R(1, 9), e), R(1, 9 - e)), 'einer', 100); }));
+        add(Mu('c3:minus', () => { const e = R(2, 9); return minusG(ziff(R(1, 9), e), R(1, e - 1), 'einer', 100); }));
+        add(Mu('c3:weg', () => { const c = ziff(R(1, 9), R(1, 9)); return minusG(c, Math.random() < 0.5 ? c % 10 : c - c % 10, 'weg', 100); }));
+      }) },
+    { id: 'C4', abschnitt: 'C', titel: 'Über den Zehner (bis 100)', bsp: '38 + 5,  43 − 5', zeit: 6,
+      merk: 'Zuerst bis zum vollen Zehner: 38 + 2 = 40. Dann den Rest: 40 + 3 = 43. Zurück genauso: 43 − 3 = 40, dann noch 2 weg: 38.',
+      units: liste(add => {
+        add(Mu('c4:plus-glatt', () => { const e = R(1, 9); return plusG(...tausch(ziff(R(1, 8), e), 10 - e), 'glatt', 100); }));
+        add(Mu('c4:plus', () => { const e = R(2, 9); return plusG(...tausch(ziff(R(1, 8), e), R(11 - e, 9)), 'ue', 100); }));
+        add(Mu('c4:minus-glatt', () => minusG(R(2, 9) * 10, R(1, 9), 'glatt', 100)));
+        add(Mu('c4:minus', () => { const e = R(1, 8); return minusG(ziff(R(2, 9), e), R(e + 1, 9), 'ue', 100); }));
+      }) },
+    { id: 'C5', abschnitt: 'C', titel: 'Zweistellige Zahlen', bsp: '34 + 25,  52 − 27', zeit: 7,
+      merk: 'Zuerst die Zehner, dann die Einer: 34 + 25 = 34 + 20 + 5 = 59. Bei Minus genauso: 52 − 27 = 52 − 20 − 7 = 25.',
+      units: liste(add => {
+        add(Mu('c5:zehner', () => {
+          if (Math.random() < 0.5) { const a = R(1, 8); return plusG(ziff(a, R(1, 9)), R(1, 9 - a) * 10, 'zehner', 100); }
+          const a = R(3, 9); return minusG(ziff(a, R(1, 9)), R(1, a - 1) * 10, 'zehner', 100);
+        }));
+        add(Mu('c5:plus', () => { const e1 = R(1, 8), e2 = R(1, 9 - e1), a = R(1, 8); return plusG(...tausch(ziff(a, e1), ziff(R(1, 9 - a), e2)), 'zwei', 100); }));
+        add(Mu('c5:plus-ue', () => { const e1 = R(2, 9), e2 = R(11 - e1, 9), a = R(1, 7); return plusG(...tausch(ziff(a, e1), ziff(R(1, 8 - a), e2)), 'zwei', 100); }));
+        add(Mu('c5:minus', () => { const e1 = R(2, 9), e2 = R(1, e1 - 1), a = R(2, 9); return minusG(ziff(a, e1), ziff(R(1, a - 1), e2), 'zwei', 100); }));
+        add(Mu('c5:minus-ue', () => { const e1 = R(1, 8), e2 = R(e1 + 1, 9), a = R(2, 9); return minusG(ziff(a, e1), ziff(R(1, a - 1), e2), 'zwei', 100); }));
+      }) },
+    { id: 'D1', abschnitt: 'D', titel: 'Hunderter', bsp: '300 + 400,  900 − 200', zeit: 5,
+      merk: 'Hunderter rechnest du wie Einer: 3 Hunderter + 4 Hunderter = 7 Hunderter. Also 300 + 400 = 700.',
+      units: liste(add => {
+        for (let a = 100; a <= 900; a += 100) for (let b = a; a + b <= 1000; b += 100) add(Pg(a, b, 'z100', 1000));
+        for (let c = 200; c <= 1000; c += 100) for (let b = 100; b < c; b += 100) add(Mg(c, b, 'z100', 1000));
+      }) },
+    { id: 'D2', abschnitt: 'D', titel: 'Hunderter, Zehner, Einer', bsp: '300 + 45,  340 + 50,  473 − 2', zeit: 7,
+      merk: 'Rechne Stelle für Stelle: 340 + 50 → 34 Zehner + 5 Zehner = 39 Zehner. Also 390. Bei 342 + 5 rechnest du nur die Einer: 2 + 5 = 7. Also 347.',
+      units: liste(add => {
+        add(Mu('d2:setzen', () => plusG(...tausch(R(1, 9) * 100, R(11, 99)), 'setzen', 1000)));
+        add(Mu('d2:plus-z', () => { const x = R(100, 899); return plusG(...tausch(x, R(1, Math.min(9, Math.floor((999 - x) / 10))) * 10), 'zehner', 1000); }));
+        add(Mu('d2:plus-e', () => { const e = R(1, 8); return plusG(...tausch(ziff(R(10, 99), e), R(1, 9 - e)), 'einer', 1000); }));
+        add(Mu('d2:minus-z', () => minusG(R(200, 999), R(1, 9) * 10, 'zehner', 1000)));
+        add(Mu('d2:minus-e', () => { const e = R(2, 9); return minusG(ziff(R(10, 99), e), R(1, e - 1), 'einer', 1000); }));
+      }) },
+    { id: 'D3', abschnitt: 'D', titel: 'Ergänzen bis 1000', bsp: '600 + □ = 1000,  640 + □ = 1000', zeit: 7,
+      merk: 'Diese Paare ergeben 1000: 100 und 900, 200 und 800, 300 und 700, 400 und 600, 500 und 500. Bei 640: erst bis 700 (60), dann bis 1000 (300). Also 360.',
+      units: liste(add => {
+        for (let n = 100; n <= 900; n += 100) add(Erg(n, 1000));
+        add(Mu('d3:zehner', () => { let n; do n = 10 * R(11, 98); while (n % 100 === 0); return ergG(n, 1000, 1000); }));
+        add(Mu('d3:hunderter', () => { const h = R(2, 9) * 100; return ergG(h - 10 * R(1, 9), h, 1000); }));
+      }) },
+  ];
+  // Eine Reihe: alle Malaufgaben mit der Zahl n (was aus früheren Reihen sitzt, ist schon grün); Teilen durch n kommt ab Form 2 dazu.
+  function reihe(id, abschnitt, n, bsp, merk) {
+    return { id, abschnitt, titel: `${n}er-Reihe`, bsp, zeit: 5, merk,
+      units: liste(add => { for (let k = 1; k <= 10; k++) add(Ma(n, k)); }),
+      unitsAb: { form: 2, units: liste(add => { for (let q = 1; q <= 10; q++) add(Du(q * n, n)); }) } };
+  }
+  STATIONEN.push(
+    reihe('E1', 'E', 2, `2 ${MAL} 7,  14 : 2`, `Mal 2 ist das Doppelte: 2 ${MAL} 7 = 7 + 7 = 14. Teilen durch 2 ist halbieren: 14 : 2 = 7.`),
+    reihe('E2', 'E', 10, `10 ${MAL} 7,  70 : 10`, `Mal 10: Hänge eine Null an: 10 ${MAL} 7 = 70. Geteilt durch 10: Streiche die Null: 70 : 10 = 7.`),
+    reihe('E3', 'E', 5, `5 ${MAL} 7,  35 : 5`, `Mal 5 ist die Hälfte von mal 10: 5 ${MAL} 7 = 70 : 2 = 35. Die Ergebnisse enden auf 0 oder 5.`),
+    reihe('E4', 'E', 4, `4 ${MAL} 7,  28 : 4`, `Mal 4 ist doppelt doppelt: 4 ${MAL} 7 = 14 + 14 = 28. Geteilt durch 4 ist zweimal halbieren.`),
+    reihe('F1', 'F', 8, `8 ${MAL} 7,  56 : 8`, `Mal 8 ist dreimal doppelt: 8 ${MAL} 7 = 28 + 28 = 56. Oder: 5 ${MAL} 7 + 3 ${MAL} 7 = 35 + 21.`),
+    reihe('F2', 'F', 3, `3 ${MAL} 7,  21 : 3`, `Mal 3 ist doppelt und noch einmal dazu: 3 ${MAL} 7 = 14 + 7 = 21.`),
+    reihe('F3', 'F', 6, `6 ${MAL} 7,  42 : 6`, `Mal 6 ist mal 5 und noch einmal dazu: 6 ${MAL} 7 = 35 + 7 = 42.`),
+    reihe('F4', 'F', 9, `9 ${MAL} 7,  63 : 9`, `Mal 9 ist mal 10 minus einmal: 9 ${MAL} 7 = 70 ${M} 7 = 63. Die Quersumme der Ergebnisse ist immer 9.`),
+    reihe('F5', 'F', 7, `7 ${MAL} 8,  56 : 7`, `Zerlege in leichte Aufgaben: 7 ${MAL} 8 = 5 ${MAL} 8 + 2 ${MAL} 8 = 40 + 16 = 56.`),
+    { id: 'G1', abschnitt: 'G', titel: 'Einmaleins gemischt', bsp: `7 ${MAL} 8,  54 : 6`, zeit: 5,
+      merk: `Kennst du die Aufgabe nicht sofort, nimm eine leichte: 7 ${MAL} 8 = 5 ${MAL} 8 + 2 ${MAL} 8. Teilen geht rückwärts: 56 : 8 = 7, weil 7 ${MAL} 8 = 56.`,
+      units: liste(add => { for (let a = 1; a <= 10; a++) for (let b = a; b <= 10; b++) add(Ma(a, b)); }),
+      unitsAb: { form: 2, units: liste(add => { for (let b = 1; b <= 10; b++) for (let q = 1; q <= 10; q++) add(Du(q * b, b)); }) } },
+    { id: 'G2', abschnitt: 'G', titel: 'Zehner-Einmaleins', bsp: `3 ${MAL} 40,  120 : 4`, zeit: 7,
+      merk: `Rechne mit den Zehnern: 3 ${MAL} 40 = 3 ${MAL} 4 Zehner = 12 Zehner = 120. Und 120 : 4 = 12 Zehner : 4 = 3 Zehner = 30.`,
+      units: liste(add => { for (let a = 2; a <= 9; a++) for (let e = 2; e <= 9; e++) add(Mz(a, e * 10)); }),
+      unitsAb: { form: 2, units: liste(add => { for (let b = 2; b <= 9; b++) for (let e = 2; e <= 9; e++) add(Dz(b * e * 10, b)); }) } },
+  );
+  for (const s of STATIONEN) s.weg = ABSCHNITTE.find(a => a.id === s.abschnitt).weg;
+
+  // ---------- Rechenkarten ----------
+  // zelle(ansicht, z, s) → { key, text }. Plus: z + s. Minus: (z + s) − s, also jede Zeile dasselbe Ergebnis.
+  const TAFELN = [
+    { id: 'plus', titel: 'Plus-Tafel', zeilen: 10, spalten: 10,
+      ansichten: [{ id: 'plus', titel: 'Plus' }, { id: 'minus', titel: 'Minus' }],
+      zelle: (an, z, s) => an === 'minus'
+        ? { key: `m:${z + s}-${s}`, text: `${z + s} ${M} ${s}`, voll: `${z + s} ${M} ${s} = ${z}` }
+        : { key: `p:${Math.min(z, s)}+${Math.max(z, s)}`, text: `${z} + ${s}`, voll: `${z} + ${s} = ${z + s}` } },
+    { id: 'mal', titel: 'Einmaleins-Tafel', zeilen: 10, spalten: 10,
+      ansichten: [{ id: 'mal', titel: 'Mal' }, { id: 'durch', titel: 'Geteilt' }],
+      zelle: (an, z, s) => an === 'durch'
+        ? { key: `dur:${z * s}:${s}`, text: `${z * s} : ${s}`, voll: `${z * s} : ${s} = ${z}` }
+        : { key: `mal:${Math.min(z, s)}×${Math.max(z, s)}`, text: `${z} ${MAL} ${s}`, voll: `${z} ${MAL} ${s} = ${z * s}` } },
+  ];
+
+  return { name: 'Rechentrainer', WEGE, ABSCHNITTE, STATIONEN, EINHEITEN: E, TAFELN };
+})();
+if (typeof module !== 'undefined') module.exports = { AUFGABEN };
+
+'use strict';
+// Rechentrainer: Lernmodell, fachneutral. Kennt Wege, Stationen und Einheiten (Schlüssel) aus dem Katalog (aufgaben.js),
+// aber keine Rechenregeln. Eine Einheit liefert mit make() eine Aufgabe { vor, nach, a, nah, weit, tipp, bild }.
+//
+// Lernstand S (gespeichert):
+//   units[key] = { n, ok, box 0–5, last (ms), ms (gleitender Mittelwert), f (zuletzt schnell 0/1) }
+//   st[id]     = { form 1–4, win [0 falsch | 1 richtig langsam | 2 richtig schnell], sterne 0–3, bestanden, bereit,
+//                  geuebt (Anzahl), ein [Checks], aus [Checks] }
+//   tage[datum] = { n, ok, r (Runden) }, opt = { zeit: 'normal' | 'mehr' | 'aus' }, zuletzt (Station)
+//
+// Regeln (Entscheidungen in NOTIZEN.md, Abschnitt Rechentrainer):
+// - Box: falsch −2; richtig und schnell +1; richtig, aber langsam höchstens Box 2. In der Auswahl (Form 1, 2) höchstens
+//   Box 2: „sicher“ (Box ≥ 3, zuletzt schnell) gibt es nur beim Eintippen.
+// - Formen je Station: 1 Auswahl, 2 knifflige Auswahl, 3 Eintippen, 4 Blitz. Aufstieg bei 7 der letzten 8 richtig,
+//   Abstieg bei höchstens 2 der letzten 6. In Form 4 heißt 7 von 8 richtig und 6 davon schnell „bereit“ für den Ausgangscheck.
+// - Sterne: ★ Form 2, ★★ Form 4, ★★★ Ausgangscheck richtig und schnell. Sterne gehen nie verloren.
+// - Eingangscheck 8 Aufgaben, Ausgangscheck 10, beide eingetippt, ohne Rückmeldung, ändern den Übungsstand nicht.
+// - Nächste Station frei, wenn der Ausgangscheck richtig bestanden ist (mindestens 9 von 10), auch wenn langsam.
+const ENGINE = (function () {
+  const DAY = 864e5;
+  const INT = [0, 1, 2, 4, 8, 16];                 // Tage bis zur nächsten Wiederholung je Box
+  const GEW = [10, 6, 3, 1.5, 0.7, 0.25];          // Grundgewicht je Box
+  const FORMEN = ['', 'Auswahl', 'Knifflige Auswahl', 'Eintippen', 'Blitz'];
+  const FENSTER = 8, AUF = 7, SCHNELL_BEREIT = 6, AB_FENSTER = 6, AB_MAX = 2;
+  const EIN_N = 8, EIN_KANN = 7, EIN_KANN_SCHNELL = 6, EIN_FORM3 = 6;
+  const AUS_N = 10, AUS_OK = 9, AUS_SCHNELL = 8;
+  const LAENGE = { ueben: 15, runde: 20, orange: 12 };
+  const WDH_ANTEIL = 0.3;
+  const ZEIT = { normal: 1, mehr: 1.5, aus: Infinity };
+
+  const neu = () => ({ v: 1, units: {}, st: {}, tage: {}, opt: { zeit: 'normal' }, zuletzt: null, abs: {}, einstufung: null });
+  function laden(roh) {
+    if (!roh || roh.v !== 1 || typeof roh.units !== 'object' || typeof roh.st !== 'object') return neu();
+    const s = Object.assign(neu(), roh);
+    s.opt = Object.assign({ zeit: 'normal' }, roh.opt || {});
+    if (!s.abs || typeof s.abs !== 'object') s.abs = {};
+    return s;
+  }
+  // Lernstand aus Text (Sicherungsdatei) prüfen: { ok, s } oder { ok: false, grund }. Ersetzt nichts, das macht die Oberfläche nach Rückfrage.
+  function pruefen(text) {
+    let o = null; try { o = JSON.parse(text); } catch (e) { return { ok: false, grund: 'kein gültiger Text' }; }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return { ok: false, grund: 'kein Lernstand' };
+    if (o.v !== 1) return { ok: false, grund: 'unbekannte Fassung des Lernstands' };
+    if (!o.units || typeof o.units !== 'object' || !o.st || typeof o.st !== 'object') return { ok: false, grund: 'Lernstand unvollständig' };
+    return { ok: true, s: laden(o) };
+  }
+  // Kurzüberblick über einen Lernstand (für Rückfragen und den Bereich „Für Erwachsene“)
+  function uebersicht(K, S) {
+    const tage = Object.keys(S.tage || {}).sort(), t = tage.map(k => S.tage[k]);
+    return { stationen: K.STATIONEN.filter(s => S.st[s.id] && S.st[s.id].bestanden).length, gesamt: K.STATIONEN.length,
+      geuebt: K.STATIONEN.filter(s => S.st[s.id] && (S.st[s.id].geuebt || S.st[s.id].bestanden)).length,
+      aufgaben: t.reduce((a, x) => a + (x.n || 0), 0), richtig: t.reduce((a, x) => a + (x.ok || 0), 0), runden: t.reduce((a, x) => a + (x.r || 0), 0),
+      tage: t.filter(x => x.n > 0).length, letzter: tage.length ? tage[tage.length - 1] : null, einheiten: Object.keys(S.units).length,
+      leer: !Object.keys(S.units).length && !Object.keys(S.st).length && !S.einstufung };
+  }
+  const dayKey = d => { d = new Date(d); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const mischen = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const zufall = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function wahl(items, wf) {
+    const ws = items.map(wf); let r = Math.random() * ws.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0) return items[i]; }
+    return items[items.length - 1];
+  }
+
+  // K = Katalog (AUFGABEN), S = Lernstand, o.jetzt = Uhr (für Simulationen)
+  function trainer(K, S, o) {
+    o = o || {};
+    const jetzt = o.jetzt || (() => Date.now());
+    const station = id => K.STATIONEN.find(s => s.id === id);
+    const stationenVon = weg => K.STATIONEN.filter(s => s.weg === weg);
+    // Einheiten einer Station. alle: auch die, die erst später dazukommen (unitsAb: { form, units }, z. B. Teilen ab Form 2).
+    // einheiten: die, die beim Üben gerade dran sind. Checks und Rechenkarte nehmen alle.
+    const alle = id => { const s = station(id); return s.unitsAb ? s.units.concat(s.unitsAb.units) : s.units; };
+    const einheiten = id => {
+      const s = station(id); if (!s.unitsAb) return s.units;
+      const x = S.st[id];
+      return x && (x.bestanden || x.form >= s.unitsAb.form) ? s.units.concat(s.unitsAb.units) : s.units;
+    };
+
+    function st(id) {
+      return S.st[id] || (S.st[id] = { form: 1, win: [], sterne: 0, bestanden: false, bereit: false, geuebt: 0, ein: [], aus: [] });
+    }
+    function frei(id) {
+      const s = station(id); if (!s) return false;
+      const liste = stationenVon(s.weg), i = liste.indexOf(s);
+      if (i > 0) return !!(S.st[liste[i - 1].id] && S.st[liste[i - 1].id].bestanden);
+      const w = K.WEGE.find(x => x.id === s.weg);
+      return !w.start || !!(S.st[w.start] && S.st[w.start].bestanden);
+    }
+    // Aktuelle Station: zuletzt geübte, wenn frei und offen; sonst die erste freie, offene
+    function aktuelle() {
+      const offen = id => frei(id) && !(S.st[id] && S.st[id].bestanden);
+      if (S.zuletzt && offen(S.zuletzt)) return S.zuletzt;
+      const s = K.STATIONEN.find(x => offen(x.id));
+      return s ? s.id : null;
+    }
+    // Farbstufe einer Einheit: 0 neu, 1 übt noch, 2 richtig, 3 sicher (und schnell)
+    function stufe(key) {
+      const u = S.units[key];
+      if (!u || !u.n) return 0;
+      if (u.box >= 3 && u.f) return 3;
+      return u.box >= 2 ? 2 : 1;
+    }
+    function zaehle(id) {
+      const l = einheiten(id), z = [0, 0, 0, 0]; for (const k of l) z[stufe(k)]++;
+      return { neu: z[0], uebt: z[1], richtig: z[2], sicher: z[3], t: l.length };
+    }
+    const faktor = () => ZEIT[S.opt.zeit] || 1;
+    const limit = (id, form) => station(id).zeit * 1000 * faktor() * (form <= 2 ? 1.5 : 1);
+    const faellig = u => jetzt() - u.last >= INT[u.box] * DAY;
+    // Form, in der eine Einheit geübt wird: Form ihrer Station; bestandene Stationen im Blitz
+    const formVon = id => (S.st[id] && S.st[id].bestanden ? 4 : st(id).form);
+
+    // ---------- Aufgabe bauen ----------
+    function aufgabe(key, form) {
+      const t = K.EINHEITEN[key].make();
+      t.key = key; t.form = form;
+      t.text = (t.vor + ' □ ' + t.nach).trim();
+      if (form <= 2) {
+        const n = form === 1 ? 3 : 4, opts = [t.a];
+        const quelle = form === 1 ? mischen(t.weit) : mischen(t.nah).concat(mischen(t.weit));
+        for (const x of quelle) { if (opts.length >= n) break; if (!opts.includes(x)) opts.push(x); }
+        t.opts = opts.sort((a, b) => a - b);
+      }
+      return t;
+    }
+
+    // ---------- Gewichtung ----------
+    function gewicht(key, sess) {
+      const u = S.units[key]; let w;
+      if (!u || !u.n) w = 3;
+      else {
+        w = GEW[u.box] * (faellig(u) ? 2.5 : 0.25);
+        if (!u.f && u.box >= 1) w *= 1.5;                 // langsam: öfter
+      }
+      const i = sess.recent.lastIndexOf(key);
+      if (i >= 0) w *= i >= sess.recent.length - 3 ? 0 : 0.05;
+      return w;
+    }
+    // Wiederholung: Einheiten aus anderen geübten oder bestandenen Stationen, nur fällige oder unsichere
+    function wiederholung(ausser) {
+      const eigen = new Set(ausser ? einheiten(ausser) : []), out = [], gesehen = new Set();
+      for (const s of K.STATIONEN) {
+        if (s.id === ausser || !S.st[s.id] || !(S.st[s.id].geuebt || S.st[s.id].bestanden)) continue;
+        for (const k of einheiten(s.id)) {
+          if (eigen.has(k) || gesehen.has(k)) continue;
+          const u = S.units[k];
+          if (!u || !u.n) { if (S.st[s.id].bestanden) continue; }     // Neues kommt in der eigenen Station
+          else if (!faellig(u) && u.box >= 3) continue;
+          gesehen.add(k); out.push({ key: k, st: s.id });
+        }
+      }
+      return out;
+    }
+
+    // ---------- Sitzung ----------
+    // modus: 'ueben' (eine Station), 'runde' (Tagesrunde), 'orange' (Liste aus der Rechenkarte), 'ein', 'aus' (Checks),
+    // 'abs' (Was kann ich schon? / Einstufung: liste = { stationen: [ids], je: Aufgaben je Station, klasse: Zahl oder null })
+    function start(modus, id, liste) {
+      const sess = { modus, st: id || null, done: 0, queue: [], results: [], recent: [], fehler: {}, vorher: {}, cur: null,
+        freiVorher: K.STATIONEN.filter(s => frei(s.id)).map(s => s.id), sterneVorher: {}, formVorher: {} };
+      if (modus === 'runde') sess.st = aktuelle();
+      if (modus === 'ein' || modus === 'aus') {
+        const n = modus === 'ein' ? EIN_N : AUS_N, us = alle(id);
+        let plan = mischen(us).slice(0, n);
+        while (plan.length < n) plan = plan.concat(mischen(us).slice(0, n - plan.length));
+        sess.plan = plan; sess.total = n;
+      } else if (modus === 'abs') {
+        const je = liste.je; sess.plan = [];
+        for (const sid of liste.stationen) {
+          const us = alle(sid); let p = mischen(us).slice(0, je);
+          while (p.length < je) p = p.concat(mischen(us).slice(0, je - p.length));
+          for (const k of p) sess.plan.push({ key: k, st: sid });
+        }
+        sess.total = sess.plan.length; sess.je = je; sess.klasse = liste.klasse || null;
+      } else if (modus === 'orange') {
+        sess.liste = liste.slice(); sess.total = Math.min(LAENGE.orange, Math.max(4, liste.length * 2));
+      } else sess.total = LAENGE[modus];
+      for (const s of K.STATIONEN) if (S.st[s.id]) { sess.sterneVorher[s.id] = S.st[s.id].sterne; sess.formVorher[s.id] = S.st[s.id].form; }
+      if (sess.st) { S.zuletzt = sess.st; }
+      return sess;
+    }
+    const istCheck = sess => sess.modus === 'ein' || sess.modus === 'aus' || sess.modus === 'abs';
+
+    function naechste(sess) {
+      if (sess.done >= sess.total) return null;
+      let key, sid, form, retry = false;
+      const qi = sess.queue.findIndex(q => q.at <= sess.done);
+      if (qi >= 0) {
+        const q = sess.queue.splice(qi, 1)[0];
+        key = q.key; sid = q.st; retry = true;
+        form = sess.fehler[key] >= 2 ? Math.max(1, formVon(sid) - 1) : formVon(sid);
+      } else if (istCheck(sess)) {
+        const p = sess.plan[sess.done]; form = 3;
+        if (typeof p === 'string') { key = p; sid = sess.st; } else { key = p.key; sid = p.st; }
+      } else if (sess.modus === 'orange') {
+        const p = wahl(sess.liste, x => gewicht(x.key, sess) || 0.001);
+        key = p.key; sid = p.st; form = formVon(sid);
+      } else {
+        const wdh = wiederholung(sess.st);
+        if (!sess.st || (wdh.length && Math.random() < WDH_ANTEIL)) {
+          const pool = wdh.length ? wdh : [];
+          if (pool.length) { const p = wahl(pool, x => gewicht(x.key, sess) || 0.001); key = p.key; sid = p.st; }
+        }
+        if (!key) {
+          const id = sess.st || (K.STATIONEN.find(s => frei(s.id)) || K.STATIONEN[0]).id;
+          key = wahl(einheiten(id), k => gewicht(k, sess) || 0.001); sid = id;
+        }
+        form = sid === sess.st ? st(sid).form : formVon(sid);
+      }
+      let t, n = 0;
+      do { t = aufgabe(key, form); n++; } while (n < 10 && sess.cur && sess.cur.task.text === t.text);
+      if (!(key in sess.vorher)) sess.vorher[key] = stufe(key);
+      sess.recent.push(key); if (sess.recent.length > 12) sess.recent.shift();
+      sess.cur = { key, st: sid, form, task: t, retry, haupt: sid === sess.st && !retry && !istCheck(sess),
+        limit: limit(sid, form), antwort: null };
+      return sess.cur;
+    }
+
+    // Antwort bewerten und speichern. wert: Zahl (Eintippen) oder gewählter Wert (Auswahl). ms: Lösungszeit.
+    function antwort(sess, wert, ms) {
+      const c = sess.cur; if (!c || c.antwort) return null;
+      const ok = Number(wert) === c.task.a, schnell = ok && ms <= c.limit;
+      c.antwort = { wert, ok, schnell, ms };
+      const tag = S.tage[dayKey(jetzt())] || (S.tage[dayKey(jetzt())] = { n: 0, ok: 0, r: 0 });
+      tag.n++; if (ok) tag.ok++;
+      sess.results.push({ key: c.key, st: c.st, text: c.task.text, a: c.task.a, ok, schnell, ms, form: c.form, retry: c.retry });
+      sess.done++;
+      if (istCheck(sess)) return c.antwort;
+
+      const u = S.units[c.key] || (S.units[c.key] = { n: 0, ok: 0, box: 0, last: 0, ms: 0, f: 0 });
+      u.n++; u.last = jetzt(); u.ms = u.ms ? Math.round(0.7 * u.ms + 0.3 * ms) : Math.round(ms);
+      const deckel = c.form <= 2 ? 2 : 5;
+      if (!ok) { u.box = Math.max(0, u.box - 2); u.f = 0; }
+      else if (schnell) { u.ok++; u.box = Math.min(deckel, u.box + 1); u.f = c.form >= 3 ? 1 : u.f; }
+      else { u.ok++; u.box = u.box >= 2 ? 2 : u.box + 1; u.f = 0; }
+      if (u.box > deckel) u.box = deckel;
+
+      const s = st(c.st); s.geuebt++;
+      if (c.haupt) {
+        s.win.push(ok ? (schnell ? 2 : 1) : 0); if (s.win.length > FENSTER) s.win.shift();
+        const w = s.win, richtig = w.filter(x => x > 0).length, schnellN = w.filter(x => x === 2).length;
+        if (w.length >= FENSTER && richtig >= AUF) {
+          if (s.form < 4) { s.form++; s.win = []; }
+          else if (schnellN >= SCHNELL_BEREIT || faktor() === Infinity) s.bereit = true;
+        } else if (w.length >= AB_FENSTER && s.form > 1 && w.slice(-AB_FENSTER).filter(x => x > 0).length <= AB_MAX) {
+          s.form--; s.win = [];
+        }
+        s.sterne = Math.max(s.sterne, s.form >= 4 ? 2 : s.form >= 2 ? 1 : 0);
+      }
+      if (!ok) {
+        sess.fehler[c.key] = (sess.fehler[c.key] || 0) + 1;
+        if (sess.queue.length < 3 && !sess.queue.some(q => q.key === c.key)) sess.queue.push({ key: c.key, st: c.st, at: sess.done + 2 + zufall(0, 2) });
+      }
+      return c.antwort;
+    }
+
+    // Was kann ich schon? / Einstufung: je Station 4 (bzw. 2) Aufgaben, eingetippt, ohne Rückmeldung.
+    // „Kann“: alles richtig und (fast) alles schnell → Station gilt als bestanden, drei Sterne, die Aufgaben kommen in Box 3.
+    // Ändert sonst nichts am Übungsstand. Verlauf je Abschnitt in S.abs.
+    function abschnittsCheck(sess, sum) {
+      const je = {}, grup = {};
+      for (const x of sess.results) {
+        const e = je[x.st] || (je[x.st] = { st: x.st, ok: 0, n: 0, schnell: 0 });
+        e.n++; if (x.ok) e.ok++; if (x.schnell || (x.ok && faktor() === Infinity)) e.schnell++;
+      }
+      sum.stationen = Object.values(je); sum.neuKann = [];
+      for (const e of sum.stationen) {
+        e.kann = e.ok === e.n && e.schnell >= e.n - (e.n >= 4 ? 1 : 0);
+        if (!e.kann) continue;
+        const s = st(e.st);
+        if (!s.bestanden) { s.bestanden = true; sum.neuKann.push(e.st); }
+        s.sterne = 3; s.form = 4; s.win = []; s.bereit = false;
+        for (const x of sess.results) if (x.st === e.st && x.ok && x.schnell) {
+          const u = S.units[x.key] || (S.units[x.key] = { n: 0, ok: 0, box: 0, last: 0, ms: 0, f: 0 });
+          u.n++; u.ok++; u.last = jetzt(); u.box = Math.max(u.box, 3); u.f = 1; u.ms = u.ms || Math.round(x.ms);
+        }
+      }
+      for (const e of sum.stationen) {
+        const ab = station(e.st).abschnitt, g = grup[ab] || (grup[ab] = { t: jetzt(), ok: 0, n: 0, f: 0, je: [], einstufung: sess.klasse || null });
+        g.ok += e.ok; g.n += e.n; g.f += e.schnell; g.je.push({ st: e.st, ok: e.ok, n: e.n, kann: e.kann });
+      }
+      for (const ab in grup) { const l = S.abs[ab] || (S.abs[ab] = []); l.push(grup[ab]); if (l.length > 30) l.splice(0, l.length - 30); }
+      if (sess.klasse) S.einstufung = { klasse: sess.klasse, t: jetzt() };
+      sum.klasse = sess.klasse || null;
+    }
+
+    // Ende einer Sitzung: Checks auswerten, Zusammenfassung liefern
+    function ende(sess) {
+      const r = sess.results, erst = r.filter(x => !x.retry);
+      const sum = { modus: sess.modus, st: sess.st, n: r.length, ok: r.filter(x => x.ok).length, schnell: r.filter(x => x.schnell).length,
+        neuSicher: 0, formHoch: [], sterne: [], frei: [], check: null, fertig: sess.done >= sess.total };
+      if (sess.modus === 'abs' && sum.fertig) abschnittsCheck(sess, sum);
+      else if (istCheck(sess) && sum.fertig) {
+        const s = st(sess.st), ok = erst.filter(x => x.ok).length, f = erst.filter(x => x.schnell).length, n = erst.length;
+        const fAlle = faktor() === Infinity ? n : f;
+        const eintrag = { t: jetzt(), ok, n, f };
+        if (sess.modus === 'ein') {
+          let urteil;
+          if (ok >= EIN_KANN && fAlle >= EIN_KANN_SCHNELL) {
+            urteil = 'kann'; s.bestanden = true; s.sterne = 3; s.form = 4; s.win = []; s.bereit = false;
+            for (const x of erst) if (x.ok && x.schnell) {                // sicher Gekonntes gleich einsortieren
+              const u = S.units[x.key] || (S.units[x.key] = { n: 0, ok: 0, box: 0, last: 0, ms: 0, f: 0 });
+              u.n++; u.ok++; u.last = jetzt(); u.box = Math.max(u.box, 3); u.f = 1; u.ms = u.ms || Math.round(x.ms);
+            }
+          } else if (ok >= EIN_KANN) { urteil = 'langsam'; s.form = Math.max(s.form, 4); s.win = []; }
+          else if (ok >= EIN_FORM3) { urteil = 'fast'; s.form = Math.max(s.form, 3); s.win = []; }
+          else urteil = 'ueben';
+          s.sterne = Math.max(s.sterne, s.form >= 4 ? 2 : s.form >= 2 ? 1 : 0);
+          eintrag.urteil = urteil; s.ein.push(eintrag);
+        } else {
+          let urteil;
+          if (ok >= AUS_OK && fAlle >= AUS_SCHNELL) { urteil = 'stern'; s.bestanden = true; s.sterne = 3; }
+          else if (ok >= AUS_OK) { urteil = 'richtig'; s.bestanden = true; s.sterne = Math.max(s.sterne, 2); }
+          else urteil = 'nochnicht';
+          s.bereit = false; s.win = [];
+          eintrag.urteil = urteil; s.aus.push(eintrag);
+        }
+        if (s.ein.length > 30) s.ein.splice(0, s.ein.length - 30);
+        if (s.aus.length > 30) s.aus.splice(0, s.aus.length - 30);
+        sum.check = eintrag;
+      }
+      for (const k in sess.vorher) if (sess.vorher[k] < 3 && stufe(k) === 3) sum.neuSicher++;
+      for (const s of K.STATIONEN) {
+        if (frei(s.id) && !sess.freiVorher.includes(s.id)) sum.frei.push(s.id);
+        const x = S.st[s.id]; if (!x) continue;
+        if ((sess.formVorher[s.id] || 1) < x.form) sum.formHoch.push({ st: s.id, form: x.form, name: FORMEN[x.form] });
+        if ((sess.sterneVorher[s.id] || 0) < x.sterne) sum.sterne.push({ st: s.id, von: sess.sterneVorher[s.id] || 0, nach: x.sterne });
+      }
+      if (sess.modus === 'runde' && sum.fertig) {                    // auch wenn die Runde über Mitternacht ging
+        const dk = dayKey(jetzt()); (S.tage[dk] || (S.tage[dk] = { n: 0, ok: 0, r: 0 })).r++;
+      }
+      return sum;
+    }
+
+    // Serie: Übungstage hintereinander (mindestens 10 Aufgaben). Samstag und Sonntag unterbrechen nicht.
+    function serie() {
+      const zaehlt = d => S.tage[dayKey(d)] && S.tage[dayKey(d)].n >= 10;
+      const d = new Date(jetzt()); let n = 0;
+      if (!zaehlt(d)) d.setDate(d.getDate() - 1);
+      for (let i = 0; i < 400; i++) {
+        if (zaehlt(d)) n++;
+        else if (d.getDay() !== 0 && d.getDay() !== 6) break;
+        d.setDate(d.getDate() - 1);
+      }
+      return n;
+    }
+    const heute = () => S.tage[dayKey(jetzt())] || { n: 0, ok: 0, r: 0 };
+
+    return { S, station, alle, einheiten, abschnittsCheck, frei, aktuelle, stufe, zaehle, st, start, naechste, antwort, ende, serie, heute, limit, formVon };
+  }
+
+  return { trainer, neu, laden, pruefen, uebersicht, dayKey, FORMEN, EIN_N, AUS_N };
+})();
+if (typeof module !== 'undefined') module.exports = { ENGINE };
+
+</script>
+<script>
+// ---------- Rechentrainer: Oberfläche ----------
+// Lernstand im Browser unter KEY. Schlüssel nie ändern (Lernstand der Kinder).
+const KEY = 'volksschultrainer-v1';
+// Fassung und Offline-Datei: bauen.js setzt FASSUNG ({nummer, datum}). Als heruntergeladene Datei (file:) fragt der Trainer bei
+// Internet nur die Versionsdatei der Webseite ab, ob es eine neuere Fassung gibt. Es werden keine Daten gesendet.
+const FASSUNG = {"nummer":"2026-12-05.3","datum":"2026-12-05"};
+const WEBSEITE = 'https://ediqat.github.io/mathe/rechentrainer/';
+const OFFLINE = typeof location !== 'undefined' && location.protocol === 'file:';
+let neueFassung = null;
+const fassungTeile = n => String(n || '').split('.').map((t, i) => i ? +t || 0 : t);
+const istNeuer = (a, b) => { const [da, ka] = fassungTeile(a), [db, kb] = fassungTeile(b); return da !== db ? da > db : ka > kb; };
+const datumAT = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : ''; };
+const K = AUFGABEN;
+let storageOk = true;
+function ladeS() {
+  try { return ENGINE.laden(JSON.parse(localStorage.getItem(KEY))); } catch (e) { storageOk = false; return ENGINE.neu(); }
+}
+let S = ladeS();
+let T = ENGINE.trainer(K, S);
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOk = false; } nachSpeichern(); }
+
+let screen = 'weg', sel = null, sess = null, cur = null, eingabe = '', fb = null, sum = null, timer = null, t0 = 0;
+let einstufungKlasse = null;
+let tafelSel = 0, ansicht = 'plus', zelleSel = null, resetFrage = false, ladeVor = null, erwMsg = '';
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const zahl = n => String(n);
+const P = a => a[Math.floor(Math.random() * a.length)];
+const LOB = ['Super!', 'Richtig!', 'Toll!', 'Genau!', 'Prima!', 'Stark!', 'Klasse!'];
+const TROST = ['Fast!', 'Knapp daneben.', 'Das üben wir noch.', 'Noch nicht ganz.'];
+const FORMTEXT = { 1: 'Auswahl', 2: 'Knifflige Auswahl', 3: 'Eintippen', 4: 'Blitz' };
+const sterneHTML = (n, gross) => `<span class="sterne${gross ? ' gross' : ''}" aria-label="${n} von 3 Sternen">` +
+  [1, 2, 3].map(i => `<i class="${i <= n ? 'an' : ''}">★</i>`).join('') + '</span>';
+const station = id => T.station(id);
+const istCheckModus = m => m === 'ein' || m === 'aus' || m === 'abs';
+const abschnitt = id => K.ABSCHNITTE.find(a => a.id === id);
+
+// ---------- Ablauf ----------
+function starte(modus, id, liste) {
+  sess = T.start(modus, id, liste);
+  sum = null; screen = 'aufgabe'; weiter();
+}
+function weiter() {
+  clearTimeout(timer); fb = null; eingabe = '';
+  cur = T.naechste(sess);
+  if (!cur) return fertig();
+  t0 = performance.now();
+  render();
+}
+function fertig() {
+  clearTimeout(timer);
+  sum = T.ende(sess); save();
+  screen = 'ende'; render();
+}
+function abbrechen() {
+  clearTimeout(timer);
+  if (sess && sess.done > 0 && !istCheckModus(sess.modus)) return fertig();
+  const abs = sess && sess.modus === 'abs';
+  const klasse = abs && sess.klasse ? K.STATIONEN && KLASSEN.find(x => x.k === sess.klasse) : null;
+  if (klasse) einstufungKlasse = klasse;
+  sess = null; screen = klasse ? 'einstufung' : abs ? 'wissen' : sel ? 'station' : 'weg'; render();
+}
+function antworte(wert) {
+  if (!cur || cur.antwort) return;
+  const ms = performance.now() - t0;
+  const a = T.antwort(sess, wert, ms); save();
+  if (istCheckModus(sess.modus)) { fb = { check: true }; render(); timer = setTimeout(weiter, 250); return; }
+  if (a.ok) {
+    const langsam = cur.form === 4 && !a.schnell;
+    fb = { ok: true, text: langsam ? 'Richtig! Schaffst du es noch schneller?' : P(LOB) };
+    render(); timer = setTimeout(weiter, langsam ? 1300 : 750);
+  } else { fb = { ok: false, text: P(TROST) }; render(); }
+}
+function taste(k) {
+  if (!cur || cur.antwort || cur.task.opts) return;
+  if (k === 'del') eingabe = eingabe.slice(0, -1);
+  else if (k === 'ok') { if (eingabe) antworte(Number(eingabe)); return; }
+  else if (eingabe.length < 4) eingabe = eingabe === '0' ? k : eingabe + k;
+  const e = document.getElementById('ein'); if (e) e.textContent = eingabe;
+}
+
+// ---------- Darstellung ----------
+const $app = document.getElementById('app');
+function render() {
+  if (screen === 'weg' && ersterStart()) screen = 'einstufung';
+  const v = { weg: vWeg, station: vStation, aufgabe: vAufgabe, ende: vEnde, karte: vKarte, erw: vErw, laden: vLaden, einstufung: vEinstufung, wissen: vWissen }[screen] || vWeg;
+  $app.innerHTML = v();
+  if (screen === 'aufgabe' && cur && cur.form === 4 && !cur.antwort && cur.limit < Infinity) {
+    const b = document.getElementById('zeitbalken');
+    if (b) { b.style.transitionDuration = cur.limit + 'ms'; requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('leer'))); }
+  }
+  const f = $app.querySelector('[data-fokus]'); if (f) f.focus();
+}
+function nach(scr) { screen = scr; render(); window.scrollTo(0, 0); }
+
+// Wegbild: Stationen im Zickzack, verbunden durch einen Pfad
+const XS = [24, 52, 78, 52];
+function wegBild(weg) {
+  const akt = T.aktuelle();
+  const zeilen = []; let y = 0, i = 0;
+  for (const ab of K.ABSCHNITTE.filter(a => a.weg === weg.id)) {
+    if (i) y += 40;                                     // Platz für die Beschriftung der Station davor
+    zeilen.push({ art: 'kopf', y, text: ab.titel }); y += 52;
+    for (const s of K.STATIONEN.filter(x => x.abschnitt === ab.id)) { zeilen.push({ art: 'st', y: y + 48, x: XS[i % 4], s, nr: i + 1 }); y += 118; i++; }
+  }
+  const H = y + 10, pkte = zeilen.filter(z => z.art === 'st');
+  let d = '';
+  pkte.forEach((p, j) => {
+    if (!j) { d = `M ${p.x} ${p.y}`; return; }
+    const q = pkte[j - 1], my = (q.y + p.y) / 2;
+    d += ` C ${q.x} ${my}, ${p.x} ${my}, ${p.x} ${p.y}`;
+  });
+  let h = `<div class="weg" style="height:${H}px"><svg class="pfad" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
+  for (const z of zeilen) {
+    if (z.art === 'kopf') { h += `<div class="wkopf" style="top:${z.y}px">${esc(z.text)}</div>`; continue; }
+    const s = z.s, x = S.st[s.id], fr = T.frei(s.id), ist = s.id === akt;
+    const kl = ['stn', fr ? '' : 'zu', x && x.bestanden ? 'fertig' : '', ist ? 'akt' : ''].join(' ');
+    h += `<button class="${kl}" style="left:${z.x}%;top:${z.y - 36}px" data-act="station" data-id="${s.id}" aria-label="Station ${z.nr}: ${esc(s.titel)}${fr ? '' : ', noch zu'}">
+      <span class="kreis">${fr ? (x && x.bestanden ? '✓' : z.nr) : '<span class="schloss">🔒</span>'}</span>
+      <span class="stitel">${esc(s.titel)}</span>${fr ? sterneHTML(x ? x.sterne : 0) : ''}</button>`;
+  }
+  return h + '</div>';
+}
+
+// Ein Weg mit Startbedingung (Einmaleins nach B5) zeigt, was noch fehlt
+function wegSperre(w) {
+  const erste = K.STATIONEN.find(s => s.weg === w.id);
+  if (!w.start || !erste || T.frei(erste.id)) return '';
+  return `<p class="hint sperre">🔒 Dieser Weg geht auf, wenn du bei <b>${esc(station(w.start).titel)}</b> den Ziel-Check geschafft hast.</p>`;
+}
+
+function vWeg() {
+  const akt = T.aktuelle(), heute = T.heute(), serie = T.serie();
+  const aktTxt = akt ? `Heute übst du vor allem: <b>${esc(station(akt).titel)}</b>` : 'Alle Stationen geschafft! Die Runde wiederholt, was du kannst.';
+  const fertigHeute = heute.r > 0;
+  return `<div class="wrap">
+    <header class="kopf">${OFFLINE ? '' : '<a class="rueck" href="index.html">← Rechentrainer: Download und Anleitung</a>'}<h1>Rechentrainer</h1><p class="lead">Plus, Minus und Einmaleins: schnell und sicher rechnen.</p></header>
+    ${neueFassung ? `<p class="msg neu" role="status"><b>Neue Fassung vom ${datumAT(neueFassung.datum)}:</b> Auf <a href="${WEBSEITE}" target="_blank" rel="noopener">ediqat.github.io/mathe/rechentrainer</a> herunterladen und die alte Datei damit ersetzen. Dein Lernstand bleibt erhalten.</p>` : ''}
+    ${storageOk ? '' : '<p class="msg">Dein Browser speichert hier nichts. Was du übst, ist nach dem Schließen weg.</p>'}
+    <section class="heute">
+      <div class="serie"><b>${serie}</b><span>${serie === 1 ? 'Tag' : 'Tage'} in Folge</span></div>
+      <div class="hgo">
+        <p>${fertigHeute ? '✓ Heute geschafft! Magst du noch eine Runde?' : aktTxt}</p>
+        <button class="btn primary riesig" data-act="runde" data-fokus>${fertigHeute ? 'Noch eine Runde' : 'Tagesrunde starten'}</button>
+        <p class="hint">20 Aufgaben, etwa 3 bis 5 Minuten.</p>
+      </div>
+    </section>
+    <nav class="links"><button class="btn" data-act="karte">Rechenkarte</button><button class="btn" data-act="wissen">Was kann ich schon?</button></nav>
+    ${K.WEGE.map(w => `<section class="wegbox"><h2>${esc(w.titel)}</h2>${wegSperre(w)}${wegBild(w)}</section>`).join('')}
+    ${vSicherKurz()}
+    <footer class="foot"><button class="btn klein ghost" data-act="erw">Für Erwachsene</button>
+      ${FASSUNG ? `<span class="hint">Fassung ${esc(FASSUNG.nummer)}</span>` : ''}</footer>
+  </div>`;
+}
+
+function vStation() {
+  const s = station(sel), x = T.st(sel), fr = T.frei(sel), z = T.zaehle(sel);
+  const ab = abschnitt(s.abschnitt);
+  const zurueck = '<button class="btn ghost klein" data-act="weg">← Zum Weg</button>';
+  if (!fr) {
+    const liste = K.STATIONEN.filter(y => y.weg === s.weg), i = liste.indexOf(s);
+    const vor = i > 0 ? liste[i - 1] : station(K.WEGE.find(w => w.id === s.weg).start);
+    return `<div class="wrap schmal">${zurueck}<h1>${esc(s.titel)}</h1>
+      <div class="karte zu"><p class="gross">🔒 Diese Station ist noch zu.</p><p>Schaffe zuerst den Ziel-Check bei <b>${esc(vor ? vor.titel : '')}</b>. Dann geht sie auf.</p></div></div>`;
+  }
+  const stufen = [1, 2, 3, 4].map(f => `<li class="${f === x.form ? 'jetzt' : f < x.form ? 'schon' : ''}">${FORMTEXT[f]}</li>`).join('');
+  const ersterBesuch = !x.ein.length && !x.bestanden && !x.geuebt;
+  let knoepfe;
+  if (ersterBesuch) knoepfe = `<button class="btn primary riesig" data-act="ein" data-fokus>Start-Check: Was kannst du schon?</button>
+      <p class="hint">8 Aufgaben ohne Hilfe. Danach weißt du, wo du anfängst.</p>
+      <button class="btn" data-act="ueben">Gleich üben</button>`;
+  else knoepfe = `<button class="btn primary riesig" data-act="ueben" data-fokus>Üben</button>
+      <button class="btn ${x.bereit ? 'gold riesig' : ''}" data-act="aus">${x.bereit ? 'Bereit für den Ziel-Check!' : 'Ziel-Check'}</button>
+      <p class="hint">Ziel-Check: 10 Aufgaben. ${x.bestanden ? 'Geschafft hast du ihn schon.' : 'Schaffst du 9 davon, geht die nächste Station auf.'}</p>`;
+  const balken = ['sicher', 'richtig', 'uebt', 'neu'].map(k => z[k] ? `<i class="z-${k}" style="flex:${z[k]}"></i>` : '').join('');
+  return `<div class="wrap schmal">${zurueck}
+    <header class="kopf"><p class="hint">${esc(ab.titel)}</p><h1>${esc(s.titel)}</h1><p class="bsp">${esc(s.bsp)}</p></header>
+    <div class="karte mitte">${sterneHTML(x.sterne, true)}</div>
+    <div class="merk"><b>Tipp</b><p>${esc(s.merk)}</p></div>
+    ${s.unitsAb ? `<p class="hint">${T.einheiten(sel).length > s.units.length ? 'Geteilt-Aufgaben sind jetzt auch dabei.' : `Geteilt-Aufgaben kommen dazu, sobald du bei „${esc(FORMTEXT[s.unitsAb.form])}“ bist.`}</p>` : ''}
+    <div class="karte"><p class="klein-t">Deine Stufe</p><ol class="stufen">${stufen}</ol></div>
+    <div class="knoepfe">${knoepfe}</div>
+    <div class="karte"><p class="klein-t">So sicher sitzen die ${z.t} Aufgaben</p><div class="zbalken">${balken}</div>
+      <p class="legende"><span><i class="z-sicher"></i>sicher ${z.sicher}</span><span><i class="z-richtig"></i>richtig ${z.richtig}</span><span><i class="z-uebt"></i>übe noch ${z.uebt}</span><span><i class="z-neu"></i>neu ${z.neu}</span></p></div>
+  </div>`;
+}
+
+function vAufgabe() {
+  const c = cur, t = c.task, check = istCheckModus(sess.modus);
+  const titel = { ein: 'Start-Check', aus: 'Ziel-Check', abs: sess.klasse ? 'Einstufung' : 'Was kann ich schon?', runde: 'Tagesrunde', orange: 'Orange Aufgaben', ueben: 'Üben' }[sess.modus];
+  const punkte = Array.from({ length: sess.total }, (_, i) => {
+    const r = sess.results[i];
+    return `<i class="${i === sess.done && !c.antwort ? 'jetzt' : r ? (check ? 'fertig' : r.ok ? 'ok' : 'nein') : ''}"></i>`;
+  }).join('');
+  let box;
+  const a = c.antwort;
+  if (t.opts) box = `<span class="lueckebox${a ? (a.ok ? ' ok' : ' nein') : ''}">${a ? esc(zahl(a.wert)) : '?'}</span>`;
+  else box = `<span class="lueckebox tipp${a ? (a.ok ? ' ok' : ' nein') : ''}"><span id="ein">${esc(a ? zahl(a.wert) : eingabe)}</span></span>`;
+  const zeile = `<div class="aufg">${t.vor ? `<span>${esc(t.vor)}</span>` : ''}${box}${t.nach ? `<span>${esc(t.nach)}</span>` : ''}</div>`;
+  let unten = '';
+  if (!a) {
+    if (t.opts) unten = `<div class="wahl n${t.opts.length}">${t.opts.map((o, i) => `<button class="wk" data-act="wahl" data-w="${o}"${i === 0 ? ' data-fokus' : ''}>${esc(zahl(o))}</button>`).join('')}</div>`;
+    else unten = `<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(k => `<button class="kk" data-act="taste" data-k="${k}">${k}</button>`).join('')}
+      <button class="kk fn" data-act="taste" data-k="del" aria-label="Löschen">⌫</button><button class="kk" data-act="taste" data-k="0">0</button>
+      <button class="kk okk" data-act="taste" data-k="ok" aria-label="Fertig">✓</button></div>`;
+  } else if (fb && fb.check) unten = '';
+  else if (fb && fb.ok) unten = `<div class="fb gut">${esc(fb.text)}</div>`;
+  else if (fb) unten = `<div class="fb schlecht"><p class="fbt">${esc(fb.text)} Richtig ist:</p><p class="loes">${esc(t.vor)} <b>${esc(zahl(t.a))}</b> ${esc(t.nach)}</p>
+      ${t.bild || ''}<p class="tipptext">${esc(t.tipp)}</p><button class="btn primary riesig" data-act="weiter" data-fokus>Weiter</button></div>`;
+  const zeit = c.form === 4 && c.limit < Infinity && !check ? `<div class="zeit" aria-hidden="true"><i id="zeitbalken"${a ? ' class="leer stopp"' : ''}></i></div>` : '';
+  const hinweis = check && sess.done === 0 && !a ? '<p class="hint">Hier gibt es keine Hilfe. Rechne einfach, so gut du kannst.</p>' : '';
+  return `<div class="wrap schmal ueben">
+    <div class="tkopf"><button class="btn ghost klein" data-act="stopp" aria-label="Beenden">✕</button><span class="ttitel">${esc(titel)}</span>
+      <span class="form">${check ? '' : esc(FORMTEXT[c.form])}</span></div>
+    <div class="punkte" aria-label="Aufgabe ${Math.min(sess.done + 1, sess.total)} von ${sess.total}">${punkte}</div>
+    ${hinweis}${zeit}${zeile}${unten}
+  </div>`;
+}
+
+function vEnde() {
+  const s = sum, x = s.st ? T.st(s.st) : null, nameSt = id => esc(station(id).titel);
+  let kopf, text = '';
+  if (s.check && s.modus === 'ein') {
+    const u = s.check.urteil;
+    kopf = { kann: 'Das kannst du schon!', langsam: 'Alles richtig!', fast: 'Schon viel richtig!', ueben: 'Hier lernst du Neues.' }[u];
+    text = { kann: 'Du bekommst gleich drei Sterne.', langsam: 'Jetzt übst du, schneller zu werden. Du startest gleich beim Blitz.',
+      fast: 'Du startest beim Eintippen.', ueben: 'Los geht es mit der Auswahl. Schritt für Schritt wird es leichter.' }[u];
+  } else if (s.modus === 'abs') {
+    const n = s.neuKann.length, alle = s.stationen.filter(e => e.kann).length;
+    kopf = !s.fertig ? 'Pause!' : n ? (n === s.stationen.length ? 'Das kannst du schon alles!' : 'Das kannst du schon!') : 'Hier lernst du noch dazu.';
+    text = !s.fertig ? '' : n ? `${n === 1 ? 'Eine Station sitzt' : n + ' Stationen sitzen'} schon. Dort bekommst du gleich drei Sterne.`
+      : alle ? 'Diese Stationen hattest du schon geschafft.' : 'Du fängst vorne an. Schritt für Schritt wird es leichter.';
+  } else if (s.check) {
+    const u = s.check.urteil;
+    kopf = { stern: 'Geschafft!', richtig: 'Geschafft!', nochnicht: 'Noch nicht ganz.' }[u];
+    text = { stern: 'Richtig und schnell. Drei Sterne!', richtig: 'Alles sitzt. Den dritten Stern gibt es, wenn du noch schneller wirst.',
+      nochnicht: 'Übe noch ein bisschen, dann probierst du es wieder.' }[u];
+  } else if (!s.fertig) kopf = 'Pause!';
+  else kopf = s.modus === 'runde' ? 'Tagesrunde geschafft!' : P(['Gut geübt!', 'Fleißig!', 'Stark gemacht!']);
+  const zeilen = [];
+  if (s.modus === 'abs' && s.stationen) for (const e of s.stationen) zeilen.push(`<li class="${s.neuKann.includes(e.st) ? 'neu' : ''}">${e.kann ? '✓' : '○'} ${nameSt(e.st)}: <b>${e.ok}</b> von ${e.n} richtig${e.kann ? '' : ' – das übst du noch'}</li>`);
+  else if (s.n) zeilen.push(`<li><b>${s.ok}</b> von ${s.n} richtig</li>`);
+  if (s.neuSicher) zeilen.push(`<li>✓ ${s.neuSicher === 1 ? 'Eine Aufgabe sitzt' : s.neuSicher + ' Aufgaben sitzen'} jetzt sicher.</li>`);
+  if (s.modus !== 'abs') for (const f of s.formHoch) zeilen.push(`<li>⬆ Neue Stufe bei ${nameSt(f.st)}: <b>${esc(FORMTEXT[f.form])}</b></li>`);
+  if (s.modus !== 'abs') for (const g of s.sterne) zeilen.push(`<li>${sterneHTML(g.nach)} bei ${nameSt(g.st)}</li>`);
+  const freiS = s.modus === 'abs' ? s.frei.filter(id => !(S.st[id] && S.st[id].bestanden)) : s.frei;   // nach einer Einstufung nur, was noch offen ist
+  for (const id of freiS) zeilen.push(`<li class="neu">Neue Station frei: <b>${nameSt(id)}</b></li>`);
+  const falsch = [...new Map(sess.results.filter(r => !r.ok).map(r => [r.text, r])).values()].slice(0, 8);
+  const check = istCheckModus(s.modus);
+  const liste = falsch.length ? `<div class="karte"><p class="klein-t">${check ? 'Diese Aufgaben übst du noch' : 'Diese übst du noch einmal'}</p>
+    <ul class="fehler">${falsch.map(r => `<li>${esc(r.text.replace('□', String(r.a)))}</li>`).join('')}</ul></div>` : '';
+  const nochmal = s.modus === 'abs' ? '' : s.modus === 'ein' || s.modus === 'aus' ? (x && x.bestanden && s.st ? '' : '<button class="btn primary riesig" data-act="ueben" data-fokus>Üben</button>')
+    : `<button class="btn primary riesig" data-act="nochmal" data-fokus>Noch eine Runde</button>`;
+  const neuSt = freiS.length ? `<button class="btn gold riesig" data-act="station" data-id="${freiS[0]}">Zur neuen Station</button>` : '';
+  return `<div class="wrap schmal">
+    <header class="kopf mitte"><h1>${esc(kopf)}</h1>${text ? `<p class="lead">${esc(text)}</p>` : ''}</header>
+    ${x && s.check && s.modus !== 'abs' ? `<div class="karte mitte">${sterneHTML(x.sterne, true)}</div>` : ''}
+    ${zeilen.length ? `<ul class="erfolg">${zeilen.join('')}</ul>` : ''}
+    ${liste}
+    <div class="knoepfe">${neuSt}${nochmal}<button class="btn${s.modus === 'abs' && !neuSt ? ' primary' : ''}" data-act="weg">Zum Weg</button></div>
+  </div>`;
+}
+
+// Rechenkarte: jede Einzelaufgabe als Feld, gefärbt nach Sicherheit
+function heimStation(key) {
+  const s = K.STATIONEN.find(x => T.alle(x.id).includes(key) && T.frei(x.id)) || K.STATIONEN.find(x => T.alle(x.id).includes(key));
+  return s ? s.id : null;
+}
+function orangeListe() {
+  const out = [], tf = K.TAFELN[tafelSel], gesehen = new Set();
+  for (const an of tf.ansichten) for (let z = 1; z <= tf.zeilen; z++) for (let sp = 1; sp <= tf.spalten; sp++) {
+    const c = tf.zelle(an.id, z, sp);
+    if (gesehen.has(c.key) || T.stufe(c.key) !== 1) continue;
+    gesehen.add(c.key); const st = heimStation(c.key); if (st) out.push({ key: c.key, st });
+  }
+  return out;
+}
+function vKarte() {
+  const tf = K.TAFELN[tafelSel];
+  const NAME = ['neu', 'übe noch', 'richtig', 'sicher'];
+  let g = '';
+  for (let z = 1; z <= tf.zeilen; z++) for (let sp = 1; sp <= tf.spalten; sp++) {
+    const c = tf.zelle(ansicht, z, sp), st = T.stufe(c.key), on = zelleSel && zelleSel[0] === z && zelleSel[1] === sp;
+    g += `<button class="zelle s${st}${on ? ' on' : ''}" data-act="zelle" data-z="${z}" data-s="${sp}" aria-label="${esc(c.voll)}: ${NAME[st]}">${esc(c.text)}</button>`;
+  }
+  let info = '<p class="hint">Tippe auf ein Feld.</p>';
+  if (zelleSel) { const c = tf.zelle(ansicht, zelleSel[0], zelleSel[1]); info = `<p class="zinfo"><b>${esc(c.voll)}</b>: ${NAME[T.stufe(c.key)]}</p>`; }
+  const orange = orangeListe();
+  let geuebt = false;
+  for (let z = 1; z <= tf.zeilen && !geuebt; z++) for (let sp = 1; sp <= tf.spalten; sp++) if (tf.ansichten.some(a => T.stufe(tf.zelle(a.id, z, sp).key))) { geuebt = true; break; }
+  return `<div class="wrap schmal"><button class="btn ghost klein" data-act="weg">← Zum Weg</button>
+    <header class="kopf"><h1>${esc(tf.titel)}</h1><p class="lead">Jedes Feld ist eine Aufgabe. Je grüner, desto sicherer.</p></header>
+    ${K.TAFELN.length > 1 ? `<div class="reiter">${K.TAFELN.map((x, i) => `<button class="chip${i === tafelSel ? ' on' : ''}" data-act="tafel" data-i="${i}">${esc(x.titel)}</button>`).join('')}</div>` : ''}
+    <div class="reiter">${tf.ansichten.map(a => `<button class="chip${a.id === ansicht ? ' on' : ''}" data-act="ansicht" data-an="${a.id}">${esc(a.titel)}</button>`).join('')}</div>
+    <div class="tafel" style="grid-template-columns:repeat(${tf.spalten},1fr)">${g}</div>
+    ${info}
+    <p class="legende"><span><i class="z-neu"></i>neu</span><span><i class="z-uebt"></i>übe noch</span><span><i class="z-richtig"></i>richtig</span><span><i class="z-sicher"></i>sicher und schnell</span></p>
+    ${orange.length ? `<button class="btn primary riesig" data-act="orange">Übe meine orangen Aufgaben (${orange.length})</button>` : `<p class="hint">${geuebt ? 'Keine orangen Aufgaben. Super!' : 'Wenn du übst, bekommen die Felder Farbe.'}</p>`}
+  </div>`;
+}
+
+
+// ---------- Was kann ich schon? und Einstufung ----------
+const JE = { check: 4, einstufung: 2 };
+const KLASSEN = [
+  { k: 1, text: '1. Klasse', ab: ['A'] },
+  { k: 2, text: '2. Klasse', ab: ['A', 'B'] },
+  { k: 3, text: '3. Klasse', ab: ['A', 'B', 'C', 'E', 'F'] },
+  { k: 4, text: '4. Klasse oder höher', ab: ['A', 'B', 'C', 'D', 'E', 'F', 'G'] },
+];
+const stationenVon = abIds => K.STATIONEN.filter(s => abIds.includes(s.abschnitt)).map(s => s.id);
+const ersterStart = () => !S.einstufung && !Object.keys(S.st).length && !Object.keys(S.units).length;
+const datum = t => new Date(t).toLocaleDateString('de-AT', { day: 'numeric', month: 'numeric' });
+function startAbs(abIds, je, klasse) {
+  const ids = stationenVon(abIds);
+  sel = null; sess = T.start('abs', null, { stationen: ids, je, klasse: klasse || null });
+  sum = null; screen = 'aufgabe'; weiter();
+}
+function vEinstufung() {
+  const k = einstufungKlasse;
+  if (k) {
+    const n = stationenVon(k.ab).length * JE.einstufung;
+    return `<div class="wrap schmal"><button class="btn ghost klein" data-act="einstufung-zurueck">← Zurück</button>
+      <header class="kopf"><h1>${esc(k.text)}</h1><p class="lead">Ein kurzer Check zeigt, was du schon kannst. Das sind ${n} Aufgaben ohne Hilfe, etwa ${Math.max(2, Math.round(n * 7 / 60))} bis ${Math.max(3, Math.round(n * 12 / 60))} Minuten.
+        Was sitzt, musst du nicht mehr üben.</p></header>
+      <div class="knoepfe"><button class="btn primary riesig" data-act="einstufung-los" data-fokus>Check starten</button>
+        <button class="btn" data-act="einstufung-vorne">Lieber vorne anfangen</button></div></div>`;
+  }
+  return `<div class="wrap schmal"><header class="kopf"><h1>Willkommen!</h1><p class="lead">In welche Klasse gehst du?</p></header>
+    <div class="knoepfe">${KLASSEN.map(x => `<button class="btn riesig" data-act="einstufung-klasse" data-k="${x.k}">${esc(x.text)}</button>`).join('')}
+      <button class="btn" data-act="einstufung-vorne">Ich weiß es nicht. Ich fange vorne an.</button></div>
+    <p class="hint">Später kannst du jederzeit bei „Was kann ich schon?“ einen Check machen.</p></div>`;
+}
+function vWissen() {
+  const karten = K.ABSCHNITTE.map(ab => {
+    const ids = stationenVon([ab.id]), offen = T.frei(ids[0]);
+    const kann = ids.filter(id => S.st[id] && S.st[id].bestanden).length, verlauf = (S.abs[ab.id] || []).slice().reverse();
+    const letzte = verlauf[0];
+    const weg = K.WEGE.find(w => w.id === ab.weg).titel;
+    return `<section class="karte"><p class="klein-t">${esc(weg)}</p><h2>${esc(ab.titel)}</h2>
+      <p class="hint">${kann} von ${ids.length} Stationen geschafft.${letzte ? ` Beim letzten Check (${datum(letzte.t)}): <b>${letzte.ok}</b> von ${letzte.n} richtig.` : ''}</p>
+      ${offen ? `<button class="btn primary" data-act="wissen-los" data-ab="${ab.id}">Check starten (${ids.length * JE.check} Aufgaben)</button>`
+        : '<p class="hint">🔒 Dieser Abschnitt ist noch zu.</p>'}
+      ${verlauf.length > 1 ? `<details><summary class="hint">Verlauf</summary><ul class="verlauf">${verlauf.slice(0, 8).map(v => `<li>${datum(v.t)}: <b>${v.ok}</b> von ${v.n} richtig${v.einstufung ? ' (Einstufung)' : ''}</li>`).join('')}</ul></details>` : ''}
+    </section>`;
+  }).join('');
+  return `<div class="wrap schmal"><button class="btn ghost klein" data-act="weg">← Zum Weg</button>
+    <header class="kopf"><h1>Was kann ich schon?</h1><p class="lead">Je Station 4 Aufgaben ohne Hilfe. Was richtig und schnell geht, sitzt schon. Das musst du dann nicht mehr üben.</p></header>
+    ${karten}</div>`;
+}
+
+const zeitTxt = d => { const x = new Date(d), z = n => String(n).padStart(2, '0'); return `${z(x.getDate())}.${z(x.getMonth() + 1)}.${x.getFullYear()}, ${z(x.getHours())}:${z(x.getMinutes())}`; };
+const tagTxt = k => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k || ''); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : '–'; };
+function vErw() {
+  const zeilen = K.STATIONEN.map(s => {
+    const x = S.st[s.id], z = T.zaehle(s.id);
+    const ch = l => l && l.length ? `${l[l.length - 1].ok}/${l[l.length - 1].n}` : '–';
+    return `<tr><td>${esc(s.titel)}</td><td>${T.frei(s.id) ? (x ? '★'.repeat(x.sterne) || '–' : '–') : '🔒'}</td><td>${x ? esc(FORMTEXT[x.form]) : '–'}</td>
+      <td>${ch(x && x.ein)}</td><td>${ch(x && x.aus)}</td><td>${z.sicher}/${z.t}</td></tr>`;
+  }).join('');
+  const zeit = [['normal', 'Normal'], ['mehr', 'Mehr Zeit (× 1,5)'], ['aus', 'Ohne Zeitdruck']]
+    .map(([v, t]) => `<label class="radio"><input type="radio" name="zeit" value="${v}" data-act="zeit"${S.opt.zeit === v ? ' checked' : ''}> ${t}</label>`).join('');
+  const u = ENGINE.uebersicht(K, S), heute = T.heute();
+  const klasse = S.einstufung && S.einstufung.klasse ? KLASSEN.find(x => x.k === S.einstufung.klasse) : null;
+  return `<div class="wrap"><button class="btn ghost klein" data-act="weg">← Zum Weg</button>
+    <header class="kopf"><h1>Für Erwachsene</h1><p class="lead">Der Rechentrainer übt Grundrechenfertigkeiten, bis sie sicher und schnell sitzen.
+      Falsch oder langsam gelöste Aufgaben kommen öfter wieder, sichere seltener. Gespeichert wird nur in diesem Browser, ohne Namen.</p></header>
+    ${erwMsg ? `<p class="msg neu" role="status">${esc(erwMsg)}</p>` : ''}
+    <section class="karte"><h2>Überblick</h2><ul class="verlauf">
+      <li><b>${u.stationen}</b> von ${u.gesamt} Stationen geschafft, <b>${u.geuebt}</b> davon geübt oder gekonnt.</li>
+      <li><b>${u.aufgaben}</b> Aufgaben gerechnet (<b>${u.richtig}</b> richtig) an <b>${u.tage}</b> Tagen, ${u.runden} Tagesrunden.</li>
+      <li>Heute: ${heute.n} Aufgaben. Serie: ${T.serie()} ${T.serie() === 1 ? 'Tag' : 'Tage'}. Zuletzt geübt am ${tagTxt(u.letzter)}.</li>
+      ${FASSUNG ? `<li>Fassung ${esc(FASSUNG.nummer)} vom ${datumAT(FASSUNG.datum)}.</li>` : ''}</ul></section>
+    ${vSicherung()}
+    <section class="karte"><h2>Zeit</h2><p class="hint">Zielzeit je Aufgabe 4 bis 7 Sekunden (Auswahl × 1,5). Zu langsam zählt nie als falsch,
+      die Aufgabe kommt nur öfter wieder. Ohne Zeitdruck gibt es keinen Zeitbalken; der dritte Stern zählt dann nur Richtiges.</p><div class="radios">${zeit}</div></section>
+    <section class="karte"><h2>Stand je Station</h2><div class="tabwrap"><table class="tab"><thead><tr><th>Station</th><th>Sterne</th><th>Stufe</th>
+      <th>Start-Check</th><th>Ziel-Check</th><th>sicher</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+      <p class="hint">Checks: richtig/Anzahl beim letzten Mal. „sicher“: Box 3 oder höher und zuletzt schnell eingetippt.</p></section>
+    <section class="karte"><h2>Einstufung</h2><p class="hint">${klasse ? `Gewählt: ${esc(klasse.text)} (${datum(S.einstufung.t)}).` : S.einstufung ? 'Gewählt: vorne anfangen.' : 'Noch keine Klasse gewählt.'}
+      Der Einstufungs-Check fragt 2 Aufgaben je Station; was richtig und schnell geht, gilt als geschafft.</p><button class="btn" data-act="einstufung-neu">Einstufung noch einmal</button></section>
+    <section class="karte"><h2>Neu beginnen</h2><p class="hint">Löscht den Lernstand in diesem Browser. Eine Sicherungsdatei bleibt unverändert, bis der Trainer wieder dorthin sichert.
+      Tipp: vorher mit „Jetzt als Datei speichern“ eine Kopie anlegen.</p>
+      ${resetFrage ? '<p><b>Wirklich alles löschen?</b> Das lässt sich nicht rückgängig machen.</p><div class="knoepfe zeile"><button class="btn rot" data-act="reset-ja">Ja, löschen</button><button class="btn" data-act="reset-nein">Nein</button></div>'
+      : '<button class="btn" data-act="reset">Lernstand löschen</button>'}</section>
+  </div>`;
+}
+
+// ---------- Sichern in eine Datei ----------
+// Chrome/Edge (File System Access API): Datei einmal wählen, danach wird nach jeder Änderung von selbst dorthin gesichert.
+// Das Datei-Handle merkt sich der Browser (IndexedDB „volksschultrainer“). Nach einem Neustart des Browsers einmal „Sichern“ tippen und
+// erlauben. Andere Browser: „Jetzt als Datei speichern“ (Download) und „Datei wählen“ zum Laden. Dateiinhalt = Lernstand wie im Browser (S, inkl. abs und einstufung).
+// Eigener Code, kein gemeinsamer Code mit dem Kopfrechentrainer. KEY bleibt unberührt.
+const FSA = typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function';
+const FOPEN = typeof window !== 'undefined' && typeof window.showOpenFilePicker === 'function';
+const SICHER_DATEI = 'volksschultrainer-lernstand.json';
+const META = 'volksschultrainer-sicherung';
+const DATEITYP = [{ description: 'Lernstand Rechentrainer', accept: { 'application/json': ['.json'] } }];
+let fHandle = null, fErlaubt = false, fMeldung = '', fWartet = null;
+const fMeta = () => { try { return JSON.parse(localStorage.getItem(META)) || {}; } catch (e) { return {}; } };
+const fMetaSetzen = m => { try { localStorage.setItem(META, JSON.stringify(m)); } catch (e) { } };
+const fUngesichert = () => { const m = fMeta(); return (m.geaendert || 0) > (m.zuletzt || 0); };
+function fDb() {
+  return new Promise((ok, no) => {
+    if (typeof indexedDB === 'undefined') return no(new Error('kein IndexedDB'));
+    const r = indexedDB.open('volksschultrainer', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('dateien');
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+}
+async function fHandleLesen() {
+  try { const d = await fDb(); return await new Promise(ok => { const q = d.transaction('dateien').objectStore('dateien').get('lernstand'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (e) { return null; }
+}
+async function fHandleMerken(h) {
+  try { const d = await fDb(); await new Promise(ok => { const t = d.transaction('dateien', 'readwrite'); t.objectStore('dateien').put(h, 'lernstand'); t.oncomplete = ok; t.onerror = ok; }); } catch (e) { }
+}
+function fNeuZeichnen() { if (screen === 'weg' || screen === 'erw') render(); }   // nie mitten in einer Aufgabe
+async function fSchreiben() {
+  const w = await fHandle.createWritable(); await w.write(JSON.stringify(S)); await w.close();
+  const m = fMeta(); m.zuletzt = Date.now(); m.datei = fHandle.name; fMetaSetzen(m);
+}
+async function fErlauben(h) {
+  try { if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') return true; return await h.requestPermission({ mode: 'readwrite' }) === 'granted'; } catch (e) { return false; }
+}
+async function fSichern(neueDatei) {                       // Knopf: Datei wählen bzw. jetzt sichern
+  if (!FSA) return;
+  try {
+    if (!fHandle || neueDatei) {
+      fHandle = await window.showSaveFilePicker({ suggestedName: SICHER_DATEI, types: DATEITYP });
+      await fHandleMerken(fHandle);
+    }
+    fErlaubt = await fErlauben(fHandle);
+    if (!fErlaubt) fMeldung = 'Sichern wurde nicht erlaubt. Tippe noch einmal auf „Sichern“ und erlaube es.';
+    else { await fSchreiben(); fMeldung = `Gesichert in „${fHandle.name}“. Ab jetzt sichert der Trainer von selbst dorthin.`; }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    fErlaubt = false; fMeldung = 'Sichern hat nicht geklappt. Bitte noch einmal versuchen oder eine andere Datei wählen.';
+  }
+  fNeuZeichnen();
+}
+function nachSpeichern() {                                 // nach jedem save(): merken und ggf. mitsichern
+  if (!FSA) return;
+  const m = fMeta(); m.geaendert = Date.now(); fMetaSetzen(m);
+  if (fHandle && fErlaubt) { clearTimeout(fWartet); fWartet = setTimeout(() => { fWartet = null; fSchreiben().catch(() => { fErlaubt = false; fNeuZeichnen(); }); }, 400); }
+}
+function dateiSpeichern() {                                // Download (alle Browser)
+  try {
+    const bl = new Blob([JSON.stringify(S)], { type: 'application/json' }), u = URL.createObjectURL(bl), l = document.createElement('a');
+    l.href = u; l.download = 'volksschultrainer-lernstand-' + ENGINE.dayKey(Date.now()) + '.json'; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 2000); erwMsg = 'Datei gespeichert. Bewahre sie an einem sicheren Ort auf.';
+  } catch (e) { erwMsg = 'Speichern ist hier nicht möglich.'; }
+  render();
+}
+// Laden: erst prüfen, dann (wenn schon etwas geübt wurde) Rückfrage, nie stillschweigend überschreiben
+function ladenAusText(text, handle, erlaubt) {
+  const r = ENGINE.pruefen(text);
+  if (!r.ok) { erwMsg = 'Das ist kein Lernstand vom Rechentrainer (' + r.grund + '). Es wurde nichts verändert.'; ladeVor = null; return nach('erw'); }
+  if (ENGINE.uebersicht(K, S).leer) return ladenAnwenden({ s: r.s, handle, erlaubt });
+  ladeVor = { s: r.s, handle: handle || null, erlaubt: !!erlaubt }; nach('laden');
+}
+function ladenAnwenden(v) {
+  S = v.s; T = ENGINE.trainer(K, S); einstufungKlasse = null; sess = null; sel = null;
+  if (v.handle) { fHandle = v.handle; fErlaubt = v.erlaubt; fHandleMerken(fHandle); }
+  save(); ladeVor = null; erwMsg = 'Lernstand geladen.' + (v.handle ? ` Der Trainer sichert ab jetzt in „${v.handle.name}“.` : ''); nach('erw');
+}
+async function fOeffnen() {
+  try {
+    const [h] = await window.showOpenFilePicker({ types: DATEITYP });
+    const text = await (await h.getFile()).text();
+    const erlaubt = await fErlauben(h);
+    ladenAusText(text, h, erlaubt);
+  } catch (e) { if (!(e && e.name === 'AbortError')) { erwMsg = 'Die Datei ließ sich nicht öffnen.'; nach('erw'); } }
+}
+function vSicherung() {
+  let h = '';
+  if (FSA) {
+    const m = fMeta(); let stand, knoepfe;
+    if (!fHandle) { stand = 'Noch keine Datei gewählt.'; knoepfe = '<button class="btn primary" data-act="fsave">Sicherungsdatei wählen</button>'; }
+    else if (fErlaubt) { stand = `✓ Sichert von selbst in „${esc(fHandle.name)}“${m.zuletzt ? `, zuletzt am ${zeitTxt(m.zuletzt)}` : ''}.`; knoepfe = '<button class="btn" data-act="fnew">Andere Datei wählen</button>'; }
+    else { stand = `Datei „${esc(fHandle.name)}“: Nach einem Neustart des Browsers bitte einmal sichern und erlauben.`; knoepfe = '<button class="btn primary" data-act="fsave">Sichern</button><button class="btn" data-act="fnew">Andere Datei wählen</button>'; }
+    h += `<p class="hint">Wähle einmal eine Datei, am besten <code>${SICHER_DATEI}</code> im selben Ordner wie der Trainer. Danach sichert der Trainer nach jeder Aufgabe von selbst dorthin.
+      Gibt es schon eine Sicherungsdatei, die du behalten willst, dann lade sie unten mit „Sicherung laden“ (sonst wird sie überschrieben).</p>
+      <p class="hint">${stand}</p><div class="knoepfe zeile">${knoepfe}</div>`;
+  } else h += '<p class="hint">Dieser Browser kann nicht von selbst in eine Datei sichern (das geht in Chrome und Edge). Speichere den Lernstand von Zeit zu Zeit von Hand als Datei.</p>';
+  h += `<div class="knoepfe zeile"><button class="btn" data-act="dl">Jetzt als Datei speichern</button>
+    ${FOPEN ? '<button class="btn" data-act="fopen">Sicherung laden</button>' : '<label class="btn dateiwahl">Sicherung laden <input id="file" type="file" accept=".json,application/json" hidden></label>'}</div>
+    <p class="hint">Mit „Sicherung laden“ holst du den Lernstand auf einem anderen Gerät oder nach dem Löschen der Browserdaten zurück. Vor dem Ersetzen fragt der Trainer nach.</p>`;
+  return `<section class="karte"><h2>Sichern und laden</h2>${fMeldung ? `<p class="msg neu" role="status">${esc(fMeldung)}</p>` : ''}${h}</section>`;
+}
+function vSicherKurz() {                                   // Zeile auf der Startseite
+  if (!FSA || !fHandle) return '';
+  if (fErlaubt) return `<p class="sicher ok hint">✓ Gesichert in „${esc(fHandle.name)}“</p>`;
+  return `<p class="sicher offen hint">Noch nicht in „${esc(fHandle.name)}“ gesichert. <button class="btn klein" data-act="fsave">Sichern</button></p>`;
+}
+function vLaden() {
+  const v = ladeVor; if (!v) return vErw();
+  const n = ENGINE.uebersicht(K, v.s), j = ENGINE.uebersicht(K, S);
+  const zeile = u => `<li><b>${u.stationen}</b> von ${u.gesamt} Stationen geschafft</li><li><b>${u.aufgaben}</b> Aufgaben an <b>${u.tage}</b> Tagen</li><li>Zuletzt geübt am ${tagTxt(u.letzter)}</li>`;
+  return `<div class="wrap schmal"><header class="kopf"><h1>Lernstand ersetzen?</h1><p class="lead">In diesem Browser gibt es schon einen Lernstand. Wenn du die Datei lädst, wird er ersetzt.</p></header>
+    <section class="karte"><h2>In der Datei</h2><ul class="verlauf">${zeile(n)}</ul></section>
+    <section class="karte"><h2>Jetzt in diesem Browser</h2><ul class="verlauf">${zeile(j)}</ul></section>
+    <div class="knoepfe"><button class="btn rot" data-act="laden-ja">Ja, durch die Datei ersetzen</button><button class="btn primary" data-act="laden-nein" data-fokus>Nein, nichts ändern</button></div></div>`;
+}
+
+// ---------- Bedienung ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  switch (act) {
+    case 'weg': sess = null; resetFrage = false; nach('weg'); break;
+    case 'station': sel = b.dataset.id; nach('station'); break;
+    case 'runde': starte('runde'); break;
+    case 'ueben': starte('ueben', sel || (sum && sum.st)); break;
+    case 'ein': starte('ein', sel); break;
+    case 'aus': starte('aus', sel); break;
+    case 'nochmal': starte(sum.modus === 'orange' ? 'ueben' : sum.modus, sum.st || sel); break;
+    case 'wahl': antworte(Number(b.dataset.w)); break;
+    case 'taste': taste(b.dataset.k); break;
+    case 'weiter': weiter(); break;
+    case 'stopp': abbrechen(); break;
+    case 'karte': zelleSel = null; nach('karte'); break;
+    case 'tafel': tafelSel = +b.dataset.i; ansicht = K.TAFELN[tafelSel].ansichten[0].id; zelleSel = null; render(); break;
+    case 'ansicht': ansicht = b.dataset.an; zelleSel = null; render(); break;
+    case 'zelle': zelleSel = [+b.dataset.z, +b.dataset.s]; render(); break;
+    case 'orange': { const l = orangeListe(); if (l.length) starte('orange', null, l); break; }
+    case 'erw': erwMsg = ''; fMeldung = ''; nach('erw'); break;
+    case 'fsave': fSichern(false); break;
+    case 'fnew': fSichern(true); break;
+    case 'fopen': fOeffnen(); break;
+    case 'dl': dateiSpeichern(); break;
+    case 'laden-ja': if (ladeVor) ladenAnwenden(ladeVor); break;
+    case 'laden-nein': ladeVor = null; erwMsg = 'Nichts geändert.'; nach('erw'); break;
+    case 'wissen': nach('wissen'); break;
+    case 'wissen-los': startAbs([b.dataset.ab], JE.check, null); break;
+    case 'einstufung-klasse': einstufungKlasse = KLASSEN.find(x => x.k === +b.dataset.k); if (einstufungKlasse.k === 1) { S.einstufung = { klasse: 1, t: Date.now() }; save(); einstufungKlasse = null; nach('weg'); } else nach('einstufung'); break;
+    case 'einstufung-zurueck': einstufungKlasse = null; render(); break;
+    case 'einstufung-los': { const k = einstufungKlasse; einstufungKlasse = null; startAbs(k.ab, JE.einstufung, k.k); break; }
+    case 'einstufung-vorne': S.einstufung = { klasse: 0, t: Date.now() }; save(); einstufungKlasse = null; nach('weg'); break;
+    case 'einstufung-neu': einstufungKlasse = null; nach('einstufung'); break;
+    case 'zeit': S.opt.zeit = b.value; save(); break;
+    case 'reset': resetFrage = true; render(); break;
+    case 'reset-nein': resetFrage = false; render(); break;
+    case 'reset-ja': S = ENGINE.neu(); T = ENGINE.trainer(K, S); save(); resetFrage = false; einstufungKlasse = null; erwMsg = 'Lernstand gelöscht.'; nach('weg'); break;
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'file' && e.target.files[0]) { const r = new FileReader(); r.onload = () => ladenAusText(String(r.result), null, false); r.readAsText(e.target.files[0]); }
+});
+document.addEventListener('keydown', e => {
+  if (screen !== 'aufgabe' || !cur || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (cur.antwort) { if (e.key === 'Enter' && fb && fb.ok === false) { e.preventDefault(); weiter(); } return; }
+  if (cur.task.opts) { const i = Number(e.key) - 1; if (i >= 0 && i < cur.task.opts.length) antworte(cur.task.opts[i]); return; }
+  if (/^[0-9]$/.test(e.key)) taste(e.key);
+  else if (e.key === 'Backspace') { e.preventDefault(); taste('del'); }
+  else if (e.key === 'Enter') { e.preventDefault(); taste('ok'); }
+});
+if (FSA) fHandleLesen().then(async h => { if (!h) return; fHandle = h; try { fErlaubt = await h.queryPermission({ mode: 'readwrite' }) === 'granted'; } catch (e) { fErlaubt = false; } fNeuZeichnen(); });
+// Rückfrage beim Schließen nur, wenn eine Datei gewählt ist, Neues fehlt und gerade nicht von selbst gesichert werden kann
+if (FSA) window.addEventListener('beforeunload', e => {
+  if (!fHandle) return;
+  if (fErlaubt) { if (fWartet) { clearTimeout(fWartet); fWartet = null; fSchreiben().catch(() => { }); } return; }
+  if (fUngesichert()) { e.preventDefault(); e.returnValue = ''; }
+});
+if (OFFLINE && FASSUNG && navigator.onLine !== false && typeof fetch === 'function') {
+  try {
+    fetch(WEBSEITE + 'version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+      .then(v => { if (v && v.nummer && istNeuer(v.nummer, FASSUNG.nummer)) { neueFassung = v; if (screen === 'weg') render(); } }).catch(() => { });
+  } catch (e) { }
+}
+render();
+
+</script>
+</body>
+</html>
