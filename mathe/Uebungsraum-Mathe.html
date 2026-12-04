@@ -876,8 +876,15 @@ UR.TEXTE = {
 
   /* Lernzielkontrolle zum Ausdrucken (Lehrer-Seite) */
   lzkSeitenTitel: 'LZK erstellen',
-  lzkEinleitung: 'Wähle ein Thema und die Kompetenzen. Die LZK wird aus den Aufgaben der Übungsräume zusammengestellt (Kern-Typen, Plus-Typen auf Wunsch): möglichst eine Doppelseite, schwierige Aufgaben einmal, leichte in Varianten, keine Aufgabenart doppelt. Je Aufgabe: ↻ neu würfeln, anderer Typ, 📌 fixieren (bleibt bei „Neu zusammenstellen“), ✕ löschen. Ausgabe als Word; das PDF entsteht in Word („Speichern unter → PDF“).',
+  lzkEinleitung: 'Wähle die Art (LZK, Kurz-Check oder GKÜ), das Thema bzw. die GKÜ und die Kompetenzen. Die LZK wird aus den Aufgaben der Übungsräume zusammengestellt (Kern-Typen, Plus-Typen auf Wunsch): möglichst eine Doppelseite, schwierige Aufgaben einmal, leichte in Varianten, keine Aufgabenart doppelt. Je Aufgabe: ↻ neu würfeln, anderer Typ, 📌 fixieren (bleibt bei „Neu zusammenstellen“), ✕ löschen. Ausgabe als Word; das PDF entsteht in Word („Speichern unter → PDF“).',
   lzkThema: 'Thema',
+  lzkArtGku: 'GKÜ',
+  lzkGku: 'GKÜ',
+  lzkJahr: 'Schuljahr',
+  lzkJahrName: j => j==='II' ? 'Jahr II (u)' : 'Jahr I (g)',
+  lzkThemenWahl: n => `Themen (${n} gewählt): weitere dazu oder weg`,
+  lzkKeinThema: 'Kein Thema gewählt.',
+  lzkGkuUmfang: (n, k, a) => `${n} ${n===1?'Seite':'Seiten'} A4, ${k} ${k===1?'Aufgabe':'Aufgaben'}, Aufwand ${a} (1 = kurz, 2 = mittel, 3 = lang). Arbeitszeit der GKÜ: 60 Minuten.`,
   lzkOhneBaustein: 'noch kein Übungsraum, keine Aufgaben',
   lzkNeu: 'Neu zusammenstellen',
   lzkWord: 'Word: LZK',
@@ -2115,7 +2122,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-04.13","datum":"04.12.2026","pruefsumme":"e5ab0b3f2fd9d108"};
+UR.version = {"nummer":"2026-12-04.15","datum":"04.12.2026","pruefsumme":"66d8ab255cb85852"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -11058,6 +11065,10 @@ const typen = {
       else if(fehler==='mal2'){ const a2=dMul(D(x),D(2)), b2=dMul(D(y),D(2)), rr2=rad2(a2,b2,op); if(rr2.n<=0n) return null; const w2=Py.wurzel(rr2);
         z=[`${n} = √(${T(x)}² ${op} ${T(y)}²)`, `${n} = √(${T(a2)} ${op} ${T(b2)})`, `${n} = √${T(rr2)} ${erg(w2)}`]; zeile=2; }
       else { z=[`${n}² = ${T(x)}² ${op} ${T(y)}²`, `${n}² = ${T(xq)} ${op} ${T(yq)} = ${T(r.rad)}`, `${n} = ${T(r.rad)}`]; zeile=3; }
+      // Die angeblich falsche Zeile darf nicht zufällig (innerhalb der Rundung) den richtigen Wert zeigen
+      { const X=dZahl(x), Y=dZahl(y), sg=op==='+'?1:-1, soll=Math.sqrt(X*X+sg*Y*Y);
+        const fw={plusminus:()=>Math.sqrt(X*X-sg*Y*Y), summe:()=>Math.abs(X+sg*Y), mal2:()=>Math.sqrt(2*X+sg*2*Y), wurzel:()=>dZahl(r.rad)}[fehler]();
+        if(!(Math.abs(fw-soll)>.5*10**-(k||2)+1e-6)) return null; }
       const gegeben = art==='h' ? `Die Katheten sind ${wertText(x,u)} und ${wertText(y,u)} lang.` : `Die Hypotenuse ist ${wertText(x,u)} lang, eine Kathete ${wertText(y,u)}.`;
       const warum = {plusminus:art==='h'?'Zeile 1: Für die Hypotenuse wird addiert, nicht subtrahiert.':'Zeile 1: Für eine Kathete wird subtrahiert (Hypotenuse² − Kathete²), nicht addiert.',
         summe:'Zeile 2: Erst quadrieren, dann rechnen. (a + b)² ist nicht a² + b².', mal2:'Zeile 2: ² heißt „mit sich selbst multiplizieren“, nicht „mal 2“.',
