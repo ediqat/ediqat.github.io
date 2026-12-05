@@ -736,6 +736,30 @@ svg.viele,svg.vi-haus,svg.vi-baum{width:100%;max-width:360px;height:auto;display
 /* Ergebnis „7 > x“: Knopf ⇄ tauscht Zahl und Variable (Reihenfolge per order, 05.12.2026) */
 .gl-ug>.gl-menge{order:0}.gl-ug>.gl-v{order:1}.gl-ug>.gl-rels,.gl-ug>.gl-relwahl{order:2}.gl-ug>.gl-zahl{order:3}.gl-ug>.gl-zu{order:4}.gl-ug>.gl-tausch{order:5}
 .gl-ug.getauscht>.gl-zahl{order:1}.gl-ug.getauscht>.gl-v{order:3}
+/* Proportionalitäten (M-Prop, 05.12.2026): Strecken, Kästchenfiguren, Wertetabelle mit Pfeilen, Graph im ersten Quadranten */
+svg.pr-bild,svg.pr-tabelle,svg.pr-graph{width:100%;height:auto;display:block;margin:0 auto}
+.pr-slinie{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.pr-teil{stroke:var(--ink);stroke-width:1.6}.pr-teil.ende{stroke-width:2.6}
+.pr-sname{font-size:15px;font-weight:800;font-style:italic;fill:var(--text)}
+.pr-snr{font-size:11px;font-weight:700;fill:var(--c1)}
+.pr-smass{font-size:12px;font-weight:700;fill:var(--text)}
+.pr-k{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}.pr-k.farbig{fill:var(--c2);fill-opacity:.55}
+.pr-knr{font-size:11px;font-weight:700;fill:var(--text)}
+.pr-fname{font-size:15px;font-weight:800;fill:var(--text)}
+.pr-tkopf{fill:var(--ink-soft)}.pr-trahmen{fill:none;stroke:var(--ink);stroke-width:1.6}
+.pr-tlinie{stroke:var(--line);stroke-width:1.2}.pr-tlinie.dick{stroke:var(--ink);stroke-width:1.6}
+.pr-tk{font-size:14px;font-weight:800;fill:var(--ink)}.pr-tz{font-size:15px;fill:var(--text)}
+.pr-pfeil{fill:none;stroke-width:2;color:var(--c1);stroke:var(--c1)}.pr-pfeil.f1{color:var(--c2);stroke:var(--c2)}
+.pr-ptext{font-size:14px;font-weight:800;fill:var(--c1)}.pr-ptext.f1{fill:var(--c2)}
+.pr-aname{font-size:14px;font-weight:800;font-style:italic;fill:var(--text)}
+.pr-gerade,.pr-kurve{fill:none;stroke:var(--c1);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pr-pkt{fill:var(--cop);stroke:var(--paper);stroke-width:1.2}
+.pr-gwahl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pr-gknopf{flex:1 1 150px;max-width:230px;border:3px solid var(--line);border-radius:14px;background:var(--paper);padding:4px;cursor:pointer;font:inherit;color:var(--text)}
+.pr-gknopf.sel{border-color:var(--ink);background:var(--ink-soft)}
+.pr-gname{display:block;font-weight:800;color:var(--ink)}
+.pr-zwei{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}.pr-zwei>svg{flex:1 1 200px;max-width:260px}
+.pr-luecke{display:inline-block;min-width:3em;border-bottom:2px solid var(--ink);text-align:center}
 </style>
 </head>
 <body>
@@ -2318,7 +2342,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-05.31","datum":"05.12.2026","pruefsumme":"bda6883fd8d8d3a4"};
+UR.version = {"nummer":"2026-12-05.35","datum":"05.12.2026","pruefsumme":"96d446d86bdaa5a2"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -7124,6 +7148,194 @@ UR.vier = {E4, S4, GR, SEITE, DIAG, ZEILEN, MKH, HAUS, ARTEN6, ARTEN7, ART, MEHR
   masse, eigenschaften, name, istAuch, immerAuch, zeilenVon, deutlich, typisch, viereck, lage, parallelogrammP, trapezP, deltoidP, rauteEF,
   hoehe, zeichne, konstruktion, vieleBild, hausBild, baumBild, tabelleHTML, formelTabelle, zf, winkelBei, konvexCCW,
   HERLEITUNG, HL_ARTEN, HL_ENDE, herleitungTeile, herleitungBild, herleitungFolge};
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/bausteine/proportionen.js */
+/* Mathe-Baustein Proportionalitäten (M-Prop, seit 05.12.2026, Themenregeln in „3.3g Proportionalitäten/AUSWAHL.md“):
+   - Verhältnisfeld „[ ] : [ ]“ (auch dreigliedrig) für die Form 'zahlen': richtig nur natürliche Zahlen, vollständig gekürzt,
+     in der gefragten Reihenfolge; Hinweise „Das geht noch weiter“, „Reihenfolge“, „natürliche Zahlen“
+   - Bilder: Strecken mit Teilstrichen, Kästchenfiguren (gefärbt / weiß), kleine Wertetabelle mit gebogenen Pfeilen (MKH V2),
+     Graph im ersten Quadranten (wie das Koordinatensystem bei RaZa G3: Pfeile an den Achsenenden, x und y an den Enden,
+     Striche und Zahlen; dazu Größe und Einheit an der Achse und ein passender Achsenschritt)
+   - Auswahlfeld als Zahlfeld (wie M-Pyth-V1), damit Auswahl und Zahl in einer Aufgabe stehen
+   Die Bilder tragen Klassen und data-Werte, aus denen der Prüfer (tests/proppruefer.js) nachzählt. */
+(function(UR){
+const {pick, rnd} = UR;
+const M = UR.M || '−';
+const Z = x => UR.raza.Z(x);
+const br = (z,n) => UR.raza.br(z,n);
+const ggT = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };
+const ggTListe = l => l.reduce((g,x)=>ggT(g,x), 0);
+const kgV = (a,b) => a/ggT(a,b)*b;
+const kuerzen = l => { const g=ggTListe(l)||1; return l.map(x=>x/g); };
+const mischen = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; };
+const versuche = (f, n=400) => { for(let i=0;i<n;i++){ const r=f(); if(r) return r; } throw new Error('keine passende Aufgabe gefunden'); };
+const merk = s => `<span class="merk">${s}</span>`;
+const vText = l => l.map(Z).join(' : ');
+const vHTML = l => `<span class="nw">${l.map(Z).join(' : ')}</span>`;
+
+/* ---------- Verhältnisfeld ---------- */
+// glieder: gekürzte natürliche Zahlen; o.reihe = Texte der Glieder („gefärbt“, „weiß“) für den Hinweis zur Reihenfolge
+function verhaeltnis(glieder, o={}){
+  const soll=glieder;
+  const felder=soll.map((g,i)=>({label:`${i+1}. Zahl des Verhältnisses`, ans:g, exakt:true, ansText:Z(g)}));
+  const hinweisNach = erg => {
+    const v=erg.map(x=>x.v);
+    if(v.some(x=>x===null||x===undefined||Number.isNaN(x))) return erg.some(x=>/\//.test(x.roh)) ? 'Schreib nur natürliche Zahlen, ohne Bruch und ohne Komma.' : '';
+    if(v.some(x=>!Number.isInteger(x)||x<=0)) return 'Schreib das Verhältnis mit natürlichen Zahlen (ohne Komma): zuerst erweitern, dann kürzen.';
+    const gleich=(a,b)=>a.every((x,i)=>x*b[0]===b[i]*a[0]);
+    if(v.every((x,i)=>x===soll[i])) return '';
+    if(gleich(v,soll)) return 'Das Verhältnis stimmt, aber das geht noch weiter: Kürze, bis kein gemeinsamer Teiler mehr übrig ist.';
+    if(soll.length===2&&gleich([v[1],v[0]],soll)) return `Achte auf die Reihenfolge${o.reihe?`: zuerst ${o.reihe[0]}, dann ${o.reihe[1]}`:''}.`;
+    return '';
+  };
+  return {kind:'zahlen', zeile:{vor:'', zwischen:':', nach:''}, felder, hinweisNach, verh:soll};
+}
+
+/* ---------- Auswahlfeld als Zahlfeld (Form 'zahlen', Vorbild M-Pyth-V1) ---------- */
+function wahlFeld(label, optionen, richtig, schluessel){
+  const nr = {}; optionen.forEach(([v],i)=>nr[v]=i+1);
+  const text = v => { const x=optionen.find(o=>o[0]===v); return x ? x[1] : v; };
+  return {label, ans:nr[richtig], eingabe:richtig, ansText:text(richtig).replace(/<span class="bruch"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g,'$1 durch $2').replace(/<[^>]+>/g,''), ansHTML:text(richtig),
+    feldHTML:()=>`${UR.wahlFeld(schluessel)}${UR.wahlGruppe(schluessel, optionen, {klasse:'drei'})}`,
+    lesen:roh=>{ const s=String(roh??'').trim(); return s==='' ? null : (nr[s]||NaN); }, rohHTML:roh=>text(roh)};
+}
+
+/* ---------- Strecken mit Teilstrichen ---------- */
+// strecken [{name, n}] (gleiche Teilung), o.zahlen: Teile nummeriert (Lösungsbild)
+function streckenBild(strecken, o={}){
+  const U=o.u||20, L=34, R=14, Z0=34, W=L+Math.max(...strecken.map(s=>s.n))*U+R, H=strecken.length*Z0+12;
+  let s='';
+  strecken.forEach((st,j)=>{ const y=24+j*Z0;
+    s+=`<g class="pr-strecke" data-name="${st.name}"><text class="pr-sname" x="${L-12}" y="${y+5}" text-anchor="end">${st.name}</text>`;
+    s+=`<line class="pr-slinie" x1="${L}" y1="${y}" x2="${L+st.n*U}" y2="${y}"/>`;
+    for(let i=0;i<=st.n;i++){ const ende=i===0||i===st.n; s+=`<line class="pr-teil${ende?' ende':''}" x1="${L+i*U}" y1="${y-(ende?9:6)}" x2="${L+i*U}" y2="${y+(ende?9:6)}"/>`; }
+    if(o.zahlen) for(let i=1;i<=st.n;i++) s+=`<text class="pr-snr" x="${L+(i-.5)*U}" y="${y-8}" text-anchor="middle">${i}</text>`;
+    s+='</g>'; });
+  return `<svg class="pr-bild" viewBox="0 0 ${W} ${H}" style="max-width:${Math.min(440,W*1.4)}px" role="img" aria-label="Strecken">${s}</svg>`;
+}
+
+/* ---------- Kästchenfiguren ---------- */
+// figuren [{name, n, breite, farbig (Anzahl gefärbter Kästchen, von vorn)}], o.zahlen: gezählt (Lösungsbild)
+function kaestchenBild(figuren, o={}){
+  const U=o.u||22, ABST=26;
+  let x=8, s='', H=0;
+  for(const f of figuren){
+    const b=f.breite, zeilen=Math.ceil(f.n/b);
+    s+=`<g class="pr-figur" data-name="${f.name||''}">`;
+    let gef=0, weiss=0;
+    for(let i=0;i<f.n;i++){ const cx=x+(i%b)*U, cy=8+Math.floor(i/b)*U, farbig=i<(f.farbig||0);
+      s+=`<rect class="pr-k${farbig?' farbig':''}" x="${cx}" y="${cy}" width="${U}" height="${U}"/>`;
+      if(o.zahlen) s+=`<text class="pr-knr${farbig?' farbig':''}" x="${cx+U/2}" y="${cy+U/2+4.5}" text-anchor="middle">${farbig?++gef:(f.farbig?++weiss:i+1)}</text>`; }
+    if(f.name) s+=`<text class="pr-fname" x="${x+b*U/2}" y="${8+zeilen*U+20}" text-anchor="middle">${f.name}</text>`;
+    s+='</g>';
+    H=Math.max(H, 8+zeilen*U+(f.name?28:10)); x+=b*U+ABST;
+  }
+  const W=x-ABST+8;
+  return `<svg class="pr-bild" viewBox="0 0 ${W} ${H}" style="max-width:${Math.min(440,W*1.3)}px" role="img" aria-label="Kästchenfiguren">${s}</svg>`;
+}
+// Breite einer Kästchenfigur: Rechteck, wenn es geht, sonst Treppe (letzte Zeile kürzer)
+function figurBreite(n){
+  const teiler=[2,3,4,5,6].filter(b=>n%b===0&&n/b>=1&&n/b<=6&&b<=n);
+  if(n<=6) return n;
+  if(teiler.length) return pick(teiler);
+  return pick([3,4,5]);
+}
+
+/* ---------- Wertetabelle mit Pfeilen (MKH V2) ---------- */
+// o.kopf [links, rechts], o.xs, o.ys, o.pfeile [{von, bis, links, rechts}] (Rechnung am Pfeil, z. B. '· 2', ': 2')
+function tabelleBild(o){
+  const SB=Math.max(78, ...o.kopf.map(k=>String(k).length*8.5+16)), RH=32, KH=34, mitP=(o.pfeile||[]).length>0, PL=mitP?66:6;
+  const W=PL*2+SB*2, H=KH+o.xs.length*RH+4, x0=PL;
+  let s=`<rect class="pr-tkopf" x="${x0}" y="2" width="${2*SB}" height="${KH-2}"/>`;
+  s+=`<text class="pr-tk" x="${x0+SB/2}" y="${KH/2+6}" text-anchor="middle">${o.kopf[0]}</text><text class="pr-tk" x="${x0+SB*1.5}" y="${KH/2+6}" text-anchor="middle">${o.kopf[1]}</text>`;
+  o.xs.forEach((xv,i)=>{ const y=KH+i*RH;
+    s+=`<text class="pr-tz" data-s="0" data-z="${i}" x="${x0+SB/2}" y="${y+RH/2+5}" text-anchor="middle">${Z(xv)}</text><text class="pr-tz" data-s="1" data-z="${i}" x="${x0+SB*1.5}" y="${y+RH/2+5}" text-anchor="middle">${Z(o.ys[i])}</text>`;
+    s+=`<line class="pr-tlinie" x1="${x0}" x2="${x0+2*SB}" y1="${y+RH}" y2="${y+RH}"/>`; });
+  s+=`<rect class="pr-trahmen" x="${x0}" y="2" width="${2*SB}" height="${H-6}"/><line class="pr-tlinie" x1="${x0+SB}" x2="${x0+SB}" y1="2" y2="${H-4}"/><line class="pr-tlinie dick" x1="${x0}" x2="${x0+2*SB}" y1="${KH}" y2="${KH}"/>`;
+  (o.pfeile||[]).forEach((p,k)=>{ const ya=KH+p.von*RH+RH/2, yb=KH+p.bis*RH+RH/2, b=26+k*4, xl=x0-4, xr=x0+2*SB+4, cls=`pr-pfeil f${k%2}`;
+    s+=`<path class="${cls}" d="M${xl} ${ya} C${xl-b} ${ya}, ${xl-b} ${yb}, ${xl} ${yb}" marker-end="url(#prpf)"/>`;
+    s+=`<text class="pr-ptext f${k%2}" x="${xl-b+2}" y="${(ya+yb)/2+5}" text-anchor="end">${p.links}</text>`;
+    s+=`<path class="${cls}" d="M${xr} ${ya} C${xr+b} ${ya}, ${xr+b} ${yb}, ${xr} ${yb}" marker-end="url(#prpf)"/>`;
+    s+=`<text class="pr-ptext f${k%2}" x="${xr+b-2}" y="${(ya+yb)/2+5}" text-anchor="start">${p.rechts}</text>`; });
+  const defs=mitP?`<defs><marker id="prpf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`:'';
+  return `<svg class="pr-tabelle" viewBox="0 0 ${W} ${H}" style="max-width:${W*1.25}px" role="img" aria-label="Wertetabelle">${defs}${s}</svg>`;
+}
+// Rechnung von a nach b als Text am Pfeil: '· 2', ': 3' oder '· 1,5'
+function pfeilText(a, b){
+  if(b>=a){ const f=b/a; return Number.isInteger(Math.round(f*1e9)/1e9) ? `· ${Z(Math.round(f))}` : `· ${Z(Number(f.toPrecision(10)))}`; }
+  const f=a/b; return Number.isInteger(Math.round(f*1e9)/1e9) ? `: ${Z(Math.round(f))}` : `· ${Z(Number((b/a).toPrecision(10)))}`;
+}
+// Pfeile zwischen zwei Zeilen mit ganzzahligem Faktor (für die Begründung); art 'd' gleiche Rechnung, 'i' umgekehrte
+function pfeileFuer(xs, art){
+  const paare=[];
+  for(let i=0;i<xs.length;i++) for(let j=0;j<xs.length;j++) if(i!==j&&xs[j]>xs[i]&&Number.isInteger(xs[j]/xs[i])) paare.push([i,j]);
+  const [i,j]=paare.length?paare.sort((a,b)=>Math.abs(a[0]-a[1])-Math.abs(b[0]-b[1]))[0]:[0,1];
+  const f=xs[j]/xs[i], fT=Number.isInteger(f)?Z(f):Z(Number(f.toPrecision(10)));
+  return [{von:i, bis:j, links:`· ${fT}`, rechts:art==='d'?`· ${fT}`:Number.isInteger(f)?`: ${fT}`:`· ${Z(Number((1/f).toPrecision(10)))}`}];
+}
+
+/* ---------- Graph im ersten Quadranten ---------- */
+// passender Achsenschritt: 1, 2, 5, 10, 20, 50 … so dass höchstens n Schritte bis max reichen
+function achsenSchritt(max, n=8){
+  for(const e of [1,10,100,1000,10000]) for(const m of [1,2,5]) if(m*e*n>=max) return m*e;
+  return 100000;
+}
+/* o: {nx, ny (Anzahl Schritte), sx, sy (Schrittweite), xname, yname, gerade:k (y = k · x), kurve:c (y = c : x), punkte [[x,y]],
+   breite} – Achsen mit Pfeilen, „x“ bzw. „y“ (mit Größe) an den Enden, Striche und Zahlen bei jedem Schritt */
+function graphBild(o){
+  const U=o.u||26, L=46, R=36, T=34, B=26, nx=o.nx, ny=o.ny, W=L+nx*U+R, H=T+ny*U+B, X0=L, Y0=T+ny*U;
+  const px=x=>X0+x/o.sx*U, py=y=>Y0-y/o.sy*U, xmax=nx*o.sx, ymax=ny*o.sy;
+  let s=`<defs><marker id="prax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>`;
+  for(let i=0;i<=nx;i++) s+=`<line class="ks-gitter" x1="${X0+i*U}" x2="${X0+i*U}" y1="${T}" y2="${Y0}"/>`;
+  for(let j=0;j<=ny;j++) s+=`<line class="ks-gitter" x1="${X0}" x2="${X0+nx*U}" y1="${Y0-j*U}" y2="${Y0-j*U}"/>`;
+  s+=`<line class="ks-achse" x1="${X0}" x2="${X0+nx*U+24}" y1="${Y0}" y2="${Y0}" stroke="var(--text)" marker-end="url(#prax)"/>`;
+  s+=`<line class="ks-achse" x1="${X0}" x2="${X0}" y1="${Y0}" y2="${T-24}" stroke="var(--text)" marker-end="url(#prax)"/>`;
+  s+=`<text class="pr-aname" x="${W-2}" y="${Y0-9}" text-anchor="end">${o.xname||'x'}</text>`;
+  s+=`<text class="pr-aname" x="${X0+9}" y="${T-14}" text-anchor="start">${o.yname||'y'}</text>`;
+  const bx=Math.max(...[...Array(nx)].map((_,i)=>Z((i+1)*o.sx).length))*6.8, jx=bx>U-3?2:1;
+  for(let i=1;i<=nx;i++){ s+=`<line class="ks-strich" x1="${X0+i*U}" x2="${X0+i*U}" y1="${Y0-4}" y2="${Y0+4}"/>`;
+    if(i%jx===0) s+=`<text class="ks-zahl pr-gz" data-achse="x" x="${X0+i*U}" y="${Y0+16}" text-anchor="middle">${Z(i*o.sx)}</text>`; }
+  for(let j=1;j<=ny;j++){ s+=`<line class="ks-strich" x1="${X0-4}" x2="${X0+4}" y1="${Y0-j*U}" y2="${Y0-j*U}"/>`;
+    s+=`<text class="ks-zahl pr-gz" data-achse="y" x="${X0-6}" y="${Y0-j*U+4}" text-anchor="end">${Z(j*o.sy)}</text>`; }
+  s+=`<text class="ks-zahl" x="${X0-5}" y="${Y0+16}" text-anchor="end">0</text>`;
+  if(o.gerade!==undefined){ const xe=Math.min(xmax, ymax/o.gerade);
+    s+=`<line class="pr-gerade" data-k="${o.gerade}" x1="${px(0)}" y1="${py(0)}" x2="${px(xe).toFixed(1)}" y2="${py(o.gerade*xe).toFixed(1)}"/>`; }
+  if(o.kurve!==undefined){ const c=o.kurve, xa=Math.max(c/ymax, xmax/200), l=[];
+    for(let i=0;i<=80;i++){ const x=xa*Math.pow(xmax/xa, i/80); l.push(`${px(x).toFixed(1)},${py(c/x).toFixed(1)}`); }
+    s+=`<polyline class="pr-kurve" data-c="${c}" points="${l.join(' ')}"/>`; }
+  for(const [x,y] of o.punkte||[]) s+=`<circle class="pr-pkt" data-x="${x}" data-y="${y}" cx="${px(x).toFixed(1)}" cy="${py(y).toFixed(1)}" r="4.2"/>`;
+  return `<svg class="pr-graph" viewBox="0 0 ${W} ${H}" style="max-width:${o.breite||Math.min(420, W*1.25)}px" role="img" aria-label="Graph">${s}</svg>`;
+}
+// Achsen passend zu den Punkten: Schritt und Anzahl der Schritte
+function achsenFuer(punkte, o={}){
+  const mx=Math.max(...punkte.map(p=>p[0])), my=Math.max(...punkte.map(p=>p[1]));
+  const sx=o.sx||achsenSchritt(mx, o.n||8), sy=o.sy||achsenSchritt(my, o.n||8);
+  return {sx, sy, nx:Math.max(2, Math.ceil(mx/sx)+(o.rand===false?0:1)), ny:Math.max(2, Math.ceil(my/sy)+(o.rand===false?0:1))};
+}
+// zwei Graphen zum Antippen nebeneinander (Form 'fragen' mit imBild, Gruppe q0)
+const graphWahl = (graphen) => `<div class="pr-gwahl">${graphen.map(([wert, svg, name])=>`<button type="button" class="pr-gknopf" data-wg="q0" data-wert="${wert}"><span class="pr-gname">${name}</span>${svg}</button>`).join('')}</div>`;
+
+/* ---------- Daten für Tabellen und Graphen ---------- */
+// direkt: y = k · x; indirekt: y = c : x (nur Werte mit höchstens zwei Nachkommastellen)
+const zwei = y => Math.abs(Math.round(y*100)-y*100)<1e-9;
+const RUND = y => Number(y.toPrecision(12));
+function wertepaare(art, n, o={}){
+  return versuche(()=>{
+    if(art==='d'){ const k=o.k||pick(o.dez?[0.5,0.7,1.2,1.5,2.5,0.4,0.8,1.4,3.5]:[2,3,4,5,6,8,10,12,15,20,25]);
+      const xs=mischen(o.xs||[1,2,3,4,5,6,8,10,12,15,20]).slice(0,n).sort((a,b)=>a-b);
+      return {xs, ys:xs.map(x=>RUND(k*x)), k}; }
+    const c=o.c||pick([12,24,36,48,60,72,120,180,240,360,480,600,1200,1600,2400,3600]);
+    const tl=[...Array(c)].map((_,i)=>i+1).filter(x=>c%x===0||zwei(c/x)).filter(x=>x<=(o.xmax||60)&&c/x<=(o.ymax||1e9)&&x>=1);
+    if(tl.length<n) return null;
+    const xs=mischen(tl).slice(0,n).sort((a,b)=>a-b);
+    return {xs, ys:xs.map(x=>RUND(c/x)), c};
+  });
+}
+
+UR.prop = {ggT, ggTListe, kgV, kuerzen, mischen, versuche, merk, Z, br, vText, vHTML, verhaeltnis, wahlFeld, streckenBild, kaestchenBild, figurBreite,
+  tabelleBild, pfeilText, pfeileFuer, achsenSchritt, graphBild, achsenFuer, graphWahl, wertepaare, RUND, aufg:t=>UR.dreiecke.aufg(t)};
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -22321,6 +22533,629 @@ UR.dreiecke.formen(typen, {
 });
 UR.kompetenzAnmelden({id:ID, typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true, eineForm:['diagonale'],
   festeAuswahl:['ordnen','luecken','begruendung','umstellen','fehler','selbst']});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/3.3g Proportionalitäten/M-Prop-G1.js */
+/* Baustein M-Prop-G1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend Proportionen und kann sie erklären.“
+   Steckbrief: M-Prop-G1.md, Auswahl der Lehrkraft: AUSWAHL.md (05.12.2026, dort die Themenregeln). Verhältnisse a : b,
+   richtig nur mit natürlichen Zahlen, vollständig gekürzt und in der gefragten Reihenfolge (Verhältnisfeld in proportionen.js).
+   Maßstab = Plan : Wirklichkeit. */
+(function(UR){
+const {rnd, pick} = UR;
+const P = UR.prop;
+const {Z, br, ggT, ggTListe, kgV, kuerzen, mischen, versuche, merk, vText, vHTML, verhaeltnis, streckenBild, kaestchenBild, figurBreite, aufg} = P;
+const NB = ' ';
+
+const teilerfremd = (a,b) => ggT(a,b)===1;
+// zwei teilerfremde, verschiedene Zahlen bis max
+const paar = (max, o={}) => versuche(()=>{ const a=rnd(o.min||1,max), b=rnd(o.min||1,max); return a!==b&&teilerfremd(a,b)&&(!o.cond||o.cond(a,b)) ? [a,b] : null; });
+
+/* ---------- Einheiten (Länge, Masse, Volumen, Zeit, Fläche) ---------- */
+const GROESSEN = {
+  laenge:{mm:1, cm:10, dm:100, m:1000, km:1e6},
+  masse:{g:1, dag:10, kg:1000, t:1e6},
+  volumen:{ml:1, l:1000, hl:100000},
+  flaeche:{'mm²':1, 'cm²':100, 'dm²':1e4, 'm²':1e6},
+  zeit:{s:1, min:60, h:3600}
+};
+
+/* ---------- Pools ---------- */
+// [Satz mit …, Wort, Ablenker (3)]
+const LUECKEN = [
+  ['Ein Verhältnis vergleicht zwei … miteinander.', 'Größen', ['Gleichungen','Winkel','Graphen']],
+  ['Typische Anwendungen von Verhältnissen sind … im Sport.', 'Spielstände', ['Maßstäbe','Proportionen','Graphen']],
+  ['Mischungsverhältnisse gibt es zum Beispiel bei … wie Saft und Wasser.', 'Flüssigkeiten', ['Spielständen','Landkarten','Strecken']],
+  ['In Landkarten und Plänen gibt der … das Verhältnis von Plan zu Wirklichkeit an.', 'Maßstab', ['Spielstand','Bruchstrich','Mittelwert']],
+  ['Setzt man zwei gleiche Verhältnisse gleich, so erhält man eine … (Proportion).', 'Verhältnisgleichung', ['Wertetabelle','Teilungsrechnung','Schlussrechnung']],
+  ['Man sagt „1 zu 25 000“ und schreibt … .', '1 : 25 000', ['25 000 : 1','1 · 25 000','1 : 2 500']],
+  ['Verhältnisse kann man wie Brüche … und erweitern.', 'kürzen', ['addieren','runden','vertauschen']],
+  ['Beim Verhältnis kommt es auf die … an: 3 : 4 ist nicht dasselbe wie 4 : 3.', 'Reihenfolge', ['Größe','Einheit','Schrift']],
+  ['Ein Maßstab 1 : 100 ist eine … .', 'Verkleinerung', ['Vergrößerung','Verdopplung','Proportion']],
+  ['Ein Maßstab 5 : 1 ist eine … .', 'Vergrößerung', ['Verkleinerung','Halbierung','Proportion']],
+  ['Bevor man zwei Größen ins Verhältnis setzt, rechnet man sie in dieselbe … um.', 'Einheit', ['Zahl','Reihenfolge','Richtung']],
+  ['Der Maßstab 1 : 25 000 heißt: 1 cm im Plan sind … in der Wirklichkeit.', '250 m', ['25 m','2,5 km','25 km']],
+  ['Das Verhältnis a : b liest man „a … b“.', 'zu', ['durch','mal','minus']],
+  ['Ein Verhältnis schreibt man mit möglichst einfachen … Zahlen.', 'natürlichen', ['negativen','gebrochenen','großen']]
+];
+// [Aussage, richtig?, Begründung]
+const STIMMT = [
+  ['3 : 4 ist dasselbe Verhältnis wie 4 : 3.', false, 'Die Reihenfolge zählt: 3 : 4 heißt „3 zu 4“, 4 : 3 ist das umgekehrte Verhältnis.'],
+  ['Ein Maßstab 1 : 100 ist eine Verkleinerung.', true, 'Im Plan ist alles 100-mal kleiner als in der Wirklichkeit.'],
+  ['Ein Maßstab 20 : 1 ist eine Verkleinerung.', false, 'Das Bild ist 20-mal größer als die Wirklichkeit: eine Vergrößerung.'],
+  ['Gleich viel Apfelsaft und Wasser: Das Mischungsverhältnis ist 1 : 1.', true, 'Gleich viele Teile von beidem: 1 : 1.'],
+  ['Ein Ortsplan 1 : 10 000 zeigt mehr Einzelheiten als ein Atlas 1 : 750 000.', true, 'Beim Ortsplan sind 1 cm nur 100 m, im Atlas 7,5 km: Der Ortsplan ist genauer.'],
+  ['6 : 8 und 3 : 4 sind gleich.', true, '6 : 8 gekürzt durch 2 ergibt 3 : 4.'],
+  ['10 : 15 ist vollständig gekürzt.', false, 'Beide Zahlen sind durch 5 teilbar: 10 : 15 = 2 : 3.'],
+  ['Das Verhältnis 0,5 : 1 kann man als 1 : 2 schreiben.', true, 'Mit 2 erweitert: 0,5 : 1 = 1 : 2.'],
+  ['Bei 1 : 50 000 sind 1 cm im Plan 50 m in der Wirklichkeit.', false, '50 000 cm = 500 m, nicht 50 m.'],
+  ['Bei 1 : 100 000 sind 1 cm im Plan 1 km in der Wirklichkeit.', true, '100 000 cm = 1 000 m = 1 km.'],
+  ['Ein Spielstand von 2 : 1 ist ein Verhältnis.', true, 'Er vergleicht die Tore der beiden Mannschaften.'],
+  ['Den Maßstab rechnet man als Wirklichkeit : Plan.', false, 'Maßstab = Plan : Wirklichkeit (Bild : Wirklichkeit).'],
+  ['1 g zu 1 kg ergibt das Verhältnis 1 : 1.', false, '1 kg = 1 000 g, also 1 : 1 000.'],
+  ['1 min zu 1 h ergibt das Verhältnis 1 : 60.', true, '1 h = 60 min, also 1 : 60.'],
+  ['Kürzt man ein Verhältnis, ändert sich sein Wert nicht.', true, 'Wie bei Brüchen: Beide Zahlen werden durch dieselbe Zahl dividiert.'],
+  ['Man darf ein Verhältnis kürzen, indem man von beiden Zahlen 2 abzieht.', false, 'Gekürzt wird durch Dividieren, nicht durch Subtrahieren: 6 : 4 ist nicht 4 : 2.'],
+  ['Zwei gleiche Verhältnisse, gleichgesetzt, heißen Verhältnisgleichung.', true, 'Zum Beispiel 1 : 2 = 3 : 6, auch Proportion genannt.'],
+  ['Verhältnisse schreibt man auch mit drei Zahlen, z. B. 2 : 3 : 5.', true, 'Ein fortlaufendes Verhältnis vergleicht drei Größen.'],
+  ['Ein Maßstab 1 : 1 zeigt die Dinge in Originalgröße.', true, '1 cm im Bild ist 1 cm in der Wirklichkeit.'],
+  ['Bei 4 : 1 ist die erste Größe ein Viertel der zweiten.', false, 'Die erste Größe ist viermal so groß wie die zweite.']
+];
+// Karten und Pläne für den Maßstab (Verkleinerung)
+const KARTEN = [['Bauplan',[20,50,100,200]], ['Hausplan',[50,100,200]], ['Gartenplan',[100,200,250,500]], ['Schulhausplan',[200,500,1000]],
+  ['Ortsplan',[5000,10000,20000,25000]], ['Stadtplan',[10000,15000,20000,25000]], ['Wanderkarte',[25000,50000]], ['Straßenkarte',[200000,250000,500000]],
+  ['Schulatlas',[750000,1000000,500000]]];
+// Dinge für die Vergrößerung
+const KLEIN = ['Ameise','Marienkäfer','Schraube','Briefmarke','Zahnrad','Blüte','Mücke','Sandkorn'];
+
+/* ---------- Hilfen ---------- */
+const VERH_MERK = merk('Teile beide Zahlen durch denselben Teiler, bis kein gemeinsamer Teiler mehr übrig ist.');
+const kuerzWeg = (l, t) => `${vText(l)} = ${l.map(x=>`(${Z(x)} : ${Z(t)})`).join(' : ')} = ${vText(l.map(x=>x/t))}`;
+const kuerzWegH = (l, t) => `<span class="nw">${vText(l)} =</span> <span class="nw">${l.map(x=>`(${Z(x)}${NB}:${NB}${Z(t)})`).join(' : ')} =</span> ${vHTML(l.map(x=>x/t))}`;
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // G1-A01 Verhältnis kürzen
+  kuerzen(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(leicht?['erstes_groesser','zweites_groesser','drei_glieder']:['erstes_groesser','zweites_groesser','grosser_teiler','drei_glieder']);
+    const {gl, t} = versuche(()=>{
+      if(form==='drei_glieder'){ const l=[rnd(1,leicht?6:20),rnd(1,leicht?6:20),rnd(1,leicht?6:20)];
+        if(new Set(l).size<3||ggTListe(l)!==1) return null; const t=rnd(2,leicht?5:12); return l.every(x=>x*t<=1000)?{gl:l,t}:null; }
+      const [a,b]=paar(leicht?9:20), t=leicht?rnd(2,5):form==='grosser_teiler'?rnd(12,50):rnd(2,11);
+      if(form==='erstes_groesser'&&a<b || form==='zweites_groesser'&&a>b) return null;
+      if(a*t>1000||b*t>1000) return null;
+      return {gl:[a,b], t};
+    });
+    const l=gl.map(x=>x*t);
+    return aufg(Object.assign(verhaeltnis(gl), {form, text:true,
+      q:`Schreibe das Verhältnis ${vText(l)} mit möglichst einfachen natürlichen Zahlen!`,
+      qh:`Schreibe das Verhältnis ${vHTML(l)} mit möglichst einfachen natürlichen Zahlen!`,
+      lead:leicht?`${VERH_MERK} Tipp: Teile durch ${Z(t)}.`:'',
+      why:`Der größte gemeinsame Teiler ist ${Z(t)}: ${kuerzWegH(l,t)}.`}));
+  },
+  // G1-A02 Dezimalzahlen und Brüche im Verhältnis
+  dezimal(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?pick(['dez_dez','ganz_dez']):pick(['dez_dez','ganz_dez','zahl_bruch','bruch_gleich','bruch_versch']);
+    return versuche(()=>{
+      let a, b, aT, bT, aH, bH, weg, soll;
+      if(form==='dez_dez'){ const [p,q]=paar(leicht?9:20), m=rnd(1,leicht?5:12), k=leicht?10:pick([10,10,100]);
+        a=p*m/k; b=q*m/k; if(Number.isInteger(a)&&Number.isInteger(b)) return null;
+        if(k===100&&(Number.isInteger(a*10)&&Number.isInteger(b*10))) return null;
+        soll=[p,q]; aT=Z(a); bT=Z(b); const ga=Math.round(a*k), gb=Math.round(b*k), g=ggT(ga,gb);
+        weg=`${aT} : ${bT} | · ${Z(k)} → ${Z(ga)} : ${Z(gb)}${g>1?` | : ${Z(g)} → ${vText(soll)}`:''}`; }
+      else if(form==='ganz_dez'){ const g=rnd(1,leicht?3:9), k=leicht?10:pick([10,100]), d=rnd(1,k-1);
+        if(d%10===0&&k===100) return null; const dz=d/k; const l=kuerzen([g*k,d]); if(l.some(x=>x>120)) return null;
+        const vorn=Math.random()<.5; a=vorn?g:dz; b=vorn?dz:g; soll=vorn?l:[l[1],l[0]]; aT=Z(a); bT=Z(b);
+        const ga=Math.round(a*k), gb=Math.round(b*k), gg=ggT(ga,gb);
+        weg=`${aT} : ${bT} | · ${Z(k)} → ${Z(ga)} : ${Z(gb)}${gg>1?` | : ${Z(gg)} → ${vText(soll)}`:''}`; }
+      else if(form==='zahl_bruch'){ const g=rnd(1,9), n=rnd(2,12), z=rnd(1,n-1); if(ggT(z,n)!==1) return null;
+        const l=kuerzen([g*n,z]); if(l.some(x=>x>120)) return null; const vorn=Math.random()<.5;
+        soll=vorn?l:[l[1],l[0]];
+        aT=vorn?Z(g):`${z} durch ${n}`; bT=vorn?`${z} durch ${n}`:Z(g); aH=vorn?Z(g):br(z,n); bH=vorn?br(z,n):Z(g);
+        const ga=vorn?g*n:z, gb=vorn?z:g*n, gg=ggT(ga,gb);
+        weg=`${aH} : ${bH} | · ${n} → ${Z(ga)} : ${Z(gb)}${gg>1?` | : ${gg} → ${vText(soll)}`:''}`; }
+      else if(form==='bruch_gleich'){ const n=rnd(3,12), z1=rnd(1,n-1), z2=rnd(1,n-1);
+        if(z1===z2||ggT(z1,n)!==1||ggT(z2,n)!==1) return null; soll=kuerzen([z1,z2]);
+        aT=`${z1} durch ${n}`; bT=`${z2} durch ${n}`; aH=br(z1,n); bH=br(z2,n); const gg=ggT(z1,z2);
+        weg=`${aH} : ${bH} | · ${n} → ${z1} : ${z2}${gg>1?` | : ${gg} → ${vText(soll)}`:''}`; }
+      else { const n1=rnd(2,10), n2=rnd(2,10), z1=rnd(1,n1-1), z2=rnd(1,n2-1);
+        if(n1===n2||ggT(z1,n1)!==1||ggT(z2,n2)!==1) return null; const v=kgV(n1,n2); if(v>60) return null;
+        const ga=z1*v/n1, gb=z2*v/n2; soll=kuerzen([ga,gb]); if(soll.some(x=>x>120)) return null;
+        aT=`${z1} durch ${n1}`; bT=`${z2} durch ${n2}`; aH=br(z1,n1); bH=br(z2,n2); const gg=ggT(ga,gb);
+        weg=`${aH} : ${bH} | · ${v} → ${Z(ga)} : ${Z(gb)}${gg>1?` | : ${gg} → ${vText(soll)}`:''}`; }
+      if(soll[0]===soll[1]) return null;
+      const t=verhaeltnis(soll);
+      const lead=leicht?merk('Mit 10 (oder 100) erweitern, bis keine Kommazahl mehr da ist; dann kürzen.'):(/bruch/.test(form)?merk('Bei Brüchen: mit dem (gemeinsamen) Nenner erweitern, dann kürzen.'):'');
+      return aufg(Object.assign(t, {form, text:true, lead,
+        q:`Schreibe das Verhältnis ${aT} : ${bT} mit möglichst einfachen natürlichen Zahlen!`,
+        qh:`Schreibe das Verhältnis <span class="nw">${aH||aT} : ${bH||bT}</span> mit möglichst einfachen natürlichen Zahlen!`,
+        why:`Erweitern, dann kürzen: <span class="nw">${weg.split(' | ').join('</span> | <span class="nw">')}</span>.`}));
+    });
+  },
+  // G1-A03 Verhältnis aus dem Bild
+  bild(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['strecken','kaestchen','teil_teil','teil_ganz']), kuerzbar=Math.random()<.5;
+    return versuche(()=>{
+      if(form==='strecken'||form==='kaestchen'){
+        const max=form==='strecken'?(leicht?10:18):(leicht?10:18), m=rnd(form==='strecken'?2:1,max), n=rnd(form==='strecken'?2:1,max);
+        if(m===n||(ggT(m,n)>1)!==kuerzbar) return null;
+        const [x,y]=form==='strecken'?['a','b']:['A','B'], umg=Math.random()<.3;
+        const zahlen=umg?[n,m]:[m,n], namen=umg?[y,x]:[x,y], soll=kuerzen(zahlen);
+        const bildA=o=>form==='strecken'?streckenBild([{name:'a',n:m},{name:'b',n:n}],o):kaestchenBild([{name:'A',n:m,breite:figurBreite(m)},{name:'B',n:n,breite:figurBreite(n)}],o);
+        const was=form==='strecken'?`Strecke ${namen[0]} : Strecke ${namen[1]}`:`Figur ${namen[0]} : Figur ${namen[1]}`;
+        return aufg(Object.assign(verhaeltnis(soll,{reihe:namen}), {form, text:true, daten:{m,n,namen},
+          q:`Gib das Verhältnis ${was} an und kürze es so weit wie möglich!`, bild:bildA({}),
+          lead:leicht?merk(form==='strecken'?'Zähle die Teile jeder Strecke. Dann kürzen.':'Zähle die Kästchen jeder Figur. Dann kürzen.'):'',
+          loesungBild:bildA({zahlen:true}),
+          why:`${form==='strecken'?'Teile':'Kästchen'} zählen: ${namen[0]} hat ${zahlen[0]}, ${namen[1]} hat ${zahlen[1]}. ${vText(zahlen)}${ggT(...zahlen)>1?` = ${vText(soll)} (gekürzt durch ${ggT(...zahlen)})`:' lässt sich nicht kürzen'}.`}));
+      }
+      const N=rnd(leicht?4:4,leicht?10:18), k=rnd(1,N-1), w=N-k;
+      const reihe = form==='teil_teil' ? (Math.random()<.6?['gefärbt','weiß']:['weiß','gefärbt']) : (Math.random()<.7?['gefärbt','alle']:['weiß','alle']);
+      const wert = {gefärbt:k, weiß:w, alle:N}, zahlen=reihe.map(r=>wert[r]);
+      if((ggT(...zahlen)>1)!==kuerzbar||zahlen[0]===zahlen[1]) return null;
+      const soll=kuerzen(zahlen), breite=figurBreite(N), fig=o=>kaestchenBild([{n:N, breite, farbig:k}],o);
+      const txt={gefärbt:'gefärbte Kästchen', weiß:'weiße Kästchen', alle:'alle Kästchen'};
+      return aufg(Object.assign(verhaeltnis(soll,{reihe:reihe.map(r=>txt[r])}), {form, text:true, daten:{N,k,reihe},
+        q:`Gib das Verhältnis ${txt[reihe[0]]} : ${txt[reihe[1]]} an und kürze es so weit wie möglich!`, bild:fig({}),
+        lead:leicht?merk(form==='teil_ganz'?'„Alle“ heißt: gefärbte und weiße zusammen.':'Zähle die gefärbten und die weißen Kästchen. Dann kürzen.'):'',
+        loesungBild:fig({zahlen:true}),
+        why:`${k} gefärbt, ${w} weiß, ${N} alle. ${reihe[0]} : ${reihe[1]} = ${vText(zahlen)}${ggT(...zahlen)>1?` = ${vText(soll)} (gekürzt durch ${ggT(...zahlen)})`:' lässt sich nicht kürzen'}.`}));
+    });
+  },
+  // G1-A04 Größen ins Verhältnis setzen
+  groessen(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?pick(['einheit','zeit']):pick(['einheit','zeit','massstab_klein','massstab_gross']);
+    const lead=leicht?merk('Zuerst beide Größen in dieselbe (die kleinere) Einheit umrechnen, dann kürzen. Maßstab = Plan : Wirklichkeit.'):'';
+    return versuche(()=>{
+      if(form==='einheit'||form==='zeit'){
+        const art=form==='zeit'?'zeit':pick(['laenge','masse','volumen','flaeche']), E=GROESSEN[art], namen=Object.keys(E);
+        let e1=pick(namen), e2=pick(namen); if(e1===e2) return null;
+        if(art==='flaeche'&&E[e1]/E[e2]!==100&&E[e2]/E[e1]!==100) return null;
+        const eins=leicht||Math.random()<.55, x1=eins?1:rnd(1,12), x2=eins?1:rnd(1,12);
+        const g1=x1*E[e1], g2=x2*E[e2], soll=kuerzen([g1,g2]); if(soll.some(x=>x>1e6)||soll[0]===soll[1]) return null;
+        const k=Math.min(E[e1],E[e2]), ke=namen.find(n=>E[n]===k);
+        return aufg(Object.assign(verhaeltnis(soll), {form, text:true, lead,
+          q:`Wie verhalten sich ${Z(x1)} ${e1} zu ${Z(x2)} ${e2}? Rechne zuerst in gleiche Einheiten um!`,
+          qh:`Wie verhalten sich <span class="nw">${Z(x1)} ${e1}</span> zu <span class="nw">${Z(x2)} ${e2}</span>? Rechne zuerst in gleiche Einheiten um!`,
+          why:`In ${ke}: ${Z(x1)} ${e1} = ${Z(g1/k)} ${ke}, ${Z(x2)} ${e2} = ${Z(g2/k)} ${ke}. ${vText([g1/k,g2/k])}${ggT(g1/k,g2/k)>1?` = ${vText(soll)}`:''}.`}));
+      }
+      const L=GROESSEN.laenge;
+      if(form==='massstab_klein'){
+        const [ort, liste]=pick(KARTEN), n=pick(liste), pe=pick(['mm','cm','cm','dm']), pz=rnd(1,pe==='dm'?9:pe==='mm'?90:30);
+        const realMm=pz*L[pe]*n, re=pick(realMm>=1e6?['km','m']:['m']), rz=realMm/L[re];
+        if(!Number.isInteger(rz*10)||rz<0.1) return null;
+        return aufg(Object.assign(verhaeltnis([1,n],{reihe:['Plan','Wirklichkeit']}), {form, text:true, lead, art:'klein',
+          q:`${ort}: Eine Strecke ist im Plan ${Z(pz)} ${pe} lang, in Wirklichkeit ${Z(rz)} ${re}. Gib den Maßstab an!`,
+          qh:`${ort}: Eine Strecke ist im Plan <span class="nw">${Z(pz)} ${pe}</span> lang, in Wirklichkeit <span class="nw">${Z(rz)} ${re}</span>. Gib den Maßstab an!`,
+          why:`Maßstab = Plan : Wirklichkeit. In ${pe}: ${Z(rz)} ${re} = ${Z(pz*n)} ${pe}. ${Z(pz)} : ${Z(pz*n)}${pz>1?` = 1 : ${Z(n)} (gekürzt durch ${Z(pz)})`:''}.`}));
+      }
+      const ding=pick(KLEIN), n=pick([2,3,4,5,10,20,50]), wz=rnd(1,9), we=pick(['mm','mm','cm']), bildMm=wz*L[we]*n, be=pick(bildMm>=100?['cm','mm']:['mm']), bz=bildMm/L[be];
+      if(!Number.isInteger(bz*10)) return null;
+      return aufg(Object.assign(verhaeltnis([n,1],{reihe:['Bild','Wirklichkeit']}), {form, text:true, lead, art:'gross',
+        q:`${ding}: In Wirklichkeit ${Z(wz)} ${we} lang, im Bild ${Z(bz)} ${be}. Gib den Maßstab an!`,
+        qh:`${ding}: In Wirklichkeit <span class="nw">${Z(wz)} ${we}</span> lang, im Bild <span class="nw">${Z(bz)} ${be}</span>. Gib den Maßstab an!`,
+        why:`Maßstab = Bild : Wirklichkeit. In ${we}: ${Z(bz)} ${be} = ${Z(bildMm/L[we])} ${we}. ${Z(bildMm/L[we])} : ${Z(wz)} = ${Z(n)} : 1 (Vergrößerung).`}));
+    });
+  },
+  // G1-A05 Maßstab lesen
+  massstab(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?pick(['cm','m_km']):pick(['cm','m_km','vergroesserung','schreibweise']);
+    const lead=leicht?merk('1 : 10 000 heißt: 1 cm im Plan sind 10 000 cm in der Wirklichkeit. 100 cm = 1 m, 1 000 m = 1 km.'):'';
+    const E=['mm','cm','dm','m','km'];
+    if(form==='cm'){ const [ort, liste]=pick(KARTEN.slice(0,5)), n=pick(liste);
+      return aufg({kind:'zahlen', form, text:true, lead, mass:n,
+        q:`${ort} im Maßstab 1 : ${Z(n)}. Wie viel cm in der Wirklichkeit sind 1 cm im Plan?`,
+        felder:[{label:'Wirklichkeit', ans:n, exakt:true, einheit:'cm', ansText:`${Z(n)} cm`}],
+        why:`1 : ${Z(n)} heißt: 1 cm im Plan sind ${Z(n)} cm in der Wirklichkeit.`}); }
+    if(form==='m_km'){ const [ort, liste]=pick(KARTEN.slice(4)), n=pick(liste), e=n>=100000?'km':'m', v=e==='km'?n/100000:n/100;
+      return aufg({kind:'zahlen', form, text:true, lead, mass:n,
+        q:`${ort} im Maßstab 1 : ${Z(n)}. 1 cm im Plan entspricht wie viel in der Wirklichkeit?`,
+        felder:[{label:'Wirklichkeit', ans:v, exakt:true, einheiten:E, einheitAns:e, ansText:`${Z(v)} ${e}`}],
+        why:`1 : ${Z(n)} heißt: 1 cm im Plan sind ${Z(n)} cm = ${Z(n/100)} m${n>=100000?` = ${Z(n/100000)} km`:''} in der Wirklichkeit.`}); }
+    if(form==='vergroesserung'){ const n=pick([2,3,4,5,10,20,50,100]), we=pick(['mm','cm']), e=we, v=n;   // 1 mm (bzw. 1 cm) in der Wirklichkeit → n mm (bzw. n cm) im Bild
+      return aufg({kind:'zahlen', form, text:true, mass:n,
+        q:`Ein Bild im Maßstab ${Z(n)} : 1 (Vergrößerung). 1 ${we} in der Wirklichkeit ist im Bild wie lang?`,
+        felder:[{label:'im Bild', ans:v, exakt:true, einheiten:E, einheitAns:e, ansText:`${Z(v)} ${e}`}],
+        why:`${Z(n)} : 1 heißt: Das Bild ist ${Z(n)}-mal so groß. 1 ${we} in der Wirklichkeit sind ${Z(n)} ${we} im Bild.`}); }
+    // Sprechweise und Schreibweise
+    const n=pick([100,500,1000,2500,5000,10000,20000,25000,50000,75000,100000,200000]), richtung=pick(['schreiben','sprechen']);
+    const falsch = richtung==='schreiben' ? [`${Z(n)} : 1`, `1 · ${Z(n)}`, `1 : ${Z(n/10)}`] : [`${Z(n)} zu 1`, `1 durch ${Z(n)}`, `1 mal ${Z(n)}`];
+    const richtig = richtung==='schreiben' ? `1 : ${Z(n)}` : `1 zu ${Z(n)}`;
+    return aufg({kind:'fragen', form, text:true, mass:n, richtung,
+      q:richtung==='schreiben' ? `Man sagt „1 zu ${Z(n)}“. Wie schreibt man das?` : `Wie spricht man den Maßstab 1 : ${Z(n)}?`,
+      gruppen:[{optionen:mischen([richtig,...falsch]).map(x=>[x,x]), ans:richtig, klasse:'lang'}],
+      why:`Man schreibt 1 : ${Z(n)} und sagt „1 zu ${Z(n)}“: 1 cm im Plan sind ${Z(n)} cm in der Wirklichkeit.`});
+  },
+  // G1-A07 Begriffe in Lücken
+  luecken(ctx){
+    const leicht=ctx&&ctx.leicht, saetze=mischen(LUECKEN).slice(0,leicht?1:2);
+    const gr=saetze.map(([s,w,abl],i)=>({frage:`${saetze.length>1?`${i+1}. `:''}${s}`, optionen:mischen([w,...mischen(abl).slice(0,leicht?2:3)]).map(x=>[x,x]), ans:w, klasse:'lang'}));
+    return aufg({kind:'fragen', q:saetze.map(x=>x[0]).join(' '), text:true, saetze, lead:'Setze die richtigen Wörter ein!',
+      gruppen:gr, why:saetze.map(([s,w])=>s.replace('…',`<b>${w}</b>`)).join(' ')});
+  },
+  /* ---------- Plus ---------- */
+  // G1-A08 (Plus) Strecken im Verhältnis zeichnen
+  zeichnen(){
+    const form=pick(['erste','zweite','gesamt']);
+    const {p,q,ab,cd,geg} = versuche(()=>{
+      const [p,q]=paar(5); const e=pick([0.5,1,1,1.5,2,2.5,3]); const ab=p*e, cd=q*e;
+      if(ab<1||cd<1||ab>12||cd>12||!Number.isInteger(ab*2)||!Number.isInteger(cd*2)) return null;
+      if(form==='gesamt'&&!Number.isInteger(ab+cd)) return null;
+      return {p,q,ab,cd,geg:form==='erste'?`AB = ${Z(ab)} cm`:form==='zweite'?`CD = ${Z(cd)} cm`:`AB und CD sind zusammen ${Z(ab+cd)} cm lang`};
+    });
+    const U=24, L=36, W=L+Math.max(ab,cd)*U+16;
+    const strecke=(y,name,l)=>`<line class="pr-slinie" x1="${L}" y1="${y}" x2="${L+l*U}" y2="${y}"/><line class="pr-teil ende" x1="${L}" y1="${y-8}" x2="${L}" y2="${y+8}"/><line class="pr-teil ende" x1="${L+l*U}" y1="${y-8}" x2="${L+l*U}" y2="${y+8}"/><text class="pr-sname" x="${L-8}" y="${y+5}" text-anchor="end">${name}</text><text class="pr-smass" x="${L+l*U/2}" y="${y-10}" text-anchor="middle">${Z(l)} cm</text>`;
+    const loes=`<svg class="pr-bild" viewBox="0 0 ${W} 96" style="max-width:${Math.min(440,W*1.3)}px" role="img" aria-label="Strecken AB und CD">${strecke(36,'AB',ab)}${strecke(80,'CD',cd)}</svg>`;
+    return aufg({kind:'zeichnen', form, text:true, zeug:'Du brauchst Papier, Bleistift und Geodreieck.', papierPlatz:3, papierLead:'Zeichne!', verh:[p,q], ab, cd,
+      q:`Zeichne die Strecken AB und CD, wenn AB : CD = ${p} : ${q} sein soll und ${geg}!`,
+      loesungBild:`${loes}<p class="small muted">AB = ${Z(ab)} cm, CD = ${Z(cd)} cm (Abbildung verkleinert)</p>`,
+      pruefliste:[`AB = ${Z(ab)} cm`, `CD = ${Z(cd)} cm`, `Probe: ${Z(ab)} : ${Z(cd)} = ${p} : ${q}`],
+      why:form==='gesamt' ? `${p} + ${q} = ${p+q} Teile, 1 Teil = ${Z(ab+cd)} cm : ${p+q} = ${Z(ab/p)} cm. AB = ${p} · ${Z(ab/p)} cm = ${Z(ab)} cm, CD = ${q} · ${Z(ab/p)} cm = ${Z(cd)} cm.`
+        : `1 Teil = ${form==='erste'?`${Z(ab)} cm : ${p}`:`${Z(cd)} cm : ${q}`} = ${Z(ab/p)} cm. AB = ${p} Teile = ${Z(ab)} cm, CD = ${q} Teile = ${Z(cd)} cm.`});
+  },
+  // G1-N01 (Plus) Wert des Verhältnisses
+  wert(){
+    const form=pick(['berechnen','bild','gleicher_wert']);
+    const abbrechend = n => { while(n%2===0) n/=2; while(n%5===0) n/=5; return n===1; };
+    return versuche(()=>{
+      if(form==='gleicher_wert'){ const [p,q]=paar(9,{cond:(a,b)=>abbrechend(b)}), v=p/q;
+        const ks=mischen([1,2,3,4,5]).slice(0,rnd(2,3)), richtig=ks.map(k=>[p*k,q*k]);
+        const falsch=mischen([[q,p],[p+1,q],[p,q+1],[q*2,p*2],[p*2,q*3]].filter(([a,b])=>a*q!==b*p)).slice(0,4-richtig.length);
+        if(falsch.length<4-richtig.length) return null;
+        const alle=mischen([...richtig,...falsch]).map(x=>[vText(x),vText(x)]); if(new Set(alle.map(x=>x[0])).size<4) return null;
+        return aufg({kind:'fragen', form, text:true, q:`Welche Verhältnisse haben den Wert ${Z(v)}?`, lead:'Kreuze alle an!',
+          gruppen:[{mehrfach:true, optionen:alle, ans:richtig.map(vText).sort().join(','), klasse:'lang'}],
+          why:`${vText([p,q])} = ${p} durch ${q} = ${Z(v)}. Den Wert ${Z(v)} haben: ${richtig.map(vText).join(', ')} (erweitert).`}); }
+      const a=rnd(1,form==='bild'?16:40), b=rnd(1,form==='bild'?16:40); if(a===b||!abbrechend(b/ggT(a,b))) return null;
+      const v=Number((a/b).toPrecision(12)); if(String(v).split('.')[1]?.length>3) return null;
+      const t={kind:'zahlen', form, text:true, felder:[{label:'Wert', ans:v, exakt:true, ansText:Z(v)}],
+        why:`${a} : ${b} = ${a} durch ${b} = ${Z(v)}.`};
+      if(form==='bild'){ const fig=o=>kaestchenBild([{name:'A',n:a,breite:figurBreite(a)},{name:'B',n:b,breite:figurBreite(b)}],o);
+        return aufg(Object.assign(t, {q:'Berechne den Wert des Verhältnisses Figur A : Figur B (Kästchen)!', bild:fig({}), loesungBild:fig({zahlen:true}), daten:{a,b}})); }
+      return aufg(Object.assign(t, {q:`Berechne den Wert des Verhältnisses ${a} : ${b}!`}));
+    });
+  },
+  // G1-N02 (Plus) Stimmt das?
+  stimmt(){
+    const a=versuche(()=>{ const l=mischen(STIMMT).slice(0,4), r=l.filter(x=>x[1]).length; return r>=1&&r<=3?l:null; });
+    return aufg({kind:'fragen', q:a.map(x=>x[0]).join(' '), text:true, aussagen:a, lead:'Welche Aussagen sind richtig?',
+      gruppen:a.map(([s,w],i)=>({frage:`${i+1}. ${s}`, optionen:[['ja','richtig'],['nein','falsch']], ans:w?'ja':'nein', klasse:'drei'})),
+      why:a.map(([s,w,g],i)=>`${i+1}. ${w?'Richtig':'Falsch'}: ${g}`).join(' ')});
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Verhältnisse kürzen', hint:'81 : 18 = 9 : 2', types:['kuerzen','bild']},
+  {id:'S2', name:'Dezimalzahlen und Brüche', hint:'0,9 : 7,2 = 1 : 8', types:['dezimal']},
+  {id:'S3', name:'Maßstab und Größen', hint:'1 : 10 000 → 1 cm sind 100 m', types:['groessen','massstab']},
+  {id:'S4', name:'Begriffe', hint:'Verhältnisgleichung (Proportion), 1 : 25 000', types:['luecken']}
+];
+const kern = ['kuerzen','dezimal','bild','groessen','massstab','luecken'];
+const leicht = ['kuerzen','dezimal','bild','groessen','massstab','luecken'];
+const plus = ['zeichnen','wert','stimmt'];
+const plusHint = 'Strecken im Verhältnis zeichnen · Wert des Verhältnisses · Stimmt das?';
+
+/* ---------- Erklärung ---------- */
+const beispiel = () => { const [a,b]=paar(9), t=rnd(2,9); return {a, b, t}; };
+const erklaerung = {
+  beispiele: ()=>({k:beispiel()}),
+  neu(kind,E){ if(kind==='kuerzen') E.k=beispiel(); },
+  html(E){ const {a,b,t}=E.k, l=[a*t,b*t];
+    return `<section class="sheet"><h2>Verhältnisse und Maßstab</h2>
+    <div class="rule"><h3>Verhältnis</h3><p>Ein <b>Verhältnis</b> vergleicht zwei Größen: a : b, gesprochen „a zu b“. Die <b>Reihenfolge</b> zählt: 3 : 4 ist nicht 4 : 3.</p>
+      ${streckenBild([{name:'a',n:3},{name:'b',n:4}],{zahlen:true})}<p class="ex">a : b = 3 : 4</p></div>
+    <div class="rule"><h3>Kürzen und erweitern</h3><p>Wie bei Brüchen: Beide Zahlen durch dieselbe Zahl dividieren (kürzen) oder mit derselben Zahl multiplizieren (erweitern), bis die Zahlen <b>möglichst einfache natürliche Zahlen</b> sind.</p>
+      <p class="ex">${kuerzWegH(l,t)}</p><button class="newex" data-newex="kuerzen">Neues Beispiel</button>
+      <p class="ex"><span class="nw">0,9 : 7,2 | · 10</span> → <span class="nw">9 : 72 | : 9</span> → <span class="nw">1 : 8</span></p>
+      <p class="ex"><span class="nw">5 : ${br(3,8)} | · 8</span> → <span class="nw">40 : 3</span></p></div>
+    <div class="rule"><h3>Größen vergleichen</h3><p>Zuerst in <b>dieselbe Einheit</b> umrechnen: 1 g zu 1 kg = 1 g : 1 000 g = 1 : 1 000.</p></div>
+    <div class="rule"><h3>Maßstab</h3><p><b>Maßstab = Plan : Wirklichkeit.</b> 1 : 25 000 heißt: 1 cm im Plan sind 25 000 cm = 250 m in der Wirklichkeit (Verkleinerung). 10 : 1 ist eine Vergrößerung.</p></div>
+    <div class="rule"><h3>Verhältnisgleichung</h3><p>Setzt man zwei gleiche Verhältnisse gleich, erhält man eine <b>Verhältnisgleichung</b> (Proportion): 1 : 2 = 3 : 6.</p></div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Proportionalitäten.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Prop-G1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true, festeAuswahl:['luecken','stimmt']});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/3.3g Proportionalitäten/M-Prop-G2.js */
+/* Baustein M-Prop-G2: „Ich kenne wichtige Begriffe und Eigenschaften betreffend Proportionalitäten und kann sie erklären.“
+   Steckbrief: M-Prop-G2.md, Auswahl der Lehrkraft: AUSWAHL.md (05.12.2026). Direkt: doppelt → doppelt (y = k · x, Gerade durch 0),
+   indirekt: doppelt → halb (y = k : x, Kurve). „Weder noch“ (G2-N02) gehört dazu, ohne Schwerpunkt: eine Aufgabe im Check,
+   in der Station 2 neben G2-A02, im Einstieg nur direkt/indirekt. */
+(function(UR){
+const {rnd, pick} = UR;
+const P = UR.prop;
+const {Z, br, mischen, versuche, merk, tabelleBild, pfeileFuer, graphBild, achsenFuer, graphWahl, wertepaare, wahlFeld, aufg, RUND} = P;
+
+const DI = [['d','direktes Verhältnis'],['i','indirektes Verhältnis']];
+const ART = {d:'direkt', i:'indirekt', w:'weder noch'};
+const gross = s => s[0].toUpperCase()+s.slice(1);
+const MERK_DI = merk('Direkt: doppelt → doppelt. Indirekt: doppelt → halb.');
+// Faktor-Wörter: mehr = vervielfacht, weniger = geteilt („so“-Form und „der“-Form)
+const MEHR = {2:'doppelt', 3:'dreimal', 4:'viermal', 5:'fünfmal'};
+const WENIGER = {2:'halb', 3:'ein Drittel', 4:'ein Viertel', 5:'ein Fünftel'};
+const DER = {2:'die Hälfte', 3:'ein Drittel', 4:'ein Viertel'};
+const FWORTE = [2,3,4].flatMap(f=>[MEHR[f], WENIGER[f]]);
+
+/* ---------- Sachlagen für „Doppelt so viel – direkt oder indirekt?“ (G2-A01) ----------
+   [Art, Satz bei vervielfacht (so: doppelt …), Satz bei geteilt (der: die Hälfte …, so: halb …)] */
+const SAETZE = [
+  ['d', w=>`${gross(w)} so viele Katzen brauchen ___ so viel Futter.`, (d,s)=>`${gross(d)} der Katzen braucht ___ so viel Futter.`],
+  ['d', w=>`${gross(w)} so viele Hefte kosten ___ so viel.`, (d,s)=>`${gross(d)} der Hefte kostet ___ so viel.`],
+  ['d', w=>`Wer ${w} so viele Kilometer fährt, zahlt ___ so viel für Treibstoff.`, (d,s)=>`Wer nur ${d} der Kilometer fährt, zahlt ___ so viel für Treibstoff.`],
+  ['d', w=>`Für ${w} so viele Kuchen braucht man ___ so viel Mehl.`, (d,s)=>`Für ${d} der Kuchen braucht man ___ so viel Mehl.`],
+  ['d', w=>`${gross(w)} so viele Arbeitsstunden bringen ___ so viel Lohn.`, (d,s)=>`${gross(d)} der Arbeitsstunden bringt ___ so viel Lohn.`],
+  ['d', w=>`Auf einer ${w} so großen Fläche kann man ___ so viele Tulpen pflanzen.`, (d,s)=>`Auf ${d} der Fläche kann man ___ so viele Tulpen pflanzen.`],
+  ['d', w=>`Mit ${w} so vielen Eiern backt man ___ so viele Palatschinken.`, (d,s)=>`Mit ${d} der Eier backt man ___ so viele Palatschinken.`],
+  ['d', w=>`Wer ${w} so lange gleich schnell wandert, schafft ___ so viele Kilometer.`, (d,s)=>`Wer nur ${d} der Zeit gleich schnell wandert, schafft ___ so viele Kilometer.`],
+  ['d', w=>`${gross(w)} so viele Liter Benzin kosten ___ so viel.`, (d,s)=>`${gross(d)} der Liter Benzin kostet ___ so viel.`],
+  ['d', w=>`In ${w} so viel Zeit fließt aus dem Wasserhahn ___ so viel Wasser.`, (d,s)=>`In ${d} der Zeit fließt aus dem Wasserhahn ___ so viel Wasser.`],
+  ['i', w=>`Für ${w} so viele Hunde reicht der Futtervorrat ___ so viele Tage.`, (d,s)=>`Für ${d} der Hunde reicht der Futtervorrat ___ so viele Tage.`],
+  ['i', w=>`Mit ${w} so vielen Arbeitern dauert die Fertigstellung ___ so lang.`, (d,s)=>`Mit ${d} der Arbeiter dauert die Fertigstellung ___ so lang.`],
+  ['i', w=>`Wer ${w} so schnell fährt, braucht für dieselbe Strecke ___ so lang.`, (d,s)=>`Wer nur ${s} so schnell fährt, braucht für dieselbe Strecke ___ so lang.`],
+  ['i', w=>`Mit ${w} so vielen Pumpen ist das Becken in ___ so viel Zeit leer.`, (d,s)=>`Mit ${d} der Pumpen ist das Becken in ___ so viel Zeit leer.`],
+  ['i', w=>`Teilen sich ${w} so viele Kinder eine Pizza, bekommt jedes ___ so viel.`, (d,s)=>`Teilen sich nur ${d} der Kinder eine Pizza, bekommt jedes ___ so viel.`],
+  ['i', w=>`Kostet ein Stück ${w} so viel, bekommt man für dasselbe Geld ___ so viele Stück.`, (d,s)=>`Kostet ein Stück nur ${s} so viel, bekommt man für dasselbe Geld ___ so viele Stück.`],
+  ['i', w=>`Teilen sich ${w} so viele Gäste die Rechnung, zahlt jeder ___ so viel.`, (d,s)=>`Teilen sich nur ${d} der Gäste die Rechnung, zahlt jeder ___ so viel.`],
+  ['i', w=>`Ist ein Rechteck ${w} so breit, ist es bei gleichem Flächeninhalt ___ so lang.`, (d,s)=>`Ist ein Rechteck nur ${s} so breit, ist es bei gleichem Flächeninhalt ___ so lang.`],
+  ['i', w=>`Mit ${w} so vielen Rasenmähern ist die Wiese in ___ so viel Zeit gemäht.`, (d,s)=>`Mit ${d} der Rasenmäher ist die Wiese in ___ so viel Zeit gemäht.`],
+  ['i', w=>`Mit ${w} so vielen Bussen braucht man für alle Fahrgäste ___ so viele Fahrten.`, (d,s)=>`Mit ${d} der Busse braucht man für alle Fahrgäste ___ so viele Fahrten.`]
+];
+
+/* ---------- Sachlagen mit Zahlen (G2-N01): [Art, Satz(a, y, b)] ---------- */
+const ZAHLSAETZE = [
+  ['d', (a,y,b)=>`${a} kg Äpfel kosten ${Z(y)} €. ${b} kg Äpfel kosten ___ so viel.`, [1,12], [2,9]],
+  ['d', (a,y,b)=>`Aus ${a} l Milch macht man ${y} Packungen Butter. Aus ${b} l Milch macht man ___ so viele.`, [5,40], [1,6]],
+  ['d', (a,y,b)=>`In ${a} Stunden fährt ein Zug ${y} km. In ${b} Stunden fährt er gleich schnell ___ so weit.`, [1,8], [80,240]],
+  ['d', (a,y,b)=>`${a} Hefte kosten ${Z(y)} €. ${b} Hefte kosten ___ so viel.`, [2,15], [2,12]],
+  ['d', (a,y,b)=>`${a} Kinder zahlen ${y} € Eintritt. ${b} Kinder zahlen ___ so viel.`, [2,20], [10,60]],
+  ['i', (a,y,b)=>`${a} Bagger brauchen ${y} Tage. ${b} Bagger brauchen ___ so lang.`, [1,10], [6,30]],
+  ['i', (a,y,b)=>`${a} Pumpen leeren ein Becken in ${y} Stunden. ${b} Pumpen brauchen ___ so lang.`, [1,10], [4,24]],
+  ['i', (a,y,b)=>`Bei ${a} km pro Stunde dauert eine Fahrt ${y} Stunden. Bei ${b} km pro Stunde dauert sie ___ so lang.`, [20,120], [2,12]],
+  ['i', (a,y,b)=>`Für ${a} Pferde reicht das Futter ${y} Tage. Für ${b} Pferde reicht es ___ so lang.`, [2,20], [10,60]],
+  ['i', (a,y,b)=>`${a} Maler streichen ein Haus in ${y} Tagen. ${b} Maler brauchen ___ so lang.`, [1,8], [4,24]]
+];
+
+/* ---------- Sachaufgaben (G2-A02): je Form direkte und indirekte ---------- */
+const SACHE = {
+  preis_menge:[
+    ['d', ()=>{ const a=rnd(2,9), b=rnd(2,12); return a===b?null:`${a} kg Äpfel kosten ${Z(RUND(a*pick([1.2,1.6,2.1,2.4,3.5])))} €. Wie viel kosten ${b} kg?`; }],
+    ['d', ()=>{ const a=rnd(2,10), b=rnd(2,15); return a===b?null:`${a} Hefte kosten ${Z(RUND(a*pick([0.8,1.2,1.5,2.5])))} €. Wie viel kosten ${b} Hefte?`; }],
+    ['i', ()=>{ const p=pick([12,15,20,24,30]), q=pick([10,12,16,18,25]), n=rnd(3,12); return p===q?null:`Für einen Geldbetrag bekommt man ${n} Stück zu je ${p} €. Wie viele Stück zu je ${q} € bekommt man für denselben Betrag?`; }]],
+  geschwindigkeit_zeit:[
+    ['i', ()=>{ const v=pick([60,80,90,100,120]), w=pick([50,70,74,80,110]), t=rnd(2,6); return v===w?null:`Herr Huber fährt mit ${v} km pro Stunde und braucht für eine Strecke ${t} Stunden. Wie lange braucht er mit ${w} km pro Stunde?`; }],
+    ['i', ()=>{ const v=rnd(3,8), w=rnd(3,8), t=pick([40,60,80,90,120]); return v===w?null:`Eine Läuferin schafft eine Runde mit ${v} m pro Sekunde in ${t} Sekunden. Wie lange braucht sie mit ${w} m pro Sekunde?`; }],
+    ['d', ()=>{ const t=rnd(2,5), s=t*pick([60,80,90,120]), t2=rnd(2,8); return t===t2?null:`Ein Zug fährt gleich schnell und legt in ${t} Stunden ${s} km zurück. Wie weit kommt er in ${t2} Stunden?`; }]],
+  arbeit_dauer:[
+    ['i', ()=>{ const n=rnd(2,8), m=rnd(2,10), t=rnd(4,30); return n===m?null:`${n} Maler brauchen für ein Haus ${t} Tage. Wie lange brauchen ${m} Maler?`; }],
+    ['i', ()=>{ const n=rnd(10,40), m=rnd(10,40), t=rnd(20,60); return n===m?null:`${n} Pferde kommen mit einem Futtervorrat ${t} Tage aus. Wie lange reicht er für ${m} Pferde?`; }],
+    ['d', ()=>{ const t=rnd(2,6), f=t*pick([6,8,9,12]), t2=rnd(2,9); return t===t2?null:`Ein Maler streicht in ${t} Stunden ${f} m² Wand. Wie viele m² schafft er im selben Tempo in ${t2} Stunden?`; }]],
+  verbrauch:[
+    ['d', ()=>{ const l=pick([5.5,6.5,7.2,8,11.4]), s=pick([250,300,450,520,600]); return `Für 100 km braucht ein Auto ${Z(l)} l Benzin. Wie viel braucht es für ${s} km?`; }],
+    ['d', ()=>{ const a=rnd(2,8), n=a*pick([5,6,8]), a2=rnd(2,12); return a===a2?null:`Auf ${a} m² können ${n} Tulpen gepflanzt werden. Wie viele auf ${a2} m²?`; }],
+    ['i', ()=>{ const l=pick([40,50,60,80]), l2=pick([30,45,64,100]), t=rnd(10,30); return l===l2?null:`Braucht eine Familie ${l} l Wasser pro Tag, reicht ein Vorrat ${t} Tage. Wie lange reicht er bei ${l2} l pro Tag?`; }]]
+};
+const SACHE_WARUM = {d:'Doppelt so viel → doppelt so viel: direktes Verhältnis.', i:'Doppelt so viel → halb so viel (bzw. halb so lang): indirektes Verhältnis.'};
+
+/* ---------- Zuordnungen (G2-N02): [Zuordnung, Art, Begründung] ---------- */
+const ZUORDNUNGEN = [
+  ['Anzahl der Hefte (jedes kostet gleich viel) → Preis', 'd', 'Doppelt so viele Hefte kosten doppelt so viel.'],
+  ['Liter Benzin → Preis an der Zapfsäule', 'd', 'Doppelt so viele Liter kosten doppelt so viel.'],
+  ['Fahrzeit → Strecke (gleiche Geschwindigkeit)', 'd', 'In doppelt so viel Zeit kommt man doppelt so weit.'],
+  ['Anzahl gleicher Packungen → Gewicht', 'd', 'Doppelt so viele Packungen wiegen doppelt so viel.'],
+  ['Anzahl der Kinder → Eintritt (gleicher Preis je Kind)', 'd', 'Doppelt so viele Kinder zahlen doppelt so viel.'],
+  ['Arbeitsstunden → Lohn (gleicher Stundenlohn)', 'd', 'Doppelt so viele Stunden bringen doppelt so viel Lohn.'],
+  ['Seitenlänge eines Quadrats → Umfang', 'd', 'Doppelte Seitenlänge, doppelter Umfang (u = 4 · a).'],
+  ['Menge Mehl → Anzahl der Kuchen (gleiches Rezept)', 'd', 'Doppelt so viel Mehl reicht für doppelt so viele Kuchen.'],
+  ['Anzahl der Arbeiter → Dauer der Arbeit', 'i', 'Doppelt so viele Arbeiter brauchen halb so lang.'],
+  ['Geschwindigkeit → Fahrzeit für dieselbe Strecke', 'i', 'Doppelt so schnell → halb so lang.'],
+  ['Anzahl der Tiere → Tage, die der Futtervorrat reicht', 'i', 'Doppelt so viele Tiere → der Vorrat reicht halb so lang.'],
+  ['Anzahl der Kinder → Stück Pizza je Kind (eine Pizza)', 'i', 'Doppelt so viele Kinder → jedes bekommt halb so viel.'],
+  ['Anzahl der Pumpen → Zeit, bis das Becken leer ist', 'i', 'Doppelt so viele Pumpen → halb so viel Zeit.'],
+  ['Breite eines Rechtecks → Länge (gleicher Flächeninhalt)', 'i', 'Doppelt so breit → halb so lang, damit die Fläche gleich bleibt.'],
+  ['Preis je Stück → Anzahl, die man für 20 € bekommt', 'i', 'Doppelter Preis → halb so viele Stück.'],
+  ['Anzahl der Gäste → Betrag je Gast (gleiche Rechnung)', 'i', 'Doppelt so viele Gäste → jeder zahlt halb so viel.'],
+  ['Alter eines Kindes → Körpergröße', 'w', 'Ein doppelt so altes Kind ist nicht doppelt so groß (und nicht halb so groß).'],
+  ['Taxi mit 4 € Grundgebühr und 2 € je km: Strecke → Preis', 'w', '1 km kostet 6 €, 2 km kosten 8 €: doppelte Strecke, aber nicht doppelter Preis.'],
+  ['Handytarif mit 5 € Grundgebühr: Minuten → Rechnung', 'w', 'Wegen der Grundgebühr kosten doppelt so viele Minuten nicht doppelt so viel.'],
+  ['Seitenlänge eines Quadrats → Flächeninhalt', 'w', 'Doppelte Seitenlänge, vierfacher Flächeninhalt (A = a · a).'],
+  ['Uhrzeit → Temperatur im Freien', 'w', 'Die Temperatur folgt keiner festen Regel mit der Uhrzeit.'],
+  ['Brenndauer einer Kerze → Länge der Kerze', 'w', 'Die Kerze wird kürzer, aber nach doppelter Zeit ist sie nicht halb so lang.'],
+  ['Anzahl der Kinder in einer Familie → Schuhgröße der Mutter', 'w', 'Das hängt nicht zusammen.'],
+  ['Alter eines Hauses → Anzahl der Fenster', 'w', 'Das hängt nicht zusammen.']
+];
+
+/* ---------- Lückentexte (G2-A05): [Satz (HTML), Wort, Ablenker (3)] ---------- */
+const KX = br('k','x');
+const LUECKEN = [
+  ['Bei … proportionalen Zuordnungen gilt y = k · x.', 'direkt', ['indirekt','gar nicht','doppelt']],
+  ['Wenn ich die doppelte Menge einkaufe, muss ich … so viel bezahlen.', 'doppelt', ['halb','gleich','dreimal']],
+  [`Bei … proportionalen Zuordnungen gilt y = ${KX}.`, 'indirekt', ['direkt','gar nicht','doppelt']],
+  ['Wenn ich doppelt so schnell fahre, brauche ich … so lang.', 'halb', ['doppelt','gleich','dreimal']],
+  ['Die Wertepaare können als Punkte in ein … eingetragen werden.', 'Koordinatensystem', ['Säulendiagramm','Verhältnis','Kreisdiagramm']],
+  ['Nur beim … Verhältnis ist der Graph eine Gerade.', 'direkten', ['indirekten','gleichen','halben']],
+  ['Beim indirekten Verhältnis ist der Graph eine … .', 'Kurve', ['Gerade','Strecke','Kreislinie']],
+  ['Zusammengehörige Werte schreibt man übersichtlich in eine … .', 'Wertetabelle', ['Verhältnisgleichung','Gerade','Kurve']],
+  ['Beim direkten Verhältnis ist der Quotient y : x immer … .', 'gleich', ['größer','kleiner','null']],
+  ['Beim indirekten Verhältnis ist das … x · y immer gleich.', 'Produkt', ['Quotient','Doppelte','Verhältnis']],
+  ['Der Graph eines direkten Verhältnisses geht immer durch den … .', 'Nullpunkt', ['Punkt (1|1)','höchsten Punkt','Mittelpunkt']],
+  ['Je mehr Arbeiter mithelfen, desto … dauert die Arbeit (indirekt).', 'kürzer', ['länger','gleich lang','doppelt so lang']],
+  ['Wenn doppelt so viele Hühner fressen, reicht das Futter … so lang.', 'halb', ['doppelt','gleich','dreimal']],
+  ['Ein anderes Wort für Graph ist … .', 'Schaubild', ['Wertetabelle','Verhältnis','Gleichung']]
+];
+const textVon = h => h.replace(/<span class="bruch"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g,'$1 durch $2').replace(/<[^>]+>/g,'');
+
+/* ---------- Tabellen und Graphen ---------- */
+const KOEPFE = {d:[['Menge (kg)','Preis (€)'],['Zeit (h)','Weg (km)'],['Anzahl','Preis (€)'],['Fläche (m²)','Farbe (l)']],
+  i:[['Arbeiter','Tage'],['Pumpen','Zeit (h)'],['Kinder','Anteil (€)'],['Preis je Stück (€)','Stückzahl']]};
+const tabWarum = (art, xs, ys, kopf) => {
+  const tab=tabelleBild({kopf, xs, ys, pfeile:pfeileFuer(xs, art)});
+  return art==='d' ? `${tab}<p>Links und rechts dieselbe Rechnung: direktes Verhältnis. Der Quotient y : x = ${Z(RUND(ys[0]/xs[0]))} bleibt gleich.</p>`
+    : `${tab}<p>Rechts die umgekehrte Rechnung: indirektes Verhältnis. Das Produkt x · y = ${Z(RUND(xs[0]*ys[0]))} bleibt gleich.</p>`;
+};
+// Graph zu Wertepaaren: Gerade bzw. Kurve (verbunden) oder nur Punkte
+function graphZu(art, W, o={}){
+  const pk=W.xs.map((x,i)=>[x,W.ys[i]]), A=achsenFuer(pk, {n:o.n||7});
+  return graphBild(Object.assign({}, A, {punkte:o.ohnePunkte?[]:pk, xname:o.xname, yname:o.yname, breite:o.breite},
+    o.verbunden===false?{}:art==='d'?{gerade:W.k}:{kurve:W.c}));
+}
+const graphDaten = (art, n) => art==='d' ? wertepaare('d', n, {xs:[1,2,3,4,5,6]}) : wertepaare('i', n, {c:pick([12,24,36,48,60]), xmax:12, ymax:60});
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // G2-N01 Doppelt, halb, dreimal
+  doppelt(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['direkt_mal','direkt_geteilt','indirekt_mal','indirekt_geteilt']), art=form[0];
+    return versuche(()=>{
+      const [, satz, [a0,a1], [y0,y1]] = pick(ZAHLSAETZE.filter(s=>s[0]===art)), f=leicht?2:pick([2,2,3,4,5]), mal=/mal/.test(form);
+      const a=rnd(a0,a1), y=rnd(y0,y1)*(art==='d'?1:1), b=mal?a*f:a/f;
+      if(!Number.isInteger(b)||b<1) return null;
+      const soll = art==='d' ? (mal?MEHR[f]:WENIGER[f]) : (mal?WENIGER[f]:MEHR[f]), gegen = art==='d' ? (mal?WENIGER[f]:MEHR[f]) : (mal?MEHR[f]:WENIGER[f]);
+      const andere=mischen(Object.values(MEHR).concat(Object.values(WENIGER)).filter(w=>w!==soll&&w!==gegen)).slice(0,leicht?0:2);
+      const s=`${art==='d'?'Direkt':'Indirekt'}: ${satz(a,y,b)}`;
+      return aufg({kind:'fragen', form, text:true, q:s, qh:s.replace('___','<span class="pr-luecke">___</span>'), lead:leicht?MERK_DI:'Ergänze!',
+        gruppen:[{optionen:mischen([soll,gegen,...andere]).map(w=>[w,`${w} so …`]), ans:soll, klasse:'lang'}],
+        why:`${a} → ${b}: ${mal?`· ${f}`:`: ${f}`}. ${art==='d'?`Direkt: dieselbe Rechnung, also ${mal?`· ${f}`:`: ${f}`}, ${soll} so viel.`:`Indirekt: die umgekehrte Rechnung, also ${mal?`: ${f}`:`· ${f}`}, ${soll} so viel.`}`});
+    });
+  },
+  // G2-A01 Doppelt so viel – direkt oder indirekt?
+  faktor(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['mal_direkt','mal_indirekt','geteilt_direkt','geteilt_indirekt']), art=/indirekt/.test(form)?'i':'d', mal=/^mal/.test(form);
+    const [, sm, sw] = pick(SAETZE.filter(s=>s[0]===art)), f=leicht?2:pick([2,3,4]);
+    const satz = mal ? sm(MEHR[f]) : sw(DER[f], WENIGER[f]);
+    const soll = art==='d' ? (mal?MEHR[f]:WENIGER[f]) : (mal?WENIGER[f]:MEHR[f]);
+    const opt = leicht ? [MEHR[f], WENIGER[f]] : FWORTE;
+    return aufg({kind:'fragen', form, text:true, q:`${satz} Direkt oder indirekt?`, qh:satz.replace('___','<span class="pr-luecke">___</span>'),
+      lead:leicht?MERK_DI:'Vervollständige den Satz und bestimme, ob es sich um ein direktes oder indirektes Verhältnis handelt!',
+      gruppen:[{frage:'Ergänze:', optionen:opt.map(w=>[w,w]), ans:soll, klasse:'drei'}, {frage:'Welches Verhältnis?', optionen:DI, ans:art, klasse:'lang'}],
+      why:`${satz.replace('___',`<b>${soll}</b>`)} ${art==='d'?`Links ${mal?'· ':': '}${f}, rechts ${mal?'· ':': '}${f}: direkt.`:`Links ${mal?'· ':': '}${f}, rechts ${mal?': ':'· '}${f}: indirekt.`}`});
+  },
+  // G2-A02 Direkt oder indirekt?
+  art(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(Object.keys(SACHE)), art=pick(['d','i']);
+    const text=versuche(()=>pick(SACHE[form].filter(s=>s[0]===art))[1]());
+    return aufg({kind:'fragen', form, text:true, q:text, lead:leicht?MERK_DI:'Handelt es sich um ein direktes oder ein indirektes Verhältnis?',
+      gruppen:[{optionen:DI, ans:art, klasse:'lang'}], why:SACHE_WARUM[art]});
+  },
+  // G2-N02 Proportional oder nicht?
+  weder(ctx){
+    const leicht=ctx&&ctx.leicht, pool=leicht?ZUORDNUNGEN.filter(z=>z[1]!=='w'):ZUORDNUNGEN, [z, art, warum]=pick(pool);
+    const opt=leicht?[['d','direkt proportional'],['i','indirekt proportional']]:[['d','direkt proportional'],['i','indirekt proportional'],['w','weder noch']];
+    return aufg({kind:'fragen', text:true, zuordnung:z, q:`Ist die Zuordnung „${z}“ direkt proportional, indirekt proportional oder keins von beiden?`,
+      qh:`<b>${z}</b><br>Ist die Zuordnung direkt proportional, indirekt proportional oder keins von beiden?`,
+      lead:leicht?merk('Mach die Probe: Doppelt → doppelt? (direkt) Doppelt → halb? (indirekt)'):'',
+      gruppen:[{optionen:opt, ans:art, klasse:'lang'}], why:`${ART[art]==='weder noch'?'Weder noch':gross(ART[art])+' proportional'}: ${warum}`});
+  },
+  // G2-A03 Tabelle erkennen
+  tabelle(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['direkt_steigend','indirekt_fallend','ungeordnet','groessen']);
+    const art=form==='direkt_steigend'?'d':form==='indirekt_fallend'?'i':pick(['d','i']);
+    const n=leicht?3:rnd(3,5), W=art==='d' ? wertepaare('d', n, {dez:Math.random()<.35}) : wertepaare('i', n);
+    let xs=W.xs, ys=W.ys;
+    if(form==='ungeordnet'){ const o=versuche(()=>{ const p=mischen(xs.map((_,i)=>i)); return p.some((x,i)=>x!==i)?p:null; }); xs=o.map(i=>W.xs[i]); ys=o.map(i=>W.ys[i]); }
+    const kopf=form==='groessen'?pick(KOEPFE[art]):['x','y'];
+    return aufg({kind:'fragen', form, text:true, art, q:`Gehört die Wertetabelle ${xs.map((x,i)=>`${Z(x)} → ${Z(ys[i])}`).join(', ')} zu einem direkten oder einem indirekten Verhältnis?`,
+      qh:'Gehört die Wertetabelle zu einem direkten oder einem indirekten Verhältnis?',
+      bild:tabelleBild({kopf, xs, ys, pfeile:leicht?pfeileFuer(xs,art):[]}), lead:leicht?MERK_DI:'',
+      gruppen:[{optionen:DI, ans:art, klasse:'lang'}], why:tabWarum(art, xs, ys, kopf)});
+  },
+  // G2-A04 Graph erkennen
+  graph(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?pick(['ein_graph','punkte']):pick(['ein_graph','zwei_graphen','punkte','sachlage']);
+    const merkG=merk('Gerade durch den Nullpunkt: direkt. Kurve, die fällt und sich den Achsen nähert: indirekt.');
+    if(form==='ein_graph'||form==='punkte'){ const art=pick(['d','i']), W=graphDaten(art, form==='punkte'?rnd(4,5):rnd(3,4));
+      const pk=W.xs.map((x,i)=>`(${Z(x)}|${Z(W.ys[i])})`).join(' ');
+      return aufg({kind:'fragen', form, text:true, art, q:`Zu welchem Verhältnis gehört der Graph mit den Punkten ${pk}${form==='punkte'?'':' (verbunden)'}?`,
+        qh:`Zu welchem Verhältnis gehört der Graph?`, lead:leicht?merkG:'',
+        bild:graphZu(art, W, {verbunden:form!=='punkte'}), gruppen:[{optionen:DI, ans:art, klasse:'lang'}],
+        loesungBild:graphZu(art, W, {}),
+        why:art==='d'?`Die Punkte liegen auf einer Geraden durch den Nullpunkt: direkt (doppeltes x → doppeltes y, y : x = ${Z(W.k)}).`
+          :`Die Punkte liegen auf einer fallenden Kurve: indirekt (doppeltes x → halbes y, x · y = ${Z(W.c)}).`}); }
+    // zwei Graphen: einer direkt, einer indirekt; den passenden antippen
+    const ges=pick(['d','i']), reihe=mischen(['d','i']), Wd=graphDaten('d', 3), Wi=graphDaten('i', 4), W={d:Wd, i:Wi};
+    let frage, sach='';
+    if(form==='sachlage'){ const [z]=pick(ZUORDNUNGEN.filter(x=>x[1]===ges)); sach=z; frage=`Zuordnung „${z}“: Welcher Graph passt? Tippe ihn an.`; }
+    else frage=`Welcher Graph gehört zum ${ges==='d'?'direkten':'indirekten'} Verhältnis? Tippe ihn an.`;
+    const bild=graphWahl(reihe.map((a,i)=>[String(i+1), graphZu(a, W[a], {breite:210, n:6}), `Graph ${i+1}`]));
+    const nr=String(reihe.indexOf(ges)+1);
+    return aufg({kind:'fragen', form, text:true, reihe, ges, sach, q:`${frage} Graph 1 ist ${reihe[0]==='d'?'eine Gerade':'eine Kurve'}, Graph 2 ${reihe[1]==='d'?'eine Gerade':'eine Kurve'}.`, qh:frage, bild,
+      gruppen:[{imBild:true, optionen:[['1','Graph 1'],['2','Graph 2']], ans:nr}],
+      why:`Graph ${nr} ist ${ges==='d'?'die Gerade durch den Nullpunkt: direkt.':'die Kurve: indirekt.'}${sach?` ${ZUORDNUNGEN.find(x=>x[0]===sach)[2]}`:''}`});
+  },
+  // G2-A05 Begriffe in Lücken
+  luecken(ctx){
+    const leicht=ctx&&ctx.leicht, saetze=mischen(LUECKEN).slice(0,leicht?1:2);
+    const gr=saetze.map(([s,w,abl],i)=>({frage:`${saetze.length>1?`${i+1}. `:''}${s}`, optionen:mischen([w,...mischen(abl).slice(0,leicht?2:3)]).map(x=>[x,x]), ans:w, klasse:'lang'}));
+    return aufg({kind:'fragen', q:saetze.map(x=>textVon(x[0])).join(' '), qh:saetze.map(x=>x[0]).join(' '), text:true, saetze, lead:'Setze die richtigen Wörter ein!',
+      gruppen:gr, why:saetze.map(([s,w])=>s.replace('…',`<b>${w}</b>`)).join(' ')});
+  },
+  /* ---------- Plus ---------- */
+  // G2-A06 (Plus) Begriffe zuordnen
+  zuordnen(){
+    const Wd=wertepaare('d', 3), Wi=wertepaare('i', 3), Gd=graphDaten('d',3), Gi=graphDaten('i',4);
+    const bilder=mischen([
+      {art:'tab|d', html:tabelleBild({kopf:['x','y'], xs:Wd.xs, ys:Wd.ys})},
+      {art:'tab|i', html:tabelleBild({kopf:['x','y'], xs:Wi.xs, ys:Wi.ys})},
+      {art:'graph|d', html:graphZu('d', Gd, {breite:190, n:6})},
+      {art:'graph|i', html:graphZu('i', Gi, {breite:190, n:6})}]);
+    const dinge=bilder.map((b,i)=>({id:String(i+1), html:`<span class="nr">${i+1}</span>${b.html}`, kurz:`Bild ${i+1}`}));
+    return aufg({kind:'zuordnen', text:true, q:'Ordne die Bilder richtig zu: Wertetabelle oder Graph, direktes oder indirektes Verhältnis?',
+      lead:'Tippe zuerst ein Bild an, dann das passende Feld.', dinge, bilder:bilder.map(b=>b.art),
+      raster:{zeilen:[['tab','Wertetabelle'],['graph','Graph (Schaubild)']], spalten:[['d','direkt'],['i','indirekt']]},
+      ziele:[], ans:Object.fromEntries(bilder.map((b,i)=>[String(i+1), b.art])),
+      why:'Wertetabelle: Werte in zwei Spalten. Graph: Punkte im Koordinatensystem. Direkt: gleiche Rechnung links und rechts, Gerade durch den Nullpunkt. Indirekt: umgekehrte Rechnung, Kurve.'});
+  },
+  // G2-N03 (Plus) Formel zuordnen
+  formel(){
+    const form=pick(['direkt_ganz','indirekt_ganz','direkt_dez']), art=form[0];
+    const W = art==='i' ? wertepaare('i', 3, {c:pick([12,18,20,24,30,36,40,48,60,72,80,90,100])}) : form==='direkt_dez' ? wertepaare('d', 3, {k:pick([0.2,0.4,0.5,0.6,0.7,0.8,1.5,2.5]), xs:[1,2,3,4,5,10]})
+      : wertepaare('d', 3, {k:rnd(2,100), xs:[1,2,3,4,5]});
+    const k = art==='d' ? W.k : W.c;
+    const opt=[['d','y = k · x'],['i',`y = ${KX}`]];
+    return aufg({kind:'zahlen', form, text:true, xs:W.xs, ys:W.ys,
+      q:`Welche Formel passt zur Tabelle ${W.xs.map((x,i)=>`${Z(x)} → ${Z(W.ys[i])}`).join(', ')}? Wie groß ist k?`, qh:'Welche Formel passt zur Tabelle? Wie groß ist k?',
+      bild:tabelleBild({kopf:['x','y'], xs:W.xs, ys:W.ys}),
+      felder:[wahlFeld('Formel', opt, art, 'pn3'), {label:'k =', ans:k, exakt:true, ansText:Z(k)}],
+      why:art==='d' ? `y : x ist in jeder Zeile gleich: ${W.xs.map((x,i)=>`${Z(W.ys[i])} : ${Z(x)} = ${Z(k)}`).join(', ')}. Also y = k · x mit k = ${Z(k)}.`
+        : `x · y ist in jeder Zeile gleich: ${W.xs.map((x,i)=>`${Z(x)} · ${Z(W.ys[i])} = ${Z(k)}`).join(', ')}. Also y = ${KX} mit k = ${Z(k)}.`});
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Doppelt, halb, dreimal', hint:'doppelt so viele Hunde → halb so viele Tage: indirekt', types:['doppelt','faktor']},
+  {id:'S2', name:'Direkt, indirekt oder keins von beiden?', hint:'doppelt so schnell → halb so lang; Taxi mit Grundgebühr: weder noch', types:['art','weder']},
+  {id:'S3', name:'Tabelle und Graph', hint:'Gerade durch 0 → direkt', types:['tabelle','graph']},
+  {id:'S4', name:'Begriffe', hint:'y = k · x, Wertetabelle, Koordinatensystem', types:['luecken']}
+];
+const kern = ['faktor','art','tabelle','graph','luecken','doppelt','weder'];
+const leicht = ['faktor','art','tabelle','graph','luecken','doppelt','weder'];
+const plus = ['zuordnen','formel'];
+const plusHint = 'Begriffe zuordnen · Formel zuordnen';
+
+/* ---------- Erklärung ---------- */
+const erklaerung = {
+  beispiele: ()=>({d:wertepaare('d',3,{xs:[1,2,4,6]}), i:wertepaare('i',3,{c:pick([12,24,36]), xmax:12})}),
+  neu(kind,E){ if(kind==='tabellen'){ E.d=wertepaare('d',3,{xs:[1,2,4,6]}); E.i=wertepaare('i',3,{c:pick([12,24,36]), xmax:12}); } },
+  html(E){
+    return `<section class="sheet"><h2>Direkt und indirekt proportional</h2>
+    <div class="rule"><h3>Direktes Verhältnis</h3><p>Doppelte Menge, doppelter Preis: <b>doppelt → doppelt</b>, halb → halb. Links und rechts in der Tabelle steht dieselbe Rechnung. Es gilt <b>y = k · x</b>; der Graph ist eine <b>Gerade durch den Nullpunkt</b>.</p>
+      <div class="pr-zwei">${tabelleBild({kopf:['x','y'], xs:E.d.xs, ys:E.d.ys, pfeile:pfeileFuer(E.d.xs,'d')})}${graphZu('d', E.d, {breite:220, n:6})}</div></div>
+    <div class="rule"><h3>Indirektes Verhältnis</h3><p>Doppelt so schnell, halb so lang: <b>doppelt → halb</b>. Rechts steht die umgekehrte Rechnung. Es gilt <b>y = ${KX}</b> (x · y bleibt gleich); der Graph ist eine <b>Kurve</b>.</p>
+      <div class="pr-zwei">${tabelleBild({kopf:['x','y'], xs:E.i.xs, ys:E.i.ys, pfeile:pfeileFuer(E.i.xs,'i')})}${graphZu('i', E.i, {breite:220, n:6})}</div>
+      <button class="newex" data-newex="tabellen">Neues Beispiel</button></div>
+    <div class="rule"><h3>Weder noch</h3><p>Nicht jedes „je mehr, desto mehr“ ist proportional. Die Probe ist der Faktor: doppelt → doppelt (direkt) oder doppelt → halb (indirekt)? Ein Taxi mit Grundgebühr ist keins von beiden: 1 km kostet 6 €, 2 km kosten 8 €.</p></div>
+    <div class="rule"><h3>Begriffe</h3><p>Zusammengehörige Werte stehen in einer <b>Wertetabelle</b>. Als Punkte im <b>Koordinatensystem</b> ergeben sie den <b>Graphen</b> (das Schaubild).</p></div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Proportionalitäten.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Prop-G2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true, festeAuswahl:['luecken','weder','zuordnen']});
 })(window.UR = window.UR || {});
 </script>
 <script>UR.start(document.getElementById('app'));</script>
