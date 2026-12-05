@@ -2129,7 +2129,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-05.8","datum":"05.12.2026","pruefsumme":"838a6ca9d200dc91"};
+UR.version = {"nummer":"2026-12-05.12","datum":"05.12.2026","pruefsumme":"3c44e09415314af3"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -12250,11 +12250,12 @@ const NAMEN = ['Lea','Tom','Mia','Jonas','Emil','Sara'];
 const WARUM_ROLLE = 'Die Variable ist der Buchstabe (Platzhalter für einen veränderlichen Wert). Der Koeffizient ist die Zahl direkt vor der Variablen, das Vorzeichen gehört dazu. Die Konstante ist eine Zahl allein (fixer Wert).';
 
 // Term k·v + c in zufälliger Reihenfolge; Koeffizient und Konstante verschieden, damit „Was ist 7?“ eindeutig ist
-function termTeile(){
+// o.kvorn: Glied mit Variable vorn (true/false, sonst zufällig); o.kNeg: Koeffizient negativ
+function termTeile(o={}){
   return versuche(()=>{
-    const v=pick(['a','b','m','n','p','s','t','x','y','z']), k=nz(-12,12), c=nz(-40,40);
+    const v=pick(['a','b','m','n','p','s','t','x','y','z']), k=o.kNeg?-rnd(2,12):nz(-12,12), c=nz(-40,40);
     if(Math.abs(k)<2||Math.abs(k)===Math.abs(c)) return null;
-    const kvorn=Math.random()<.65, g=[glied(k,{[v]:1}), glied(c)], text=summe(kvorn?g:[g[1],g[0]]);
+    const kvorn=o.kvorn??Math.random()<.65, g=[glied(k,{[v]:1}), glied(c)], text=summe(kvorn?g:[g[1],g[0]]);
     return {v,k,c,text,kvorn};
   });
 }
@@ -12280,6 +12281,9 @@ const SAETZE = [
   ['Eine Formel wie A = a·b ist eine …','Gleichung']
 ];
 const WOERTER = [...new Set(SAETZE.map(s=>s[1]))];
+// Gruppen der festen Sätze (Formen von begriffe_luecke): Monom/Binom/Polynom, Alltag und Formel, sonst Definition
+const NOM_W = ['Monom','Binom','Polynom'];
+const satzArt = s => NOM_W.includes(s[1]) ? 'nom' : /Taxi|Formel/.test(s[0]) ? 'alltag' : 'definition';
 // Lückensätze mit Zufallszahlen (Vielfalt, LEITFADEN „Antwortprüfung und Vielfalt“, 20.11.2026)
 const SATZVORLAGEN = [
   (v,k,c) => [`Im Term ${glied(k,{[v]:1})} + ${c} heißt die Zahl ${R(k)} …`, 'Koeffizient'],
@@ -12291,8 +12295,8 @@ const SATZVORLAGEN = [
 // Monom, Binom und Polynom sind auch Terme: in Sätzen über „Term“ (und umgekehrt) nicht als falsche Wahl
 const NOM = ['Monom','Binom','Polynom'];
 const passtAuch = (wort, w) => (wort==='Term'&&NOM.includes(w)) || (NOM.includes(wort)&&w==='Term');
-function lueckenSatz(){
-  if(Math.random()<.5) return pick(SAETZE);
+function lueckenSatz(form=pick(["definition","nom","alltag","beispiel"])){
+  if(form!=='beispiel') return pick(SAETZE.filter(s=>satzArt(s)===form));
   const v=pick(['a','b','m','n','p','s','t','x','y','z']), k=rnd(2,12), c=versuche(()=>{ const z=rnd(1,40); return z!==k&&z; });
   return pick(SATZVORLAGEN)(v,k,c);
 }
@@ -12300,71 +12304,102 @@ function lueckenSatz(){
 /* ---------- Aufgabentypen ---------- */
 const typen = {
   // G1-A01 Term oder Gleichung?
+  // Formen: term 3x − 7, gleichung_zahl 3x − 7 = 20 (Zahl auch links), gleichung_term 3x − 7 = 2x + 5,
+  // formel A = a·b, formel_term a·b (Formel ohne = ist ein Term)
   term_gleichung(){
-    const t=termTeile(), art=pick(['term','term','gleichung','gleichung','formel','formelterm']);
-    const q = art==='term' ? t.text
-      : art==='gleichung' ? `${t.text} = ${pick([R(rnd(-60,60)), summe([glied(nz(-9,9),{[t.v]:1}), glied(nz(-30,30))])])}`
-      : art==='formel' ? pick(FORMELN) : pick(TERME);
+    const form=pick(['term','gleichung_zahl','gleichung_term','formel','formel_term']);
+    const t=termTeile(), z=R(rnd(-60,60));
+    const q = form==='term' ? t.text
+      : form==='gleichung_zahl' ? (Math.random()<.3 ? `${z} = ${t.text}` : `${t.text} = ${z}`)
+      : form==='gleichung_term' ? `${t.text} = ${summe([glied(nz(-9,9),{[t.v]:1}), glied(nz(-30,30))])}`
+      : form==='formel' ? pick([...FORMELN, `P = ${rnd(2,15)}·n`, `K = ${rnd(2,5)}·s + ${rnd(3,9)}`, `u = 2a + ${rnd(2,9)}`])
+      : pick([...TERME, `${rnd(2,15)}·n`, `${rnd(2,5)}·s + ${rnd(3,9)}`, `2a + ${rnd(2,9)}`]);
     const gl=q.includes('=');
-    return aufg({kind:'twahl', q, lead:'Ist das ein Term oder eine Gleichung?', optionen:[['Term','Term'],['Gleichung','Gleichung']],
+    return aufg({kind:'twahl', form, q, lead:'Ist das ein Term oder eine Gleichung?', optionen:[['Term','Term'],['Gleichung','Gleichung']],
       ans:gl?'Gleichung':'Term', pruef:'term_gleichung',
       why:gl?'Eine Gleichung besteht aus zwei Termen, die mit = verbunden sind.':'Ein Term ist ein Rechenausdruck ohne =.'});
   },
   // G1-A02 Variable, Konstante oder Koeffizient?
+  // Formen: koeffizient, konstante, variable (gefragt, Variable vorn), minus_koeffizient −3x + 5 (mit Vorzeichen),
+  // konstante_vorne 12 − 5x
   teile_einordnen(){
-    const t=termTeile(), r=pick(ROLLEN), teil=teilVon(t,r);
-    return aufg({kind:'twahl', q:t.text, teil, lead:`Was ist <b>${teil}</b> in diesem Term?`, optionen:ROLLEN.map(x=>[x,x]), ans:r, pruef:'rolle',
+    const form=pick(['koeffizient','konstante','variable','minus_koeffizient','konstante_vorne']);
+    const t = form==='minus_koeffizient' ? termTeile({kNeg:true}) : termTeile({kvorn:form!=='konstante_vorne'});
+    const r = {koeffizient:'Koeffizient', konstante:'Konstante', variable:'Variable', minus_koeffizient:'Koeffizient'}[form] || pick(ROLLEN), teil=teilVon(t,r);
+    return aufg({kind:'twahl', form, q:t.text, teil, lead:`Was ist <b>${teil}</b> in diesem Term?`, optionen:ROLLEN.map(x=>[x,x]), ans:r, pruef:'rolle',
       why:WARUM_ROLLE, steps:`${t.text}: ${R(t.k)} ist der Koeffizient, ${t.v} die Variable, ${R(t.c)} die Konstante.`});
   },
   // G1-A03 Gleichung aus vorgegebenen Teilen bauen (viele richtige Lösungen; geprüft werden die Teile)
+  // Formen: zwei_variablen 3a + 4 = −5b + 9, eine_variable 3x + 4 = −5x + 9 (x kommt zweimal vor),
+  // eine_konstante 2a + 9 = 7b. Teile durch Strichpunkt getrennt, nie durch Malpunkt (LEITFADEN, sähe wie „mal“ aus)
   gleichung_bauen(){
+    const form=pick(['zwei_variablen','eine_variable','eine_konstante']);
     return versuche(()=>{
-      const [v1,v2]=buchst(2).sort(), k1=nz(-30,30), k2=nz(-30,30), c1=nz(-30,30), c2=nz(-30,30);
+      const [a,b]=buchst(2).sort(), v1=a, v2=form==='eine_variable'?a:b, k1=nz(-30,30), k2=nz(-30,30), c1=nz(-30,30), c2=nz(-30,30);
       if([k1,k2].some(k=>Math.abs(k)<2)||k1===k2||c1===c2) return null;
-      const ans=`${summe([glied(k1,{[v1]:1}),glied(c1)])} = ${summe([glied(k2,{[v2]:1}),glied(c2)])}`;
-      return aufg({kind:'term', modus:'gleichung', text:true,
-        q:`Variablen ${v1} und ${v2} · Konstanten ${R(c1)} und ${R(c2)} · Koeffizienten ${R(k1)} und ${R(k2)}`,
+      const konst = form==='eine_konstante' ? [c1] : [c1,c2];
+      const ans=`${summe([glied(k1,{[v1]:1}),glied(c1)])} = ${summe([glied(k2,{[v2]:1}),...(konst.length>1?[glied(c2)]:[])])}`;
+      const T=UR.TRENNER||'; ';
+      const q=[form==='eine_variable' ? `Variable ${v1} (kommt zweimal vor)` : `Variablen ${v1} und ${v2}`,
+        konst.length>1 ? `Konstanten ${R(c1)} und ${R(c2)}` : `Konstante ${R(c1)}`, `Koeffizienten ${R(k1)} und ${R(k2)}`].join(T);
+      return aufg({kind:'term', modus:'gleichung', text:true, form, q,
         lead:'Bilde eine Gleichung, in der genau diese Teile vorkommen.', ans, loesung:`z. B. ${ans}`,
-        teile:{vars:[v1,v2], konst:[c1,c2], koeff:[k1,k2]}, tasten:[v1,v2,'=','+',M], pruef:'gleichung',
+        teile:{vars:[v1,v2], konst, koeff:[k1,k2]}, tasten:[...new Set([v1,v2]),'=','+',M], pruef:'gleichung',
         why:'Jeder Koeffizient steht direkt vor einer Variablen, die Konstanten stehen allein. Mit = werden zwei Terme zu einer Gleichung.'});
     });
   },
   // G1-A04 Begriffe in Lücken
+  // Formen: definition (Variable, Konstante, Koeffizient, Term, Gleichung), nom (Monom, Binom, Polynom),
+  // alltag (Taxi, Formel A = a·b), beispiel (Satz mit Zahlen: „Im Term 5x + 3 heißt 5 …“)
   begriffe_luecke(){
-    const [satz,wort]=lueckenSatz(), andere=mischen(WOERTER.filter(w=>w!==wort&&!passtAuch(wort,w))).slice(0,3);
-    return aufg({kind:'twahl', text:true, q:satz, lead:'Welches Wort gehört in die Lücke?', optionen:optionen([wort,...andere]), ans:'o0', pruef:'pool',
+    const form=pick(['definition','nom','alltag','beispiel']);
+    const [satz,wort]=lueckenSatz(form), andere=mischen(WOERTER.filter(w=>w!==wort&&!passtAuch(wort,w))).slice(0,3);
+    return aufg({kind:'twahl', text:true, form, q:satz, lead:'Welches Wort gehört in die Lücke?', optionen:optionen([wort,...andere]), ans:'o0', pruef:'pool',
       why:`Richtig ist „${wort}“. ${WARUM_ROLLE}`});
   },
   // G1-N02 Stimmt das? (richtig oder falsch, mit Begründung)
+  // Formen: rolle, vorzeichen, term_oder_gleichung, nom (Lea: „3x + 5 ist ein Monom.“)
   stimmt_das(){
-    const name=pick(NAMEN), art=pick(['rolle','rolle','vorzeichen','term']);
+    const name=pick(NAMEN), form=pick(['rolle','vorzeichen','term_oder_gleichung','nom']), art={term_oder_gleichung:'term'}[form]||form;
+    if(art==='nom'){
+      const vs=buchst(3).sort(), n=rnd(1,4), ist=n===1?'Monom':n===2?'Binom':'Polynom';
+      const q=summe(mischen([{[vs[0]]:1},{[vs[1]]:1},{[vs[0]]:2},{}]).slice(0,n).map(e=>Object.keys(e).length?glied(nz(-12,12),e):glied(nz(-30,30))));
+      const sagt=Math.random()<.4?ist:pick(NOM_W.filter(w=>w!==ist)), stimmt=sagt===ist;
+      return aufg({kind:'twahl', text:true, form, q:`${name}: „${q} ist ein ${sagt}.“`, lead:'Stimmt das?',
+        optionen:[[stimmt?'ja':'n0','Stimmt.'],[stimmt?'n1':'ja',`Stimmt nicht: Das ist ein ${ist}.`]], ans:'ja', pruef:'stimmt',
+        aussage:{art, ausdruck:q, behauptet:sagt}, why:'Zähle die Glieder: ein Glied = Monom, zwei Glieder = Binom, mehr als zwei Glieder = Polynom.'});
+    }
     if(art==='rolle'){
       const t=termTeile(), wahr=pick(ROLLEN), teil=teilVon(t,wahr), behauptet=Math.random()<.4?wahr:pick(ROLLEN.filter(r=>r!==wahr));
       const andere=ROLLEN.filter(r=>r!==behauptet);
       const labels=['Stimmt.', ...andere.map(r=>`Stimmt nicht: ${teil} ist ${derDie(r)}.`)];
       const richtig = behauptet===wahr ? 0 : 1+andere.indexOf(wahr);
-      return aufg({kind:'twahl', text:true, q:`${name}: „In ${t.text} ist ${teil} ${derDie(behauptet)}.“`, lead:'Stimmt das?',
+      return aufg({kind:'twahl', text:true, form, q:`${name}: „In ${t.text} ist ${teil} ${derDie(behauptet)}.“`, lead:'Stimmt das?',
         optionen:labels.map((l,i)=>[i===richtig?'ja':'n'+i,l]), ans:'ja', pruef:'stimmt', aussage:{art, term:t.text, teil, behauptet}, why:WARUM_ROLLE});
     }
     if(art==='vorzeichen'){
       const t=versuche(()=>{const x=termTeile();return x.k<0?x:null}), richtig=Math.random()<.4, gesagt=richtig?t.k:-t.k;
-      return aufg({kind:'twahl', text:true, q:`${name}: „In ${t.text} ist der Koeffizient ${R(gesagt)}.“`, lead:'Stimmt das?',
+      return aufg({kind:'twahl', text:true, form, q:`${name}: „In ${t.text} ist der Koeffizient ${R(gesagt)}.“`, lead:'Stimmt das?',
         optionen:[[richtig?'ja':'n0','Stimmt.'],[richtig?'n1':'ja',`Stimmt nicht: Der Koeffizient ist ${R(-gesagt)}.`]], ans:'ja', pruef:'stimmt',
         aussage:{art, term:t.text, teil:R(gesagt), behauptet:'Koeffizient'}, why:'Das Vorzeichen gehört zum Koeffizienten.'});
     }
     const t=termTeile(), gl=Math.random()<.5, q=gl?`${t.text} = ${R(rnd(-60,60))}`:t.text, sagt=pick(['Term','Gleichung']);
     const istTerm=!gl, stimmt=(sagt==='Term')===istTerm;
-    return aufg({kind:'twahl', text:true, q:`${name}: „${q} ist ${sagt==='Term'?'ein Term':'eine Gleichung'}.“`, lead:'Stimmt das?',
+    return aufg({kind:'twahl', text:true, form, q:`${name}: „${q} ist ${sagt==='Term'?'ein Term':'eine Gleichung'}.“`, lead:'Stimmt das?',
       optionen:[[stimmt?'ja':'n0','Stimmt.'],[stimmt?'n1':'ja',`Stimmt nicht: Das ist ${istTerm?'ein Term':'eine Gleichung'}.`]], ans:'ja', pruef:'stimmt',
       aussage:{art, ausdruck:q, behauptet:sagt}, why:'Ein Term hat kein =. Eine Gleichung besteht aus zwei Termen, die mit = verbunden sind.'});
   },
   // G1-A05 Monom, Binom oder Polynom? (Kern seit 23.10.2026, Entscheidung der Lehrkraft)
+  // Formen: monom, binom, polynom, ein_glied_produkt (3a²b oder 2a · 4b: trotz mehrerer Variablen bzw. Malpunkt ein Monom)
   nom_zuordnen(){
-    const n=pick([1,2,3,4]), vs=buchst(3).sort();
-    const kinds=mischen([{[vs[0]]:1},{[vs[1]]:1},{[vs[2]]:1},{[vs[0]]:2},{}]).slice(0,n);
-    const q=summe(kinds.map(e=>Object.keys(e).length?glied(nz(-12,12),e):glied(nz(-30,30))));
+    const form=pick(['monom','binom','polynom','ein_glied_produkt']);
+    const n={monom:1, binom:2, polynom:rnd(3,4), ein_glied_produkt:1}[form], vs=buchst(3).sort();
+    let q;
+    if(form==='ein_glied_produkt') q = Math.random()<.5 ? glied(nz(-12,12),{[vs[0]]:rnd(1,3),[vs[1]]:rnd(1,2)}) : `${glied(rnd(2,9),{[vs[0]]:1})} · ${glied(rnd(2,9),{[vs[1]]:1})}`;
+    else { const kinds=mischen([{[vs[0]]:1},{[vs[1]]:1},{[vs[2]]:1},{[vs[0]]:2},{}]).slice(0,n);
+      q=summe(kinds.map(e=>Object.keys(e).length?glied(nz(-12,12),e):glied(nz(-30,30)))); }
     const ans=n===1?'Monom':n===2?'Binom':'Polynom';
-    return aufg({kind:'twahl', q, lead:'Monom, Binom oder Polynom?', optionen:[['Monom','Monom'],['Binom','Binom'],['Polynom','Polynom']], ans, pruef:'nom',
+    return aufg({kind:'twahl', form, q, lead:'Monom, Binom oder Polynom?', optionen:[['Monom','Monom'],['Binom','Binom'],['Polynom','Polynom']], ans, pruef:'nom',
       why:'Zähle die Glieder: ein Glied = Monom, zwei Glieder = Binom, mehr als zwei Glieder = Polynom.'});
   },
   // G1-N01 (Plus) Begriffe-Paare
@@ -12378,12 +12413,12 @@ const typen = {
   // G1-N03 (Plus) Begriffe in Alltagsformeln
   alltagsformel(){
     const f=pick([
-      ()=>{const k=rnd(6,14);return {ort:`Kinokarten: P = ${k}·n`, teile:{[k]:'Koeffizient',n:'Variable'}, sinn:{[k]:'Preis pro Karte',n:'Anzahl der Karten'}}},
-      ()=>{const a=rnd(2,4),b=rnd(5,9);return {ort:`Taxi: K = ${a}·s + ${b}`, teile:{[a]:'Koeffizient',[b]:'Konstante',s:'Variable'}, sinn:{[a]:'Preis pro Kilometer',[b]:'Grundgebühr',s:'gefahrene Kilometer'}}},
-      ()=>{const a=rnd(3,8),b=rnd(10,30);return {ort:`Schwimmbad für eine Gruppe: E = ${a}·x + ${b}`, teile:{[a]:'Koeffizient',[b]:'Konstante',x:'Variable'}, sinn:{[a]:'Eintritt pro Kind',[b]:'Preis für die Begleitung',x:'Anzahl der Kinder'}}}
+      ()=>{const k=rnd(6,14);return {form:'kino', ort:`Kinokarten: P = ${k}·n`, teile:{[k]:'Koeffizient',n:'Variable'}, sinn:{[k]:'Preis pro Karte',n:'Anzahl der Karten'}}},
+      ()=>{const a=rnd(2,4),b=rnd(5,9);return {form:'taxi', ort:`Taxi: K = ${a}·s + ${b}`, teile:{[a]:'Koeffizient',[b]:'Konstante',s:'Variable'}, sinn:{[a]:'Preis pro Kilometer',[b]:'Grundgebühr',s:'gefahrene Kilometer'}}},
+      ()=>{const a=rnd(3,8),b=rnd(10,30);return {form:'schwimmbad', ort:`Schwimmbad für eine Gruppe: E = ${a}·x + ${b}`, teile:{[a]:'Koeffizient',[b]:'Konstante',x:'Variable'}, sinn:{[a]:'Eintritt pro Kind',[b]:'Preis für die Begleitung',x:'Anzahl der Kinder'}}}
     ])();
     const teil=pick(Object.keys(f.teile)), r=f.teile[teil];
-    return aufg({kind:'twahl', text:true, q:f.ort, teil, lead:`Was ist <b>${teil}</b>?`, optionen:ROLLEN.map(x=>[x,x]), ans:r, pruef:'rolle',
+    return aufg({kind:'twahl', text:true, form:f.form, q:f.ort, teil, lead:`Was ist <b>${teil}</b>?`, optionen:ROLLEN.map(x=>[x,x]), ans:r, pruef:'rolle',
       why:`${teil} ist ${derDie(r)} (${f.sinn[teil]}).`});
   }
 };
@@ -12424,7 +12459,7 @@ const erklaerung = {
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`
 };
 
-UR.kompetenzAnmelden({id:'M-Term-G1', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, festeAuswahl:['begriffe_memory']});
+UR.kompetenzAnmelden({id:'M-Term-G1', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, festeAuswahl:['begriffe_memory'], mitFormen:true});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -12458,13 +12493,17 @@ const VORLAGEN = [
   (x,k,c)=>[`Die Hälfte von ${x} soll um ${c} verringert werden.`, `${x} : 2 ${M} ${c}`, [`(${x} ${M} ${c}) : 2`, `2${x} ${M} ${c}`]],
   (x,k,c)=>[`Die Differenz aus einer Zahl ${x} und ${c} soll mit ${k} multipliziert werden.`, `${k}·(${x} ${M} ${c})`, [`${k}${x} ${M} ${c}`, `${k}·(${c} ${M} ${x})`]],
   (x,k,c)=>[`Das Produkt aus ${k} und einer Zahl ${x} wird um ${c} vergrößert.`, `${k}${x} + ${c}`, [`${k}·(${x} + ${c})`, `${k} + ${x} + ${c}`]],
-  (x,k,c)=>[`Eine Zahl ${x} wird durch ${k} dividiert.`, `${x} : ${k}`, [`${k} : ${x}`, `${k}${x}`]]
+  (x,k,c)=>[`Eine Zahl ${x} wird durch ${k} dividiert.`, `${x} : ${k}`, [`${k} : ${x}`, `${k}${x}`]],
+  (x,k,c)=>[`Zu einer Zahl ${x} wird ${c} addiert.`, `${x} + ${c}`, [`${c}${x}`, `${x} ${M} ${c}`]]
 ];
+// Gruppen der Vorlagen (Formen von text_term und text_term_zuordnen): Nummern in VORLAGEN
+const GRUPPEN = {summe_differenz:[3,8], vielfaches:[0,1,6], klammer:[2,5], quotient:[4,7]};
+const gruppeVon = i => Object.keys(GRUPPEN).find(g=>GRUPPEN[g].includes(i));
 const WOERTER = 'Summe +, Differenz −, Produkt ·, Quotient :, das Dreifache 3·, <span class="nw">die Hälfte : 2</span>. Wird eine Summe oder Differenz weiterverarbeitet, kommt sie in Klammern.';
-function uebersetzen(){
+function uebersetzen(form=pick(Object.keys(GRUPPEN))){
   return versuche(()=>{
     const x=pick(['x','a','f','n','y','z']), k=pick([2,3,4,5,10]), c=Math.random()<.15?Number(`${rnd(2,40)}.${rnd(1,9)}`):rnd(2,80);
-    const cT=String(c).replace('.',','), v=pick(VORLAGEN)(x,k,cT);
+    const cT=String(c).replace('.',','), v=VORLAGEN[pick(GRUPPEN[form])](x,k,cT);
     if(v[2].some(f=>gleichwertig(f,v[1]))) return null;
     return {x, satz:v[0], term:v[1], falsch:v[2]};
   });
@@ -12473,38 +12512,55 @@ function uebersetzen(){
 /* ---------- Aufgabentypen ---------- */
 const typen = {
   // G2-A01 Kurz schreiben
+  // Formen: eins_weg 1·a → a, malpunkt 5·n → 5n, hochzahl_eins s¹ → s, minus_eins (−1)·a → −a, alphabetisch 3·b·a → 3ab
   kurz_schreiben(){
+    const form=pick(['eins_weg','malpunkt','hochzahl_eins','minus_eins','alphabetisch']);
     return versuche(()=>{
-      const vs=buchst(rnd(1,2)), k=pick([1,1,-1,nz(-12,12)]), e={}; vs.forEach(v=>{e[v]=pick([1,1,2,3])});
-      const q=lang(k,e), ans=glied(k,e);
+      const [v,w]=buchst(2).sort(), n=pick([1,1,2,3]), h=hoch(n);
+      let k, e, q;
+      if(form==='eins_weg'){ k=1; e={[v]:n}; q=`1·${v}${h}`; }
+      else if(form==='malpunkt'){ k=nz(-12,12); if(Math.abs(k)<2) return null; e={[v]:n}; q=`${R(k)}·${v}${h}`; }
+      else if(form==='hochzahl_eins'){ k=pick([1,nz(-12,12)]); if(k===-1) return null; e={[v]:1}; q=`${k===1?'':R(k)}${v}¹`;
+        if(Math.random()<.5){ e[w]=rnd(1,3); q+=`${w}${e[w]===1?'¹':hoch(e[w])}`; } }
+      else if(form==='minus_eins'){ k=-1; e={[v]:n}; q=`${pick([`(${M}1)·`,`${M}1·`,`${M}1`])}${v}${h}`; }
+      else { k=pick([1,nz(-12,12)]); e={[v]:rnd(1,2),[w]:rnd(1,2)}; q=`${k===1?'':`${R(k)}·`}${w}${hoch(e[w])}·${v}${hoch(e[v])}`; }
+      const ans=glied(k,e);
       if(q===ans) return null;
-      return aufg({kind:'term', modus:'genau', q, ans, lead:'Schreib kurz!', tasten:[...vs.sort(),'²','³',M], pruef:'umformen',
+      return aufg({kind:'term', modus:'genau', form, q, ans, lead:'Schreib kurz!', tasten:[...Object.keys(e).sort(),'²','³',M], pruef:'umformen',
         why:KURZ, steps:`${q} = ${ans}`});
     });
   },
   // G2-A02 Vereinfachen und ordnen
+  // Formen: variablen (b, a, c, Zahl), potenzen (x³, x, x²), gemischt (Potenzen und zweite Variable),
+  // zahl_vorne (die Angabe beginnt mit der Zahl: 7 + 1·b − 3·a)
   vereinfachen_ordnen(){
+    const form=pick(['variablen','potenzen','gemischt','zahl_vorne']);
     return versuche(()=>{
       let mon;
-      if(Math.random()<.5){ const vs=buchst(rnd(2,3)); mon=[...vs.map(v=>({[v]:1})), ...(Math.random()<.8?[{}]:[])]; }
-      else { const v=buchst(1)[0]; mon=[...mischen([1,2,3,4]).slice(0,rnd(2,3)).map(n=>({[v]:n})), ...(Math.random()<.7?[{}]:[])]; }
-      const gl=mischen(mon).map(e=>({k:Object.keys(e).length?pick([1,1,-1,nz(-9,9)]):nz(-30,30), e}));
+      if(form==='variablen'||form==='zahl_vorne'){ const vs=buchst(rnd(2,3)); mon=[...vs.map(v=>({[v]:1})), ...(form==='zahl_vorne'||Math.random()<.8?[{}]:[])]; }
+      else if(form==='potenzen'){ const v=buchst(1)[0]; mon=[...mischen([1,2,3,4]).slice(0,rnd(2,3)).map(n=>({[v]:n})), ...(Math.random()<.7?[{}]:[])]; }
+      else { const [v,w]=buchst(2); mon=[{[v]:2},{[v]:1},{[w]:1},...(Math.random()<.5?[{[v]:1,[w]:1}]:[]),...(Math.random()<.5?[{}]:[])]; }
+      let gl=mischen(mon).map(e=>({k:Object.keys(e).length?pick([1,1,-1,nz(-9,9)]):nz(-30,30), e}));
+      if(form==='zahl_vorne') gl=[...gl.filter(g=>!Object.keys(g.e).length), ...gl.filter(g=>Object.keys(g.e).length)];
+      else if(!Object.keys(gl[0].e).length) return null;
       const q=summe(gl.map(g=>lang(g.k,g.e))), ans=text(q);
       if(q===ans||glieder(ans).length<3) return null;
-      return aufg({kind:'term', modus:'genau', q, ans, lead:'Schreib kurz und ordne!', tasten:[...new Set(mon.flatMap(Object.keys))].sort().concat(['²','³','⁴',M]),
+      return aufg({kind:'term', modus:'genau', form, q, ans, lead:'Schreib kurz und ordne!', tasten:[...new Set(mon.flatMap(Object.keys))].sort().concat(['²','³','⁴',M]),
         pruef:'umformen', why:`${KURZ} ${ORDNEN}`, steps:`${q} = ${ans}`});
     });
   },
   // G2-A03 Text → Term (jede gleichwertige Schreibweise zählt)
+  // Formen: summe_differenz, vielfaches, klammer (Summe oder Differenz wird weiterverarbeitet), quotient
   text_term(){
-    const u=uebersetzen();
-    return aufg({kind:'term', modus:'gleich', text:true, q:u.satz, ans:u.term, lead:'Schreib als Term!', tasten:[u.x,'(',')',':','·',M],
+    const form=pick(Object.keys(GRUPPEN)), u=uebersetzen(form);
+    return aufg({kind:'term', modus:'gleich', text:true, form, q:u.satz, ans:u.term, lead:'Schreib als Term!', tasten:[u.x,'(',')',':','·',M],
       pruef:'text', why:WOERTER, steps:u.term});
   },
   // G2-A04 Text und Term verbinden
+  // Formen wie text_term
   text_term_zuordnen(){
-    const u=uebersetzen();
-    return aufg({kind:'twahl', text:true, q:u.satz, lead:'Welcher Term passt?', optionen:optionen([u.term,...u.falsch]), ans:'o0', pruef:'textwahl',
+    const form=pick(Object.keys(GRUPPEN)), u=uebersetzen(form);
+    return aufg({kind:'twahl', text:true, form, q:u.satz, lead:'Welcher Term passt?', optionen:optionen([u.term,...u.falsch]), ans:'o0', pruef:'textwahl',
       why:WOERTER, steps:u.term});
   },
   // G2-N01 (Plus) Glieder ordnen
@@ -12521,10 +12577,10 @@ const typen = {
   term_text(){
     return versuche(()=>{
       const x=pick(['x','a','n']), k=pick([2,3,4,5]), c=String(rnd(2,40));
-      const alle=mischen(VORLAGEN).map(f=>f(x,k,c)), r=alle[0];
+      const nr=mischen(VORLAGEN.map((_,i)=>i)), alle=nr.map(i=>VORLAGEN[i](x,k,c)), r=alle[0], form=gruppeVon(nr[0]);
       const andere=alle.slice(1).filter(v=>!gleichwertig(v[1],r[1])).slice(0,2);
       if(andere.length<2) return null;
-      return aufg({kind:'twahl', text:true, q:r[1], lead:'Welcher Satz passt zu diesem Term?', optionen:optionen([r[0],...andere.map(v=>v[0])]), ans:'o0',
+      return aufg({kind:'twahl', text:true, form, q:r[1], lead:'Welcher Satz passt zu diesem Term?', optionen:optionen([r[0],...andere.map(v=>v[0])]), ans:'o0',
         pruef:'termtext', why:WOERTER, steps:r[0]});
     });
   },
@@ -12536,19 +12592,20 @@ const typen = {
       const falsch=summe(gl.map(g=>Object.keys(g.e).length&&Math.abs(g.k)===1?`${g.k<0?M:''}1${v}${hoch(g.e[v])}`:glied(g.k,g.e).replace(new RegExp(`${v}$`),pick([v,v+'¹']))));
       const ans=text(falsch);
       if(falsch===ans) return null;
-      return aufg({kind:'term', modus:'genau', text:true, q:`${pick(NAMEN)} schreibt: ${falsch}. Schreib den Term richtig, kurz und geordnet.`, ausdruck:falsch, ans,
+      const form=falsch.includes('¹') ? (/(^|[^0-9,])1[a-z]/.test(falsch) ? 'beides' : 'hochzahl_eins') : 'eins';
+      return aufg({kind:'term', modus:'genau', text:true, form, q:`${pick(NAMEN)} schreibt: ${falsch}. Schreib den Term richtig, kurz und geordnet.`, ausdruck:falsch, ans,
         tasten:[v,'²','³',M], pruef:'umformen', why:`${KURZ} ${ORDNEN}`, steps:`${falsch} → ${ans}`});
     });
   },
   // G2-N04 (Plus) Sachverhalt mit Variablen
   sachverhalt_term(){
     const f=pick([
-      ()=>{const k=rnd(3,12),n=pick(['n','k','x']);return [`Ein Eintritt kostet ${k} €. Wie viel Euro zahlen ${n} Kinder zusammen?`,`${k}${n}`,[n]]},
-      ()=>{const c=rnd(2,9),x=pick(['x','a','j']);return [`${pick(NAMEN)} ist ${x} Jahre alt, der Bruder ist ${c} Jahre älter. Wie alt ist der Bruder?`,`${x} + ${c}`,[x]]},
-      ()=>{const [a,b]=buchst(2).sort();return [`Ein Rechteck hat die Länge ${a} und die Breite ${b}. Gib den Umfang an.`,`2${a} + 2${b}`,[a,b]]},
-      ()=>{const k=rnd(2,6),x=pick(['x','p']);return [`Ein Heft kostet ${x} €. Du kaufst ${k} Hefte und zahlst mit einem 50-€-Schein. Wie viel Euro bekommst du zurück?`,`50 ${M} ${k}${x}`,[x]]}
-    ])();
-    return aufg({kind:'term', modus:'gleich', text:true, q:f[0], ans:f[1], lead:'Schreib als Term!', tasten:[...f[2],'(',')','·',M], pruef:'sach',
+      ()=>{const k=rnd(3,12),n=pick(['n','k','x']);return ['eintritt',`Ein Eintritt kostet ${k} €. Wie viel Euro zahlen ${n} Kinder zusammen?`,`${k}${n}`,[n]]},
+      ()=>{const c=rnd(2,9),x=pick(['x','a','j']);return ['alter',`${pick(NAMEN)} ist ${x} Jahre alt, der Bruder ist ${c} Jahre älter. Wie alt ist der Bruder?`,`${x} + ${c}`,[x]]},
+      ()=>{const [a,b]=buchst(2).sort();return ['rechteck',`Ein Rechteck hat die Länge ${a} und die Breite ${b}. Gib den Umfang an.`,`2${a} + 2${b}`,[a,b]]},
+      ()=>{const k=rnd(2,6),x=pick(['x','p']);return ['heft',`Ein Heft kostet ${x} €. Du kaufst ${k} Hefte und zahlst mit einem 50-€-Schein. Wie viel Euro bekommst du zurück?`,`50 ${M} ${k}${x}`,[x]]}
+    ])(), form=f.shift();
+    return aufg({kind:'term', modus:'gleich', text:true, form, q:f[0], ans:f[1], lead:'Schreib als Term!', tasten:[...f[2],'(',')','·',M], pruef:'sach',
       why:'Überlege, welche Rechnung zum Satz passt, und setze für die unbekannte Zahl die Variable ein.', steps:f[1]});
   }
 };
@@ -12588,7 +12645,9 @@ const erklaerung = {
 
 // LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{kurz_schreiben:'kurzschreibweise', vereinfachen_ordnen:'ordnen', text_term:'text_term', text_term_zuordnen:'text_term'}};
-UR.kompetenzAnmelden({id:'M-Term-G2', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk});
+// eineForm: glieder_ordnen (Plus) ordnet immer drei Variablen und eine Zahl, das ist genau die geübte Regel
+const eineForm = ['glieder_ordnen'];
+UR.kompetenzAnmelden({id:'M-Term-G2', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk, mitFormen:true, eineForm});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -14517,7 +14576,8 @@ const typen = {
       const zwei = d.fall==='SSS' ? [['kreis',X,y],['kreis',Y,x]] : d.fall==='SWS' ? [['winkel',X],['abtragen',X,y]] : d.fall==='WSW' ? [['winkel',X],['winkel',Y]] : [['winkel',Y],['kreis',X,y]];
       const plan=[{art:'basis', v:S[z]}, ...zwei.map(([art,P,s])=>({art, P, s, v:art==='winkel'?W[P]:S[s]}))];
       const i=rnd(0,2), f=plan[i]; let fehler;
-      if(f.art==='basis'){ f.v=rund(f.v+pick([-1,1])*zehntel(1,2),1); fehler=`Die Seite ${z} ist ${cm(S[z])} lang, nicht ${cm(f.v)}.`; }
+      if(f.art==='basis'){ f.v=rund(f.v+pick([-1,1])*zehntel(1,2),1); if(f.v<1.5) return null;   // sonst 0 cm oder ein winziges Bild (a = 2 cm − 2 cm)
+        fehler=`Die Seite ${z} ist ${cm(S[z])} lang, nicht ${cm(f.v)}.`; }
       else if(f.art==='winkel'){ const andere=d.geg.find(k=>!istSeite(k)&&k!==f.P); f.v = andere&&Math.random()<.5 ? W[andere] : 180-W[f.P];
         if(Math.abs(f.v-W[f.P])<10) return null; fehler=`Bei ${f.P} gehört der Winkel ${GR[f.P]} = ${D(W[f.P])}°, nicht ${D(f.v)}°.`; }
       else { const andere=d.geg.find(k=>istSeite(k)&&k!==f.s); f.v=andere?S[andere]:rund(f.v+1.5,1); if(Math.abs(f.v-S[f.s])<.5) return null;
@@ -14619,8 +14679,9 @@ const WINKELSUMME = merk('Winkelsumme: α + β + γ = 180°');
 // Vorschläge für Schritt 1 mit Einheit: richtige zuerst übergeben, doppelte Werte fallen weg, gemischt zurück
 const vorschlag = (e, richtig, ...falsch) => { const l=[]; for(const v of [richtig,...falsch]){ const r=rund(v,2); if(r>0&&!l.some(x=>Math.abs(x-r)<1e-9)) l.push(r); }
   return mischen(l.map(v=>[D(v), `${D(v)}${e==='°'?'°':' '+e}`])); };
-const zahlFeld = (label, ans, e, extra={}) => Object.assign({label, ans:rund(ans,6), einheit:e, einheitAns:e}, extra);
-const laengenFeld = (label, ans, e, extra={}) => Object.assign({label, ans:rund(ans,6), einheitAns:e}, extra);
+// Felder mit stellen: auf 9 Stellen speichern, nicht 6. Sonst wird z. B. √945,87 = 30,7549996 zu 30,755 und dann falsch auf 30,76 gerundet.
+const zahlFeld = (label, ans, e, extra={}) => Object.assign({label, ans:rund(ans,extra.stellen!=null?9:6), einheit:e, einheitAns:e}, extra);
+const laengenFeld = (label, ans, e, extra={}) => Object.assign({label, ans:rund(ans,extra.stellen!=null?9:6), einheitAns:e}, extra);
 const ungefaehr = (x,n) => Math.abs(x-rund(x,n))<1e-9 ? '=' : '≈';
 
 /* ---------- Bilder ---------- */
@@ -16836,7 +16897,7 @@ const typen = {
         return {p, art, t, z, text:`${P(p)} Zinsen pro Jahr, das Geld liegt ${art==='j'?'1 Jahr':art==='m'?`${t} Monate`:`${t} Tage`}`}; };
       const a=bank(), b=bank(); if(!(nachkomma(a.z)<=2&&nachkomma(b.z)<=2)||Math.abs(a.z-b.z)<1) return null;
       return aufg({kind:'fragen', text:true, q:`Du legst ${E(k)} an. Bank A: ${a.text}. Bank B: ${b.text}. Welche Bank zahlt mehr Zinsen? (1 Jahr = 12 Monate = 360 Tage)`,
-        gruppen:[{optionen:[['A','Bank A'],['B','Bank B']], ans:a.z>b.z?'A':'B'}], why:`Bank A: ${E(a.z)} · Bank B: ${E(b.z)}.`});
+        gruppen:[{optionen:[['A','Bank A'],['B','Bank B']], ans:a.z>b.z?'A':'B'}], why:`Bank A: ${E(a.z)}; Bank B: ${E(b.z)}.`});
     });
   }
 };
