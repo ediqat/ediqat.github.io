@@ -2129,7 +2129,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-05.5","datum":"05.12.2026","pruefsumme":"0d28ee5548aea50b"};
+UR.version = {"nummer":"2026-12-05.8","datum":"05.12.2026","pruefsumme":"838a6ca9d200dc91"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -12615,19 +12615,36 @@ const gl = (k,v,n=1) => v ? glied(k,{[v]:n}) : glied(k);
 /* ---------- Aufgabentypen ---------- */
 const typen = {
   // G3-A01 Zwei gleichartige Glieder
+  // Formen: plus 7z + 5z, minus_negativ 3x − 8x = −5x, potenz 4x² + 7x², zwei_variablen 3ab + 5ab, unsichtbare_eins x + 4x
   zwei_gleichartige(){
+    const form=pick(['plus','minus_negativ','potenz','zwei_variablen','unsichtbare_eins']);
     return versuche(()=>{
-      const v=buchst(1)[0], n=pick([1,1,2,3]), k1=nz(-20,20), k2=rnd(1,20), op=pick(['+',M]);
+      const [v,w]=buchst(2).sort(), n=form==='potenz'?rnd(2,3):1;
+      let k1=nz(-20,20), k2=rnd(1,20), op=pick(['+',M]);
+      if(form==='plus'){ k1=rnd(1,20); op='+'; }
+      if(form==='minus_negativ'){ k1=rnd(1,15); k2=rnd(k1+1,25); op=M; }
+      if(form==='unsichtbare_eins'){ if(Math.random()<.5) k1=pick([1,-1]); else k2=1; }
       if((op==='+'?k1+k2:k1-k2)===0) return null;
-      const q=`${gl(k1,v,n)} ${op} ${gl(k2,v,n)}`, ans=text(q);
-      return aufg({kind:'term', modus:'genau', q, ans, lead:'Fasse zusammen!', tasten:tastenFuer(q), pruef:'umformen', why:REGEL1, steps:`${q} = ${ans}`});
+      const e = form==='zwei_variablen' ? {[v]:rnd(1,2),[w]:1} : {[v]:n};
+      const q=`${glied(k1,e)} ${op} ${glied(k2,e)}`, ans=text(q);
+      return aufg({kind:'term', modus:'genau', form, q, ans, lead:'Fasse zusammen!', tasten:tastenFuer(q), pruef:'umformen', why:REGEL1, steps:`${q} = ${ans}`});
     });
   },
   // G3-A02 Zusammenfassen oder nicht?
+  // Formen: gleichartig, andere_variable, andere_hochzahl, vertauscht 3ab + 2ba (geht!)
   geht_oder_nicht(){
+    const form=pick(['gleichartig','andere_variable','andere_hochzahl','vertauscht']), art={gleichartig:'gleich', andere_variable:'var', andere_hochzahl:'hoch', vertauscht:'tausch'}[form];
     return versuche(()=>{
-      const [v,w]=buchst(2), art=pick(['gleich','gleich','var','hoch']), n=pick([1,2]), k1=nz(-15,15), k2=rnd(1,15), op=pick(['+',M]);
+      const [v,w]=buchst(2).sort(), n=pick([1,2]), k1=nz(-15,15), k2=rnd(1,15), op=pick(['+',M]);
       const s=op==='+'?k1+k2:k1-k2;
+      if(art==='tausch'){
+        // zweites Glied mit vertauschten Variablen geschrieben (wie im Heft „2ba“), gleichartig
+        if(!s||Math.abs(k1)===1) return null;
+        const q=`${R(k1)}${v}${w} ${op} ${k2===1?'':k2}${w}${v}`;
+        const o=optionen([glied(s,{[v]:1,[w]:1}), `bleibt ${q}`, glied(s,{[v]:2,[w]:2})]); if(!o) return null;
+        return aufg({kind:'twahl', form, q, lead:'Kann man das zusammenfassen? Wähle das Ergebnis.', optionen:o, ans:'o0', pruef:'geht',
+          why:`${w}${v} ist dasselbe wie ${v}${w} (a·b = b·a). Die Glieder sind gleichartig.`});
+      }
       const zweites = art==='var' ? gl(k2,w,n) : art==='hoch' ? gl(k2,v,n+1) : gl(k2,v,n);
       const q=`${gl(k1,v,n)} ${op} ${zweites}`;
       let labels;
@@ -12635,20 +12652,32 @@ const typen = {
       else if(art==='var'){ if(!s) return null; labels=[`bleibt ${q}`, glied(s,{[v]:n,[w]:n}), gl(s,v,n)]; }
       else { if(!s) return null; labels=[`bleibt ${q}`, gl(s,v,2*n+1), gl(s,v,n+1)]; }
       const o=optionen(labels); if(!o) return null;
-      return aufg({kind:'twahl', q, lead:'Kann man das zusammenfassen? Wähle das Ergebnis.', optionen:o, ans:'o0', pruef:'geht',
+      return aufg({kind:'twahl', form, q, lead:'Kann man das zusammenfassen? Wähle das Ergebnis.', optionen:o, ans:'o0', pruef:'geht',
         why: art==='gleich' ? REGEL1 : art==='var' ? 'Verschiedene Variablen: Die Glieder bleiben getrennt.' : `Gleiche Variable, aber verschiedene Hochzahlen: Die Glieder bleiben getrennt.`});
     });
   },
   // G3-A03 Mehrere Glieder zusammenfassen (mehrteilig, Entscheidung der Lehrkraft: Kern bei G3)
+  // Formen: zwei_variablen (x und y), potenzen (x² und x), mit_zahlen (dazu Zahlglieder), faellt_weg (eine Art ergibt 0)
   mehrere_glieder(){
+    const form=pick(['zwei_variablen','potenzen','mit_zahlen','faellt_weg']);
     return versuche(()=>{
-      const [v,w]=buchst(2), arten = Math.random()<.5 ? [[v,1],[w,1]] : [[v,2],[v,1]];
-      if(Math.random()<.3) arten.push([null,0]);
+      const [v,w]=buchst(2), arten = form==='zwei_variablen' ? [[v,1],[w,1]] : form==='potenzen' ? [[v,2],[v,1]] : pick([[[v,1],[w,1]],[[v,2],[v,1]]]);
+      if(form==='mit_zahlen') arten.push([null,0]);
       const n=rnd(4,6), liste=arten.map(a=>a);
       while(liste.length<n) liste.push(pick(arten));
-      const q=summe(mischen(liste).map(([x,h])=>gl(nz(-10,10),x,h||1))), ans=text(q);
+      const glL=mischen(liste).map(([x,h])=>({k:nz(-10,10),x,h:h||1}));
+      if(form==='faellt_weg'){
+        // die Glieder der ersten Art heben sich auf: letztes Glied dieser Art passend setzen
+        const [x,h]=arten[0], art=glL.filter(g=>g.x===x&&g.h===h);
+        if(art.length<2) return null;
+        const rest=art.slice(0,-1).reduce((s,g)=>s+g.k,0);
+        if(!rest||Math.abs(rest)>15) return null;
+        art[art.length-1].k=-rest;
+      }
+      const q=summe(glL.map(g=>gl(g.k,g.x,g.h))), ans=text(q);
       if(ans==='0'||glieder(ans).length<1||glieder(q).length===glieder(ans).length) return null;
-      return aufg({kind:'term', modus:'genau', q, ans, lead:ORDNE, tasten:tastenFuer(q), pruef:'umformen', why:`${REGEL1} Ordnen: alphabetisch, hohe Hochzahlen zuerst, Zahlen am Schluss.`, steps:`${q} = ${ans}`});
+      if(form==='faellt_weg'&&glieder(ans).length!==1) return null;
+      return aufg({kind:'term', modus:'genau', form, q, ans, lead:ORDNE, tasten:tastenFuer(q), pruef:'umformen', why:`${REGEL1} Ordnen: alphabetisch, hohe Hochzahlen zuerst, Zahlen am Schluss.`, steps:`${q} = ${ans}`});
     });
   },
   // G3-A04 Minus vor der Klammer
@@ -12656,33 +12685,46 @@ const typen = {
   // G3-A05 Plus vor der Klammer
   plus_klammer(){ return klammer('+'); },
   // G3-A06 Mehrere Klammern (LZK-Niveau, Kern bei G3)
+  // Formen: zwei_minus g − (…) − (…), plus_und_minus g + (…) − (…), glied_dazwischen g − (…) + g − (…),
+  // klammer_am_anfang (…) − (…) + g
   mehrere_klammern(){
+    const form=pick(['zwei_minus','plus_und_minus','glied_dazwischen','klammer_am_anfang']);
     return versuche(()=>{
       const [v,w]=buchst(2), arten=[[v,rnd(1,3)],[w,rnd(1,3)],[null,0]];
       const g=()=>{const [x,h]=pick(arten);return gl(nz(-15,15),x,h||1)};
-      const vor=[pick(['+',M]),pick(['+',M])]; if(!vor.includes(M)) vor[rnd(0,1)]=M;
+      const vor = form==='zwei_minus' ? [M,M] : form==='plus_und_minus' ? mischen(['+',M]) : (()=>{const x=[pick(['+',M]),pick(['+',M])]; if(!x.includes(M)) x[rnd(0,1)]=M; return x;})();
       const k1=summe([g(),g()]), k2=summe([g(),g()]);
       if(glieder(k1).length<2||glieder(k2).length<2) return null;
-      const frei=[g()], q = Math.random()<.5
-        ? `${frei[0]} ${vor[0]} (${k1}) ${vor[1]} (${k2})`
-        : `${frei[0]} ${vor[0]} (${k1}) ${pick(['+',M])} ${g().replace(M,'')} ${vor[1]} (${k2})`;
+      const frei=g(), positiv=()=>g().replace(M,'');
+      const q = form==='glied_dazwischen' ? `${frei} ${vor[0]} (${k1}) ${pick(['+',M])} ${positiv()} ${vor[1]} (${k2})`
+        : form==='klammer_am_anfang' ? `(${k1}) ${M} (${k2}) ${pick(['+',M])} ${positiv()}`
+        : `${frei} ${vor[0]} (${k1}) ${vor[1]} (${k2})`;
       const ans=text(q); if(ans==='0') return null;
-      return zwischenAufgabe(q, {lead:'Löse die Klammern auf, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen', why:`${REGEL2M} ${REGEL2P}`});
+      return zwischenAufgabe(q, {form, lead:'Löse die Klammern auf, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen', why:`${REGEL2M} ${REGEL2P}`});
     });
   },
   // G3-A07 Zwei Monome multiplizieren: Schritt 1 Vorzeichen, Schritt 2 ganzes Ergebnis (LEITFADEN „Punktrechnungen“)
+  // Formen: zahl_mal_monom −3 · 4a, verschiedene_variablen 2f · 4e, gleiche_variable 3a² · 4a (Hochzahlen addieren),
+  // drei_faktoren 2a · 3b · (−c)
   monome_mal(){
+    const form=pick(['zahl_mal_monom','verschiedene_variablen','gleiche_variable','drei_faktoren']);
     return versuche(()=>{
       const vs=buchst(3), mon=()=>{const e={};mischen(vs).slice(0,rnd(1,2)).forEach(v=>{e[v]=rnd(1,3)});return e};
       const k1=nz(-15,15), k2=nz(-15,15); if(Math.abs(k1*k2)>200||(Math.abs(k1)===1&&Math.abs(k2)===1)) return null;
-      const q=`${fak(glied(k1,mon()))} · ${fak(glied(k2,mon()))}`, ans=text(q), vz=k1*k2>0?'+':M;
-      return aufg({kind:'termzwei', q, ausdruck:q, ans, modus:'genau', midModus:'vorzeichen', optionen:['+',M],
+      let fs;
+      if(form==='zahl_mal_monom') fs=mischen([glied(k1), glied(k2,mon())]);
+      else if(form==='verschiedene_variablen') fs=[glied(k1,{[vs[0]]:rnd(1,2)}), glied(k2,{[vs[1]]:rnd(1,2)})];
+      else if(form==='gleiche_variable') fs=[glied(k1,{[vs[0]]:rnd(1,3),...(Math.random()<.4?{[vs[1]]:1}:{})}), glied(k2,{[vs[0]]:rnd(1,3)})];
+      else { const k3=nz(-5,5); if(Math.abs(k1*k2*k3)>200) return null; fs=[glied(k1,{[vs[0]]:1}), glied(k2,{[vs[1]]:rnd(1,2)}), glied(k3,pick([{[vs[2]]:1},{[vs[0]]:1}]))]; }
+      const q=fs.map(fak).join(' · '), ans=text(q), vz=ans.startsWith(M)?M:'+';
+      if(/[⁰¹²³⁴⁵⁶⁷⁸⁹]{2}/.test(ans)) return null;
+      return aufg({kind:'termzwei', form, q, ausdruck:q, ans, modus:'genau', midModus:'vorzeichen', optionen:['+',M],
         pre:{ans:vz, label:'Schritt 1: Welches Vorzeichen hat das Ergebnis?'}, midLabel:'Schritt 1: Vorzeichen des Ergebnisses',
         ergLabel:'Schritt 2: ganzes Ergebnis mit Vorzeichen', schritt2:'Schritt 2: Schreib das ganze Ergebnis mit Vorzeichen.',
-        preWhy:k1*k2>0?'Gleiche Vorzeichen ergeben Plus.':'Verschiedene Vorzeichen ergeben Minus.', schritt:'Vorzeichen', loesung:ans,
+        preWhy:vzText(fs.length,vz)+'.', schritt:'Vorzeichen', loesung:ans,
         alleinText:'Ab der nächsten Aufgabe bestimmst du das Vorzeichen und schreibst das Ergebnis selbst.',
         lead:'Multipliziere!', tasten:tastenFuer(q), pruef:'umformen',
-        why:`Vorzeichen zuerst: ${k1*k2>0?'gleiche Vorzeichen ergeben Plus':'verschiedene Vorzeichen ergeben Minus'}. ${REGEL3}`,
+        why:`Vorzeichen zuerst: ${vzText(fs.length,vz).toLowerCase()}. ${REGEL3}`,
         steps:`${q} = ${ans}`});
     });
   },
@@ -12694,7 +12736,7 @@ const typen = {
       const x=pick(['x','a','n']), w=rnd(-10,10)||2, k=rnd(2,25);
       const pool=[`${x} + ${k}`, `${k} ${M} ${x}`, `${rnd(2,6)}·${x}`, `${x}²`, `2·${x} + 3`, `(${M}1)·${x}`, ...(w%2===0?[`${x} : 2`]:[])];
       const terme=mischen(pool).slice(0,rnd(3,4)), ein=t=>einsetzen(t,x,[w,1]);
-      return aufg({kind:'felder', q:`${x} = ${R(w)}`, lead:'Berechne den Wert der Terme im Kopf!', wertText:R(w), variable:x,
+      return aufg({kind:'felder', form:terme.length===3?'drei_terme':'vier_terme', q:`${x} = ${R(w)}`, lead:'Berechne den Wert der Terme im Kopf!', wertText:R(w), variable:x,
         felder:terme.map(t=>({label:t, modus:'zahl', ans:qText(wertVon(ein(t)))})), tasten:[M], pruef:'tabelle',
         why:REGEL4, steps:terme.map(t=>`${ein(t)} = ${qText(wertVon(ein(t)))}`).join(' · ')});
     });
@@ -12708,7 +12750,7 @@ const typen = {
       else if(art==='hoch'){ const n=rnd(1,2); l=`${gl(a,v,n)} + ${gl(b,v,n)}`; f=gl(a+b,v,2*n); }
       else { l=`${a}${v} · ${b}${v}`; f=gl(a*b,v,1); }
       const ans=text(l);
-      return aufg({kind:'term', modus:'genau', text:true, q:`${pick(NAMEN)} rechnet: ${l} = ${f}. Das stimmt nicht. Was ist richtig?`, ausdruck:l, ans,
+      return aufg({kind:'term', modus:'genau', form:art, text:true, q:`${pick(NAMEN)} rechnet: ${l} = ${f}. Das stimmt nicht. Was ist richtig?`, ausdruck:l, ans,
         tasten:[v,w,'²','⁴',M], pruef:'fehler', why:art==='ungleich'?'Verschiedene Variablen darf man nicht zusammenfassen.':art==='hoch'?'Beim Zusammenfassen bleibt die Hochzahl gleich.':'Beim Multiplizieren werden die Hochzahlen addiert: '+v+' · '+v+' = '+v+'².',
         steps:`${l} = ${ans}`});
     });
@@ -12728,39 +12770,61 @@ const typen = {
   }
 };
 
-// Eine Klammer mit Minus oder Plus davor: A − (B ± C) bzw. A + (B ± C)
+// Eine Klammer mit Minus oder Plus davor. Formen: klammer_hinten A − (B ± C), klammer_vorne −(B ± C) + A,
+// mitte A − (B ± C) + D, minus_innen A − (−B ± C) (erstes Glied in der Klammer negativ)
 function klammer(op){
+  const form=pick(['klammer_hinten','klammer_vorne','mitte','minus_innen']);
   return versuche(()=>{
     const [v,w]=buchst(2), arten=pick([[[v,1],[null,0]],[[v,1],[w,1]],[[null,0],[v,1]]]);
     const A=pick([gl(rnd(1,40)),gl(rnd(1,15),v),gl(rnd(1,15),w)]);
-    const B=gl(nz(-15,15),...arten[0]), C=gl(rnd(1,15),...arten[1]);
-    const innen=`${B} ${pick(['+',M])} ${C}`, q=`${A} ${op} (${innen})`;
+    const B=gl(form==='minus_innen'?-rnd(1,15):rnd(1,15),...arten[0]), C=gl(rnd(1,15),...arten[1]);
+    const innen=`${B} ${pick(['+',M])} ${C}`, D=pick([gl(rnd(1,20)),gl(rnd(1,15),v)]), z=pick(['+',M]);
+    const hl=`<b class="hlm">${op}</b>`;
+    let q, qh;
+    if(form==='klammer_vorne'){ q=`${op}(${innen}) ${z} ${A}`; qh=`${hl}(${innen}) ${z} ${A}`; }
+    else if(form==='mitte'){ q=`${A} ${op} (${innen}) ${z} ${D}`; qh=`${A} ${hl} (${innen}) ${z} ${D}`; }
+    else { q=`${A} ${op} (${innen})`; qh=`${A} ${hl} (${innen})`; }
     if(text(q)==='0') return null;
-    return zwischenAufgabe(q, {lead:'Löse die Klammer auf, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen',
-      qh:`${A} <b class="hlm">${op}</b> (${innen})`, why:op===M?REGEL2M:REGEL2P});
+    return zwischenAufgabe(q, {form, lead:'Löse die Klammer auf, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen',
+      qh, why:op===M?REGEL2M:REGEL2P});
   });
 }
 
+// Begründung für das Vorzeichen eines Produkts aus n Faktoren
+const vzText = (n,vz) => n>2 ? `Zähle die Minus: ${vz==='+'?'gerade Anzahl ergibt Plus':'ungerade Anzahl ergibt Minus'}`
+  : vz==='+' ? 'Gleiche Vorzeichen ergeben Plus' : 'Verschiedene Vorzeichen ergeben Minus';
+
 // Wert eines Terms für eine Zahl
+// Formen: linear 7x − 4, quadratisch 2x² − 3x + 5, kommazahl 3x² − 12 für x = 0,4, klammer 3·(x − 2) + 5
 function termwert(){
+  const form=pick(['linear','quadratisch','kommazahl','klammer']);
   return versuche(()=>{
-    const x=pick(['x','a','r','y']), form=pick(['lin','lin','quad','dez']);
-    let gls;   // [Koeffizient, Hochzahl]
-    if(form==='lin') gls=[[nz(-9,9),1],[nz(-20,20),0]];
-    else if(form==='quad') gls=[[nz(-5,5),2],[nz(-9,9),1],[nz(-20,20),0]];
-    else gls=[[nz(-9,9),2],[nz(-60,60),0]];
-    if(gls.some(([k,n])=>n&&Math.abs(k)<2)) return null;
-    const w = form==='dez' ? Q(nz(-39,39),10) : form==='quad' ? [nz(-5,5),1] : [nz(-10,10),1];
-    if(w[1]===1&&form==='dez') return null;
+    const x=pick(['x','a','r','y']);
+    const w = form==='kommazahl' ? Q(nz(-39,39),10) : form==='quadratisch' ? [nz(-5,5),1] : [nz(-10,10),1];
+    if(w[1]===1&&form==='kommazahl') return null;
     const wT=qText(w), wE=einsetzenWert(w);
-    const term=summe(gls.map(([k,n])=>gl(k,n?x:null,n)));
-    const mid=summe(gls.map(([k,n])=>!n?glied(k):`${R(k)}·${wE}${hoch(n)}`));
+    let term, mid, falsch;
+    if(form==='klammer'){
+      const k=pick([1,-1])*rnd(2,9), c=nz(-9,9), d=nz(-20,20);
+      const innen=summe([x,glied(c)]), innenE=summe([qText(w),glied(c)]);   // erstes Glied in der Klammer: ohne eigene Klammer
+      term=summe([`${R(k)}·(${innen})`,glied(d)]); mid=summe([`${R(k)}·(${innenE})`,glied(d)]);
+      // typische Fehler: Klammer vergessen (nur x mal k); Vorzeichen der Zahl verloren
+      falsch=[summe([`${R(k)}·${wE}`,glied(c),glied(d)]), summe([`${R(k)}·(${summe([einsetzenWert(Q(-w[0],w[1])),glied(c)])})`,glied(d)])];
+    } else {
+      let gls;   // [Koeffizient, Hochzahl]
+      if(form==='linear') gls=[[nz(-9,9),1],[nz(-20,20),0]];
+      else if(form==='quadratisch') gls=[[nz(-5,5),2],[nz(-9,9),1],[nz(-20,20),0]];
+      else gls=[[nz(-9,9),2],[nz(-60,60),0]];
+      if(gls.some(([k,n])=>n&&Math.abs(k)<2)) return null;
+      term=summe(gls.map(([k,n])=>gl(k,n?x:null,n)));
+      mid=summe(gls.map(([k,n])=>!n?glied(k):`${R(k)}·${wE}${hoch(n)}`));
+      // typische Fehler: Koeffizient addiert statt multipliziert; x² als 2x gerechnet bzw. Vorzeichen der Zahl verloren
+      falsch=[mid.replace(/·/g,' + '), form==='linear' ? summe(gls.map(([k,n])=>!n?glied(k):`${R(k)}·${einsetzenWert(Q(-w[0],w[1]))}`)) : mid.replace(/²/g,'·2')];
+    }
     const ans=qText(wertVon(mid));
-    // typische Fehler: Koeffizient addiert statt multipliziert; x² als 2x gerechnet bzw. Vorzeichen der Zahl verloren
-    const falsch=[mid.replace(/·/g,' + '), form==='lin' ? summe(gls.map(([k,n])=>!n?glied(k):`${R(k)}·${einsetzenWert(Q(-w[0],w[1]))}`)) : mid.replace(/²/g,'·2')];
     if(falsch.some(f=>{try{const z=wertVon(f);return z[0]===wertVon(mid)[0]&&z[1]===wertVon(mid)[1]}catch(e){return true}})) return null;
     const auswahl=mischen([mid,...falsch]); if(new Set(auswahl).size<3) return null;
-    return aufg({kind:'termzwei', q:`${term} für ${x} = ${wT}`, ausdruck:term, variable:x, wertText:wT, ans, modus:'zahl', midModus:'einsetzen',
+    return aufg({kind:'termzwei', form, q:`${term} für ${x} = ${wT}`, ausdruck:term, variable:x, wertText:wT, ans, modus:'zahl', midModus:'einsetzen',
       optionen:auswahl, pre:{ans:mid, label:'Schritt 1: Welche Zeile zeigt richtig eingesetzt?'}, midLabel:'Zahl eingesetzt',
       schritt:'Einsetzen', alleinText:'Ab der nächsten Aufgabe setzt du selbst ein.', lead:'Berechne den Wert des Terms!', tasten:['(',')','·','²',M],
       eingabeHinweis:'Kommazahlen mit Komma, z. B. 4,97', pruef:'wert', why:REGEL4, steps:`${mid} = ${ans}`});
@@ -12807,7 +12871,9 @@ const erklaerung = {
 
 // LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{zwei_gleichartige:'zusammenfassen', mehrere_glieder:'zusammenfassen', minus_klammer:'klammer_aufloesen', plus_klammer:'klammer_aufloesen', mehrere_klammern:'klammer_aufloesen', termwert:'einsetzen'}};
-UR.kompetenzAnmelden({id:'M-Term-G3', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk});
+// eineForm: gleicher_wert (Plus) fragt immer gleich (linearer Term, Auswahl aus drei Termen); die Wertetabelle hat zwei Längen
+const eineForm = ['gleicher_wert'];
+UR.kompetenzAnmelden({id:'M-Term-G3', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk, mitFormen:true, eineForm});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -12832,6 +12898,10 @@ function binom(v,w,hoch=false){
   const arten=pick([[[v,1],[null,0]],[[null,0],[v,1]],[[v,1],[w,1]],...(hoch?[[[v,2],[v,1]],[[v,1],[v,2]]]:[])]);
   return summe([gl(nz(-9,9),...arten[0]), gl(nz(-9,9),...arten[1])]);
 }
+// drei verschiedene Glieder für eine Klammer (Form drei_glieder)
+function trinom(v,w,hoch=false){
+  return summe(mischen(hoch?[[v,2],[v,1],[null,0]]:[[v,1],[w,1],[null,0]]).map(([x,h])=>gl(nz(-9,9),x,h)));
+}
 // Glieder für das Herausheben: Klammerinhalt ohne gemeinsamen Faktor
 function innen(v,w){
   return versuche(()=>{
@@ -12840,12 +12910,17 @@ function innen(v,w){
     return ggtGlieder(l)==='1' ? l : null;
   });
 }
-function herausheben(faktor){
+// form: Name der Form; anzahl: Glieder in der Klammer (2, 3 oder offen); einsBleibt: ein Glied ist der Faktor selbst
+function herausheben(faktor, form, {anzahl=0, einsBleibt=false}={}){
   return versuche(()=>{
-    const [v,w]=buchst(2), F=faktor(v,w), l=innen(v,w), k=summe(l), ans=`${F}·(${k})`;
+    const [v,w]=buchst(2), F=faktor(v,w);
+    let l=innen(v,w);
+    if(anzahl&&l.length!==anzahl) return null;
+    if(einsBleibt){ if(l.some(g=>!/[a-z]/.test(g))) return null; l=mischen([...l.slice(0,1),'1']); if(l[0]==='1') l.reverse(); }
+    const k=summe(l), ans=`${F}·(${k})`;
     const q=summe(flachListe(ans));
     if(ggtGlieder(flachListe(ans))!==F) return null;
-    return aufg({kind:'term', modus:'faktor', q, ans, lead:'Heb den größten gemeinsamen Faktor heraus!', tasten:tastenFuer(q), pruef:'faktor',
+    return aufg({kind:'term', modus:'faktor', form, q, ans, lead:'Heb den größten gemeinsamen Faktor heraus!', tasten:tastenFuer(q), pruef:'faktor',
       eingabeHinweis:'Schreib so: Faktor·(Klammer), z. B. 3n·(4m − 1)', why:HERAUS, steps:`${q} = ${ans}`});
   });
 }
@@ -12853,58 +12928,103 @@ function herausheben(faktor){
 /* ---------- Aufgabentypen ---------- */
 const typen = {
   // V1-A01 Zahl mal Klammer
+  // Formen: zahl_vorne 4·(3 + y), zahl_hinten (3 + y)·4, minus_zahl −4·(y − 3), drei_glieder 4·(a + b − 3)
   zahl_mal_klammer(){
-    const [v,w]=buchst(2), k=pick([1,-1])*rnd(2,12), q=`${fak(R(k))}·(${binom(v,w)})`, ans=text(q);
-    return aufg({kind:'term', modus:'glieder', q, ans, lead:'Multipliziere aus!', tasten:tastenFuer(q), pruef:'umformen', why:AUSMULT, steps:`${q} = ${ans}`});
+    const form=pick(['zahl_vorne','zahl_hinten','minus_zahl','drei_glieder']);
+    const [v,w]=buchst(2), k=(form==='minus_zahl'?-1:1)*rnd(2,12), kl=form==='drei_glieder'?trinom(v,w):binom(v,w);
+    const q = form==='zahl_hinten' ? `(${kl})·${R(k)}` : `${R(k)}·(${kl})`, ans=text(q);
+    return aufg({kind:'term', modus:'glieder', form, q, ans, lead:'Multipliziere aus!', tasten:tastenFuer(q), pruef:'umformen', why:AUSMULT, steps:`${q} = ${ans}`});
   },
   // V1-A02 Monom mal Klammer (mit Potenzen)
+  // Formen: monom_vorne 3a·(…), monom_hinten (…)·3a, mit_potenz x²·(x + 3) (Hochzahlen addieren), drei_glieder
   monom_mal_klammer(){
+    const form=pick(['monom_vorne','monom_hinten','mit_potenz','drei_glieder']);
     return versuche(()=>{
-      const [v,w]=buchst(2), F=pick([gl(nz(-6,6),v,rnd(1,2)), gl(nz(-6,6),w)]), q=`${fak(F)}·(${binom(v,w,true)})`, ans=text(q);
-      if(glieder(ans).length<2) return null;
-      return aufg({kind:'term', modus:'glieder', q, ans, lead:'Multipliziere aus!', tasten:tastenFuer(q), pruef:'umformen',
+      const [v,w]=buchst(2);
+      const F = form==='mit_potenz' ? gl(nz(-6,6),v,rnd(1,3)) : pick([gl(nz(-6,6),v), gl(nz(-6,6),w), gl(nz(-6,6),v,2)]);
+      const kl = form==='drei_glieder' ? trinom(v,w,Math.random()<.5) : form==='mit_potenz' ? summe(mischen([gl(nz(-9,9),v,rnd(1,2)), glied(nz(-9,9))])) : binom(v,w,true);
+      const q = form==='monom_hinten' ? `(${kl})·${fak(F)}` : `${fak(F)}·(${kl})`, ans=text(q);
+      if(glieder(ans).length<2||/[⁴⁵⁶⁷⁸⁹]/.test(ans)) return null;
+      return aufg({kind:'term', modus:'glieder', form, q, ans, lead:'Multipliziere aus!', tasten:tastenFuer(q), pruef:'umformen',
         why:`${AUSMULT} Gleiche Variablen: Hochzahlen addieren.`, steps:`${q} = ${ans}`});
     });
   },
   // V1-A03 Klammer mal Klammer: Teilprodukte (Zwischenschritt), dann zusammengefasst
+  // Formen: gleichartig (x + 3)·(x − 5) wird zusammengefasst, verschieden (a + 2)·(b − 3) vier Glieder bleiben,
+  // mit_monomen (2a + b)·(a − 3b), zwei_mal_drei (x + 2)·(x² − x + 3) sechs Teilprodukte
   klammer_mal_klammer(){
+    const form=pick(['gleichartig','verschieden','mit_monomen','zwei_mal_drei']);
     return versuche(()=>{
-      const [v,w]=buchst(2), q=`(${binom(v,w)})·(${binom(v,w)})`;
-      if(flachListe(q).length!==4) return null;
-      return zwischenAufgabe(q, {modus:'glieder', lead:'Multipliziere aus und fasse zusammen!', tasten:tastenFuer(q), pruef:'umformen', why:KLKL,
+      const [v,w]=buchst(2), k=()=>nz(-9,9), z=()=>rnd(1,9);
+      let q, n=4;
+      if(form==='gleichartig') q=`(${summe(mischen([gl(z(),v),glied(k())]))})·(${summe(mischen([gl(z(),v),glied(k())]))})`;
+      else if(form==='verschieden') q=`(${summe(mischen([gl(z(),v),glied(k())]))})·(${summe(mischen([gl(z(),w),glied(k())]))})`;
+      else if(form==='mit_monomen') q=`(${summe([gl(z(),v),gl(k(),w)])})·(${summe([gl(z(),v),gl(k(),w)])})`;
+      else { q=`(${summe(mischen([gl(z(),v),glied(k())]))})·(${summe([gl(rnd(1,3),v,2),gl(k(),v),glied(k())])})`; n=6; }
+      if(flachListe(q).length!==n) return null;
+      const ans=text(q), zus=glieder(ans).length<n;
+      if(form==='verschieden'?zus:!zus) return null;
+      return zwischenAufgabe(q, {form, modus:'glieder', lead:'Multipliziere aus und fasse zusammen!', tasten:tastenFuer(q), pruef:'umformen', why:KLKL,
         pre:{ans:UR.terme.flachText(q), label:'Schritt 1: Welche Teilprodukte sind richtig? (jeder mit jedem)'}, midLabel:'Teilprodukte', schritt:'Teilprodukte',
         alleinText:'Ab der nächsten Aufgabe schreibst du die Teilprodukte selbst.'});
     });
   },
   // V1-A04 Gemeinsamen Faktor erkennen
+  // Formen nach der Art des Faktors: zahl, variable, potenz (x²), zahl_variable (3x)
   faktor_erkennen(){
+    const form=pick(['zahl','variable','potenz','zahl_variable']);
     return versuche(()=>{
-      const [v,w]=buchst(2), F=pick([String(rnd(2,9)), v, `${v}²`, `${rnd(2,6)}${v}`]), l=innen(v,w);
+      const [v,w]=buchst(2), F={zahl:String(rnd(2,9)), variable:v, potenz:`${v}²`, zahl_variable:`${rnd(2,6)}${v}`}[form], l=innen(v,w);
       const gls=flachListe(`${F}·(${summe(l)})`), q=summe(gls);
       if(ggtGlieder(gls)!==F) return null;
       // falsche Auswahl: kommt nicht in allen Gliedern vor
       const kand=[w, `${w}²`, String(rnd(2,9)), `${v}³`, `${rnd(2,9)}${w}`].filter(c=>c!==F&&!gls.every(g=>teilt(c,g)));
       const o=optionen([F,...mischen([...new Set(kand)]).slice(0,2)]); if(!o||o.length<3) return null;
-      return aufg({kind:'twahl', q, lead:'Welcher Faktor steckt in allen Gliedern?', optionen:o, ans:'o0', pruef:'gemeinsam',
+      return aufg({kind:'twahl', form, q, lead:'Welcher Faktor steckt in allen Gliedern?', optionen:o, ans:'o0', pruef:'gemeinsam',
         why:`${F} steckt in jedem Glied: ${q} = ${F}·(${summe(l)}).`, steps:`${q} = ${F}·(${summe(l)})`});
     });
   },
   // V1-A05 Zahl oder Variable herausheben
-  herausheben_einfach(){ return herausheben((v)=>pick([String(rnd(2,9)), v])); },
+  // Formen: zahl, variable (je zwei Glieder), drei_glieder, eins_bleibt 3x + 3 = 3·(x + 1)
+  herausheben_einfach(){
+    const form=pick(['zahl','variable','drei_glieder','eins_bleibt']);
+    if(form==='zahl') return herausheben(()=>String(rnd(2,9)), form, {anzahl:2});
+    if(form==='variable') return herausheben(v=>v, form, {anzahl:2});
+    if(form==='drei_glieder') return herausheben(v=>pick([String(rnd(2,9)), v]), form, {anzahl:3});
+    return herausheben(()=>String(rnd(2,9)), form, {anzahl:2, einsBleibt:true});
+  },
   // V1-A06 Größten gemeinsamen Faktor herausheben
-  herausheben_ggt(){ return herausheben((v,w)=>glied(rnd(2,9), pick([{[v]:1},{[v]:2},{[v]:1,[w]:1},{[v]:2,[w]:1}]))); },
+  // Formen: zahl_variable 6x + 9xy → 3x, mit_potenz 4x² − 6x → 2x, zwei_variablen 2ab + 6a²b → 2ab, eins_bleibt 5xy + 5x = 5x·(y + 1)
+  herausheben_ggt(){
+    const form=pick(['zahl_variable','mit_potenz','zwei_variablen','eins_bleibt']);
+    if(form==='zahl_variable') return herausheben(v=>glied(rnd(2,9),{[v]:1}), form);
+    if(form==='mit_potenz') return herausheben(v=>glied(rnd(2,9),{[v]:2}), form);
+    if(form==='zwei_variablen') return herausheben((v,w)=>glied(rnd(2,9),pick([{[v]:1,[w]:1},{[v]:2,[w]:1}])), form);
+    return herausheben((v,w)=>glied(rnd(2,9),pick([{[v]:1},{[v]:1,[w]:1}])), form, {einsBleibt:true});
+  },
   // V1-A07 Umfang und Fläche als Term (bisher G3-N03, Kern bei V1)
+  // Formen: quadrat (Umfang oder Fläche), rechteck_monome 3a und 2a, rechteck_summe_umfang, rechteck_summe_flaeche,
+  // dreieck_umfang (gleichschenkeliges Dreieck, Basis und Schenkel als Terme)
   umfang_flaeche(){
+    const form=pick(['quadrat','rechteck_monome','rechteck_summe_umfang','rechteck_summe_flaeche','dreieck_umfang']);
     return versuche(()=>{
-      const v=pick(['a','x','b','s']), was=pick(['Umfang','Flächeninhalt']), form=pick(['rechteck','rechteck','binom','quadrat']);
-      let satz, l, b;
-      if(form==='quadrat'){ l=b=gl(rnd(2,9),v); satz=`Ein Quadrat hat die Seitenlänge ${l}.`; }
-      else if(form==='rechteck'){ l=gl(rnd(2,9),v); b=gl(rnd(1,8),v); satz=`Ein Rechteck hat die Länge ${l} und die Breite ${b}.`; }
-      else { l=summe([gl(rnd(1,5),v),glied(rnd(1,9))]); b=pick([gl(rnd(1,6),v),glied(rnd(2,9))]); satz=`Ein Rechteck hat die Länge ${l} und die Breite ${b}.`; }
-      if(form!=='quadrat'&&l===b) return null;
-      const formel = was==='Umfang' ? `2·(${l}) + 2·(${b})` : `(${l})·(${b})`, ans=text(formel);
-      return aufg({kind:'term', modus:'glieder', text:true, q:`${satz} Gib den ${was} als Term an.`, ausdruck:formel, ans, tasten:tastenFuer(v), pruef:'flaeche',
-        why: was==='Umfang' ? 'Umfang: u = 2·Länge + 2·Breite (beim Quadrat 4·Seite). Dann ausmultiplizieren und zusammenfassen.' : 'Flächeninhalt: A = Länge · Breite. Dann ausmultiplizieren.',
+      const v=pick(['a','x','b','s']);
+      let satz, formel, was;
+      if(form==='dreieck_umfang'){
+        const c=summe([gl(rnd(1,6),v),glied(rnd(1,9))]), sch=pick([gl(rnd(2,8),v), summe([gl(rnd(1,5),v),glied(rnd(1,9))])]);
+        was='Umfang'; satz=`Ein gleichschenkeliges Dreieck hat die Basis ${c} und die Schenkel ${sch}.`; formel=`${c} + 2·(${sch})`;
+      } else {
+        let l, b; was=form==='rechteck_summe_umfang'?'Umfang':form==='rechteck_summe_flaeche'?'Flächeninhalt':pick(['Umfang','Flächeninhalt']);
+        if(form==='quadrat'){ l=b=pick([gl(rnd(2,9),v), summe([gl(rnd(1,5),v),glied(rnd(1,9))])]); satz=`Ein Quadrat hat die Seitenlänge ${l}.`; }
+        else if(form==='rechteck_monome'){ l=gl(rnd(2,9),v); b=gl(rnd(1,8),v); satz=`Ein Rechteck hat die Länge ${l} und die Breite ${b}.`; }
+        else { l=summe([gl(rnd(1,5),v),glied(rnd(1,9))]); b=pick([gl(rnd(1,6),v),glied(rnd(2,9)),summe([gl(rnd(1,4),v),glied(rnd(1,9))])]); satz=`Ein Rechteck hat die Länge ${l} und die Breite ${b}.`; }
+        if(form!=='quadrat'&&l===b) return null;
+        formel = form==='quadrat' ? (was==='Umfang' ? `4·(${l})` : `(${l})·(${l})`) : was==='Umfang' ? `2·(${l}) + 2·(${b})` : `(${l})·(${b})`;
+      }
+      const ans=text(formel);
+      return aufg({kind:'term', modus:'glieder', form, text:true, q:`${satz} Gib den ${was} als Term an.`, ausdruck:formel, ans, tasten:tastenFuer(v), pruef:'flaeche',
+        why: form==='dreieck_umfang' ? 'Umfang: Basis + 2·Schenkel. Dann ausmultiplizieren und zusammenfassen.'
+          : was==='Umfang' ? 'Umfang: u = 2·Länge + 2·Breite (beim Quadrat 4·Seite). Dann ausmultiplizieren und zusammenfassen.' : 'Flächeninhalt: A = Länge · Breite. Dann ausmultiplizieren.',
         steps:`${formel} = ${ans}`});
     });
   },
@@ -12919,10 +13039,11 @@ const typen = {
   probe_einsetzen(){
     return versuche(()=>{
       const v=pick(['a','x','b']), k=rnd(2,9), n=rnd(2,9), w=rnd(1,4), l=`${k}·(${v} + ${n})`;
-      const richtig=Math.random()<.5, r=richtig?text(l):pick([`${k}${v} + ${n}`, `${k}${v} + ${k+n}`, `${v} + ${k*n}`]);
+      const richtig=Math.random()<.5, fi=rnd(0,2), r=richtig?text(l):[`${k}${v} + ${n}`, `${k}${v} + ${k+n}`, `${v} + ${k*n}`][fi];
+      const form=richtig?'stimmt':['nur_erstes','addiert','nur_zweites'][fi];
       const lw=wertVon(einsetzen(l,v,[w,1])), rw=wertVon(einsetzen(r,v,[w,1]));
       if(!richtig&&lw[0]===rw[0]) return null;
-      return aufg({kind:'twahl', text:true, q:`${l} = ${r}`, lead:`Stimmt das? Mach die Probe mit ${v} = ${w}.`, wertText:String(w), variable:v,
+      return aufg({kind:'twahl', text:true, form, q:`${l} = ${r}`, lead:`Stimmt das? Mach die Probe mit ${v} = ${w}.`, wertText:String(w), variable:v,
         optionen:[['ja','stimmt'],['nein','stimmt nicht']], ans:richtig?'ja':'nein', pruef:'probe',
         why:`Links: ${einsetzen(l,v,[w,1])} = ${qText(lw)}. Rechts: ${einsetzen(r,v,[w,1])} = ${qText(rw)}.`});
     });
@@ -12936,7 +13057,7 @@ const typen = {
     else { const g=rnd(2,5), [a,b]=versuche(()=>{const a=rnd(2,7),b=rnd(2,7);return a!==b&&ggtGlieder([String(a),String(b)])==='1'?[a,b]:null});
       l=`${g*a}${v} + ${g*b}`; f=`${g}·(${a}${v} + ${g*b})`; modus='faktor'; kl=`${g}·(${a}${v} + ${b})`; }
     const ans = modus==='faktor' ? kl : text(l);
-    return aufg({kind:'term', modus, text:true, q:`${pick(NAMEN)} rechnet: ${l} = ${f}. Das stimmt nicht. Was ist richtig?`, ausdruck:l, ans, tasten:[v,'(',')','·',M], pruef:'fehler',
+    return aufg({kind:'term', modus, form:art, text:true, q:`${pick(NAMEN)} rechnet: ${l} = ${f}. Das stimmt nicht. Was ist richtig?`, ausdruck:l, ans, tasten:[v,'(',')','·',M], pruef:'fehler',
       why: art==='vergessen'?'Jedes Glied in der Klammer wird multipliziert.':art==='vorzeichen'?'Minus mal Minus ergibt Plus.':'Beim Herausheben wird jedes Glied durch den Faktor dividiert.',
       steps:`${l} = ${ans}`});
   },
@@ -12944,11 +13065,11 @@ const typen = {
   anwenden_distributiv(){
     if(Math.random()<.5){
       const v=pick(['a','x']), m=rnd(1,6), n=rnd(1,6), f=`(${v} + ${m})·(${v} + ${n})`;
-      return aufg({kind:'term', modus:'glieder', text:true, q:`Ein Rechteck hat die Seiten ${v} + ${m} und ${v} + ${n}. Gib den Flächeninhalt ohne Klammern an.`, ausdruck:f, ans:text(f),
+      return aufg({kind:'term', modus:'glieder', form:'flaeche', text:true, q:`Ein Rechteck hat die Seiten ${v} + ${m} und ${v} + ${n}. Gib den Flächeninhalt ohne Klammern an.`, ausdruck:f, ans:text(f),
         tasten:[v,'²',M], pruef:'flaeche', why:KLKL, steps:`${f} = ${text(f)}`});
     }
     const x=pick(['x','p']), k=rnd(3,12), n=rnd(2,6), f=`${n}·(${x} + ${k})`;
-    return aufg({kind:'term', modus:'gleich', text:true, q:`Ein T-Shirt kostet ${x} €, eine Kappe ${k} €. ${n} Kinder kaufen je ein T-Shirt und eine Kappe. Wie viel Euro zahlen sie zusammen?`, ans:f,
+    return aufg({kind:'term', modus:'gleich', form:'einkauf', text:true, q:`Ein T-Shirt kostet ${x} €, eine Kappe ${k} €. ${n} Kinder kaufen je ein T-Shirt und eine Kappe. Wie viel Euro zahlen sie zusammen?`, ans:f,
       tasten:[x,'(',')','·'], pruef:'sach', why:'Ein Kind zahlt '+x+' + '+k+'. Für alle Kinder: mal '+n+'.', steps:`${f} = ${text(f)}`});
   }
 };
@@ -13002,7 +13123,9 @@ const erklaerung = {
 
 // LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{zahl_mal_klammer:'ausmultiplizieren', monom_mal_klammer:'ausmultiplizieren', faktor_erkennen:'herausheben', herausheben_einfach:'herausheben', herausheben_ggt:'herausheben'}};
-UR.kompetenzAnmelden({id:'M-Term-V1', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk});
+// eineForm: flaechenmodell (Plus) zeigt immer dasselbe Bild (Rechteck k breit, v + n lang), das ist der Sinn des Typs
+const eineForm = ['flaechenmodell'];
+UR.kompetenzAnmelden({id:'M-Term-V1', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk, mitFormen:true, eineForm});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -13023,11 +13146,19 @@ const vz = () => pick(['+',M]);
 /* ---------- Aufgabentypen ---------- */
 const typen = {
   // V2-A01 Was rechne ich zuerst?
+  // Formen: klammer_hinten 5x − 3·(x + 2), punkt 48x : 6 + 2y, verschachtelt −4 − [3 − (2x + 5)]·(−x),
+  // zwei_klammern 3·(x + 1) − 2·(x − 4) (Falle: zuerst 3 − 2)
   was_zuerst(){
+    const form=pick(['klammer_hinten','punkt','verschachtelt','zwei_klammern']);
     return versuche(()=>{
-      const [v,w]=buchst(2), art=pick(['klammer','punkt','innen']);
+      const [v,w]=buchst(2), art={klammer_hinten:'klammer', punkt:'punkt', verschachtelt:'innen', zwei_klammern:'zwei'}[form];
       let q, labels;
-      if(art==='klammer'){
+      if(art==='zwei'){
+        const k1=rnd(2,9), k2=rnd(2,9), op=vz(), i1=`${v} ${vz()} ${rnd(1,9)}`, i2=`${v} ${vz()} ${rnd(1,9)}`;
+        if(k1===k2) return null;
+        q=`${k1}·(${i1}) ${op} ${k2}·(${i2})`;
+        labels=[`zuerst ${k1}·(${i1}) und ${k2}·(${i2}) ausmultiplizieren`, `zuerst ${k1} ${op} ${k2} rechnen`, `zuerst (${i1}) ${op} ${k2} rechnen`];
+      } else if(art==='klammer'){
         const A=gl(rnd(2,9),v), k=rnd(2,9), op=vz(), innen=`${v} ${vz()} ${rnd(1,9)}`;
         q=`${A} ${op} ${k}·(${innen})`;
         labels=[`zuerst ${k}·(${innen}) ausmultiplizieren`, `zuerst ${A} ${op} ${k} rechnen`, `zuerst ${innen} zusammenfassen`];
@@ -13041,56 +13172,92 @@ const typen = {
         labels=[`zuerst (${innen}) auflösen`, `zuerst ${M}${a} ${M} ${b} rechnen`, `zuerst ${b} ${M} ${c}${v} rechnen`];
       }
       const o=optionen(labels); if(!o) return null;
-      return aufg({kind:'twahl', q, lead:'Was rechnest du zuerst?', optionen:o, ans:'o0', pruef:'zuerst', art, why:KLAPUSTRI});
+      return aufg({kind:'twahl', q, lead:'Was rechnest du zuerst?', optionen:o, ans:'o0', pruef:'zuerst', art, form, why:KLAPUSTRI});
     });
   },
   // V2-A02 Punkt vor Strich mit Termen
+  // Formen: geteilt 48x : 6 + x, mal_monome 3a · 2b − ab, falle 5x + 3 · 2x (verleitet zu „5 + 3“),
+  // gemischt (· und : in einer Aufgabe, drei Teile)
   punkt_vor_strich(){
+    const form=pick(['geteilt','mal_monome','falle','gemischt']);
     return versuche(()=>{
       const [v,w]=buchst(2).sort(), mons=[{[v]:1},{[w]:1},{[v]:1,[w]:1}];
-      const teil=()=>{ const e=pick(mons), art=pick(['geteilt','mal','einfach']);
+      const teil=(art)=>{ const e=pick(mons);
         if(art==='geteilt'){ const k=rnd(2,9); return glied(k*rnd(1,9),e)+` : ${k}`; }
         if(art==='mal'){ const ks=Object.keys(e); if(ks.length===2) return `${rnd(2,9)}${ks[0]} · ${rnd(2,9)}${ks[1]}`; return `${rnd(2,9)} · ${glied(rnd(2,9),e)}`; }
+        if(art==='monome'){ const a=rnd(2,9), b=rnd(2,9); return Math.random()<.5 ? `${a}${v} · ${b}${w}` : `${a}${v} · ${b}${v}`; }
         return glied(rnd(1,9),e); };
-      const t=[teil(),teil(),...(Math.random()<.5?[teil()]:[])];
-      if(!t.some(x=>/[:·]/.test(x))) return null;
+      let t;
+      if(form==='geteilt') t=mischen([teil('geteilt'),teil('einfach'),...(Math.random()<.5?[teil(pick(['geteilt','einfach']))]:[])]);
+      else if(form==='mal_monome') t=mischen([teil('monome'),teil('einfach'),...(Math.random()<.5?[teil(pick(['monome','einfach']))]:[])]);
+      else if(form==='gemischt') t=mischen([teil('geteilt'),teil(pick(['mal','monome'])),teil('einfach')]);
+      else { const e=pick(mons); t=[glied(rnd(2,9),e), `${rnd(2,9)} · ${glied(rnd(2,9),e)}`, ...(Math.random()<.4?[teil('einfach')]:[])]; }
       const q=t.map((x,i)=>i===0?x:` ${vz()} ${x}`).join(''), ans=text(q);
       if(ans==='0'||!/[a-z]/.test(ans)) return null;
-      return aufg({kind:'term', modus:'genau', q, ans, lead:'Rechne Punkt vor Strich, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen',
+      return aufg({kind:'term', modus:'genau', form, q, ans, lead:'Rechne Punkt vor Strich, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen',
         why:`Punkt vor Strich: zuerst · und :, dann + und −. Gleichartige Glieder zusammenfassen und ordnen.`, steps:`${q} = ${ans}`});
     });
   },
   // V2-A03 Ausmultiplizieren und zusammenfassen
+  // Formen: faktor_vorne 3a·(…) + 2b·(…), faktor_hinten (…)·3a + (…)·2b, minus_davor … − 2a·(…) (Zeichen drehen sich),
+  // mit_einzelglied 5ab − 2a·(b + 3) + …, drei_produkte
   ausmult_zusammenfassen(){
+    const form=pick(['faktor_vorne','faktor_hinten','minus_davor','mit_einzelglied','drei_produkte']);
     return versuche(()=>{
-      const [v,w]=buchst(2).sort(), F=()=>pick([gl(nz(-5,5),v),gl(nz(-5,5),w),gl(nz(-5,5),v,2),glied(nz(-9,9))]);
+      const [v,w]=buchst(2).sort(), F=(pos)=>pick([gl(pos?rnd(1,5):nz(-5,5),v),gl(pos?rnd(1,5):nz(-5,5),w),gl(pos?rnd(1,5):nz(-5,5),v,2),glied((pos?1:pick([1,-1]))*rnd(2,9))]);
       const K=()=>summe(mischen([gl(nz(-6,6),v),gl(nz(-6,6),w)]));
-      const teil=(i)=>{const f=F(); return i===0?`${f}·(${K()})`:(f[0]===M?` ${M} ${f.slice(1)}·(${K()})`:` + ${f}·(${K()})`);};
-      const q=[0,1,...(Math.random()<.3?[2]:[])].map(teil).join('');
+      // Produkt mit Rechenzeichen davor (op: '+', M oder '' am Anfang)
+      const prod=(f,op,hinten=false)=>{ const p=hinten?`(${K()})·${fak(f)}`:`${f}·(${K()})`; return op===''?p:` ${op} ${p}`; };
+      let q;
+      if(form==='faktor_vorne') q=prod(F(),'')+prod(F(true),'+');
+      else if(form==='minus_davor') q=prod(F(),'')+prod(F(true),M)+(Math.random()<.3?prod(F(true),vz()):'');
+      else if(form==='faktor_hinten') q=prod(F(),'',true)+prod(F(true),vz(),true);
+      else if(form==='drei_produkte') q=prod(F(),'')+prod(F(true),vz())+prod(F(true),vz());
+      else {
+        // Einzelglied gleichartig zu einem Glied der Produkte, damit es mit ihm zusammengefasst wird
+        const p1=prod(F(true),''), weitere=Math.random()<.4?prod(F(true),vz()):'';
+        const body=pick(flachListe(p1+weitere)).replace(/^[−+]?[\d/]*/,''), e=`${rnd(2,12)}${body}`;
+        q=`${e} ${vz()} ${p1}${weitere}`;
+      }
       const ans=text(q); if(ans==='0'||glieder(ans).length===flachListe(q).length) return null;
-      return zwischenAufgabe(q, {lead:'Multipliziere aus, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen',
+      return zwischenAufgabe(q, {form, lead:'Multipliziere aus, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen',
         why:`${KLAPUSTRI} Zuerst jede Klammer ausmultiplizieren, dann gleichartige Glieder zusammenfassen.`});
     });
   },
   // V2-A04 Verschachtelte Klammern
+  // Formen: minus_eckig g − [g − (…)], plus_eckig g + [g − (…)], zwei_runde g − [(…) − (…)],
+  // geschwungen g − {g − [g − (…)]}
   verschachtelt(){
+    const form=pick(['minus_eckig','plus_eckig','zwei_runde','geschwungen']);
     return versuche(()=>{
       const [v,w]=buchst(2).sort(), g=(neg=true)=>gl(neg?nz(-9,9):rnd(1,9),pick([v,w]));
-      const e3=`${g()} ${vz()} ${g(false)}`;
-      const e2 = Math.random()<.5 ? `${g()} ${M} (${e3})` : `${g()} ${vz()} ${g(false)} ${M} (${e3})`;
-      const e1 = `${g()} ${M} [${e2}${Math.random()<.5?` ${vz()} ${g(false)}`:''}]`;
+      const e3=()=>`${g()} ${vz()} ${g(false)}`;
+      const e2 = form==='zwei_runde' ? `(${e3()}) ${M} (${e3()})`
+        : Math.random()<.5 ? `${g()} ${M} (${e3()})` : `${g()} ${vz()} ${g(false)} ${M} (${e3()})`;
+      const eck = `[${e2}${Math.random()<.5?` ${vz()} ${g(false)}`:''}]`;
+      const e1 = form==='geschwungen' ? `${g()} ${M} {${g()} ${vz()} ${eck}}`
+        : `${g()} ${form==='plus_eckig'?'+':M} ${eck}`;
       const q = Math.random()<.4 ? `${e1} ${vz()} ${g(false)}` : e1;
-      return zwischenAufgabe(q, {midModus:'frei', lead:'Löse die Klammern von innen nach außen auf, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen',
+      if(text(q)==='0') return null;
+      return zwischenAufgabe(q, {form, midModus:'frei', lead:'Löse die Klammern von innen nach außen auf, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen',
         pre:{ans:flachText(q), label:'Schritt 1: Welche Zeile hat alle Klammern richtig aufgelöst?'}, midLabel:'Alle Klammern aufgelöst',
-        why:`Von innen nach außen: zuerst ( ), dann [ ]. Minus vor einer Klammer dreht jedes Zeichen darin um.`});
+        why:`Von innen nach außen: zuerst ( ), dann [ ]${form==='geschwungen'?', dann { }':''}. Minus vor einer Klammer dreht jedes Zeichen darin um.`});
     });
   },
   // V2-A05 Klammer mal Term in der eckigen Klammer (LZK-Niveau, ganze Zahlen)
+  // Formen: wie_lzk −a − [b − (cx ± d)]·(sx) + (f − hx), faktor_vorne −a − (sx)·[…] + (…),
+  // faktor_innen −a − [b − k·(cx ± d)] + (f − hx), minus_am_ende −a − […]·(sx) − (f − hx)
   lzk_niveau(){
+    const form=pick(['wie_lzk','faktor_vorne','faktor_innen','minus_am_ende']);
     return versuche(()=>{
-      const x=pick(['x','a','y']), a=rnd(1,9), b=rnd(2,9), c=rnd(2,9), d=rnd(2,15), f=rnd(1,9), h=rnd(2,9), s=nz(-3,3);
-      const q=`${M}${a} ${M} [${b} ${M} (${c}${x} ${vz()} ${d})]·${fak(gl(s,x))} + (${f} ${M} ${h}${x})`;
-      return zwischenAufgabe(q, {midModus:'frei', lead:'Rechne nach Klapustri, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen',
+      const x=pick(['x','a','y']), a=rnd(1,9), b=rnd(2,9), c=rnd(2,9), d=rnd(2,15), f=rnd(1,9), h=rnd(2,9), s=nz(-3,3), k=rnd(2,6);
+      const innen=`(${c}${x} ${vz()} ${d})`, S=fak(gl(s,x)), ende=`(${f} ${M} ${h}${x})`;
+      const q = form==='faktor_vorne' ? `${M}${a} ${M} ${S}·[${b} ${M} ${innen}] + ${ende}`
+        : form==='faktor_innen' ? `${M}${a} ${M} [${b} ${M} ${k}·${innen}] + ${ende}`
+        : form==='minus_am_ende' ? `${M}${a} ${M} [${b} ${M} ${innen}]·${S} ${M} ${ende}`
+        : `${M}${a} ${M} [${b} ${M} ${innen}]·${S} + ${ende}`;
+      if(text(q)==='0') return null;
+      return zwischenAufgabe(q, {form, midModus:'frei', lead:'Rechne nach Klapustri, fasse zusammen und ordne!', tasten:tastenFuer(q), pruef:'umformen',
         pre:{ans:flachText(q), label:'Schritt 1: Welche Zeile hat alle Klammern richtig aufgelöst?'}, midLabel:'Alle Klammern aufgelöst', why:KLAPUSTRI});
     });
   },
@@ -13111,11 +13278,11 @@ const typen = {
     const v=pick(['x','a']), name=pick(NAMEN);
     if(Math.random()<.5){
       const k=rnd(2,6), c=rnd(2,9), m=rnd(2,9), l=`${M}${k}·(${v} ${M} ${c}) + ${m}${v}`, f1=`${M}${k}${v} ${M} ${k*c} + ${m}${v}`;
-      return aufg({kind:'term', modus:'genau', text:true, q:`${name} rechnet: ${l} = ${f1} = ${text(f1)}. In einer Zeile steckt ein Fehler. Was ist richtig?`, ausdruck:l, ans:text(l),
+      return aufg({kind:'term', modus:'genau', form:'vorzeichen', text:true, q:`${name} rechnet: ${l} = ${f1} = ${text(f1)}. In einer Zeile steckt ein Fehler. Was ist richtig?`, ausdruck:l, ans:text(l),
         tasten:[v,M], pruef:'fehler', why:`${M}${k}·(${M}${c}) = +${k*c}: Minus mal Minus ergibt Plus.`, steps:`${l} = ${flachText(l)} = ${text(l)}`});
     }
     const A=rnd(8,20), k=rnd(2,6), c=rnd(1,9), l=`${A} ${M} ${k}·(${c} + ${v})`, f1=`${A-k}·(${c} + ${v})`;
-    return aufg({kind:'term', modus:'genau', text:true, q:`${name} rechnet: ${l} = ${f1} = ${text(f1)}. In einer Zeile steckt ein Fehler. Was ist richtig?`, ausdruck:l, ans:text(l),
+    return aufg({kind:'term', modus:'genau', form:'punkt_vor_strich', text:true, q:`${name} rechnet: ${l} = ${f1} = ${text(f1)}. In einer Zeile steckt ein Fehler. Was ist richtig?`, ausdruck:l, ans:text(l),
       tasten:[v,M], pruef:'fehler', why:`Punkt vor Strich: Zuerst ${k}·(${c} + ${v}) ausmultiplizieren, nicht ${A} ${M} ${k} rechnen.`, steps:`${l} = ${flachText(l)} = ${text(l)}`});
   },
   // V2-N03 (Plus) Zusammengesetzte Fläche
@@ -13125,11 +13292,11 @@ const typen = {
       const p=rnd(2,4), m=rnd(3,9), r=rnd(1,p), n=rnd(1,m-1);
       const satz=`Ein Rechteck ist ${glied(p,{[v]:1})} breit und ${v} + ${m} lang. Ein Rechteck, das ${glied(r,{[v]:1})} breit und ${n} lang ist, wird herausgeschnitten. Gib die Restfläche als Term an.`;
       const f=`${glied(p,{[v]:1})}·(${v} + ${m}) ${M} ${glied(r,{[v]:1})}·${n}`;
-      return aufg({kind:'term', modus:'glieder', text:true, q:satz, ausdruck:f, ans:text(f), tasten:[v,'²',M], pruef:'flaeche',
+      return aufg({kind:'term', modus:'glieder', form:'ausschnitt', text:true, q:satz, ausdruck:f, ans:text(f), tasten:[v,'²',M], pruef:'flaeche',
         why:'Große Fläche minus herausgeschnittene Fläche, dann ausmultiplizieren und zusammenfassen.', steps:`${f} = ${text(f)}`});
     }
     const k=rnd(1,5), f=`(${v} + ${2*k})·(${v} + ${2*k}) ${M} ${v}·${v}`;
-    return aufg({kind:'term', modus:'glieder', text:true, q:`Ein quadratisches Bild hat die Seitenlänge ${v}. Rundherum ist ein Rahmen, der ${k} breit ist. Gib die Fläche des Rahmens als Term an.`,
+    return aufg({kind:'term', modus:'glieder', form:'rahmen', text:true, q:`Ein quadratisches Bild hat die Seitenlänge ${v}. Rundherum ist ein Rahmen, der ${k} breit ist. Gib die Fläche des Rahmens als Term an.`,
       ausdruck:f, ans:text(f), tasten:[v,'²',M], pruef:'rahmen', why:`Ganzes Quadrat (${v} + ${2*k})² minus Bild ${v}².`, steps:`${f} = ${text(f)}`});
   }
 };
@@ -13164,7 +13331,9 @@ const erklaerung = {
 
 // LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{ausmult_zusammenfassen:'ausmultiplizieren', verschachtelt:'klammer_aufloesen'}};
-UR.kompetenzAnmelden({id:'M-Term-V2', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk});
+// eineForm: schritte_ordnen (Plus) ordnet immer dieselben drei Zeilen (Angabe, ohne Klammer, Ergebnis); die Rechnung wechselt
+const eineForm = ['schritte_ordnen'];
+UR.kompetenzAnmelden({id:'M-Term-V2', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk, mitFormen:true, eineForm});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -13182,18 +13351,29 @@ const F1 = '(a + b)² = a² + 2ab + b²', F2 = `(a ${M} b)² = a² ${M} 2ab + b�
 const MERK = 'Erstes Glied hoch 2, doppeltes Produkt, zweites Glied hoch 2.';
 const tastenFuer = s => [...new Set(s.match(/[a-z]/g)||[])].sort().concat(['(',')','²',M]);
 
-// zwei Glieder a und b für eine Formel: Variable mit Koeffizient und Zahl oder zweite Variable
-function ab(gross=false){
+// zwei Glieder a und b für eine Formel. art: 'zahl' (3x und 5), 'zwei_variablen' (2a und 3b), 'potenz' (x² und 3),
+// ohne art gemischt wie bisher
+function ab(gross=false, art){
   const [v,w]=buchst(2).sort(), p=rnd(1,gross?15:9), q=rnd(1,gross?12:9);
-  const a=glied(p,{[v]:pick([1,1,gross?2:1])}), b=Math.random()<.5?glied(q,{[w]:1}):String(rnd(2,gross?15:12));
+  art = art || pick(['zahl','zwei_variablen',...(gross?['potenz']:[])]);
+  const a=glied(art==='potenz'?rnd(1,gross?6:4):p,{[v]:art==='potenz'?2:1});
+  const b=art==='zwei_variablen'?glied(q,{[w]:1}):String(rnd(2,gross?15:12));
+  // kein gemeinsamer Zahlenfaktor in a und b (sonst ließe sich noch herausheben)
+  const g=(x,y)=>y?g(y,x%y):x, za=Number((a.match(/^\d+/)||['1'])[0]), zb=Number((b.match(/^\d+/)||['1'])[0]);
+  if(g(za,zb)>1) return ab(gross,art);
   return [a,b];
 }
 const quad = s => text(`(${s})²`);
 
+// Formen: zahl (3x + 5)², zwei_variablen (2a + 3b)², potenz (x² + 3)², zahl_vorne (4 + x)²;
+// bei der 3. Formel statt zahl_vorne minus_zuerst (x − 4)·(x + 4)
 function binom(nr){
-  const [a,b]=ab(), q = nr===1 ? `(${a} + ${b})²` : nr===2 ? `(${a} ${M} ${b})²` : pick([`(${a} + ${b})·(${a} ${M} ${b})`,`(${a} ${M} ${b})·(${a} + ${b})`]);
+  const form=pick(['zahl','zwei_variablen','potenz',nr===3?'minus_zuerst':'zahl_vorne']);
+  let [a,b]=ab(false, form==='zahl_vorne'||form==='minus_zuerst'?'zahl':form);
+  if(form==='zahl_vorne'){ [a,b]=[b,a]; }
+  const q = nr===1 ? `(${a} + ${b})²` : nr===2 ? `(${a} ${M} ${b})²` : form==='minus_zuerst' ? `(${a} ${M} ${b})·(${a} + ${b})` : `(${a} + ${b})·(${a} ${M} ${b})`;
   const ans=text(q), teile = nr===3 ? `${quad(a)} ${M} ${quad(b)}` : `${quad(a)} ${nr===1?'+':M} ${text(`2·${a}·${b}`)} + ${quad(b)}`;
-  return aufg({kind:'term', modus:'glieder', q, ans, lead:'Rechne mit der binomischen Formel!', tasten:tastenFuer(q), pruef:'umformen', a, b,
+  return aufg({kind:'term', modus:'glieder', form, q, ans, lead:'Rechne mit der binomischen Formel!', tasten:tastenFuer(q), pruef:'umformen', a, b,
     why:`${[F1,F2,F3][nr-1]}. ${nr===3?'Die Mitte fällt weg.':MERK}`, steps:`${q} = ${teile}${teile===ans?'':` = ${ans}`}`});
 }
 
@@ -13206,28 +13386,53 @@ const typen = {
   // X1-A03 dritte binomische Formel
   binom3(){ return binom(3); },
   // X1-A04 Differenz von Quadraten zerlegen
+  // Formen: zahl x² − 49, koeffizient 9x² − 25, zwei_variablen 4a² − 9b², potenz x⁴ − 16
   zerlegen(){
-    const [a,b]=ab(true), q=`${quad(a)} ${M} ${quad(b)}`, ans=`(${a} + ${b})·(${a} ${M} ${b})`;
-    return aufg({kind:'term', modus:'produkt', q, ans, lead:'Zerlege in ein Produkt!', tasten:tastenFuer(q).concat(['·']), pruef:'produkt',
+    const form=pick(['zahl','koeffizient','zwei_variablen','potenz']);
+    let [a,b]=ab(true, form==='koeffizient'?'zahl':form);
+    if(form==='zahl') a=a.replace(/^\d+/,'');
+    if(form==='koeffizient'&&!/^\d/.test(a)) a=glied(rnd(2,9),{[a]:1});
+    const q=`${quad(a)} ${M} ${quad(b)}`, ans=`(${a} + ${b})·(${a} ${M} ${b})`;
+    return aufg({kind:'term', modus:'produkt', form, q, ans, lead:'Zerlege in ein Produkt!', tasten:tastenFuer(q).concat(['·']), pruef:'produkt',
       eingabeHinweis:`Schreib so: (… + …)·(… ${M} …)`, why:`3. binomische Formel rückwärts: a² ${M} b² = (a + b)·(a ${M} b). Hier ist a = ${a} und b = ${b}.`, steps:`${q} = ${ans}`});
   },
   // X1-A05 Lücken ergänzen
+  // Formen: luecke_a (☐ + b)², luecke_b (a + ☐)², rueckwaerts x² + ☐ + 25 = (☐ + ☐)², dritte_formel (☐ + 3)·(x − ☐) = ☐ − 9
   luecken_binom(){
+    const form=pick(['luecke_a','luecke_b','rueckwaerts','dritte_formel']);
     const [a,b]=ab(), op=pick(['+',M]), mitte=text(`2·${a}·${b}`);
-    if(Math.random()<.5){
-      return aufg({kind:'felder', q:`(☐ ${op} ${b})² = ${quad(a)} ${op} ☐ + ☐`, inline:true, lead:'Ergänze die Lücken!',
-        felder:[{label:'Lücke 1',modus:'genau',ans:a},{label:'Lücke 2',modus:'genau',ans:mitte},{label:'Lücke 3',modus:'genau',ans:quad(b)}],
-        tasten:tastenFuer(a+b), pruef:'luecken', why:`${op==='+'?F1:F2}. ${MERK}`, steps:`(${a} ${op} ${b})² = ${quad(a)} ${op} ${mitte} + ${quad(b)}`});
-    }
-    return aufg({kind:'felder', q:`(${a} ${op} ☐)² = ☐ ${op} ☐ + ${quad(b)}`, inline:true, lead:'Ergänze die Lücken!',
-      felder:[{label:'Lücke 1',modus:'genau',ans:b},{label:'Lücke 2',modus:'genau',ans:quad(a)},{label:'Lücke 3',modus:'genau',ans:mitte}],
-      tasten:tastenFuer(a+b), pruef:'luecken', why:`${op==='+'?F1:F2}. ${MERK}`, steps:`(${a} ${op} ${b})² = ${quad(a)} ${op} ${mitte} + ${quad(b)}`});
+    const L=(n,ans)=>({label:`Lücke ${n}`,modus:'genau',ans});
+    let q, felder, why=`${op==='+'?F1:F2}. ${MERK}`, steps=`(${a} ${op} ${b})² = ${quad(a)} ${op} ${mitte} + ${quad(b)}`;
+    if(form==='luecke_a'){ q=`(☐ ${op} ${b})² = ${quad(a)} ${op} ☐ + ☐`; felder=[L(1,a),L(2,mitte),L(3,quad(b))]; }
+    else if(form==='luecke_b'){ q=`(${a} ${op} ☐)² = ☐ ${op} ☐ + ${quad(b)}`; felder=[L(1,b),L(2,quad(a)),L(3,mitte)]; }
+    else if(form==='rueckwaerts'){ q=`${quad(a)} ${op} ☐ + ${quad(b)} = (☐ ${op} ☐)²`; felder=[L(1,mitte),L(2,a),L(3,b)];
+      steps=`${quad(a)} ${op} ${mitte} + ${quad(b)} = (${a} ${op} ${b})²`; why=`Rückwärts: Aus ${quad(a)} und ${quad(b)} die Glieder ${a} und ${b} finden, die Mitte ist 2·${a}·${b}. ${op==='+'?F1:F2}.`; }
+    else { q=`(☐ + ${b})·(${a} ${M} ☐) = ☐ ${M} ${quad(b)}`; felder=[L(1,a),L(2,b),L(3,quad(a))];
+      steps=`(${a} + ${b})·(${a} ${M} ${b}) = ${quad(a)} ${M} ${quad(b)}`; why=`${F3}. Die Mitte fällt weg.`; }
+    return aufg({kind:'felder', form, q, inline:true, lead:'Ergänze die Lücken!', felder, tasten:tastenFuer(a+b), pruef:'luecken', why, steps});
   },
   // X1-A06 Welche Formel passt?
+  // Formen: klammer_gegeben (x + 3)², ergebnis_gegeben x² − 10x + 25, produkt_ausgeschrieben (x + 3)·(x + 3),
+  // keine (x + 3)·(x − 4); vierte Antwort „keine binomische Formel“ in allen Formen
   formel_erkennen(){
-    const [a,b]=ab(), nr=rnd(1,3), q = nr===1?`(${a} + ${b})²`:nr===2?`(${a} ${M} ${b})²`:pick([`(${a} + ${b})·(${a} ${M} ${b})`,`(${a} ${M} ${b})·(${a} + ${b})`]);
-    return aufg({kind:'twahl', q, lead:'Welche binomische Formel passt?', optionen:[['1',`1. Formel: ${F1.split(' =')[0]}`],['2',`2. Formel: ${F2.split(' =')[0]}`],['3',`3. Formel: ${F3.split(' =')[0]}`]],
-      ans:String(nr), pruef:'formel', why:'Quadrat einer Summe: 1. Formel. Quadrat einer Differenz: 2. Formel. Summe mal Differenz derselben Glieder: 3. Formel.'});
+    const form=pick(['klammer_gegeben','ergebnis_gegeben','produkt_ausgeschrieben','keine']);
+    return versuche(()=>{
+      const [a,b]=ab(), nr=form==='keine'?4:rnd(1,3);
+      let q;
+      if(form==='klammer_gegeben') q = nr===1?`(${a} + ${b})²`:nr===2?`(${a} ${M} ${b})²`:pick([`(${a} + ${b})·(${a} ${M} ${b})`,`(${a} ${M} ${b})·(${a} + ${b})`]);
+      else if(form==='produkt_ausgeschrieben') q = nr===1?`(${a} + ${b})·(${a} + ${b})`:nr===2?`(${a} ${M} ${b})·(${a} ${M} ${b})`:pick([`(${a} + ${b})·(${a} ${M} ${b})`,`(${a} ${M} ${b})·(${a} + ${b})`]);
+      else if(form==='ergebnis_gegeben') q = nr===3 ? `${quad(a)} ${M} ${quad(b)}` : `${quad(a)} ${nr===1?'+':M} ${text(`2·${a}·${b}`)} + ${quad(b)}`;
+      else { // zwei Klammern mit verschiedenen Zahlen bzw. Gliedern: keine Formel
+        const b2=/^\d+$/.test(b)?String(Number(b)+rnd(1,3)):b.replace(/^\d*/,m=>String((Number(m)||1)+rnd(1,3)));
+        q = pick([`(${a} + ${b})·(${a} ${M} ${b2})`,`(${a} + ${b})·(${a} + ${b2})`,`(${a} ${M} ${b})·(${a} ${M} ${b2})`]);
+      }
+      return aufg({kind:'twahl', form, q, lead:'Welche binomische Formel passt?',
+        optionen:[['1',`1. Formel: ${F1.split(' =')[0]}`],['2',`2. Formel: ${F2.split(' =')[0]}`],['3',`3. Formel: ${F3.split(' =')[0]}`],['4','keine binomische Formel']],
+        ans:String(nr), pruef:'formel',
+        why:form==='keine' ? 'Die beiden Klammern haben verschiedene zweite Glieder. Dann passt keine binomische Formel: jedes Glied mal jedes Glied rechnen.'
+          : form==='ergebnis_gegeben' ? 'a² + 2ab + b²: 1. Formel. a² − 2ab + b²: 2. Formel. a² − b² (keine Mitte): 3. Formel.'
+          : 'Quadrat einer Summe: 1. Formel. Quadrat einer Differenz: 2. Formel. Summe mal Differenz derselben Glieder: 3. Formel.'});
+    });
   },
   // X1-N01 (Plus) Kopfrechen-Trick
   kopfrechentrick(){
@@ -13235,7 +13440,7 @@ const typen = {
     const q = art==='plus'?`${z+d}²`:art==='minus'?`${z-d}²`:`${z-d} · ${z+d}`;
     const weg = art==='plus'?`(${z} + ${d})² = ${z*z} + ${2*z*d} + ${d*d}`:art==='minus'?`(${z} ${M} ${d})² = ${z*z} ${M} ${2*z*d} + ${d*d}`:`(${z} ${M} ${d})·(${z} + ${d}) = ${z*z} ${M} ${d*d}`;
     const ans=text(q);
-    return aufg({kind:'term', modus:'zahl', q, ans, lead:'Rechne im Kopf mit einer binomischen Formel!', tasten:[], pruef:'umformen',
+    return aufg({kind:'term', modus:'zahl', form:art, q, ans, lead:'Rechne im Kopf mit einer binomischen Formel!', tasten:[], pruef:'umformen',
       why:'Zerlege in eine runde Zahl und einen kleinen Rest, dann binomische Formel.', steps:`${weg} = ${ans}`});
   },
   // X1-N02 (Plus) Fehler finden
@@ -13243,7 +13448,7 @@ const typen = {
     const v=pick(['x','a','y']), c=rnd(2,9), art=pick(['mitte','vorzeichen']);
     const l = art==='mitte' ? `(${v} + ${c})²` : `(${v} ${M} ${c})²`;
     const f = art==='mitte' ? `${v}² + ${c*c}` : `${v}² ${M} ${2*c}${v} ${M} ${c*c}`;
-    return aufg({kind:'term', modus:'glieder', text:true, q:`${pick(NAMEN)} rechnet: ${l} = ${f}. Das stimmt nicht. Was ist richtig?`, ausdruck:l, ans:text(l), tasten:[v,'²',M],
+    return aufg({kind:'term', modus:'glieder', form:art, text:true, q:`${pick(NAMEN)} rechnet: ${l} = ${f}. Das stimmt nicht. Was ist richtig?`, ausdruck:l, ans:text(l), tasten:[v,'²',M],
       pruef:'fehler', why: art==='mitte' ? 'Das doppelte Produkt in der Mitte fehlt.' : 'Das letzte Glied b² ist immer positiv.', steps:`${l} = ${text(l)}`});
   },
   // X1-N03 (Plus) Quadrat wird größer
@@ -13295,7 +13500,9 @@ const erklaerung = {
 
 // LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{binom1:'binom_ausrechnen', binom2:'binom_ausrechnen', binom3:'binom_ausrechnen'}};
-UR.kompetenzAnmelden({id:'M-Term-X1', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk});
+// eineForm: quadrat_waechst (Plus) ist genau eine Sachlage (Quadrat wird auf jeder Seite länger)
+const eineForm = ['quadrat_waechst'];
+UR.kompetenzAnmelden({id:'M-Term-X1', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk, mitFormen:true, eineForm});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -13319,50 +13526,76 @@ const zwei = (b1,op,b2) => ({q:`${b1.t} ${op} ${b2.t}`, qh:`${b1.h} ${op} ${b2.h
 /* ---------- Aufgabentypen ---------- */
 const typen = {
   // X2-A01 Definitionsmenge bestimmen
+  // Formen: minus x − 3, plus x + 3, produkt_null 5x, zwei_faktoren (x − 3)·(x + 2), koeffizient 2x − 6 (x ≠ 3)
   definitionsmenge(){
-    const x=pick(['x','a','y']), z=pick([String(rnd(1,9)), `${rnd(2,5)}${x} + ${rnd(1,9)}`]), art=pick(['minus','plus','mal','zwei']);
+    const form=pick(['minus','plus','produkt_null','zwei_faktoren','koeffizient']);
+    const x=pick(['x','a','y']), z=pick([String(rnd(1,9)), `${rnd(2,5)}${x} + ${rnd(1,9)}`]), k=rnd(2,6);
     const a=rnd(1,9), b=rnd(1,9);
-    const [n,aus] = art==='minus' ? [`${x} ${M} ${a}`,[a]] : art==='plus' ? [`${x} + ${a}`,[-a]] : art==='mal' ? [`${rnd(2,9)}${x}`,[0]]
+    const [n,aus] = form==='minus' ? [`${x} ${M} ${a}`,[a]] : form==='plus' ? [`${x} + ${a}`,[-a]] : form==='produkt_null' ? [`${rnd(2,9)}${x}`,[0]]
+      : form==='koeffizient' ? pick([[`${k}${x} ${M} ${k*a}`,[a]],[`${k}${x} + ${k*a}`,[-a]]])
       : [`(${x} ${M} ${a})·(${x} + ${b})`,[a,-b]];
     const f=B(z,n), ans=aus.map(w=>`${x} ≠ ${R(w)}`).join(' und ');
-    return aufg({kind:'term', modus:'dmenge', q:f.t, qh:f.h, ans, lead:'Welche Zahlen darf man nicht einsetzen? Gib die Definitionsmenge an.', variable:x,
+    return aufg({kind:'term', modus:'dmenge', form, q:f.t, qh:f.h, ans, lead:'Welche Zahlen darf man nicht einsetzen? Gib die Definitionsmenge an.', variable:x,
       tasten:[x,'≠','ℝ','\\','{','}','∈','|',M], eingabeHinweis:`Du kannst schreiben: ${x} ≠ ${R(aus[0])} oder D = ℝ \\ {${aus.map(R).join('; ')}}`, pruef:'dmenge',
       why:'Der Nenner darf nie 0 werden. Überlege, für welche Zahl der Nenner 0 ergibt.', steps:`Nenner ${n} = 0 für ${aus.map(w=>`${x} = ${R(w)}`).join(' und ')}, also D = ℝ \\ {${aus.map(R).join('; ')}}`});
   },
   // X2-A02 Kürzen
+  // Formen: monom 6x²/(9x), zahl (4x + 6)/2, binom (x² − 9)/(x + 3), herausheben (3x + 6)/(x + 2)
   kuerzen(){
+    const form=pick(['monom','zahl','binom','herausheben']), art=form;
     return versuche(()=>{
-      const [v,w]=buchst(2).sort(), art=pick(['monom','monom','zahl','binom']);
+      const [v,w]=buchst(2).sort();
       let z,n,ans,warum='Kürzen darf man nur gemeinsame Faktoren, nie Teile einer Summe.';
-      if(art==='monom'){ const g=rnd(2,6); z=glied(g*rnd(1,5),{[v]:rnd(1,3),...(Math.random()<.5?{[w]:1}:{})}); n=glied(g*rnd(1,5),{[v]:rnd(1,2)}); }
+      if(art==='herausheben'){ const k=rnd(2,9), c=rnd(1,9), op=pick(['+',M]), m=pick([1,1,rnd(2,6)]);
+        if(k===m) return null;
+        z=`${k}${v} ${op} ${k*c}`; n=m===1?`${v} ${op} ${c}`:`${m}${v} ${op} ${m*c}`; ans=text(`${k}/${m}`);
+        warum=`Zuerst herausheben: ${z} = ${k}·(${v} ${op} ${c})${m>1?` und ${n} = ${m}·(${v} ${op} ${c})`:''}. Dann den gemeinsamen Faktor (${v} ${op} ${c}) kürzen.`; }
+      else if(art==='monom'){ const g=rnd(2,6); z=glied(g*rnd(1,5),{[v]:rnd(1,3),...(Math.random()<.5?{[w]:1}:{})}); n=glied(g*rnd(1,5),{[v]:rnd(1,2)}); }
       else if(art==='zahl'){ const g=rnd(2,9); z=summe([glied(g*rnd(1,5),{[v]:1}),glied(g*nz(-5,5))]); n=String(g); }
       else { const c=rnd(1,9), op=pick(['+',M]); z=`${v}² ${M} ${c*c}`; n=`${v} ${op} ${c}`; ans=`${v} ${op==='+'?M:'+'} ${c}`;
         warum=`Zähler mit der 3. binomischen Formel zerlegen: ${z} = (${v} + ${c})·(${v} ${M} ${c}), dann den gemeinsamen Faktor ${n} kürzen.`; }
       const f=B(z,n); ans=ans||text(f.t);
       if(ans===f.t) return null;
-      return aufg({kind:'term', modus:'bruch', q:f.t, qh:f.h, ausdruck:f.t, ans, lead:'Kürze vollständig!', tasten:tastenFuer(f.t), eingabeHinweis:EINGABE, pruef:'bruch',
+      return aufg({kind:'term', modus:'bruch', form, q:f.t, qh:f.h, ausdruck:f.t, ans, lead:'Kürze vollständig!', tasten:tastenFuer(f.t), eingabeHinweis:EINGABE, pruef:'bruch',
         why:warum, steps:`${f.t} = ${ans}`});
     });
   },
   // X2-A03 Gleichnamige Bruchterme
+  // Formen: zahl_zaehler 3/x + 5/x, summe_plus, summe_minus (Zähler in Klammer), nenner_summe Nenner x + 1
   gleichnamig(){
+    const form=pick(['zahl_zaehler','summe_plus','summe_minus','nenner_summe']);
     return versuche(()=>{
-      const [v,w]=buchst(2).sort(), op=pick(['+',M]);
+      const [v,w]=buchst(2).sort(), op=form==='summe_plus'?'+':form==='summe_minus'?M:pick(['+',M]);
       let z1,z2,n;
-      if(Math.random()<.5){ z1=String(rnd(1,12)); z2=String(rnd(1,12)); n=pick([v,`${v}²`,`${rnd(2,5)}${v}`]); }
+      if(form==='zahl_zaehler'){ z1=String(rnd(1,12)); z2=String(rnd(1,12)); n=pick([v,`${v}²`,`${rnd(2,5)}${v}`]); }
+      else if(form==='nenner_summe'){ z1=pick([String(rnd(1,12)),glied(rnd(1,9),{[w]:1})]); z2=pick([String(rnd(1,12)),glied(rnd(1,9),{[w]:1})]); n=`${v} + ${rnd(1,9)}`; }
       else { z1=summe([glied(rnd(1,5),{[v]:1}),glied(nz(-9,9))]); z2=summe([glied(rnd(1,5),{[v]:1}),glied(nz(-9,9))]); n=w; }
       const zs=text(`${z1} ${op} (${z2})`); if(zs==='0') return null;
-      const e=zwei(B(z1,n),op,B(z2,n)), ans=text(e.q);
-      return aufg({kind:'term', modus:'bruch', q:e.q, qh:e.qh, ausdruck:e.q, ans, lead:'Fasse zusammen!', tasten:tastenFuer(e.q), eingabeHinweis:EINGABE, pruef:'bruch',
+      const e=zwei(B(z1,n),op,B(z2,n));
+      let ans=text(e.q);
+      // gleicher Nenner als Summe: Zähler zusammenrechnen, Nenner bleibt (text() würde den Nenner ausmultiplizieren)
+      if(form==='nenner_summe'){ ans=bruch(zs,n); if(!gleichwertig(ans,e.q)) return null; }
+      return aufg({kind:'term', modus:'bruch', form, q:e.q, qh:e.qh, ausdruck:e.q, ans, lead:'Fasse zusammen!', tasten:tastenFuer(e.q), eingabeHinweis:EINGABE, pruef:'bruch',
         why:`Gleicher Nenner: Zähler zusammenrechnen, der Nenner bleibt.${op===M?' Minus vor dem Bruchstrich: Zähler in Klammer.':''}`, steps:`${e.q} = ${bruch(`${z1} ${op} ${glieder(z2).length>1?`(${z2})`:z2}`,n)} = ${ans}`});
     });
   },
   // X2-A04 Ungleichnamige Bruchterme: gemeinsamer Nenner (Zwischenschritt), dann Ergebnis
+  // Formen: kx 2/x + 3/(2x), ab 2/a + 3/b, binom 2/(x² − 9) + 3/(x + 3), zahl_nenner 2x/3 + x/4
   ungleichnamig(){
+    const form=pick(['kx','ab','binom','zahl_nenner']), art=form;
     return versuche(()=>{
-      const [v,w]=buchst(2).sort(), p=rnd(1,9), q=rnd(1,9), op=pick(['+',M]), art=pick(['kx','ab','binom']);
+      const [v,w]=buchst(2).sort(), p=rnd(1,9), q=rnd(1,9), op=pick(['+',M]);
       let b1,b2,hn,ans,falsch;
-      if(art==='kx'){ const k=rnd(2,5); b1=B(String(p),v); b2=B(String(q),`${k}${v}`); hn=`${k}${v}`; ans=text(`${p}/${v} ${op} ${q}/(${k}${v})`); falsch=[`${k}${v}²`,`${k+1}${v}`]; }
+      if(art==='zahl_nenner'){ const k1=rnd(2,6), k2=rnd(2,8); if(k1===k2) return null;
+        const g=(a,b)=>b?g(b,a%b):a, kgv=k1*k2/g(k1,k2);
+        const zl=()=>pick([glied(rnd(1,9),{[v]:1}), String(rnd(1,9))]), z1=zl(), z2=zl();
+        b1=B(z1,String(k1)); b2=B(z2,String(k2)); hn=String(kgv);
+        // Ergebnis als ein Bruch mit dem Nenner kgV; Zähler und Nenner ohne gemeinsamen Teiler, Zähler mit Variable
+        const zw=text(`(${z1})·${kgv/k1} ${op} (${z2})·${kgv/k2}`), zs=[...zw.matchAll(/\d+/g)].map(m=>Number(m[0]));
+        if(!/[a-z]/.test(zw)||/[,/]/.test(zw)||zs.reduce(g,kgv)!==1) return null;
+        ans=bruch(zw,hn);
+        falsch = kgv===k1*k2 ? [String(k1+k2), String(2*kgv)] : [String(k1*k2), String(k1+k2)]; }
+      else if(art==='kx'){ const k=rnd(2,5); b1=B(String(p),v); b2=B(String(q),`${k}${v}`); hn=`${k}${v}`; ans=text(`${p}/${v} ${op} ${q}/(${k}${v})`); falsch=[`${k}${v}²`,`${k+1}${v}`]; }
       else if(art==='ab'){ b1=B(String(p),v); b2=B(String(q),w); hn=`${v}${w}`; ans=text(`${p}/${v} ${op} ${q}/${w}`); falsch=[`${v} + ${w}`,`${v}²${w}²`]; }
       else { const c=rnd(1,6); b1=B(String(p),`${v}² ${M} ${c*c}`); b2=B(String(q),`${v} + ${c}`); hn=`${v}² ${M} ${c*c}`;
         // Zähler p ± q·(v − c) hätte bei v = −c den Wert 0 → ließe sich durch (v + c) kürzen
@@ -13371,7 +13604,7 @@ const typen = {
         ans=bruch(zw,hn); falsch=[`(${v}² ${M} ${c*c})·(${v} + ${c})`,`${v} + ${c}`]; }
       if(ans==='0') return null;
       const e=zwei(b1,op,b2), auswahl=mischen([hn,...falsch]); if(new Set(auswahl).size<3) return null;
-      return aufg({kind:'termzwei', q:e.q, qh:e.qh, ausdruck:e.q, ans, modus:'bruch', midModus:'nenner', optionen:auswahl,
+      return aufg({kind:'termzwei', form, q:e.q, qh:e.qh, ausdruck:e.q, ans, modus:'bruch', midModus:'nenner', optionen:auswahl,
         pre:{ans:hn, label:'Schritt 1: Welcher Nenner ist der kleinste gemeinsame Nenner?'}, midLabel:'Gemeinsamer Nenner', schritt:'Gemeinsamer Nenner',
         alleinText:'Ab der nächsten Aufgabe suchst du den gemeinsamen Nenner selbst.', loesung:`Nenner ${hn}, Ergebnis ${ans}`,
         lead:'Bring auf einen gemeinsamen Nenner und fasse zusammen!', tasten:tastenFuer(e.q), eingabeHinweis:EINGABE, pruef:'bruch',
@@ -13379,33 +13612,54 @@ const typen = {
     });
   },
   // X2-A05 Mit binomischer Formel (LZK-Niveau)
+  // Formen: quadrat_plus p/(x² + 2xb + b²) + q·x/(x + b), quadrat_minus (2. Formel), differenz p/(x² − b²) + q·x/(x ± b),
+  // binom_zweiter (der Bruch mit der binomischen Formel steht als zweiter)
   mit_binom(){
+    const form=pick(['quadrat_plus','quadrat_minus','differenz','binom_zweiter']);
     return versuche(()=>{
-      const [v,w]=buchst(2).sort(), u=v, s=Math.random()<.5?w:String(rnd(1,6)), op=pick(['+',M]), sg=pick(['+',M]), p=rnd(1,12), q=rnd(1,5);
-      const basis=`${u} ${sg} ${s}`, hn=`(${basis})²`, nVoll=text(hn);
-      const zw=text(`${p} ${op} ${q}${u}·(${basis})`);
-      const e=zwei(B(String(p),nVoll),op,B(`${q===1?'':q}${u}`,basis)), ans=`${glieder(zw).length>1?`(${zw})`:zw}/${hn}`;
+      const [v,w]=buchst(2).sort(), u=v, s=Math.random()<.5?w:String(rnd(1,6)), op=pick(['+',M]), p=rnd(1,12), q=rnd(1,5);
+      const sg = form==='quadrat_plus' ? '+' : form==='quadrat_minus' ? M : pick(['+',M]);
+      const basis=`${u} ${sg} ${s}`, qu=`${q===1?'':q}${u}`;
+      let nVoll, hn, erw, falsch;
+      if(form==='differenz'){ const andere=`${u} ${sg==='+'?M:'+'} ${s}`; nVoll=text(`(${u} + ${s})·(${u} ${M} ${s})`); hn=`(${u} + ${s})·(${u} ${M} ${s})`; erw=andere;
+        falsch=[basis, `(${nVoll})·(${basis})`]; }
+      else { nVoll=text(`(${basis})²`); hn=`(${basis})²`; erw=basis; falsch=[basis, `(${nVoll})·(${basis})`]; }
+      const zweiter=form==='binom_zweiter';
+      const zw=text(zweiter ? `${qu}·(${erw}) ${op} ${p}` : `${p} ${op} ${qu}·(${erw})`);
+      const e=zweiter ? zwei(B(qu,basis),op,B(String(p),nVoll)) : zwei(B(String(p),nVoll),op,B(qu,basis));
+      // Nenner als Produkt in Klammern, sonst gälte „/ (a)·(b)“ als „: (a), dann mal (b)“
+      const ans=`${glieder(zw).length>1?`(${zw})`:zw}/${form==='differenz'?`(${hn})`:hn}`;
       if(!gleichwertig(ans,e.q)) return null;
-      const auswahl=mischen([hn,basis,`(${nVoll})·(${basis})`]);
-      return aufg({kind:'termzwei', q:e.q, qh:e.qh, ausdruck:e.q, ans, modus:'bruch', midModus:'nenner', optionen:auswahl,
+      // Zähler darf keinen Faktor mit dem Nenner teilen (sonst wäre das Ergebnis nicht gekürzt)
+      if(form==='differenz'&&!/[a-z]/.test(s)){ const r=Number(s), w0=x=>UR.terme.wertVon(zw.replace(new RegExp(u,'g'),`(${x})`).replace(/(\d)\(/g,'$1·(').replace(/\)\(/g,')·('));
+        try{ if(w0(r)[0]===0||w0(-r)[0]===0) return null; }catch(e){ return null; } }
+      const auswahl=mischen([hn,...falsch]); if(new Set(auswahl).size<3) return null;
+      return aufg({kind:'termzwei', form, q:e.q, qh:e.qh, ausdruck:e.q, ans, modus:'bruch', midModus:'nenner', optionen:auswahl,
         pre:{ans:hn, label:'Schritt 1: Welcher Nenner ist der kleinste gemeinsame Nenner?'}, midLabel:'Gemeinsamer Nenner', schritt:'Gemeinsamer Nenner',
         alleinText:'Ab der nächsten Aufgabe suchst du den gemeinsamen Nenner selbst.', loesung:`Nenner ${hn}, Ergebnis ${ans}`,
         lead:'Bring auf einen gemeinsamen Nenner und fasse zusammen!', tasten:tastenFuer(e.q), eingabeHinweis:EINGABE, pruef:'bruch',
-        why:`Der erste Nenner ist eine binomische Formel: ${nVoll} = ${hn}. Der zweite Bruch wird mit (${basis}) erweitert.`, steps:`${e.q} = ${ans}`});
+        why:`Der Nenner ${nVoll} ist eine binomische Formel: ${nVoll} = ${hn}. Der Bruch mit dem Nenner (${basis}) wird mit (${erw}) erweitert.`, steps:`${e.q} = ${ans}`});
     });
   },
   // X2-A06 Multiplizieren und Dividieren
+  // Formen: mal 3a/(4b) · 2b/(9a), geteilt, mal_ganzer_term 3x/y · y², geteilt_durch_term 6x²/y : (2x)
   mal_geteilt(){
+    const form=pick(['mal','geteilt','mal_ganzer_term','geteilt_durch_term']);
     return versuche(()=>{
       const [v,w]=buchst(2).sort(), m=()=>glied(rnd(1,9),pick([{[v]:1},{[w]:1},{[v]:2},{[v]:1,[w]:1},{}]));
-      const z1=m(), n1=m(), z2=m(), n2=m(), op=pick(['·',':']);
+      const op=form==='mal'||form==='mal_ganzer_term'?'·':':', ganz=form==='mal_ganzer_term'||form==='geteilt_durch_term';
+      const z1=m(), n1=m(), z2=ganz?glied(rnd(1,9),pick([{[v]:1},{[w]:1},{[v]:2},{[w]:2},{[v]:1,[w]:1}])):m(), n2=ganz?'1':m();
       // jeder Bruch für sich schon gekürzt: keine Variable oben und unten
       if([[z1,n1],[z2,n2]].some(([z,n])=>[...z].some(c=>/[a-z]/.test(c)&&n.includes(c)))) return null;
       const b1=B(z1,n1), b2=B(z2,n2);
-      const e={q:`(${b1.t}) ${op} (${b2.t})`, qh:`${b1.h} ${op} ${b2.h}`}, ans=text(e.q);
-      if(!/[a-z]/.test(e.q)||/\/1$/.test(b1.t)||/\/1$/.test(b2.t)||ans===b1.t||ans===b2.t) return null;
-      return aufg({kind:'term', modus:'bruch', q:e.q, qh:e.qh, ausdruck:e.q, ans, lead:`${op==='·'?'Multipliziere':'Dividiere'} und kürze vollständig!`, tasten:tastenFuer(e.q), eingabeHinweis:EINGABE, pruef:'bruch',
-        why: op==='·' ? 'Zähler mal Zähler, Nenner mal Nenner, dann kürzen.' : 'Durch einen Bruch dividiert man, indem man mit dem Kehrwert multipliziert. Dann kürzen.', steps:`${e.q} = ${ans}`});
+      const e = ganz ? {q:`(${b1.t}) ${op} ${op===':'?`(${z2})`:z2}`, qh:`${b1.h} ${op} ${op===':'&&!/^[a-z][²³]?$/.test(z2)?`(${z2})`:z2}`}
+        : {q:`(${b1.t}) ${op} (${b2.t})`, qh:`${b1.h} ${op} ${b2.h}`};
+      const ans=text(e.q);
+      if(!/[a-z]/.test(e.q)||/\/1$/.test(b1.t)||(!ganz&&/\/1$/.test(b2.t))||ans===b1.t||ans===b2.t) return null;
+      if(ganz&&(!/[a-z]/.test(z2)||!/[a-z]/.test(b1.t))) return null;
+      if(ans.includes(',')) return null;   // Ergebnis immer als Bruch, nie als Kommazahl
+      return aufg({kind:'term', modus:'bruch', form, q:e.q, qh:e.qh, ausdruck:e.q, ans, lead:`${op==='·'?'Multipliziere':'Dividiere'} und kürze vollständig!`, tasten:tastenFuer(e.q), eingabeHinweis:EINGABE, pruef:'bruch',
+        why: (ganz?`Ein ganzer Term ist ein Bruch mit dem Nenner 1: ${z2} = ${z2}/1. `:'') + (op==='·' ? 'Zähler mal Zähler, Nenner mal Nenner, dann kürzen.' : 'Durch einen Bruch dividiert man, indem man mit dem Kehrwert multipliziert. Dann kürzen.'), steps:`${e.q} = ${ans}`});
     });
   },
   // X2-N01 (Plus) Fehler finden
@@ -13413,11 +13667,11 @@ const typen = {
     const [v,w]=buchst(2).sort(), name=pick(NAMEN);
     if(Math.random()<.5){
       const c=rnd(2,9), l=bruch(`${v} + ${c}`,String(c));
-      return aufg({kind:'term', modus:'bruch', text:true, q:`${name} kürzt: ${l} = ${v}. Das stimmt nicht. Wie lautet das Ergebnis richtig?`, ausdruck:l, ans:l, tasten:[v,'(',')'],
+      return aufg({kind:'term', modus:'bruch', form:'kuerzen_summe', text:true, q:`${name} kürzt: ${l} = ${v}. Das stimmt nicht. Wie lautet das Ergebnis richtig?`, ausdruck:l, ans:l, tasten:[v,'(',')'],
         eingabeHinweis:EINGABE, pruef:'fehler', why:'Aus Summen darf man nicht kürzen. Der Bruch lässt sich nicht kürzen und bleibt.', steps:`${l} bleibt ${l}`});
     }
     const l=`1/${v} + 1/${w}`, ans=text(l);
-    return aufg({kind:'term', modus:'bruch', text:true, q:`${name} rechnet: ${l} = 2/(${v} + ${w}). Das stimmt nicht. Was ist richtig?`, ausdruck:l, ans, tasten:[v,w,'(',')'],
+    return aufg({kind:'term', modus:'bruch', form:'addieren', text:true, q:`${name} rechnet: ${l} = 2/(${v} + ${w}). Das stimmt nicht. Was ist richtig?`, ausdruck:l, ans, tasten:[v,w,'(',')'],
       eingabeHinweis:EINGABE, pruef:'fehler', why:'Zähler und Nenner darf man nicht einfach addieren. Zuerst auf den gemeinsamen Nenner bringen.', steps:`${l} = ${ans}`});
   },
   // X2-N02 (Plus) Pizza teilen
@@ -13466,7 +13720,7 @@ const erklaerung = {
 
 // LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{gleichnamig:'bruch_plusminus', ungleichnamig:'bruch_plusminus', mit_binom:'bruch_plusminus'}};
-UR.kompetenzAnmelden({id:'M-Term-X2', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk, festeAuswahl:['pizza']});
+UR.kompetenzAnmelden({id:'M-Term-X2', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk, festeAuswahl:['pizza'], mitFormen:true});
 })(window.UR = window.UR || {});
 </script>
 <script>
