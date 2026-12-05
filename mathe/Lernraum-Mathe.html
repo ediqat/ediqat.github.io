@@ -731,6 +731,11 @@ svg.viele,svg.vi-haus,svg.vi-baum{width:100%;max-width:360px;height:auto;display
 .vi-ast{stroke:var(--muted);stroke-width:1.6} .vi-ast.an{stroke:var(--cop);stroke-width:3}
 .vi-tab th,.vi-tab td{padding:2px 4px;font-size:.82rem;text-align:center} .vi-tab tbody th{text-align:left;font-weight:600}
 .vi-ftab td,.vi-ftab th{padding:3px 6px;font-size:.88rem} .vi-ftab tbody th{text-align:left}
+.gl-lmvor{display:inline-flex;align-items:center;margin-left:.3rem;font-size:1.05em}
+.gl-lmvor:empty{display:none}
+/* Ergebnis „7 > x“: Knopf ⇄ tauscht Zahl und Variable (Reihenfolge per order, 05.12.2026) */
+.gl-ug>.gl-menge{order:0}.gl-ug>.gl-v{order:1}.gl-ug>.gl-rels,.gl-ug>.gl-relwahl{order:2}.gl-ug>.gl-zahl{order:3}.gl-ug>.gl-zu{order:4}.gl-ug>.gl-tausch{order:5}
+.gl-ug.getauscht>.gl-zahl{order:1}.gl-ug.getauscht>.gl-v{order:3}
 </style>
 </head>
 <body>
@@ -2313,7 +2318,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-05.24","datum":"05.12.2026","pruefsumme":"6566352971261795"};
+UR.version = {"nummer":"2026-12-05.31","datum":"05.12.2026","pruefsumme":"bda6883fd8d8d3a4"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -3513,9 +3518,21 @@ function aufg(t){
 // drei Auswahlmöglichkeiten für Schritt 1: richtige zuerst übergeben, gemischt zurück
 const vorschlaege = (richtig, ...falsch) => { const l=[...new Set([richtig,...falsch])]; return mischen(l.map(x=>[x,x])); };
 
+/* ---------- Formen (LEITFADEN „Formen“): t.form nachträglich aus der fertigen Aufgabe bestimmen ---------- */
+// formen(typen, {typ: (t, text) => 'form'}): setzt t.form, falls der Generator keine nennt (text: Angabe ohne Tags)
+function formen(typen, karte){
+  for(const [name, f] of Object.entries(karte)){
+    const alt = typen[name];
+    typen[name] = function(...a){ const t = alt.apply(this, a);
+      if(!t.form) t.form = f(t, String(t.qh||t.q||'').replace(/<[^>]+>/g,'').replace(/[\u00a0\u202f\u2009\u00ad]/g,' ').replace(/\s+/g,' ').trim());
+      return t; };
+  }
+}
+// Längeneinheiten, die in einer Angabe vorkommen (mm, cm, dm, m, km)
+const einheitenIn = s => [...new Set([...s.matchAll(/\d ?(mm|cm|dm|km|m)(?![²a-zA-Z])/g)].map(x=>x[1]))];
 UR.dreiecke = {felder2, rund, D, Df, stellen, mischen, versuche, bereich, bruch, sub, wurzelStrich, GR, KL, NAMEN, rad, grad, dist, plus, minus, mal, schwer,
   winkelBei, winkel, seiten, gegen, merkwuerdig, ausWinkeln, ausSeiten, drehen, lage, lot, heron, zeichne, koordSVG, liesRechnung, gleicheZahlen,
-  LAENGE, FLAECHE, EINHEITEN, FAKTOR, umrechnen, einheitHinweis, hilfe, aufg, vorschlaege};
+  formen, einheitenIn, LAENGE, FLAECHE, EINHEITEN, FAKTOR, umrechnen, einheitHinweis, hilfe, aufg, vorschlaege};
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -3973,9 +3990,20 @@ UR.bindungen.push(app=>{ if(!app.querySelector) return;
   b.onclick=()=>{ app.querySelector('[data-fertig-knopf]').hidden=true; const v=app.querySelector('[data-vergleich]'); v.hidden=false; v.scrollIntoView({block:'start', behavior:'smooth'}); };
 });
 
+/* ---------- Formen (LEITFADEN „Formen“): t.form nachträglich aus der fertigen Aufgabe bestimmen ---------- */
+// einheit: Euro, Maßeinheit (kg, l, m, km² …) oder Stück (Kinder, Äpfel …) in der Angabe
+const MASZ = /\d\s?(kg|g|t|l|ml|dl|hl|m|cm|mm|km|m²|km²|ha|h|min)(?![A-Za-zÄÖÜäöüß])/;
+const einheitForm = s => /€/.test(s) ? 'euro' : MASZ.test(s) ? 'masz' : 'stueck';
+// formen(typen, {typ: (t, text) => 'form'}): setzt t.form, falls der Generator keine nennt
+function formen(typen, karte){
+  for(const [name, f] of Object.entries(karte)){
+    const alt = typen[name];
+    typen[name] = function(...a){ const t = alt.apply(this, a); if(!t.form) t.form = f(t, ohneTags(String(t.qh||t.q||'')).replace(/[\u00a0\u202f\u2009]/g,' ')); return t; };
+  }
+}
 UR.prozent = {ggT, kuerzen, rund, nachkomma, Z, E, P, br, NB, PUNKT, mischen, versuche, dezimal, prozentText, lesePeriode, leseBruch,
   istGekuerzt, bruchFeld, periodeFeld, figur, gefaerbt, RASTER, kommaBild, kommaSchritt, rasterSVG, aufg, G, Pz, W, merk, ohneTags,
-  farbig, srWert, srProz, srOk, srRechnung, srBild, schlussAufgabe, wahlSchritt1, nahe, legende, streifenSVG, kreisSVG};
+  farbig, srWert, srProz, srOk, srRechnung, srBild, schlussAufgabe, wahlSchritt1, nahe, legende, streifenSVG, kreisSVG, formen, einheitForm};
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -5829,16 +5857,24 @@ const xFeld = (v, x, o={}) => ({label:o.label||'Ergebnis', ans:qz(x), exakt:true
    bzw. ausgefüllt (im Check, ohne Rückmeldung). o.ausserhalb(q) → Hinweis wie „Prüfe D“, wenn q nicht erlaubt ist. */
 const MENGE_TASTEN = ['{ }','∅','ℝ',';',M];
 const mengeText = soll => soll==='leer' ? '𝕃 = { }' : soll==='R' ? '𝕃 = ℝ' : `𝕃 = {${soll.map(qt).join('; ')}}`;
+// Zahl in der Lösungsmenge: wie zahlQ, dazu Brüche „2/3“, „-2/3“, „(−2/3)“ (seit 05.12.2026, X1)
+function mengeZahl(s){
+  const t=String(s??'').trim().replace(/[−–]/g,'-').replace(/\s+/g,'').replace(/^\((.*)\)$/,'$1');
+  const m=t.match(/^(-?)(\d+)\/(\d+)$/); if(!m) return zahlQ(t);
+  return Number(m[3]) ? Q((m[1]?-1:1)*Number(m[2]), Number(m[3])) : null;
+}
+// alle Brüche „z/n“ vollständig gekürzt?
+const mengeGekuerzt = roh => [...String(roh??'').matchAll(/(\d+)\s*\/\s*(\d+)/g)].every(m=>Q(Number(m[1]),Number(m[2]))[1]===Number(m[2]));
 function mengeLesen(roh){
   const s=String(roh??'').replace(/\s+/g,'').replace(/[−–]/g,'-');
   if(!s) return null;
   if(s==='∅'||s==='{}') return {leer:true};
   if(s==='ℝ') return {R:true};
   const m=s.match(/^\{(.*)\}$/);
-  if(!m){ const w=s.split(';').map(zahlQ); return w.every(Boolean) ? {ohneKlammer:true, werte:w} : {kaputt:true}; }
+  if(!m){ const w=s.split(';').map(mengeZahl); return w.every(Boolean) ? {ohneKlammer:true, werte:w} : {kaputt:true}; }
   if(m[1]==='∅') return {leerInKlammer:true};
   if(m[1]==='ℝ') return {RinKlammer:true};
-  const w=m[1].split(';').map(zahlQ); if(!w.every(Boolean)) return {kaputt:true};
+  const w=m[1].split(';').map(mengeZahl); if(!w.every(Boolean)) return {kaputt:true};
   return {werte:w};
 }
 const NACH = {};   // Feld-ID → {vor, pruefen} für die Bindung unten
@@ -5847,7 +5883,7 @@ function mengeFeld(soll, o={}){
     eingabe: soll==='leer' ? '{}' : soll==='R' ? 'ℝ' : `{${soll.map(qein).join(';')}}`,
     feldHTML: id => { if(o.nach) NACH[id]={vor:o.nach, pruefen:!!o.pruefen};
       const tasten=[...MENGE_TASTEN, ...(o.tasten||[])];
-      return `<span class="gl-lm"${o.nach?` data-glnach="${id}"`:''}><span class="gl-menge">𝕃 =</span><input id="${id}" class="zahl gl-lmein" data-feld inputmode="decimal" placeholder="?" autocomplete="off"></span><span class="tasten gl-tasten gl-lmtasten" role="group" aria-label="Zeichen für die Lösungsmenge">${tasten.map(k=>`<button type="button" class="taste" data-glins="${id}" data-z="${esc(k)}">${esc(k)}</button>`).join('')}</span>`; },
+      return `<span class="gl-lm"${o.nach?` data-glnach="${id}"`:''}><span class="gl-menge">𝕃 =</span><input id="${id}" class="zahl gl-lmein" data-feld inputmode="decimal" placeholder="?" autocomplete="off">${o.bruch?`<span class="gl-lmvor" data-glvor="${id}" aria-hidden="true"></span>`:''}</span><span class="tasten gl-tasten gl-lmtasten" role="group" aria-label="Zeichen für die Lösungsmenge">${tasten.map(k=>`<button type="button" class="taste" data-glins="${id}" data-z="${esc(k)}">${esc(k)}</button>`).join('')}${o.bruch?`<button type="button" class="taste" data-glins="${id}" data-z="/" aria-label="Bruchstrich">Bruch</button>`:''}</span>`; },
     lesen: roh => { f.grund=''; const m=mengeLesen(roh); if(!m) return null;
       if(m.kaputt){ f.grund='mLesen'; return NaN; }
       if(m.leerInKlammer){ f.grund='mLeerKlammer'; return 0; }
@@ -5863,6 +5899,8 @@ function mengeFeld(soll, o={}){
       if(w.length===soll.length && soll.every(y=>w.some(q=>qg(q,y)))) return 1;
       f.grund='mAnders'; return 0; },
     rohHTML: roh => H(`𝕃 = ${String(roh).trim().replace(/-/g,M).replace(/;/g,'; ')}`)};
+  // Brüche (o.bruch): Taste „/“, Vorschau mit waagrechtem Bruchstrich, Bruch vollständig gekürzt (sonst „Wert stimmt, kürzen“)
+  if(o.bruch) f.formOk = roh => { const ok=mengeGekuerzt(roh); if(!ok) f.grund='kuerzen'; return ok; };
   f.soll=soll;
   return f;
 }
@@ -6146,7 +6184,12 @@ UR.bindungen.push(app=>{
   app.querySelectorAll('[data-glins]').forEach(b=>b.addEventListener('click',()=>{
     const inp=document.getElementById(b.dataset.glins); if(!inp) return;
     const z=b.dataset.z==='{ }'?'{}':b.dataset.z===M?'-':b.dataset.z, p=inp.selectionStart??inp.value.length, q=inp.selectionEnd??p;
-    inp.value=inp.value.slice(0,p)+z+inp.value.slice(q); const c=p+(z==='{}'?1:z.length); inp.focus(); try{inp.setSelectionRange(c,c)}catch(e){} }));
+    inp.value=inp.value.slice(0,p)+z+inp.value.slice(q); const c=p+(z==='{}'?1:z.length); inp.focus(); try{inp.setSelectionRange(c,c)}catch(e){}
+    inp.dispatchEvent(new Event('input', {bubbles:true})); }));
+  // Vorschau der Lösungsmenge mit waagrechten Brüchen (mengeFeld mit o.bruch)
+  app.querySelectorAll('[data-glvor]').forEach(vor=>{ const inp=document.getElementById(vor.dataset.glvor); if(!inp) return;
+    const zeig = () => { const s=inp.value.trim(); vor.innerHTML = s.includes('/') ? H(s.replace(/-/g,M).replace(/;/g,'; ')) : ''; };
+    inp.addEventListener('input', zeig); zeig(); });
   const form=app.querySelector('#multiForm'); if(!form) return;
   form.querySelectorAll('[data-glnach]').forEach(m=>{ const [a,l]=lmTeile(form, m.dataset.glnach); lmZu(a,true); lmZu(l,true); });
   if(app.__glNach) return; app.__glNach=true;
@@ -6173,7 +6216,7 @@ UR.bindungen.push(app=>{
 });
 
 UR.glei = {qa, qs, qm, qd, qg, qz, qneg, dez, qt, qein, zahlQ, stellen, abbrechend, X, Z, plus, minus, mal, teil, neg, wert, variablen, txt, gl, loesen,
-  pruefeGleichung, GRUND, anzeige, tastenHTML, gleichungFeld, formelFeld, umformFeld, umformLesen, umPasst, umNorm, umText, mengeFeld, mengeLesen, mengeText, xFeld, wahlFeld, probeFelder, WA, hinweisAus,
+  pruefeGleichung, GRUND, anzeige, tastenHTML, gleichungFeld, formelFeld, umformFeld, umformLesen, umPasst, umNorm, umText, mengeFeld, mengeLesen, mengeZahl, mengeText, xFeld, wahlFeld, probeFelder, WA, hinweisAus,
   lin, seitenVon, schritt, isoliert, vorZiel, H, pruefeZwischen, griech, gliedT, linT, glT, weg, axbFeld, xBruchFeld, bruchEin, NACH, rechtFigur, figurPunkte, pxLaenge, vieleckBild, personTabelle, seiteHTML, streckenBild, rechnung, merk, farbig, uebersetzung, zurueck, nomen, satz, vergleichSatz, viel, VIEL, TEL, OPS};
 })(window.UR = window.UR || {});
 </script>
@@ -6320,16 +6363,17 @@ function relFeld(v, rel, g, o={}){
       const wahl = rahmen
         ? `<select class="gl-relwahl" aria-label="Zeichen"><option value="">?</option>${REL.map(r=>`<option value="${r}">${r}</option>`).join('')}</select>`
         : `<span class="gl-ops gl-rels" role="group" aria-label="Zeichen">${REL.map(r=>`<button type="button" class="taste gl-op" data-glrel="${r}">${r}</button>`).join('')}</span>`;
-      return `<span class="gl-ug${rahmen?' gl-rahmen':''}" data-glug="${id}"${o.nach?` data-glnach="${id}"`:''}>${rahmen?`<span class="gl-menge">𝕃 = {${esc(v)} ∈ ℝ |</span>`:''}<span class="gl-v">${esc(v)}</span>${wahl}${zahlInput(id+'_z','Zahl')}${rahmen?'<span class="gl-menge">}</span>':''}<input type="hidden" id="${id}" data-feld value=""></span>`; },
+      return `<span class="gl-ug${rahmen?' gl-rahmen':''}" data-glug="${id}"${o.nach?` data-glnach="${id}"`:''}>${rahmen?`<span class="gl-menge">𝕃 = {${esc(v)} ∈ ℝ |</span>`:''}<span class="gl-v">${esc(v)}</span>${wahl}${zahlInput(id+'_z','Zahl')}${rahmen?'<span class="gl-menge gl-zu">}</span>':''}<button type="button" class="taste gl-tausch" data-gltausch aria-label="Zahl und Variable tauschen" title="Seiten tauschen (7 &gt; x)">⇄</button><input type="hidden" id="${id}" data-feld value=""></span>`; },
     lesen: roh => { f.grund=''; const s=String(roh??'').trim(); if(!s||s===';') return null;
-      const [r0='', z='']=s.split(';'), r=relNorm(r0.trim());
+      // „7 > x“ (Knopf ⇄, Rohwert „rel;Zahl;t“) ist dasselbe wie „x < 7“
+      const [r0='', z='', tausch='']=s.split(';'), r1=relNorm(r0.trim()), r = tausch==='t'&&REL.includes(r1) ? DREH[r1] : r1;
       if(!REL.includes(r)){ f.grund='uZeichen'; return NaN; }
       const q=zahlQ(z); if(!q){ f.grund='uZahl'; return NaN; }
       if(r===rel&&qg(q,g)) return 1;
       if(rahmen&&o.nach){ f.grund='uRahmen'; return 0; }
       if(qg(q,g)) f.grund = r===DREH[rel]||r===STRENG[DREH[rel]] ? 'uDreh' : 'uGrenze';
       return 0; },
-    rohHTML: roh => { const [r='', z='']=String(roh).split(';'); const t=`${v} ${r} ${z.trim().replace(/-/g,M)}`; return esc(rahmen?`𝕃 = {${v} ∈ ℝ | ${t}}`:t); }};
+    rohHTML: roh => { const [r='', z='', tausch='']=String(roh).split(';'), zt=z.trim().replace(/-/g,M); const t = tausch==='t' ? `${zt} ${r} ${v}` : `${v} ${r} ${zt}`; return esc(rahmen?`𝕃 = {${v} ∈ ℝ | ${t}}`:t); }};
   return f;
 }
 // Ungleichung ohne Klammern und zusammengefasst prüfen. o = {v, S: [[a1,b1],[a2,b2]] (Angabe), rel}
@@ -6490,8 +6534,10 @@ UR.bindungen.push(app=>{
   // Ergebnis „x rel g“ und Rahmen 𝕃 = {x ∈ ℝ | x rel g}
   app.querySelectorAll('[data-glug]').forEach(box=>{
     const h=box.querySelector('input[type=hidden][data-feld]'), z=box.querySelector('input.zahl'), sel=box.querySelector('select');
-    let rel='';
-    const sync = () => { const s=z.value.trim(); h.value = rel||s ? `${rel};${s}` : ''; };
+    let rel='', tausch=false;
+    const sync = () => { const s=z.value.trim(); h.value = rel||s ? `${rel};${s}${tausch?';t':''}` : ''; };
+    const tk=box.querySelector('[data-gltausch]');
+    if(tk) tk.addEventListener('click',()=>{ tausch=!tausch; box.classList.toggle('getauscht',tausch); tk.classList.toggle('sel',tausch); sync(); });
     box.querySelectorAll('[data-glrel]').forEach(b=>b.addEventListener('click',()=>{ rel=b.dataset.glrel; box.querySelectorAll('[data-glrel]').forEach(x=>x.classList.toggle('sel',x===b)); sync(); z.focus(); }));
     if(sel) sel.addEventListener('change',()=>{ rel=sel.value; sync(); });
     z.addEventListener('input',sync); nachVz(box, sync);
@@ -11493,7 +11539,16 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Pyth-G1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, festeAuswahl:['luecken','aussagen']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+const abcForm = h => /^[abc]$/.test(h)?'abc':'andere';
+UR.dreiecke.formen(typen, {
+  kh_tippen: t=>t.daten.art,
+  variable: t=>t.daten.kk?'katheten':`hypotenuse_${abcForm(t.daten.d.hName)}`,
+  tripel: t=>`${String(t.gruppen[0].ans).split(',').length}_tripel`,
+  gleichung: t=>t.daten.ges?'umgestellt':`satz_${abcForm(t.daten.d.hName)}`,
+  thales: (t,s)=>`gesucht_${(s.match(/Miss die Seite (\w)/)||[])[1]}`
+});
+UR.kompetenzAnmelden({id:'M-Pyth-G1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, mitFormen:true, festeAuswahl:['luecken','aussagen'], eineForm:['nachrechnen','thales_winkel','tripel_mal']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -11830,7 +11885,17 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Pyth-G2', typen, stationen, kern, plus, plusHint, jeTyp, erklaerung});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+const rundForm = t => `${t.s2.stellen}_stellen_${['mm','cm'].includes(t.daten.einheit)?'mm_cm':'dm_m'}`;
+const SACH_FORMEN = [[/Leiter/,'leiter'],[/Tor/,'tor'],[/Drache/,'drachen'],[/Fußball/,'fussballfeld']];
+UR.dreiecke.formen(typen, {
+  hypotenuse: rundForm,
+  kathete: rundForm,
+  x_seite: t=>{ const n=(String(t.bild).replace(/<[^>]+>/g,' ').match(/= (\d+(?:,\d+)?)/g)||[]).map(x=>parseFloat(x.slice(2).replace(',','.'))); return `${t.daten.art==='h'?'hypotenuse':'kathete'}_${n[0]<n[1]?'erste_kuerzer':'erste_laenger'}`; },
+  abc: (t,s)=>`gesucht_${(s.match(/Berechne (\w)/)||[])[1]}_${t.daten.art==='h'?'hypotenuse':'kathete'}`,
+  sache: (t,s)=>(SACH_FORMEN.find(([r])=>r.test(s))||[0,'sonst'])[1]
+});
+UR.kompetenzAnmelden({id:'M-Pyth-G2', typen, stationen, kern, plus, plusHint, jeTyp, erklaerung, mitFormen:true, eineForm:['einheiten','fehler_finden','ueberschlag']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -12036,7 +12101,13 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Pyth-V1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, festeAuswahl:['raster','ordnen','zeichnen']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.dreiecke.formen(typen, {
+  herleiten: (t,s)=>{ const m=s.match(/Aus (\w)² \+ (\w)² = (\w)².*Formel für (\w)/); return m?`${m[4]===m[1]?'erste':'zweite'}_kathete_${/^[abc]$/.test(m[3])?'abc':'andere'}`:'sonst'; },
+  fehlend: (t,s)=>`${/Wie groß ist das Hypotenusenquadrat/.test(s)?'hypotenusenquadrat':'kathetenquadrat'}_${(s.match(/(cm|dm|m)²/)||[])[1]}`,
+  ergaenzung: (t,s)=>{ const [a,b]=(s.match(/[ab] = ([\d,]+)/g)||[]).map(x=>parseFloat(x.split('= ')[1].replace(',','.'))); return `${a>b?'a_groesser':'b_groesser'}_${/\d mm/.test(s)?'mm':'cm'}`; }
+});
+UR.kompetenzAnmelden({id:'M-Pyth-V1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, mitFormen:true, festeAuswahl:['raster','ordnen','zeichnen'], eineForm:['ohne_recht']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -12300,7 +12371,11 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:ID, typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk,
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.dreiecke.formen(typen, {
+  flaechen: (t,s)=>/Dreieck/.test(s.replace(/^[^:]*:/,''))?'dreieck':`flaeche_${(s.match(/([abc])² ist/)||[])[1]||(/p/.test(s)?'rechteck':'andere')}`
+});
+UR.kompetenzAnmelden({id:ID, typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, mitFormen:true,
   festeAuswahl:['ueberblick','beweis_beispiel','schritte_ordnen','begruendung','terme','kathetensatz','checkliste']});
 UR.pythBeweise = {BEWEISE, gewaehlt};
 })(window.UR = window.UR || {});
@@ -12721,7 +12796,17 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:ID, typen, stationen, kern, leicht, plus, plusHint, erklaerung});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+const SACH_FORMEN = [[/Dach/,'dach'],[/Mast/,'mast'],[/Zelt/,'zelt'],[/Schaukel/,'schaukel'],[/Sonnensegel/,'sonnensegel']];
+UR.dreiecke.formen(typen, {
+  bezeichnung: t=>String(t.pruef).replace('x2_bez_',''),
+  kathetensatz: (t,s)=>`gesucht_${(s.match(/Berechne (?:die Kathete|den Abschnitt) (\w)/)||[])[1]}`,
+  hoehensatz: (t,s)=>/Berechne die Höhe/.test(s)?'hoehe':`abschnitt_${(s.match(/Abschnitt (\w)/)||[])[1]}`,
+  alle: t=>`gegeben_${t.daten.fall}`,
+  satzwahl: t=>`satz_${t.daten.s}`,
+  sache: (t,s)=>(SACH_FORMEN.find(([r])=>r.test(s))||[0,'sonst'])[1]
+});
+UR.kompetenzAnmelden({id:ID, typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true, eineForm:['probe','fehler']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -14545,7 +14630,15 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Drei-G1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, festeAuswahl:['begriffe_luecke','memory','winkel_puzzle']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.dreiecke.formen(typen, {
+  einordnen: t=>{ const m=Math.max(...t.daten.W); return m<90?'spitzwinkelig':m===90?'rechtwinkelig':'stumpfwinkelig'; },
+  tabelle: t=>t.pruef==='leer'?'leere_felder':`${t.dinge.length}_dreiecke`,
+  beschriften: t=>t.art,
+  hoehe: t=>{ const {P,X,F}=t.daten, [p,q]=['A','B','C'].filter(k=>k!==X).map(k=>P[k]), dx=q[0]-p[0], dy=q[1]-p[1], u=((F[0]-p[0])*dx+(F[1]-p[1])*dy)/(dx*dx+dy*dy);
+    return u<0||u>1?'ausserhalb':`innerhalb_${/eingezeichnet/.test(t.q)?'erkennen':'tippen'}`; }
+});
+UR.kompetenzAnmelden({id:'M-Drei-G1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true, festeAuswahl:['begriffe_luecke','memory','winkel_puzzle'], eineForm:['stimmt_das','gibt_es_das','alltag']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -14875,7 +14968,19 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Drei-G2', typen, stationen, kern, jeTyp, leicht, plus, plusHint, erklaerung});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+const gemischt = s => UR.dreiecke.einheitenIn(s).length>1;
+UR.dreiecke.formen(typen, {
+  umfang: (t,s)=>gemischt(s)?'gemischte_einheiten':UR.dreiecke.einheitenIn(s).some(e=>e==='mm'||e==='cm')?'klein_mm_cm':'gross_dm_m_km',
+  umfang_gleichschenkelig: (t,s)=>gemischt(s)?'gemischte_einheiten':t.daten.c<t.daten.a?'basis_kuerzer':'basis_laenger',
+  flaeche: t=>`grundseite_${t.daten.x}`,
+  passende_hoehe: t=>`hoehe_${t.daten.x}`,
+  koordinaten: (t,s)=>{ const n=s.match(/-?\d+/g).map(Number), ax=n[0], bx=n[2], cx=n[4]; return cx<ax?'spitze_links':cx>bx?'spitze_rechts':'spitze_ueber_grundseite'; },
+  einheiten: (t,s)=>`${t.pruef.split('/')[1]||t.daten.art||(/Umfang/.test(s)?'u':'A')}_${UR.dreiecke.einheitenIn(s).some(e=>e==='mm'||e==='km')?'extrem':'normal'}`,
+  fehlende_seite: (t,s)=>`${/gleichschenkelig/.test(s)?'gleichschenkelig':'allgemein'}_${(s.match(/Berechne (\w)/)||[])[1]==='c'?'c':'ab'}`,
+  fehlende_groesse: (t,s)=>`gesucht_${(s.match(/Berechne (.+?)\.?$/)||[])[1]||'?'}`
+});
+UR.kompetenzAnmelden({id:'M-Drei-G2', typen, stationen, kern, jeTyp, leicht, plus, plusHint, erklaerung, mitFormen:true, eineForm:['grundstueck','giebel','fehler_flaeche']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -15141,7 +15246,15 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Drei-V1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+const seitenGegeben = s => (s.match(/\b[abc] =/g)||[]).length;
+UR.dreiecke.formen(typen, {
+  fall: t=>t.gruppen[0].ans,
+  skizze: (t,s)=>{ const n=seitenGegeben(s); return n===3?'sss':n===1?'wsw':'zwei_seiten_winkel'; },
+  schritte_ordnen: (t,s)=>(s.match(/\((SSS|SWS|WSW|SsW)\)/)||[])[1],
+  messwert: (t,s)=>`${/Miss die Seite/.test(s)?'seite':'winkel'}_${seitenGegeben(s)>=3?'3':'2'}_seiten`
+});
+UR.kompetenzAnmelden({id:'M-Drei-V1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, mitFormen:true, eineForm:['konstruierbar','fehler_konstruktion']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -15430,7 +15543,20 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Drei-V2', typen, stationen, kern, plus, plusHint, erklaerung, lzk});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+const einheit1 = s => UR.dreiecke.einheitenIn(s)[0]||'ohne';
+const zahlForm = s => `${/\d,\d/.test(s)?'komma':'ganz'}_${['mm','cm'].includes(einheit1(s))?'mm_cm':'dm_m'}`;
+UR.dreiecke.formen(typen, {
+  winkel: (t,s)=>`gesucht_${(s.match(/Berechne (α|β|γ)/)||[])[1]}`,
+  basiswinkel: (t,s)=>{ const g=s.match(/([abc]) = ([abc]), (α|β|γ) = ([\d,]+)/); if(!g) return 'basiswinkel_gegeben';
+    const spitze={a:'α',b:'β',c:'γ'}['abc'.replace(g[1],'').replace(g[2],'')]; return g[3]!==spitze?'basiswinkel_gegeben':parseFloat(g[4].replace(',','.'))>90?'spitze_stumpf':'spitze_gegeben'; },
+  art_winkel: (t,s)=>/gleichseitig/.test(s)?'gleichseitig':/90°/.test(s)?'mit_90':'zwei_winkel',
+  hoehe_gleichschenkelig: (t,s)=>zahlForm(s),
+  basis_aus_hoehe: (t,s)=>`einheit_${einheit1(s)}`,
+  hoehe_gleichseitig: (t,s)=>`einheit_${einheit1(s)}`,
+  mehrere_groessen: (t,s)=>{ const [c,h]=(s.split('):')[1]||'').match(/\d+(?:,\d+)?/g).map(x=>parseFloat(x.replace(',','.'))); return h<c/2?'flach':h>c?'steil':'mittel'; }
+});
+UR.kompetenzAnmelden({id:'M-Drei-V2', typen, stationen, kern, plus, plusHint, erklaerung, lzk, mitFormen:true, eineForm:['bild_aufhaengen','fehler_rechenweg','dachgiebel']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -15714,7 +15840,15 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Drei-X1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, festeAuswahl:['eigenschaft','memory']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.dreiecke.formen(typen, {
+  punkte_linien: t=>`punkt_${t.gruppen[0].ans}`,
+  lage_U: t=>`U_${t.gruppen[0].ans}`,
+  konstruktionsablauf: (t,s)=>/Höhenschnittpunkt/.test(s)?'H':/Umkreis/.test(s)?'U':/Inkreis/.test(s)?'I':'S',
+  messwert_punkt: (t,s)=>{ const [a,b,c]=(s.match(/[abc] = ([\d,]+)/g)||[]).map(x=>parseFloat(x.split('= ')[1].replace(',','.'))).sort((x,y)=>x-y);
+    return `${/Umkreis/.test(s)?'U':'I'}_${c>=8?'gross':'klein'}`; }
+});
+UR.kompetenzAnmelden({id:'M-Drei-X1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, mitFormen:true, festeAuswahl:['eigenschaft','memory'], eineForm:['welcher_punkt','schwerpunkt_koordinaten']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -15971,7 +16105,16 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Drei-X2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, festeAuswahl:['herleitung_ordnen','begruendung','herleiten_frei']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+const einheit1 = s => UR.dreiecke.einheitenIn(s)[0]||'ohne';
+UR.dreiecke.formen(typen, {
+  herleitung_luecken: (t,s)=>/mit Zahlen/.test(s)?'zahlen':/gleichseitig/.test(s)?'gleichseitig':'gleichschenkelig',
+  formel_anwenden: (t,s)=>`einheit_${einheit1(s)}`,
+  flaeche_gleichseitig: (t,s)=>`einheit_${einheit1(s)}`,
+  seite_aus_hoehe: (t,s)=>`einheit_${einheit1(s)}`,
+  fehler_herleitung: (t,s)=>`${/gleichseitig/.test(s)?'gleichseitig':'gleichschenkelig'}_zeile${t.gruppen[0].ans}`
+});
+UR.kompetenzAnmelden({id:'M-Drei-X2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true, festeAuswahl:['herleitung_ordnen','begruendung','herleiten_frei']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -16182,7 +16325,14 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{absolut_relativ:'absolut_relativ', gpw_satz:'gpw', gpw_ablesen:'gpw', begriffe_verbinden:'begriffe'}};
-UR.kompetenzAnmelden({id:'M-Proz-G1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, festeAuswahl:['absolut_relativ','begriffe_verbinden']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.prozent.formen(typen, {
+  gpw_satz: (t,s)=>UR.prozent.einheitForm(s),                // Stück, Euro oder Maßeinheit im Satz
+  gpw_ablesen: (t,s)=>UR.prozent.einheitForm(s),
+  begriffe_luecke: (t,s)=>s.slice(0,22),                      // welcher Satz (sechs Sätze)
+  fairer_vergleich: (t,s)=>`${(s.match(/ von /g)||[]).length}_gruppen_${/Schule/.test(s)?'schulen':/Klasse/.test(s)?'klassen':'zahlen'}`
+});
+UR.kompetenzAnmelden({id:'M-Proz-G1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, mitFormen:true, festeAuswahl:['absolut_relativ','begriffe_verbinden'], eineForm:['stimmt_das']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -16231,7 +16381,7 @@ const typen = {
       if(Math.round(k*1000/n)!==k*1000/n) return null;                                   // höchstens eine Nachkommastelle in %
       const felder=benannt([{label:'Prozent', ans:k*100/n, ansText:P(k*100/n), einheit:'%'}, feldBruch(r), {label:'Dezimalzahl', ans:k/n, ansText:Z(rund(k/n))}]);
       const bild=figur(art, n, gefaerbt(n,k,art==='rechteck'||art==='quadrat'));
-      return aufg({kind:'zahlen', q:'Welcher Anteil der Figur ist gefärbt? Gib Prozent, gekürzten Bruch und Dezimalzahl an!', bild, felder,
+      return aufg({kind:'zahlen', form:art, q:'Welcher Anteil der Figur ist gefärbt? Gib Prozent, gekürzten Bruch und Dezimalzahl an!', bild, felder,
         hinweisNach:hinweise(felder,r),
         why:`Zähle alle Teile (${n}) und die gefärbten Teile (${k}): ${k} von ${n} = ${br(k,n)}${r[1]!==n?` = ${br(r[0],r[1])}`:''} = ${Z(rund(k/n))} = ${P(k*100/n)}.`});
     });
@@ -16241,7 +16391,7 @@ const typen = {
     const r = Math.random()<.2 ? pick(DRITTEL) : pick(MKH), geg=pick(['p','b','d']);
     const anzeige = {p:prozentText(...r), b:br(...r), d:dezimal(...r)}[geg];
     const felder = benannt([geg!=='p'&&feldProzent(r), geg!=='b'&&feldBruch(r), geg!=='d'&&feldDezimal(r)].filter(Boolean));
-    return aufg({kind:'zahlen', qh:`gegeben: <b>${anzeige}</b>`, q:`gegeben: ${UR.prozent.ohneTags(anzeige)}`, wert:r,
+    return aufg({kind:'zahlen', form:geg+(DRITTEL.includes(r)?'_drittel':''), qh:`gegeben: <b>${anzeige}</b>`, q:`gegeben: ${UR.prozent.ohneTags(anzeige)}`, wert:r,
       lead:'Stelle als Prozentangabe, gekürzten Bruch und Dezimalzahl dar!', felder, hinweisNach:hinweise(felder,r),
       why:`Merke: ${zeile(r)}`});
   },
@@ -16258,13 +16408,14 @@ const typen = {
     // Einstieg: dasselbe Bild an einem anderen Beispiel (sonst stünde die Lösung schon da)
     if(ctx&&ctx.leicht){ let b; do{ b=rnd(2,98); }while(b===p); const bd=rund(b/100);
       t.bild=kommaSchritt(String(b), zuD?'zuDezimal':'zuProzent'); t.lead=`${t.why} Beispiel: ${zuD?`${P(b)} = ${Z(bd)}`:`${Z(bd)} = ${P(b)}`}`; }
-    return aufg(Object.assign({kind:'zahlen', loesungBild:bild}, t));
+    const form = p>=100?'ueber100':!Number.isInteger(p)?'komma':zuD?'zuDezimal':'zuProzent';
+    return aufg(Object.assign({kind:'zahlen', form, loesungBild:bild}, t));
   },
   // G2-A04 Prozent als gekürzter Bruch (Schritt 1 Nenner 100, Schritt 2 kürzen)
   proz_bruch(){
     const p=versuche(()=>{ const x=rnd(2,98); return ggT(x,100)>1 ? x : null; }), r=kuerzen(p,100);
     const opt=mischen([[`${p}/100`,br(p,100)],[`100/${p}`,br(100,p)],[`${p}/10`,br(p,10)]]);
-    return aufg({kind:'zweischritt', q:`${P(p)} als Bruch`, qh:`${P(p)} = ?`, lead:'Schreibe als Bruch mit dem Nenner 100 und kürze!', schritt:'Schritt 1',
+    return aufg({kind:'zweischritt', form:r[0]===1?'stammbruch':r[1]<=10?'nenner_klein':'nenner_gross', q:`${P(p)} als Bruch`, qh:`${P(p)} = ?`, lead:'Schreibe als Bruch mit dem Nenner 100 und kürze!', schritt:'Schritt 1',
       s1:{label:'Schritt 1: Bruch mit dem Nenner 100', kurz:'Schritt 1', felder:[bruchFeld('',p,100,{nenner:100})], ansText:`${p}/100`},
       s2:{label:'Schritt 2: vollständig gekürzt', felder:[bruchFeld('',r[0],r[1],{gekuerzt:true})], ansText:`${r[0]}/${r[1]}`},
       pre:{ans:`${p}/100`, optionen:opt},
@@ -16280,7 +16431,7 @@ const typen = {
       const f=100/n, e=z*f, falsch=[z+100-n, z*n].filter(x=>x!==e&&x>0);
       if(new Set(falsch).size<2) return null;
       const opt=mischen([e,...falsch].map(x=>[String(x),br(x,100)]));
-      return aufg({kind:'zweischritt', q:`${z}/${n} in Prozent`, qh:`${br(z,n)} = ?`, lead:'Erweitere den Bruch auf den Nenner 100 und schreibe ihn in Prozent!', schritt:'Schritt 1',
+      return aufg({kind:'zweischritt', form:z>n?'ueber1':n<=5?'nenner_klein':n<=20?'nenner_mittel':'nenner_gross', q:`${z}/${n} in Prozent`, qh:`${br(z,n)} = ?`, lead:'Erweitere den Bruch auf den Nenner 100 und schreibe ihn in Prozent!', schritt:'Schritt 1',
         s1:{label:`Schritt 1: erweitert auf den Nenner 100: Zähler über ${br('?',100)}`, kurz:'Schritt 1', felder:[{label:'Zähler', ans:e, ansText:`${e}/100`}], ansText:`${e}/100`},
         s2:{label:'Schritt 2: in Prozent', felder:[{label:'', ans:e, ansText:P(e), einheit:'%'}], ansText:P(e)},
         pre:{ans:String(e), optionen:opt},
@@ -16294,7 +16445,7 @@ const typen = {
       const N=pick([20,24,36,40,50]), lay={20:[4,5],24:[4,6],36:[6,6],40:[5,8],50:[5,10]}[N];
       const p=pick([5,10,12.5,15,20,25,30,40,50,60,70,75,80,90]), k=N*p/100;
       if(!Number.isInteger(k)||k<=0||k>=N) return null;
-      return aufg({kind:'bemalen', q:`Male ${P(p)} der Felder an!`, zeilen:lay[0], spalten:lay[1], ans:k, prozent:p,
+      return aufg({kind:'bemalen', form:N<=24?'raster_klein':N<=40?'raster_mittel':'raster_gross', q:`Male ${P(p)} der Felder an!`, zeilen:lay[0], spalten:lay[1], ans:k, prozent:p,
         why:`Alle Felder · p : 100 = ${N} · ${Z(p)} : 100 = ${k} Felder.`, steps:`${N} · ${Z(p)} : 100 = ${k}`});
     });
   },
@@ -16382,7 +16533,11 @@ const erklaerung = {
 
 const lzk = {merkmal:{anteil_bild:'anteil_bild', anteil_bemalen:'anteil_bild', tabelle:'tabelle', memory:'tabelle', proz_dezimal:'proz_dezimal',
   proz_bruch:'proz_bruch', bruch_proz:'proz_bruch'}};
-UR.kompetenzAnmelden({id:'M-Proz-G2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, festeAuswahl:['memory']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.prozent.formen(typen, {
+  lueckentext: (t,s)=>/^①/.test(s)?'prozent_gesucht':'hundert_gesucht'
+});
+UR.kompetenzAnmelden({id:'M-Proz-G2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, mitFormen:true, festeAuswahl:['memory'], eineForm:['lueckentext','groesser','drittel']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -16627,7 +16782,21 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{kopf1:'kopf', kopf_mehr:'kopf', prozentwert:'prozentwert', prozentsatz:'prozentsatz', grundwert:'grundwert', sach:'sach'}};
-UR.kompetenzAnmelden({id:'M-Proz-G3', typen, stationen, kern, plus, plusHint, erklaerung, lzk, festeAuswahl:['formel_bauen']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+// Einheit (Euro, Maß) und Prozentsatz (glatt oder nicht) der Angabe
+const satzForm = s => { const e=UR.prozent.einheitForm(s); return e==='euro'?e:`${e}_${(+(s.match(/(\d+)\s?%/)||[])[1])%5===0?'glatt':'krumm'}`; };
+UR.prozent.formen(typen, {
+  kopf1: (t,s)=>`${/Ganze/.test(s)?'ganzes':'ein_prozent'}_${/€/.test(s)?'euro':'masz'}`,
+  kopf_mehr: t=>t.felder[0].einheit==='€'?'euro':t.felder.some(f=>f.p<=2)?'kleine_p':'grosse_p',
+  prozentwert: (t,s)=>satzForm(s),
+  prozentsatz: (t,s)=>UR.prozent.einheitForm(s),
+  grundwert: (t,s)=>satzForm(s),
+  sach: t=>`gesucht_${t.sr.gesucht}`,
+  schaetzen: (t,s)=>`${UR.prozent.einheitForm(s)}_${t.s2.felder[0].ans>50?'ueber50':'unter50'}`,
+  fehler: (t,s)=>/Ganze/.test(s)?'grundwert':/Wie viel Prozent/.test(s)?'prozentsatz':'prozentwert',
+  skonto: (t,s)=>{ const x=(s.match(/mit ([\d,]+)/)||[])[1]; return x==='1'?'skonto_1':x.includes(',')?'skonto_halb':'skonto_ganz'; }
+});
+UR.kompetenzAnmelden({id:'M-Proz-G3', typen, stationen, kern, plus, plusHint, erklaerung, lzk, mitFormen:true, festeAuswahl:['formel_bauen'], eineForm:['angebote']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -16710,7 +16879,7 @@ const typen = {
   // G4-A05 Passenden Streifen wählen (drei Bilder)
   waehlen(ctx){
     return versuche(()=>{
-      const {titel, teile}=daten(rnd(3,4), {min:10, schritt:5}), ps=teile.map(x=>x[1]), k=ps.length;
+      const {titel, teile}=daten(rnd(2,4), {min:10, schritt:5}), ps=teile.map(x=>x[1]), k=ps.length;
       const varianten=[];
       const i=rnd(0,k-2); if(ps[i]!==ps[i+1]){ const v=[...ps]; [v[i],v[i+1]]=[v[i+1],v[i]]; varianten.push({ps:v, warum:`${teile[i][0]} und ${teile[i+1][0]} sind vertauscht.`}); }
       const j=rnd(0,k-1); { const v=[...ps]; v[j]-=pick([5,10]); if(v[j]>0) varianten.push({ps:v, warum:`Zusammen nur ${P(v.reduce((a,b)=>a+b,0))}: Der Streifen ist zu kurz.`}); }
@@ -16793,7 +16962,16 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{regeln:'regeln_streifen', laengen:'laengen_streifen', rest:'rest', ablesen:'ablesen_streifen', waehlen:'waehlen_streifen', zeichnen_streifen:'zeichnen'}};
-UR.kompetenzAnmelden({id:'M-Proz-G4', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, festeAuswahl:['regeln']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.prozent.formen(typen, {
+  laengen: t=>`${t.teile.length}_teile`,
+  rest: t=>`${t.teile.length}_teile`,
+  ablesen: (t,s)=>/Ein Abschnitt/.test(s)?(/mm/.test(s)?'laenge_mm':'laenge_cm'):'am_streifen',
+  waehlen: t=>`${t.teile.length}_teile`,
+  zeichnen_streifen: t=>`${t.teile.length}_teile`,
+  anzahlen: (t,s)=>/Fußball/.test(s)?'fussball':/Schwimm/.test(s)?'schwimmen':/Fuß/.test(s)?'zu_fuss':'haustier'
+});
+UR.kompetenzAnmelden({id:'M-Proz-G4', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, mitFormen:true, festeAuswahl:['regeln'], eineForm:['fehler_streifen']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -16978,7 +17156,16 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{faktor:'aenderungsfaktor', lesen:'aenderungsfaktor_lesen', neuer_wert:'neuer_wert', sach_af:'sach_aenderungsfaktor'}};
-UR.kompetenzAnmelden({id:'M-Proz-V1', typen, stationen, kern, plus, plusHint, erklaerung, lzk});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.prozent.formen(typen, {
+  faktor: (t,s)=>/\d,\d/.test(s)?'komma':/erhöht/.test(s)?'erhoeht':'vermindert',
+  lesen: (t,s)=>{ const f=(s.match(/ist ([\d,]+)/)||[])[1]||''; return /,\d{3}/.test(f)?'drei_stellen':parseFloat(f.replace(',','.'))>1?'zunahme':'abnahme'; },
+  neuer_wert: (t,s)=>/\d,\d+ %/.test(s)?'komma':/erhöht/.test(s)?'erhoeht':'vermindert',
+  sach_af: (t,s)=>UR.prozent.einheitForm(s)!=='euro'?'ohne_euro':/gesenkt|sinkt|fällt|nimmt ab|billiger|günstiger|Rabatt|Nachlass|Ausverkauf|reduziert|weniger|vermindert/.test(s)?'abnahme':'zunahme',
+  rueckwaerts: (t,s)=>`${/Nachlass/.test(s)?'nachlass':'aufschlag'}_${parseFloat(((s.match(/kostet eine Ware ([\d ]+(?:,\d+)?)/)||[])[1]||'0').replace(/\s/g,'').replace(',','.'))>=300?'teuer':'guenstig'}`,
+  mwst_skonto: (t,s)=>/Skonto/.test(s)?'skonto':/\(netto\)\. Dazu|ohne Mehrwertsteuer \(netto\)/.test(s)&&/Wie viel kostet es mit/.test(s)?'netto_brutto':'brutto_netto'
+});
+UR.kompetenzAnmelden({id:'M-Proz-V1', typen, stationen, kern, plus, plusHint, erklaerung, lzk, mitFormen:true, eineForm:['rauf_runter','fehler_af']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -17138,7 +17325,16 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{grad:'grad', winkel_alle:'winkel_alle', ablesen_kreis:'ablesen_kreis', kreis_waehlen:'kreis_waehlen', zeichnen_kreis:'zeichnen'}};
-UR.kompetenzAnmelden({id:'M-Proz-V2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+const anzahlProz = s => (s.match(/%/g)||[]).length;
+UR.prozent.formen(typen, {
+  grad: (t,s)=>{ const p=parseFloat((s.match(/([\d,]+) %/)||[])[1].replace(',','.')); return p<10?'unter_10':p<50?'bis_50':'ueber_50'; },
+  winkel_alle: (t,s)=>/Rest/.test(s)?'mit_rest':`${anzahlProz(s)>=4?'ab_4':anzahlProz(s)}_teile`,
+  ablesen_kreis: t=>t.kind==='fragen'?'groesster':t.felder[0].ans<20?'abschnitt_klein':'abschnitt_gross',
+  kreis_waehlen: (t,s)=>`${anzahlProz(s)+(/Rest/.test(s)?1:0)}_teile`,
+  zeichnen_kreis: (t,s)=>`${anzahlProz(s)>=4?'ab_4':anzahlProz(s)}_teile`
+});
+UR.kompetenzAnmelden({id:'M-Proz-V2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, mitFormen:true, eineForm:['grad_proz','kinder','mensch','streifen_kreis']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -17289,7 +17485,15 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{begriff:'begriff_promille', umrechnen:'umrechnen_promille', promillewert:'promillewert', anteil:'promillesatz', grundwert:'grundwert_promille', alltag:'promille_alltag'}};
-UR.kompetenzAnmelden({id:'M-Proz-X1', typen, stationen, kern, leicht, erklaerung, lzk, festeAuswahl:['begriff']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.prozent.formen(typen, {
+  umrechnen: (t,s)=>/‰ in/.test(s)?`zu_prozent_${/\d,\d/.test(s)?'komma':'ganz'}`:'zu_promille',
+  promillewert: (t,s)=>/\d,\d+ Liter/.test(s)?'liter_komma':/\d,\d+ ‰/.test(s)?'satz_komma':'glatt',
+  anteil: (t,s)=>`${/Verkehrskontrolle/.test(s)?'kontrolle':'maschine'}_${+((s.match(/(\d+) davon/)||[])[1])<50?'wenige':'viele'}`,
+  grundwert: (t,s)=>/Blutal/.test(s)?'blutalkohol':/Gemeinde/.test(s)?'gemeinde':/Fabrik/.test(s)?'fabrik':'sonst',
+  alltag: (t,s)=>s.slice(0,12)
+});
+UR.kompetenzAnmelden({id:'M-Proz-X1', typen, stationen, kern, leicht, erklaerung, lzk, mitFormen:true, festeAuswahl:['begriff']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -17424,7 +17628,16 @@ const erklaerung = {
 const E_ = E;
 
 const lzk = {merkmal:{begriffe:'begriffe_zins', jahreszinsen:'jahreszinsen', monate:'zinsen_teil', tage:'zinsen_teil', zinseszins:'zinseszins'}};
-UR.kompetenzAnmelden({id:'M-Proz-X2', typen, stationen, kern, plus, plusHint, erklaerung, lzk, festeAuswahl:['begriffe']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+const zahlVor = (s, w) => +((s.match(new RegExp(`([\\d ]+) ${w}`))||[])[1]||'0').replace(/\s/g,'');
+UR.prozent.formen(typen, {
+  jahreszinsen: (t,s)=>`${/\d,\d+ %/.test(s)?'satz_komma':'satz_ganz'}_${zahlVor(s,'€')>=5000?'gross':'klein'}`,
+  monate: (t,s)=>{ const m=zahlVor(s,'Monate'); return m<=4?'bis_4_monate':m<=8?'5_bis_8_monate':'ab_9_monate'; },
+  tage: (t,s)=>{ const d=zahlVor(s,'Tage'); return d<=90?'bis_90_tage':d<=210?'bis_210_tage':'ab_240_tage'; },
+  zinseszins: (t,s)=>{ const j=zahlVor(s,'Jahre'); return j<=3?'2_3_jahre':j<=5?'4_5_jahre':'ab_6_jahre'; },
+  kapital_zinssatz: (t,s)=>/Kapital/.test(s)?'kapital':/\d,\d+ €/.test(s)?'zinssatz_zinsen_komma':'zinssatz_zinsen_ganz'
+});
+UR.kompetenzAnmelden({id:'M-Proz-X2', typen, stationen, kern, plus, plusHint, erklaerung, lzk, mitFormen:true, festeAuswahl:['begriffe'], eineForm:['bankvergleich']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -17451,7 +17664,7 @@ function gleichung(stufe, o={}){
     if(qg(c,[b,1])||qg(c,[k,1])) return null;
     let l;
     if(stufe===1){
-      const f=pick(o.ohneVgl?['mal','teil','plus','minus','von']:['mal','teil','plus','minus','von','vgl']);
+      const f=o.vgl ? 'vgl' : o.f==='punkt' ? pick(['mal','teil']) : o.f==='strich' ? pick(['plus','minus','von']) : pick(o.ohneVgl||o.vgl===false?['mal','teil','plus','minus','von']:['mal','teil','plus','minus','von','vgl']);
       if(f==='vgl'){ const gr=Math.random()<.5; if(!gr&&b>=qz(c)) return null;
         const s=vergleichSatz(v, c, [b,1], gr, {zahl: named ? `die Zahl ${v}` : pick(['eine Zahl','die gesuchte Zahl'])});
         return {l:s.l, r:s.r, v, named, zahl, s, stufe, vgl:true, sw:Math.random()<.5}; }
@@ -17467,6 +17680,10 @@ function gleichung(stufe, o={}){
   });
 }
 const stufeZufall = ctx => ctx&&ctx.leicht ? 1 : pick([1,1,2,2,2,3]);
+// Formen von aufstellen und passt (bestätigt 05.12.2026): ein_schritt, vergleich (um … größer als), zwei_schritte, klammer
+const FORM_STUFE = {ein_schritt:[1,{vgl:false}], vergleich:[1,{vgl:true}], zwei_schritte:[2,{}], klammer:[3,{}]};
+const formGleichung = ctx => { const form = ctx&&ctx.leicht ? pick(['ein_schritt','vergleich']) : pick(['ein_schritt','vergleich','zwei_schritte','zwei_schritte','klammer']);
+  const [st, o] = FORM_STUFE[form]; return {form, e:gleichung(st, o)}; };
 const glText = e => e.sw ? gl(e.r, e.l) : gl(e.l, e.r);
 const glQ = e => e.sw ? gl(e.r, e.l, {q:true}) : gl(e.l, e.r, {q:true});
 const eingabe = e => `${txt(e.l)} = ${txt(e.r)}`;
@@ -17527,8 +17744,8 @@ const geld = q => { const s=qt(q); return s.includes(',') ? (s.split(',')[1].len
 const typen = {
   // G1-A01 Text → Gleichung aufstellen
   aufstellen(ctx){
-    const leicht=ctx&&ctx.leicht, e=gleichung(stufeZufall(ctx));
-    const t = {kind:'zahlen', q:e.s.text, text:true, lead:leicht?merk(`Schon übersetzt:<br>${uebersetzung(e.s.stuecke)}`):'Stelle die Gleichung auf!',
+    const leicht=ctx&&ctx.leicht, {form, e}=formGleichung(ctx);
+    const t = {kind:'zahlen', form, q:e.s.text, text:true, lead:leicht?merk(`Schon übersetzt:<br>${uebersetzung(e.s.stuecke)}`):'Stelle die Gleichung auf!',
       pruef:'aufstellen', daten:e,
       felder:[G.gleichungFeld('Gleichung', {x:loesung(e).x, v:e.named?e.v:undefined, vars:[e.v], ans:eingabe(e)})],
       why:`Stück für Stück übersetzt:<br>${uebersetzung(e.s.stuecke)}${e.s.klammer?`<br>${e.s.klammer}`:''}<br>Die Gleichung: ${H(glText(e))}. Auch jede umgestellte Gleichung mit derselben Lösung ist richtig.`};
@@ -17540,20 +17757,25 @@ const typen = {
     const leicht=ctx&&ctx.leicht;
     return versuche(()=>{
       const k=rnd(2,5), b=rnd(1,30), c=rnd(b+2,50), x=X('x');
-      const formen=[[mal(k,x),c],[teil(x,k),c],[plus(mal(k,x),b),c],[minus(mal(k,x),b),c],[plus(teil(x,k),b),c],[minus(teil(x,k),b),c],[plus(x,b),c],[minus(x,b),c],[mal(k,plus(x,b)),c]];
-      const paare = mischen(formen).slice(0,4).map(([l,cc])=>{ const s=satz(l,[cc,1]); return {text:s.text, g:gl(l,Z(cc)), kurz:gl(l,Z(cc),{q:true}), s}; });
-      if(Math.random()<.15){ const n=rnd(5,13); paare[3]={text:`Das Quadrat einer Zahl ergibt ${n*n}.`, g:`x² = ${n*n}`, kurz:`x² = ${n*n}`, s:{stuecke:[['das Quadrat einer Zahl','x²'],['ergibt','='],[String(n*n),String(n*n)]]}}; }
+      // Formen (bestätigt 05.12.2026): ein_schritt, zwei_schritte (leicht zu verwechseln), gemischt, klammer_quadrat
+      const form=pick(['ein_schritt','zwei_schritte','gemischt','klammer_quadrat']);
+      const eins=[[mal(k,x),c],[teil(x,k),c],[plus(x,b),c],[minus(x,b),c]], zwei=[[plus(mal(k,x),b),c],[minus(mal(k,x),b),c],[plus(teil(x,k),b),c],[minus(teil(x,k),b),c]];
+      const wahl = form==='ein_schritt' ? mischen(eins) : form==='zwei_schritte' ? mischen(zwei)
+        : form==='gemischt' ? mischen([...mischen(eins).slice(0,2), ...mischen(zwei).slice(0,2)]) : mischen([[mal(k,plus(x,b)),c], ...mischen([...eins,...zwei]).slice(0,3)]);
+      const paare = wahl.slice(0,4).map(([l,cc])=>{ const s=satz(l,[cc,1]); return {text:s.text, g:gl(l,Z(cc)), kurz:gl(l,Z(cc),{q:true}), s}; });
+      if(form==='klammer_quadrat'&&Math.random()<.5){ const n=rnd(5,13); paare[3]={text:`Das Quadrat einer Zahl ergibt ${n*n}.`, g:`x² = ${n*n}`, kurz:`x² = ${n*n}`, s:{stuecke:[['das Quadrat einer Zahl','x²'],['ergibt','='],[String(n*n),String(n*n)]]}}; }
       if(new Set(paare.map(p=>p.g)).size<4||new Set(paare.map(p=>p.text)).size<4) return null;
       const dinge=mischen(paare.map((p,i)=>({id:'g'+i, html:H(p.g), kurz:p.kurz}))), ziele=paare.map((p,i)=>({id:'t'+i, text:esc(p.text)})), ans={};
       paare.forEach((p,i)=>ans['g'+i]='t'+i);
-      return UR.dreiecke.aufg({kind:'zuordnen', q:`Ordne jedem Text die passende Gleichung zu! ${paare.map(p=>p.text).join(' ')}`, qh:'Ordne jedem Text die passende Gleichung zu!',
+      return UR.dreiecke.aufg({kind:'zuordnen', form, q:`Ordne jedem Text die passende Gleichung zu! ${paare.map(p=>p.text).join(' ')}`, qh:'Ordne jedem Text die passende Gleichung zu!',
         lead:leicht?merkTabelle():'', pruef:'zuordnen', daten:{paare}, dinge, ziele, ans,
         why:paare.map(p=>`${esc(p.text)} → ${H(p.g)}`).join('<br>')});
     });
   },
   // G1-A04 Streckenbild → Gleichung
   strecke(ctx){
-    const leicht=ctx&&ctx.leicht, art=pick(['zahlen','zahlen','gleich','var','oben']);
+    // Formen (bestätigt 05.12.2026): summe, gleiche_teile, variable_teile, variable_oben
+    const leicht=ctx&&ctx.leicht, art=pick(['zahlen','zahlen','gleich','var','oben']), form={zahlen:'summe', gleich:'gleiche_teile', var:'variable_teile', oben:'variable_oben'}[art];
     let cm=Math.random()<.4;
     let oben='x', teile, soll, warum;
     if(art==='zahlen'){ const n=pick([2,2,3]), z=Array.from({length:n},()=>rnd(2,99));
@@ -17564,7 +17786,7 @@ const typen = {
       oben = art==='oben' ? pick(['a','b','y']) : 'x';
       teile=[...Array.from({length:m},()=>({t:u, w, f:0})), {t:cm?`${d} cm`:String(d), w:d, f:1}]; if(Math.random()<.3) teile.reverse();
       soll=`${m}${u} + ${d}`; warum=`${m}-mal ${u} und dazu ${d}: ${m}${u} + ${d} (auch ${Array(m).fill(u).join(' + ')} + ${d}).`; cm=false; }
-    const t = {kind:'zahlen', q:`Gib zur Zeichnung die passende Gleichung an! Oben die ganze Strecke ${oben}, darunter ${teile.map(s=>s.t).join(', ')}.`,
+    const t = {kind:'zahlen', form, q:`Gib zur Zeichnung die passende Gleichung an! Oben die ganze Strecke ${oben}, darunter ${teile.map(s=>s.t).join(', ')}.`,
       qh:'Gib zur Zeichnung die passende Gleichung an!', lead:leicht?merk(`Die ganze Strecke oben ist die Summe der Teile darunter.${art==='gleich'?' Gleiche Teile kannst du mit · zusammenfassen.':''}`):cm?'Schreib die Gleichung ohne Einheit.':'',
       pruef:'strecke', daten:{oben, teile, soll}, bild:streckenBild(oben, teile, {farbe:leicht}),
       felder:[G.formelFeld('Gleichung', oben, soll.replace(/ /g,''), {vars:[...new Set(teile.map(s=>s.t).filter(s=>/^[a-z]$/.test(s)))]})],
@@ -17576,16 +17798,17 @@ const typen = {
   passt(ctx){
     const leicht=ctx&&ctx.leicht;
     return versuche(()=>{
-      const e=gleichung(stufeZufall(ctx)), l=auswahl(e,3); if(!l) return null;
+      const {form, e}=formGleichung(ctx), l=auswahl(e,3); if(!l) return null;
       const opt=mischen(l.map((g,i)=>['o'+i, H(glText(g))]));
-      return UR.dreiecke.aufg({kind:'fragen', q:e.s.text, text:true, lead:leicht?merk(`Schon übersetzt:<br>${uebersetzung(e.s.stuecke)}`):'Welche Gleichung passt zum Text?',
+      return UR.dreiecke.aufg({kind:'fragen', form, q:e.s.text, text:true, lead:leicht?merk(`Schon übersetzt:<br>${uebersetzung(e.s.stuecke)}`):'Welche Gleichung passt zum Text?',
         pruef:'passt', daten:{e, l}, gruppen:[{optionen:opt, ans:'o0', klasse:'lang'}],
         why:`Stück für Stück übersetzt:<br>${uebersetzung(e.s.stuecke)}${e.s.klammer?`<br>${e.s.klammer}`:''}`});
     });
   },
   // G1-N02 Formel aufstellen (Alltag und Figuren)
   formel(ctx){
-    const leicht=ctx&&ctx.leicht, art=pick(['preis','preis','gebuehr','gebuehr','figur','figur']);
+    // Formen (bestätigt 05.12.2026): preis, gebuehr, umfang, flaeche
+    const leicht=ctx&&ctx.leicht, form=pick(['preis','gebuehr','umfang','flaeche']), art = form==='umfang'||form==='flaeche' ? 'figur' : form;
     let q, gr, soll, why, bild='', vars, hilfe;
     if(art==='preis'){
       const [ding, mehr, n] = pick([['Eine Kinokarte','Karten','n'],['Ein Heft','Hefte','n'],['Eine Kugel Eis','Kugeln','k'],['Eine Busfahrkarte','Fahrkarten','n'],
@@ -17603,10 +17826,10 @@ const typen = {
       q=`${wer} ${f} € ${grund} und ${geld(p)} € ${je}. Stelle eine Formel für den ${was} ${g} bei ${n} ${mehr} auf!`;
       why=`Die ${grund.split(' ')[0]} zahlt man einmal, dazu ${n}-mal ${geld(p)} €: ${g} = ${qt(p)} · ${n} + ${f}.`; vars=[n]; hilfe=`${g} = Betrag je Einheit · ${n} + einmaliger Betrag`;
     } else {
-      const fig=pick(['quadrat','rechteck','rechteckA','gleichseitig','gleichschenkelig']);
+      const fig = form==='flaeche' ? 'rechteckA' : pick(['quadrat','rechteck','gleichseitig','gleichschenkelig']);
       if(fig==='quadrat'){ const a=pick(['a','s','x']); gr='u'; soll=`4·${a}`; q=`Ein Quadrat hat die Seitenlänge ${a}. Stelle eine Formel für den Umfang u auf!`;
         why=`Der Umfang ist die Summe aller Seiten: u = ${a} + ${a} + ${a} + ${a} = 4 · ${a}.`; bild=figurSVG('quadrat',[a]); vars=[a]; }
-      else if(fig==='rechteck'||fig==='rechteckA'){ const [a,b]=pick([['a','b'],['l','b'],['x','y']]);
+      else if(fig==='rechteck'||fig==='rechteckA'){ const [a,b]=pick(fig==='rechteckA'?[['a','b'],['l','b'],['x','y'],['m','n'],['s','t'],['p','q']]:[['a','b'],['l','b'],['x','y']]);
         bild=figurSVG('rechteck',[a,b]); vars=[a,b];
         if(fig==='rechteck'){ gr='u'; soll=`2·${a}+2·${b}`; q=`Ein Rechteck hat die Seitenlängen ${a} und ${b}. Stelle eine Formel für den Umfang u auf!`;
           why=`Der Umfang ist die Summe aller Seiten: u = ${a} + ${b} + ${a} + ${b} = 2 · ${a} + 2 · ${b} (auch 2 · (${a} + ${b})).`; }
@@ -17617,9 +17840,9 @@ const typen = {
       else { const [a,c]=pick([['a','c'],['b','c'],['s','g']]); gr='u'; soll=`2·${a}+${c}`;
         q=`Ein gleichschenkeliges Dreieck hat die Schenkel ${a} und die Basis ${c}. Stelle eine Formel für den Umfang u auf!`;
         why=`Zwei Schenkel und die Basis: u = ${a} + ${a} + ${c} = 2 · ${a} + ${c}.`; bild=figurSVG('gleichschenkelig',[a,c]); vars=[a,c]; }
-      hilfe='Der Umfang ist die Summe aller Seiten.';
+      hilfe = form==='flaeche' ? 'Flächeninhalt des Rechtecks: Länge mal Breite.' : 'Der Umfang ist die Summe aller Seiten.';
     }
-    const t = {kind:'zahlen', q, text:true, lead:leicht?merk(hilfe):'Stelle eine Formel auf!', pruef:'formel', daten:{art, gr, soll}, bild,
+    const t = {kind:'zahlen', form, q, text:true, lead:leicht?merk(hilfe):'Stelle eine Formel auf!', pruef:'formel', daten:{art, gr, soll}, bild,
       felder:[G.formelFeld('Formel', gr, soll, {vars})], why:`${esc(why)} Jede gleichwertige Formel zählt.`};
     t.hinweisNach = G.hinweisAus(t);
     return UR.dreiecke.aufg(t);
@@ -17628,7 +17851,7 @@ const typen = {
   streckeAlle(ctx){
     const leicht=ctx&&ctx.leicht;
     const [vo, p, r] = mischen(['x','a','b','y','z','s']).slice(0,3);
-    const art=pick(['einfach','doppelt','doppelt','oben2']);
+    const art=pick(['einfach','doppelt','oben2']), form={einfach:'einfach', doppelt:'doppelt', oben2:'oben_doppelt'}[art];   // Formen (bestätigt 05.12.2026)
     const ct = art==='oben2' ? 2 : 1, cp = art==='doppelt' ? 2 : 1;
     const wp=rnd(3,8), wr=rnd(3,8);
     let teile=[...Array.from({length:cp},()=>({t:p, w:wp, f:0})), {t:r, w:wr, f:1}]; if(Math.random()<.4) teile=[teile[teile.length-1], ...teile.slice(0,-1)];
@@ -17640,7 +17863,7 @@ const typen = {
       [p]: durch(`${glied(ct,vo)} − ${r}`, cp),
       [r]: `${glied(ct,vo)} − ${glied(cp,p)}`};
     const reihe=[vo, p, r];
-    const t = {kind:'zahlen', q:`Gib zur Zeichnung die Gleichungen an! Oben die ganze Strecke ${oben}, darunter ${teile.map(x=>x.t).join(', ')}.`,
+    const t = {kind:'zahlen', form, q:`Gib zur Zeichnung die Gleichungen an! Oben die ganze Strecke ${oben}, darunter ${teile.map(x=>x.t).join(', ')}.`,
       qh:'Gib zur Zeichnung die Gleichungen an!', text:true,
       lead:leicht?merk('Die ganze Strecke ist die Summe der Teile. Ein Teil ist die ganze Strecke ohne die anderen Teile.'):'',
       pruef:'streckeAlle', daten:{oben, ct, vo, cp, p, r, teile, s}, bild:streckenBild(oben, teile, {farbe:leicht}),
@@ -17654,11 +17877,12 @@ const typen = {
   // G1-N03 (Plus) Gleichung → Text
   text(ctx){
     return versuche(()=>{
-      const e=gleichung(pick([1,2,2]), {ohneVgl:true}), l=auswahl(e,3); if(!l) return null;
+      const form=pick(['punkt','strich','zwei_schritte']), e=form==='zwei_schritte' ? gleichung(2) : gleichung(1, {ohneVgl:true, f:form});
+      const l=auswahl(e,3); if(!l) return null;
       const saetze=l.map((g,i)=>i===0?e.s.text:satz(g.l, g.r.q, {zahl:e.zahl, art:e.s.art}).text);
       if(new Set(saetze).size<3) return null;
       const opt=mischen(saetze.map((s,i)=>['o'+i, esc(s)]));
-      return UR.dreiecke.aufg({kind:'fragen', q:`Welcher Satz passt zur Gleichung ${glQ(e)}?`, qh:`Welcher Satz passt zur Gleichung?<div class="ex">${H(glText(e))}</div>`,
+      return UR.dreiecke.aufg({kind:'fragen', form, q:`Welcher Satz passt zur Gleichung ${glQ(e)}?`, qh:`Welcher Satz passt zur Gleichung?<div class="ex">${H(glText(e))}</div>`,
         pruef:'text', daten:{e, l, saetze}, gruppen:[{optionen:opt, ans:'o0', klasse:'lang'}],
         why:`Die Gleichung Stück für Stück zurückübersetzt:<br>${zurueck(e.s.stuecke)}`});
     });
@@ -17666,7 +17890,7 @@ const typen = {
   // G1-N04 (Plus) Welche Zahl passt? (Einsetzen)
   einsetzen(ctx){
     return versuche(()=>{
-      const e=gleichung(pick([1,2]), {ohneVgl:true}), x=[rnd(1,100),1];
+      const form=pick(['punkt','strich','zwei_schritte']), e=form==='zwei_schritte' ? gleichung(2) : gleichung(1, {ohneVgl:true, f:form}), x=[rnd(1,100),1];
       const c=wert(e.l,{[e.v]:x}); if(!G.abbrechend(c,2)||qz(c)<=0) return null;
       const f={l:e.l, r:Z(c), v:e.v};
       const kand=fehlerGleichungen(f).map(loesung).filter(Boolean).map(y=>y.x).concat([[x[0]+1,1],[x[0]-1,1],[x[0]+2,1]]);
@@ -17675,7 +17899,7 @@ const typen = {
       if(zahlen.length<4) return null;
       const opt=mischen(zahlen.map((z,i)=>['o'+i, qt(z)]));
       const zeile = z => { const w=wert(e.l,{[e.v]:z}); return `${H(txt(e.l,{ein:{[e.v]:z}}))} = ${H(qt(w))} ${qg(w,c)?`= ${qt(c)} ✓ (w. A.)`:`≠ ${qt(c)}`}`; };
-      return UR.dreiecke.aufg({kind:'fragen', q:`Welche Zahl ist die Lösung der Gleichung ${gl(e.l,Z(c),{q:true})}?`, qh:`Welche Zahl ist die Lösung der Gleichung?<div class="ex">${H(gl(e.l,Z(c)))}</div>`,
+      return UR.dreiecke.aufg({kind:'fragen', form, q:`Welche Zahl ist die Lösung der Gleichung ${gl(e.l,Z(c),{q:true})}?`, qh:`Welche Zahl ist die Lösung der Gleichung?<div class="ex">${H(gl(e.l,Z(c)))}</div>`,
         lead:'Setze die Zahlen ein!', pruef:'einsetzen', daten:{l:e.l, c, v:e.v, zahlen},
         gruppen:[{optionen:opt, ans:'o0'}],
         why:`Eingesetzt für ${e.v}:<br>${zahlen.map(zeile).join('<br>')}<br>Nur ${qt(x)} ergibt eine wahre Aussage.`});
@@ -17725,7 +17949,7 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Glei-G1', typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
+UR.kompetenzAnmelden({id:'M-Glei-G1', mitFormen:true, typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
 UR.glei.g1 = {gleichung, fehlerGleichungen, auswahl, glText, eingabe};
 })(window.UR = window.UR || {});
 </script>
@@ -17758,35 +17982,39 @@ const glH = (l, r) => H(gl(l, r));
 
 /* ---------- Gleichungen mit einer Umformung ---------- */
 // + und −: x − a = b, x + a = b, a + x = b (auch Seiten vertauscht). Ergebnis {l, r, v, u: Umformung, x: Lösung}
-function plusMinus(s){
+// Formen (bestätigt 05.12.2026): x_minus_a, x_plus_a, a_plus_x, zahl_links (Seiten vertauscht)
+function plusMinus(s, form){
   return versuche(()=>{
-    const v=pick(VARS), x=X(v), a=pos(s), b=zahl(s,-99,99), art=pick(['minus','plus','plusVorn']);
+    const v=pick(VARS), x=X(v), a=pos(s), b=zahl(s,-99,99), sw=form ? form==='zahl_links' : Math.random()<.25;
+    const art = form&&form!=='zahl_links' ? {x_minus_a:'minus', x_plus_a:'plus', a_plus_x:'plusVorn'}[form] : pick(['minus','plus','plusVorn']);
     if(qg(a,b)||qg(a,qneg(b))) return null;
     const term = art==='minus' ? minus(x,a) : art==='plus' ? plus(x,a) : plus(a,x);
-    const sw=Math.random()<.25, l=sw?Z(b):term, r=sw?term:Z(b);
+    const l=sw?Z(b):term, r=sw?term:Z(b);
     const u={op: art==='minus' ? '+' : M, z:a}, L=loesen(l,r);
     if(!abbrechend(L.x,3)) return null;
     return {l, r, v, u, x:L.x, art, sw, a, b};
   });
 }
 // · und :: kx = b, x/k = b (auch Seiten vertauscht, auch „k · a“)
-function malDurch(s){
+// Formen (bestätigt 05.12.2026): kx, k_mal_x (mit Malpunkt), x_durch_k, zahl_links (Seiten vertauscht)
+function malDurch(s, form){
   return versuche(()=>{
-    const v=pick(VARS), x=X(v), k=[rnd(2,15)*(s>1&&Math.random()<.3?-1:1),1], art=pick(['mal','mal','durch']);
+    const v=pick(VARS), x=X(v), k=[rnd(2,15)*(s>1&&Math.random()<.3?-1:1),1];
+    const art = form==='x_durch_k' ? 'durch' : form ? 'mal' : pick(['mal','mal','durch']), sw = form ? form==='zahl_links' : Math.random()<.2;
     let b, term;
-    if(art==='mal'){ b = s===1 ? qm(k,[nz(-60,60),1]) : zahl(2,-1000,1000); term=Object.assign(mal(k,x), {punkt:Math.random()<.25}); }
+    if(art==='mal'){ b = s===1 ? qm(k,[nz(-60,60),1]) : zahl(2,-1000,1000); term=Object.assign(mal(k,x), {punkt:form ? form==='k_mal_x' : Math.random()<.25}); }
     else { b = zahl(s,-99,99); term=teil(x,k); }
     if(Math.abs(qz(b))>1000) return null;
-    const sw=Math.random()<.2, l=sw?Z(b):term, r=sw?term:Z(b);
+    const l=sw?Z(b):term, r=sw?term:Z(b);
     const u={op: art==='mal' ? ':' : '·', z:k}, L=loesen(l,r);
     if(!abbrechend(L.x,3)||Math.abs(qz(L.x))>10000) return null;
     return {l, r, v, u, x:L.x, art, sw, k, b};
   });
 }
 // Minus vor der Variablen: a − x = b, −x + a = b, (−x)/n = b. Zwei Wege (zuerst − a oder zuerst + x); paare = [[Umformung 1, Umformung 2]]
-function minusX(s){
+function minusX(s, art0){
   return versuche(()=>{
-    const v=pick(VARS), x=X(v), art=pick(['amx','amx','mxa','bruch']);
+    const v=pick(VARS), x=X(v), art=art0||pick(['amx','amx','mxa','bruch']);
     const a=pos(s), b=art==='bruch'?zahl(s,-99,99):pos(s);
     if(qg(a,b)) return null;
     let l, mitte, paare;
@@ -17813,9 +18041,9 @@ function warum1(e){
   return op===':' ? `${e.v} wird mit ${z[0]<0?`(${zt})`:zt} multipliziert. Die Gegenoperation ist : ${z[0]<0?`(${zt})`:zt}, auf beiden Seiten.`
     : `${e.v} wird durch ${z[0]<0?`(${zt})`:zt} geteilt. Die Gegenoperation ist · ${z[0]<0?`(${zt})`:zt}, auf beiden Seiten.`;
 }
-function einUmformung(e, ctx){
+function einUmformung(e, ctx, form){
   const leicht=ctx&&ctx.leicht;
-  const t = {kind:'zahlen', q:`Löse die Gleichung ${gl(e.l,e.r,{q:true})} durch eine Äquivalenzumformung und gib das Ergebnis an!`,
+  const t = {kind:'zahlen', form, q:`Löse die Gleichung ${gl(e.l,e.r,{q:true})} durch eine Äquivalenzumformung und gib das Ergebnis an!`,
     qh:glH(e.l,e.r), lead:`${leicht?MERK_GEGEN:''}Löse die Gleichung durch eine Äquivalenzumformung und gib das Ergebnis an!`,
     pruef:'eins', daten:e,
     felder:[G.umformFeld('Umformung', [e.u], {fest:leicht, pruefe:zumZiel(e)}), G.xFeld(e.v, e.x)],
@@ -17875,19 +18103,20 @@ const fH = s => H(String(s).replace(/ρ\//g,'(ρ)/').replace(/\/ρ/g,'/(ρ)'));
 /* ---------- Aufgabentypen ---------- */
 const typen = {
   // G2-A01 Gleichungen mit + und − (eine Umformung)
-  pm(ctx){ return einUmformung(plusMinus(stufe(ctx)), ctx); },
+  pm(ctx){ const form=pick(['x_minus_a','x_plus_a','a_plus_x','zahl_links']); return einUmformung(plusMinus(stufe(ctx), form), ctx, form); },
   // G2-A02 Gleichungen mit · und : (eine Umformung)
-  md(ctx){ return einUmformung(malDurch(stufe(ctx)), ctx); },
+  md(ctx){ const form=pick(['kx','k_mal_x','x_durch_k','zahl_links']); return einUmformung(malDurch(stufe(ctx), form), ctx, form); },
   // G2-A03 Minus vor der Variablen
   minusx(ctx){
-    const leicht=ctx&&ctx.leicht, e=minusX(stufe(ctx));
+    // Formen (bestätigt 05.12.2026): a_minus_x (12 − x = 5), minus_x_plus_a (−x + 12 = 5), minus_x_bruch (−x/4 = 3)
+    const leicht=ctx&&ctx.leicht, form=pick(['a_minus_x','minus_x_plus_a','minus_x_bruch']), e=minusX(stufe(ctx), {a_minus_x:'amx', minus_x_plus_a:'mxa', minus_x_bruch:'bruch'}[form]);
     const [p1, p2] = e.paare, v1=[...p1[0], ...p2[0]], v2=[...p1[1], ...p2[1]];
     const start=G.seitenVon(e.l, e.r, e.v);
     const f1=G.umformFeld('1. Umformung', leicht?p1[0]:v1, {fest:leicht, term:!leicht, pruefe:g=>G.vorZiel(G.schritt(start,g,e.v))});
     // die 2. Umformung passt zur 1. (bei falscher 1. Umformung: zum üblichen ersten Schritt)
     const f2=G.umformFeld('2. Umformung', leicht?p1[1]:v2, {vor:leicht?glH(e.mitte.l,e.mitte.r):'…', fest:leicht,
       pruefe:g=>G.isoliert(G.schritt(G.schritt(start, f1.passt?f1.gelesen:p1[0][0], e.v), g, e.v))!==null});
-    const t = {kind:'zahlen', q:`Löse die Gleichung ${gl(e.l,e.r,{q:true})} und gib das Ergebnis an!`, qh:glH(e.l,e.r),
+    const t = {kind:'zahlen', form, q:`Löse die Gleichung ${gl(e.l,e.r,{q:true})} und gib das Ergebnis an!`, qh:glH(e.l,e.r),
       lead:`${leicht?merk(`Zuerst kommt ${esc(e.v)} mit Minus allein auf eine Seite: ${H(gl(e.mitte.l,e.mitte.r))}. Dann mal (−1) auf beiden Seiten.`):''}Löse die Gleichung mit zwei Umformungen und gib das Ergebnis an! Am Schluss soll ${esc(e.v)} ohne Minus allein stehen.`,
       pruef:'minusx', daten:e, felder:[f1, f2, G.xFeld(e.v, e.x)],
       why:`${M}${esc(e.v)} = ${qt(e.mitte.r.q)} heißt: Die Gegenzahl von ${esc(e.v)} ist ${qt(e.mitte.r.q)}. Mal (${M}1) auf beiden Seiten: ${esc(e.v)} = ${qt(e.x)}.${e.art!=='bruch'?` Du kannst auch zuerst + ${esc(e.v)} rechnen.`:''}`,
@@ -17897,8 +18126,10 @@ const typen = {
   },
   // G2-A04 Umformungsschritte eintragen
   schritt(ctx){
-    const leicht=ctx&&ctx.leicht, e=Math.random()<.5 ? plusMinus(1) : malDurch(1);
-    const t = {kind:'zahlen', q:`Die Gleichung ${gl(e.l,e.r,{q:true})} wurde zu ${e.v} = ${qt(e.x)} umgeformt. Schreibe den Umformungsschritt in den Platzhalter!`,
+    // Formen (bestätigt 05.12.2026): gesuchter Schritt plus, minus, mal, durch
+    const leicht=ctx&&ctx.leicht, form=pick(['plus','minus','mal','durch']);
+    const e = form==='plus' ? plusMinus(1,'x_minus_a') : form==='minus' ? plusMinus(1, pick(['x_plus_a','a_plus_x','zahl_links'])) : form==='mal' ? malDurch(1,'x_durch_k') : malDurch(1, pick(['kx','k_mal_x','zahl_links']));
+    const t = {kind:'zahlen', form, q:`Die Gleichung ${gl(e.l,e.r,{q:true})} wurde zu ${e.v} = ${qt(e.x)} umgeformt. Schreibe den Umformungsschritt in den Platzhalter!`,
       qh:`Die Gleichung wurde umgeformt. Schreibe den Umformungsschritt in den Platzhalter!${rechnung([zeile(e.l,e.r,'?'), {l:e.v, r:qt(e.x)}])}`,
       lead:leicht?MERK_GEGEN:'', pruef:'schritt', daten:e,
       felder:[G.umformFeld('Umformungsschritt (auf beiden Seiten)', [e.u], {pruefe:zumZiel(e)})],
@@ -17911,7 +18142,8 @@ const typen = {
   probe(ctx){
     const leicht=ctx&&ctx.leicht;
     return versuche(()=>{
-      const s=stufe(ctx), art=pick(s>1?['pm','md','mx','zwei']:['pm','md','mx']);
+      // Formen (bestätigt 05.12.2026): plus_minus, mal_durch, minus_x, zwei_schritte
+      const art=pick(['pm','md','mx','zwei']), s=art==='zwei' ? 2 : stufe(ctx), form={pm:'plus_minus', md:'mal_durch', mx:'minus_x', zwei:'zwei_schritte'}[art];
       let e;
       if(art==='zwei'){ const v=pick(VARS), k=[rnd(2,9),1], a=pos(1,40), x=[nz(-20,20),1], p=Math.random()<.5;
         const l=p?plus(mal(k,X(v)),a):minus(mal(k,X(v)),a); e={l, r:Z(wert(l,{[v]:x})), v, x}; }
@@ -17923,7 +18155,7 @@ const typen = {
       const ein={[e.v]:z}, lt=txt(e.l,{ein}), rt=txt(e.r,{ein}), ok=qg(L,R);
       const felder=G.probeFelder({links:L, rechts:R, linksLabel:leicht?`Linke Seite: ${H(lt)} =`:`Linke Seite (${esc(e.v)} = ${qt(z)} eingesetzt)`,
         rechtsLabel:e.r.a==='z'?'Rechte Seite':leicht?`Rechte Seite: ${H(rt)} =`:`Rechte Seite (${esc(e.v)} = ${qt(z)} eingesetzt)`, wahlLabel:`Ist ${esc(e.v)} = ${qt(z)} die Lösung?`, schluessel:'probe'});
-      return UR.dreiecke.aufg({kind:'zahlen', q:`Mache die Probe! ${gl(e.l,e.r,{q:true})}; ist ${e.v} = ${qt(z)} die Lösung?`,
+      return UR.dreiecke.aufg({kind:'zahlen', form, q:`Mache die Probe! ${gl(e.l,e.r,{q:true})}; ist ${e.v} = ${qt(z)} die Lösung?`,
         qh:`Mache die Probe! Setze die Zahl ein und rechne beide Seiten aus.<div class="ex">${glH(e.l,e.r)}</div>Ist ${esc(e.v)} = ${qt(z)} die Lösung?`,
         lead:leicht?merk('Setze die Zahl für die Variable ein und rechne links und rechts aus. Gleich: w. A. (wahre Aussage), die Zahl ist die Lösung.'):'Den Taschenrechner darfst du verwenden.',
         pruef:'probe', daten:{e, z, L, R}, felder,
@@ -17935,7 +18167,7 @@ const typen = {
     const leicht=ctx&&ctx.leicht;
     return versuche(()=>{
       const e=Math.random()<.5 ? plusMinus(pick([1,1,2])) : malDurch(pick([1,1,2]));
-      const fall=pick(['ok','ok','ok','gegen','seite','rechnen']), u=e.u;
+      const fall=pick(['ok','ok','ok','gegen','seite','rechnen']), u=e.u;   // Formen: richtig, falsche_gegenoperation, nur_eine_seite, falsch_gerechnet
       let zeigU=u, erg=e.x;
       if(fall==='gegen'){ zeigU={op:GEGEN[u.op], z:u.z}; const b=e.b; erg = zeigU.op==='+'?qa(b,u.z):zeigU.op===M?qs(b,u.z):zeigU.op==='·'?qm(b,u.z):qd(b,u.z); }
       if(fall==='seite') erg=e.b;
@@ -17947,7 +18179,7 @@ const typen = {
       const GR = {ok:'Auf beiden Seiten wurde die Gegenoperation gerechnet, und es ist richtig gerechnet.', gegen:'Das ist nicht die Gegenoperation.',
         seite:'Es wurde nur auf einer Seite gerechnet.', rechnen:'Die Umformung passt, aber es wurde falsch gerechnet.'};
       const andere=mischen(Object.keys(GR).filter(k=>k!==fall)).slice(0,2);
-      return UR.dreiecke.aufg({kind:'fragen', q:`Stimmt die Umformung? ${gl(e.l,e.r,{q:true})} | ${umText(zeigU.op,zeigU.z)} ergibt ${e.v} = ${qt(erg)}. Begründe!`,
+      return UR.dreiecke.aufg({kind:'fragen', form:{ok:'richtig', gegen:'falsche_gegenoperation', seite:'nur_eine_seite', rechnen:'falsch_gerechnet'}[fall], q:`Stimmt die Umformung? ${gl(e.l,e.r,{q:true})} | ${umText(zeigU.op,zeigU.z)} ergibt ${e.v} = ${qt(erg)}. Begründe!`,
         qh:`Stimmt die Umformung? Begründe!${rechnung([zeile(e.l,e.r,umText(zeigU.op,zeigU.z)), {l:e.v, r:qt(erg)}])}`,
         lead:leicht?merk('Was du links rechnest, rechnest du auch rechts. Die Gegenoperation macht die Variable allein.'):'',
         pruef:'begruenden', daten:{e, fall, zeigU, erg},
@@ -17965,19 +18197,19 @@ const typen = {
     const qh = `Forme die Formel so um, dass du ${esc(ges)} berechnen kannst!<div class="ex">${fH(`${li} = ${re}`)}</div>`;
     const qtext = `Forme die Formel ${li} = ${re.replace(/\//g,' durch ')} nach ${ges} um!`;
     if(tippen){
-      const t = {kind:'zahlen', q:qtext, qh, pruef:'formeln', daten:{li, re, ges, sol, tippen}, felder:[G.formelFeld(`${ges} =`, ges, sol.replace(/ /g,'').replace(/−/g,'-'))], why};
+      const t = {kind:'zahlen', form:'eintippen', q:qtext, qh, pruef:'formeln', daten:{li, re, ges, sol, tippen}, felder:[G.formelFeld(`${ges} =`, ges, sol.replace(/ /g,'').replace(/−/g,'-'))], why};
       t.hinweisNach = G.hinweisAus(t);
       return UR.dreiecke.aufg(t);
     }
     const opt=mischen([sol,...ab].map((x,i)=>['o'+i, fH(`${ges} = ${x}`)]));
     if(zahlen){
       const b=[rnd(2,15),1], a=[rnd(2,25),1], A=qm(a,b), andere = ges==='a' ? 'b' : 'a', wa = ges==='a' ? b : a, erg = ges==='a' ? a : b;
-      return UR.dreiecke.aufg({kind:'zahlen', q:`Rechteck: A = a · b, A = ${qt(A)} m², ${andere} = ${qt(wa)} m. Forme um und berechne ${ges}!`,
+      return UR.dreiecke.aufg({kind:'zahlen', form:'mit_zahlen', q:`Rechteck: A = a · b, A = ${qt(A)} m², ${andere} = ${qt(wa)} m. Forme um und berechne ${ges}!`,
         qh:`Rechteck: A = a · b mit A = ${qt(A)} m² und ${andere} = ${qt(wa)} m. Forme um und berechne ${ges}!`, text:true, pruef:'formeln', daten:{li, re, ges, sol, A, wa, erg},
         felder:[G.wahlFeld('Formel', opt, 'o0', 'fu'), {label:`${ges} =`, ans:qz(erg), exakt:true, einheit:'m', ansText:`${qt(erg)} m`}],
         why:`${ges} = ${fH(sol)} = ${qt(A)} : ${qt(wa)} = ${qt(erg)} m.`});
     }
-    return UR.dreiecke.aufg({kind:'fragen', q:qtext, qh, pruef:'formeln', daten:{li, re, ges, sol},
+    return UR.dreiecke.aufg({kind:'fragen', form:'auswahl', q:qtext, qh, pruef:'formeln', daten:{li, re, ges, sol},
       gruppen:[{optionen:opt, ans:'o0', klasse:'lang'}], why});
   },
   // G2-N02 (Plus) Waage im Gleichgewicht
@@ -17990,7 +18222,7 @@ const typen = {
       if(kand.length<3) return null;
       const opt=mischen(kand.slice(0,3).map((s,i)=>['o'+i,s]));
       const L={d:n,k:m}, R={d:p,k:r}, rest=r-m, dn=n-p;
-      return UR.dreiecke.aufg({kind:'zahlen', q:`Die Waage ist im Gleichgewicht: links ${dosen(n)}${m?` und ${kugeln(m)}`:''}, rechts ${p?`${dosen(p)} und `:''}${kugeln(r)}. Was nimmst du auf beiden Seiten weg? Wie viele Kugeln wiegt eine Dose?`,
+      return UR.dreiecke.aufg({kind:'zahlen', form: p&&m ? 'beides_weg' : p ? 'dosen_weg' : 'kugeln_weg', q:`Die Waage ist im Gleichgewicht: links ${dosen(n)}${m?` und ${kugeln(m)}`:''}, rechts ${p?`${dosen(p)} und `:''}${kugeln(r)}. Was nimmst du auf beiden Seiten weg? Wie viele Kugeln wiegt eine Dose?`,
         qh:'Die Waage ist im Gleichgewicht. Was nimmst du auf beiden Seiten weg? Wie viele Kugeln wiegt eine Dose?', text:true,
         lead:'Alle Dosen sind gleich schwer, alle Kugeln auch.', pruef:'waage', daten:{n, p, m, r, x, weg},
         bild:waageSVG(L,R), felder:[G.wahlFeld('Auf beiden Seiten wegnehmen', opt, 'o0', 'wg', {klasse:'lang'}), {label:'Eine Dose wiegt so viel wie … Kugeln', ans:x, exakt:true, ansText:String(x)}],
@@ -18019,7 +18251,7 @@ const typen = {
       }
       const nr = i => `Zeile ${i+1}: ${H(`${zeilen[i].l} = ${zeilen[i].r}`)}${zeilen[i].u?` | ${H(zeilen[i].u)}`:''}`;
       const opt=zeilen.map((z,i)=>['z'+i, nr(i)]);
-      return UR.dreiecke.aufg({kind:'zahlen', q:`In der Rechnung steckt ein Fehler: ${zeilen.map(z=>`${z.l} = ${z.r}${z.u?` | ${z.u}`:''}`.replace(/\//g,' durch ')).join('; ')}. Tippe die falsche Zeile an und gib die richtige Lösung an!`,
+      return UR.dreiecke.aufg({kind:'zahlen', form:{op:'gegenoperation', rechnen:'vorzeichen', mitte:'zwischenschritt', schluss:'mal_minus_eins'}[art], q:`In der Rechnung steckt ein Fehler: ${zeilen.map(z=>`${z.l} = ${z.r}${z.u?` | ${z.u}`:''}`.replace(/\//g,' durch ')).join('; ')}. Tippe die falsche Zeile an und gib die richtige Lösung an!`,
         qh:`In der Rechnung steckt ein Fehler. Tippe die falsche Zeile an und gib die richtige Lösung an!${rechnung(zeilen)}`,
         pruef:'fehler', daten:{e, zeilen, falsch, art, zwei},
         felder:[G.wahlFeld('Die falsche Zeile', opt, 'z'+falsch, 'fz', {klasse:'lang'}), G.xFeld(e.v, e.x, {label:'Richtiges Ergebnis'})],
@@ -18063,7 +18295,7 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Glei-G2', typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
+UR.kompetenzAnmelden({id:'M-Glei-G2', mitFormen:true, typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
 UR.glei.g2 = {plusMinus, malDurch, minusX, FORMELN, GEGEN};
 })(window.UR = window.UR || {});
 </script>
@@ -18394,7 +18626,7 @@ function schwer(){
       const [ort, zwei, vier] = pick([['Beim Hundetraining','Betreuer','Hunde'],['Auf einem Bauernhof','Hühner','Hasen'],['Auf einer Wiese','Gänse','Schafe'],['Im Stall','Enten','Ziegen']]);
       const N=rnd(10,60), a=rnd(1,N-1), B=2*a+4*(N-a), zweiX=Math.random()<.6, v='x';
       const L = zweiX ? `2x + 4 · (${N} ${M} x)` : `4x + 2 · (${N} ${M} x)`;
-      return {art, text:`${ort} sind ${N} ${zwei} und ${vier}, zusammen haben sie ${B} Beine. (Anzahl der ${zweiX?zwei:vier}: x)`, L, R:String(B), v, x:[zweiX?a:N-a,1],
+      return {art, zweiX, text:`${ort} sind ${N} ${zwei} und ${vier}, zusammen haben sie ${B} Beine. (Anzahl der ${zweiX?zwei:vier}: x)`, L, R:String(B), v, x:[zweiX?a:N-a,1],
         falsch:[zweiX?`4x + 2 · (${N} ${M} x) = ${B}`:`2x + 4 · (${N} ${M} x) = ${B}`, `2x + 4x = ${B}`, `${zweiX?2:4}x + ${zweiX?4:2} · (x ${M} ${N}) = ${B}`, `${zweiX?2:4}x + ${zweiX?4:2} · ${N} ${M} x = ${B}`]};
     }
     const v1=rnd(5,15)*6, v2=v1+rnd(1,6)*6, dm=pick([15,30,45,60,90,12,6,24,36,48]), d=Tm.Q(dm,60), t=G.qd(G.qm([v1,1],d),[v2-v1,1]), tm=qz(t)*60;
@@ -18412,7 +18644,7 @@ const typen = {
   // V1-A01 Zahlenrätsel (aufstellen)
   raetsel(ctx){
     const leicht=ctx&&ctx.leicht, e=raetsel(leicht?{arten:['vergleich','gleich','addiert']}:{});
-    return fertig({kind:'zahlen', q:e.text, text:true, lead:leicht?merk(`Die Zahl: x. Stück für Stück übersetzt:<br>${uebersetzung(e.st.slice(0,2))}<br>…`):'Stelle eine Gleichung auf! Du musst sie nicht lösen.',
+    return fertig({kind:'zahlen', form:{vergleich:'vergleich', teile:'teile', minusKl:'minus_klammer', gleich:'gleich', addiert:'addiert'}[e.art], q:e.text, text:true, lead:leicht?merk(`Die Zahl: x. Stück für Stück übersetzt:<br>${uebersetzung(e.st.slice(0,2))}<br>…`):'Stelle eine Gleichung auf! Du musst sie nicht lösen.',
       pruef:'raetsel', daten:e, felder:[glFeld(e)],
       why:`Stück für Stück übersetzt:<br>${uebersetzung(e.st)}<br>Die Gleichung: ${H(`${e.L} = ${e.R}`)}. ${kontrolle(e.L, e.R, 'x', e.x)}`});
   },
@@ -18425,7 +18657,7 @@ const typen = {
     felder.push(glFeld(e, 'Gleichung'));
     const tab=G.personTabelle(e.namen.map((n,i)=>[n, i===0||i===vorgabe ? e.terme[i] : null]));
     const kontrolleT = `Zur Kontrolle: x = ${e.x[0]} → ${e.reihe.map(i=>tausend(e.werte[i])).join(' + ')} = ${tausend(e.S)} ✓`;
-    return fertig({kind:'zahlen', q:e.text, text:true, qh:`${esc(e.text)}`,
+    return fertig({kind:'zahlen', form:{alter:'alter', geld:'taschengeld', erbe:'erbe'}[e.art], q:e.text, text:true, qh:`${esc(e.text)}`,
       lead: leicht ? `${merk('1. x ist festgelegt. 2. Drück jede andere Person mit x aus. 3. Alle zusammen ergeben die Summe.')}${tab}` : 'Drücke jede Person mit der Variablen aus und stelle eine Gleichung auf!',
       pruef:'personen', daten:{...e, vorgabe}, felder,
       why:`${G.personTabelle(e.namen.map((n,i)=>[n, `${e.terme[i]} = ${tausend(e.werte[i])}`]))}Die Gleichung: ${H(`${e.L} = ${e.R}`)}. ${kontrolleT}`});
@@ -18437,7 +18669,7 @@ const typen = {
     let w, ein='';
     if(mitWert){ w=werteFuer(f); ein=pick(['cm','m']); felder.push({label:`u für ${varsVon(f).map(v=>`${v} = ${qt(w[v])} ${ein}`).join(', ')}`, ans:qz(wertU(f,w)), exakt:true, einheit:ein, ansText:`${qt(wertU(f,w))} ${ein}`}); }
     const luecken=f.versteckt.map(i=>lueckeText(f,i)).join(' ');
-    return fertig({kind:'zahlen', q:`Stelle eine Formel zur Berechnung des Umfangs u der Figur auf! Seiten: ${sichtbar(f).map(k=>k.t||'?').join(', ')}${mitWert?`; berechne u für ${varsVon(f).map(v=>`${v} = ${qt(w[v])} ${ein}`).join(', ')}`:''}.`,
+    return fertig({kind:'zahlen', form:f.form, q:`Stelle eine Formel zur Berechnung des Umfangs u der Figur auf! Seiten: ${sichtbar(f).map(k=>k.t||'?').join(', ')}${mitWert?`; berechne u für ${varsVon(f).map(v=>`${v} = ${qt(w[v])} ${ein}`).join(', ')}`:''}.`,
       qh:`Stelle eine Formel zur Berechnung des Umfangs u der Figur auf!${mitWert?' Berechne dann u für die angegebenen Werte.':''}`, text:true,
       lead:leicht?merk('Der Umfang ist die Summe aller Seiten. Zähle jede Seite genau einmal.'):'', pruef:'umfang', daten:{f, w, ein},
       bild:umfangBild(f, false), loesungBild:umfangBild(f, true), felder,
@@ -18449,7 +18681,7 @@ const typen = {
     const felder=[G.formelFeld('A₁', 'A₁', eingabeVon(f.A1), {ohneTasten:true}), G.formelFeld('A₂', 'A₂', eingabeVon(f.A2), {ohneTasten:true}),
       G.formelFeld('A (zusammengefasst)', 'A', eingabeVon(f.A), {ohneTasten:true, modus:'genau'})];
     const rech = `A = A₁ ${f.plus?'+':M} A₂`;
-    return fertig({kind:'zahlen', q:`Stelle eine Formel für den Flächeninhalt A der Figur auf! Seiten: ${f.kanten.map((k,i)=>f.versteckt.includes(i)?'?':k.t).join(', ')}; ${f.plus?'zerlegt in A₁ und A₂':'A₁ ist das ganze Rechteck, A₂ fehlt'}.`,
+    return fertig({kind:'zahlen', form:f.art, q:`Stelle eine Formel für den Flächeninhalt A der Figur auf! Seiten: ${f.kanten.map((k,i)=>f.versteckt.includes(i)?'?':k.t).join(', ')}; ${f.plus?'zerlegt in A₁ und A₂':'A₁ ist das ganze Rechteck, A₂ fehlt'}.`,
       qh:`Stelle eine Formel für den Flächeninhalt A der Figur auf! ${f.plus?'Die Figur ist in A₁ und A₂ zerlegt.':'A₁ ist das ganze Rechteck (gestrichelt), A₂ fehlt.'}`, text:true,
       lead:leicht?merk(`Rechteck: Länge mal Breite. Hier gilt ${rech}. Fasse am Schluss zusammen.`):'Fasse A am Schluss zusammen und ordne (wie bei Terme).',
       pruef:'flaeche', daten:f, bild:flaecheBild(f,false), loesungBild:flaecheBild(f,true), felder, nachFeldern:G.tastenHTML('', vars),
@@ -18458,7 +18690,7 @@ const typen = {
   // V1-A06 Winkel und Seiten mit einer Gleichung
   winkel(ctx){
     const e=winkelGl();
-    return fertig({kind:'zahlen', q:e.text, text:true, lead:ctx&&ctx.leicht?merk(/Winkel|α|γ/.test(e.text)&&!/Umfang/.test(e.text)?'Die Winkelsumme im Dreieck ist 180°. Schreib jeden Winkel mit der Variablen an.':'Der Umfang ist die Summe aller Seiten.'):'Stelle eine Gleichung auf! Einheiten stehen nicht in der Gleichung.',
+    return fertig({kind:'zahlen', form:e.art.replace(/[A-Z]/g, c=>'_'+c.toLowerCase()), q:e.text, text:true, lead:ctx&&ctx.leicht?merk(/Winkel|α|γ/.test(e.text)&&!/Umfang/.test(e.text)?'Die Winkelsumme im Dreieck ist 180°. Schreib jeden Winkel mit der Variablen an.':'Der Umfang ist die Summe aller Seiten.'):'Stelle eine Gleichung auf! Einheiten stehen nicht in der Gleichung.',
       pruef:'winkel', daten:e, bild:e.bild, felder:[glFeld(e)],
       why:`${/180/.test(e.R)?'Alle drei Winkel zusammen ergeben 180°':'Alle Seiten zusammen ergeben den Umfang'}: ${H(`${e.L} = ${e.R}`)}. ${kontrolle(e.L, e.R, e.v, e.x)}`});
   },
@@ -18467,7 +18699,7 @@ const typen = {
     const leicht=ctx&&ctx.leicht, s=situation();
     const opt=mischen([s.richtig, ...s.falsch].map((g,i)=>['o'+i, H(g)]));
     const hilfe = s.art==='personen' ? G.personTabelle(s.e.namen.map((n,i)=>[n, s.e.terme[i]])) : '';
-    return UR.dreiecke.aufg({kind:'fragen', q:s.text, text:true, lead:leicht?`${merk('Drück zuerst jede Größe mit der Variablen aus, dann vergleiche mit den Gleichungen.')}${hilfe}`:'Welche Gleichung beschreibt die Situation?',
+    return UR.dreiecke.aufg({kind:'fragen', form:s.art==='pyth'?'pythagoras':s.art, q:s.text, text:true, lead:leicht?`${merk('Drück zuerst jede Größe mit der Variablen aus, dann vergleiche mit den Gleichungen.')}${hilfe}`:'Welche Gleichung beschreibt die Situation?',
       pruef:'passt', daten:s, gruppen:[{optionen:opt, ans:'o0', klasse:'lang'}],
       why:`${s.art==='personen'?G.personTabelle(s.e.namen.map((n,i)=>[n, s.e.terme[i]])):''}Richtig: ${H(s.richtig)}. ${kontrolle(...s.richtig.split(' = '), s.v, s.x)}`});
   },
@@ -18475,7 +18707,7 @@ const typen = {
   einsetzen(ctx){
     const f=rechtFig({alle:Math.random()<.5}), w=werteFuer(f), ein=pick(['cm','m']), U=wertU(f,w);
     const wt=varsVon(f).map(v=>`${v} = ${qt(w[v])} ${ein}`).join(', ');
-    return fertig({kind:'zahlen', q:`Stelle eine Formel für den Umfang auf und berechne ihn für ${wt}! Seiten: ${sichtbar(f).map(k=>k.t||'?').join(', ')}.`,
+    return fertig({kind:'zahlen', form:f.form, q:`Stelle eine Formel für den Umfang auf und berechne ihn für ${wt}! Seiten: ${sichtbar(f).map(k=>k.t||'?').join(', ')}.`,
       qh:`Stelle eine Formel für den Umfang auf und berechne ihn für ${esc(wt)}!`, text:true, pruef:'einsetzen', daten:{f, w, ein},
       bild:umfangBild(f,false), loesungBild:umfangBild(f,true),
       felder:[G.formelFeld('Formel', 'u', f.uT.replace(/−/g,'-'), {vars:varsVon(f)}), {label:'Umfang', ans:qz(U), exakt:true, einheit:ein, ansText:`u = ${qt(U)} ${ein}`}],
@@ -18484,7 +18716,7 @@ const typen = {
   // V1-A07 (Plus) Preise und Einkauf
   preise(ctx){
     const e=preise();
-    return fertig({kind:'zahlen', q:e.text, text:true, lead:'Stelle eine Gleichung auf! Du musst sie nicht lösen.', pruef:'preise', daten:e, felder:[glFeld(e)],
+    return fertig({kind:'zahlen', form:e.art, q:e.text, text:true, lead:'Stelle eine Gleichung auf! Du musst sie nicht lösen.', pruef:'preise', daten:e, felder:[glFeld(e)],
       why:`${e.art==='drei'?`Der billigste Teil kostet x, der nächste ${e.k}x, der teuerste ${e.k} · ${e.m}x = ${e.k*e.m}x.`:e.art==='stueck'?`Ein Stück kostet x, das teure ${e.k}x, die ${e.n} Stück zusammen ${e.n}x.`:`${e.n} Karten kosten ${e.n}x. ${e.fehlt?'Es fehlt Geld: Sie kosten mehr als der Schein.':'Sie bekommt Geld zurück: Sie kosten weniger als der Schein.'}`} ${H(`${e.L} = ${e.R}`)}. Zur Kontrolle: x = ${euro(Math.round(qz(e.x)*100))} €.`});
   },
   // V1-A08 (Plus) Umfangsformel nach einer Seite auflösen
@@ -18495,7 +18727,7 @@ const typen = {
     if(zahl){ a=Math.random()<.6?[rnd(3,60),1]:G.dez(rnd(25,400)*2+1,1); U=G.qm(a,[f.K,1]); if(!Number.isInteger(qz(U))||qz(U)<20||qz(U)>500) return typen.aufloesen(ctx);
       felder.push({label:`a für u = ${qt(U)} ${ein}`, ans:qz(a), exakt:true, einheit:ein, ansText:`a = ${qt(a)} ${ein}`}); }
     else felder.push(G.formelFeld('a ausgedrückt', 'a', `u/${f.K}`, {vars:['u']}));
-    return fertig({kind:'zahlen', q:`Stelle für das ${f.name} eine Formel für den Umfang auf und ${zahl?`berechne a für u = ${qt(U)} ${ein}`:'drücke a aus'}! Seiten: ${f.T.join(', ')}.`,
+    return fertig({kind:'zahlen', form:f.art, q:`Stelle für das ${f.name} eine Formel für den Umfang auf und ${zahl?`berechne a für u = ${qt(U)} ${ein}`:'drücke a aus'}! Seiten: ${f.T.join(', ')}.`,
       qh:`Stelle eine Formel für den Umfang auf und ${zahl?`berechne a für u = ${qt(U)} ${ein}`:'drücke a durch u aus'}!`, text:true, pruef:'aufloesen', daten:{...f, zahl, U, ein},
       bild:G.vieleckBild(f.P, f.T), felder,
       why:`u = ${H(f.T.join(' + '))} = ${f.K}a, also a = u : ${f.K}${zahl?` = ${qt(U)} : ${f.K} = ${qt(a)} ${ein}`:` (als Bruch ${H(`u/${f.K}`)})`}.`});
@@ -18508,7 +18740,7 @@ const typen = {
       if(!wahr(richtig)) return null;
       const f=mischen(e.falsch.filter(s=>!wahr(s))).slice(0,2); if(f.length<2) return null;
       const opt=mischen([richtig,...f].map((g,i)=>['o'+i, H(g)]));
-      return UR.dreiecke.aufg({kind:'fragen', q:e.text, text:true, lead:'Welche Gleichung beschreibt die Situation?', pruef:'schwer', daten:e,
+      return UR.dreiecke.aufg({kind:'fragen', form:e.art==='beine'?(e.zweiX?'beine_zwei':'beine_vier'):e.art, q:e.text, text:true, lead:'Welche Gleichung beschreibt die Situation?', pruef:'schwer', daten:e,
         gruppen:[{optionen:opt, ans:'o0', klasse:'lang'}],
         why:`${e.art==='beine'?'Die Tiere bzw. Menschen mit 2 Beinen und die mit 4 Beinen sind zusammen so viele wie angegeben. Wer nicht x ist, ist der Rest.':'Der Zug fährt um die Zeit des Vorsprungs länger. Beim Einholen sind beide gleich weit gefahren (Weg = Geschwindigkeit · Zeit).'} ${H(richtig)}. ${kontrolle(e.L, e.R, e.v, e.x)}`});
     });
@@ -18552,7 +18784,7 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Glei-V1', typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
+UR.kompetenzAnmelden({id:'M-Glei-V1', mitFormen:true, typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
 UR.glei.v1 = {raetsel, personen, rechtFig, flaecheFig, winkelGl, situation, preise, vieleck, schwer, polyT, euro, tausend};
 })(window.UR = window.UR || {});
 </script>
@@ -18680,61 +18912,81 @@ function gliederSeite(n, st, mitV=true){
     else l.push(zz(st===3&&Math.random()<.6 ? dez(nz(-999,999),1) : nz(-100,100))); }
   return mischen(l);
 }
-function beideGl(st, leicht){
+/* Formen (bestätigt 05.12.2026): grund (3x + 5 = x − 7, links mehr x), zusammenfassen (mehrere gleichartige Glieder),
+   mehr_rechts (rechts mehr x als links), dezimal (Dezimalzahlen). Ohne form wie bisher. */
+const zweiGlieder = (vk, zk) => mischen([mo(vk), zz(zk)]);
+function beideGl(st, leicht, form){
+  if(form==='dezimal') st=3;
   return versuche(()=>{
-    const v=pick(VARS), nl=leicht?rnd(1,2):rnd(1,4), nr=leicht?rnd(1,2):rnd(1,4);
-    const L=gliederSeite(nl,st), R=gliederSeite(nr,st), S=[linI(L), linI(R)], a=qs(S[0][0],S[1][0]);
+    const v=pick(VARS);
+    let L, R;
+    if(form==='grund'||form==='mehr_rechts'){ const a1=nz(-15,15), a2=nz(-15,15);
+      if(form==='grund' ? a1<=a2 : a2<=a1||a2<0) return null;
+      L=zweiGlieder(a1, nz(-100,100)); R = Math.random()<.25 ? (Math.random()<.5 ? [mo(a2)] : [zz(nz(-100,100)), mo(a2)]) : zweiGlieder(a2, nz(-100,100)); }
+    else { const nl = form==='zusammenfassen' ? rnd(3,4) : leicht?rnd(1,2):rnd(1,4), nr = form==='zusammenfassen' ? rnd(1,3) : leicht?rnd(1,2):rnd(1,4);
+      L=gliederSeite(nl,st); R=gliederSeite(nr,st);
+      if(form==='zusammenfassen'){ const zwei = s2 => s2.filter(g=>g.k==='m').length>1 || s2.filter(g=>g.k==='z').length>1; if(!zwei(L)) return null; if(Math.random()<.4) [L,R]=[R,L]; } }
+    const nl=L.length, nr=R.length;
+    const S=[linI(L), linI(R)], a=qs(S[0][0],S[1][0]);
     if(!a[0]||qg(absQ(a),[1,1])||!S[0][0][0]||!S[1][0][0]) return null;
     const x=loes(S); if(!x||!abbrechend(x,2)||Math.abs(qz(x))>100) return null;
     if(nl+nr<3) return null;
     let A=a, B=qs(S[1][1],S[0][1]); if(A[0]<0){ A=[-A[0],A[1]]; B=[-B[0],B[1]]; }
     if(!abbrechend(B,3)) return null;
-    return {L, R, v, S, x, A, B};
+    return {L, R, v, S, x, A, B, form};
   });
 }
 // Klammern (V2-A04): 1 bis 3 Klammern, Plus/Minus oder Zahl davor
+/* Formen (bestätigt 05.12.2026, o.form): minus_klammer (eine Klammer mit Minus davor), zahl_klammer (eine Klammer mit Zahl
+   davor), zwei_seiten (je eine Klammer links und rechts), drei_klammern */
 function klammerGl(o={}){
+  const nKl0 = {minus_klammer:1, zahl_klammer:1, zwei_seiten:2, drei_klammern:3}[o.form] || o.nKl;
   return versuche(()=>{
-    const v=pick(VARS), nKl=o.nKl||pick([1,1,2,2,3]);
+    const v=pick(VARS), nKl=nKl0||pick([1,1,2,2,3]);
     const innen = () => { const a=mo(nz(-9,9)), b=zz(nz(-20,20)); return Math.random()<.6 ? [a,b] : [b,a]; };
-    const faktor = () => pick([[1,1],[-1,1],[-1,1],[nz(-9,9),1],[nz(-9,9),1]]);
+    const faktor = () => o.form==='minus_klammer' ? [-1,1] : o.form==='zahl_klammer' ? [nz(-9,9),1] : pick([[1,1],[-1,1],[-1,1],[nz(-9,9),1],[nz(-9,9),1]]);
     const glied = () => Math.random()<.5 ? mo(nz(-15,15)) : zz(nz(-30,30));
     const L=[], R=[];
-    for(let i=0;i<nKl;i++) (Math.random()<.5?L:R).push(kl(faktor(), innen()));
+    for(let i=0;i<nKl;i++) (o.form==='zwei_seiten' ? (i?R:L) : Math.random()<.5?L:R).push(kl(faktor(), innen()));
+    if(o.form==='zahl_klammer'&&Math.abs(qz([...L,...R].find(x=>x.k==='kl').f))<2) return null;
+    if(o.form==='minus_klammer'){ const s=L.length?L:R; s.unshift(glied()); }   // Minus vor der Klammer, nicht am Anfang
     for(const s of [L,R]){ const extra=rnd(s.length?0:1, 2); for(let i=0;i<extra;i++) s.splice(rnd(0,s.length),0,glied()); }
     for(const s of [L,R]) if(s[0].k==='kl'&&qg(s[0].f,[1,1])) s[0].f=[rnd(2,9),1];
     const S=[linI(L), linI(R)], x=loes(S);
     if(!x||!abbrechend(x,1)||Math.abs(qz(x))>50||G.isoliert(S)!==null) return null;
     if(S.some(s=>Math.abs(qz(s[0]))>200||Math.abs(qz(s[1]))>300)) return null;
-    return {L, R, v, S, x};
+    return {L, R, v, S, x, form:o.form};
   });
 }
 // verschachtelte Klammern (V2-A05): 7a − [5 − (4 − 10a)] = 5
-function verschachteltGl(){
+// Formen (bestätigt 05.12.2026): minus_eckig (− [ … ]), zahl_eckig (2 · [ … ]), beide_seiten (eckige Klammer links und rechts)
+function verschachteltGl(form){
   return versuche(()=>{
     const v=pick(VARS), c = () => nz(-10,10);
     const innen2 = () => { const a=mo(c()), b=zz(c()); return Math.random()<.5 ? [a,b] : [b,a]; };
-    const nest = () => kl(pick([[-1,1],[-1,1],[1,1],[rnd(2,3),1],[-rnd(2,3),1]]), [pick([zz(c()), mo(c())]), kl(pick([[-1,1],[-1,1],[1,1]]), innen2())], true);
-    const L=[mo(c()), nest()];
-    const R=pick([[zz(c())], [mo(c()), zz(c())], [zz(c()), nest()], [mo(c()), nest()]]);
+    const nest = f => kl(f||pick([[-1,1],[-1,1],[1,1],[rnd(2,3),1],[-rnd(2,3),1]]), [pick([zz(c()), mo(c())]), kl(pick([[-1,1],[-1,1],[1,1]]), innen2())], true);
+    const L=[mo(c()), nest(form==='minus_eckig' ? [-1,1] : form==='zahl_eckig' ? [pick([2,3,-2,-3]),1] : null)];
+    const R = form==='beide_seiten' ? pick([[zz(c()), nest()], [mo(c()), nest()]]) : form ? pick([[zz(c())], [mo(c()), zz(c())]]) : pick([[zz(c())], [mo(c()), zz(c())], [zz(c()), nest()], [mo(c()), nest()]]);
     if(Math.random()<.3) L.push(zz(c()));
     const S=[linI(L), linI(R)], x=loes(S);
     if(!x||x[1]!==1||Math.abs(x[0])>30||G.isoliert(S)!==null) return null;
     return {L, R, v, S, x};
   });
 }
-// Brüche (V2-A06)
+// Brüche (V2-A06). Formen (bestätigt 05.12.2026) in der Reihenfolge der Familien unten
+const BRUCH_FORMEN = ['ein_bruch','bruch_zahlen','zaehler_summe','bruch_rechts','zwei_brueche','minus_bruch'];
 function bruchGl(){
+  const nr = rnd(0,5);   // Form zuerst
   return versuche(()=>{
     const v=pick(VARS), n1=rnd(2,10), n2=rnd(2,10), k=rnd(1,9), a=nz(-9,9), b=nz(-30,30), c=nz(-60,60), d=nz(-20,20), p=nz(-9,9), r=nz(-9,9);
-    const T = pick([
+    const T = [
       () => [[br(mo(1),n1), zz(b)], [zz(c)]],
       () => ggT(k,n1)>1||n1===n2||ggT(Math.abs(p),n2)>1||ggT(Math.abs(r),n2)>1 ? null : [[br(mo(k),n1), br(zz(Math.abs(p)),n2,Math.sign(p))], [br(zz(Math.abs(r)),n2,Math.sign(r))]],
       () => [[br([mo(a),zz(b)],n1)], [zz(c)]],
       () => [[mo(a), zz(b)], [br(mo(1),n1), Math.random()<.4 ? zz(dez(nz(-99,99),1)) : zz(c)]],
       () => n1===n2 ? null : [[br(mo(1),n1), br(mo(1),n2)], [zz(c)]],
       () => n1===n2 ? null : [[br([mo(1),zz(b)],n1), br([mo(1),zz(d)],n2,-1)], [zz(c)]]
-    ])();
+    ][nr]();
     if(!T) return null;
     const [L,R]=T, nenner=[...L,...R].filter(x=>x.k==='br').map(x=>x.n), N=nenner.reduce(kgV,1);
     if(N>40) return null;
@@ -18742,13 +18994,14 @@ function bruchGl(){
     if(!x||!abbrechend(x,3)||Math.abs(qz(x))>300) return null;
     const SN=S.map(s=>[qm(s[0],[N,1]), qm(s[1],[N,1])]);
     if(SN.some(s=>s.some(q=>q[1]!==1))||G.isoliert(SN)!==null) return null;
-    return {L, R, v, S, x, N, SN};
+    return {L, R, v, S, x, N, SN, form:BRUCH_FORMEN[nr]};
   });
 }
 // LZK-Niveau (V2-A07): 2 bis 3 Klammern mit Zahl oder Minus davor, darin Brüche oder Dezimalzahlen
-function lzkGl(){
+// Formen (bestätigt 05.12.2026): brueche, dezimal (je zwei Klammern), drei_klammern
+function lzkGl(form){
   return versuche(()=>{
-    const v=pick(VARS), art=pick(['bruch','dez']), n=rnd(2,9), nKl=pick([2,2,3]);
+    const v=pick(VARS), art=form==='brueche'?'bruch':form==='dezimal'?'dez':pick(['bruch','dez']), n=rnd(2,9), nKl=form==='drei_klammern'?3:form?2:pick([2,2,3]);
     const koeff = () => art==='dez'&&Math.random()<.6 ? dez(nz(-99,99),1) : [nz(-9,9),1];
     const konst = () => art==='bruch' ? Tm.Q(nz(-20,20), n) : dez(nz(-199,199),1);
     const faktor = () => pick([[-1,1], [nz(-9,9),1], art==='dez' ? dez(nz(-99,99),1) : [nz(-9,9),1]]);
@@ -18761,7 +19014,7 @@ function lzkGl(){
     if(art==='bruch'&&![...L,...R].some(it=>it.k==='kl'&&it.inner.some(g=>g.k==='z'&&g.c[1]>1))) return null;
     let A=qs(S[0][0],S[1][0]), B=qs(S[1][1],S[0][1]); if(A[0]<0){ A=[-A[0],A[1]]; B=[-B[0],B[1]]; }
     if(!abbrechend(A,3)||!abbrechend(B,3)||qg(A,[1,1])||Math.abs(qz(B))>2000) return null;
-    return {L, R, v, S, x, A, B, art};
+    return {L, R, v, S, x, A, B, art, form};
   });
 }
 // Zeilen eines Rechenwegs: Angabe, ohne Klammern (wenn anders), zusammengefasst und Umformungen
@@ -18785,7 +19038,7 @@ const typen = {
     else if(e.art==='teil') zeilen.push({l:tT, r:qt(e.rest), u:umText('·',[e.n,1])});
     else zeilen.push({l:tT, r:qt(e.rest), u:umText('·',[e.n,1])}, {l:gliedT([e.a,1],v), r:qt(qm(e.rest,[e.n,1])), u:umText(':',[e.a,1])});
     zeilen.push({l:v, r:qt(e.x)});
-    const t = {kind:'zahlen', q:`Löse die Gleichung mit zwei Umformungsschritten! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
+    const t = {kind:'zahlen', form:{mal:'kx', teil:'x_durch_n', bruch:'bruch'}[e.art], q:`Löse die Gleichung mit zwei Umformungsschritten! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
       lead: leicht ? `${REIHENFOLGE}${ZW_LEICHT}` : `Löse die Gleichung mit zwei Umformungsschritten! Schreib den Zwischenschritt an (z. B. 5x = 510,3) und dann das Ergebnis.`,
       pruef:'zwei', daten:e,
       felder:[zwFeld(e, 'einSchritt', zw, [f1, f2], leicht, 'Zwischenschritt'), G.xFeld(v, e.x)],
@@ -18795,7 +19048,8 @@ const typen = {
   },
   // V2-A02 Variable auf beiden Seiten
   beide(ctx){
-    const leicht=ctx&&ctx.leicht, e=beideGl(leicht?1:pick([1,1,2,3]), leicht), {v, S}=e;
+    const leicht=ctx&&ctx.leicht, form=leicht ? pick(['grund','mehr_rechts']) : pick(['grund','zusammenfassen','mehr_rechts','dezimal']);
+    const e=beideGl(1, leicht, form), {v, S}=e;
     const zw = `${gliedT(e.A,v)} = ${qt(e.B)}`;
     let feld;
     if(leicht){
@@ -18807,7 +19061,7 @@ const typen = {
     } else feld=G.axbFeld('Zwischenschritt: alle Glieder mit der Variablen links, alle Zahlen rechts', v, e.A, e.B);
     const zeilen=[{l:seiteT(e.L,v), r:seiteT(e.R,v)}], zt=[linT(S[0],v), linT(S[1],v)];
     if(zt[0]!==zeilen[0].l||zt[1]!==zeilen[0].r) zeilen.push(...weg(S,v)); else zeilen.splice(0,1,...weg(S,v));
-    const t = {kind:'zahlen', q:`Bringe alle Glieder mit der Variablen auf eine Seite und löse die Gleichung! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
+    const t = {kind:'zahlen', form, q:`Bringe alle Glieder mit der Variablen auf eine Seite und löse die Gleichung! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
       lead: leicht ? `${REIHENFOLGE}${ZW_LEICHT}` : 'Bringe alle Glieder mit der Variablen auf eine Seite und löse die Gleichung!',
       pruef:'beide', daten:e, felder:[feld, G.xFeld(v, e.x)],
       why:`Zuerst jede Seite zusammenfassen: ${H(glT(S,v))}. Dann alle Glieder mit ${esc(v)} auf eine Seite, alle Zahlen auf die andere: ${H(zw)}. ${probe(S, e.x, v)}`,
@@ -18818,9 +19072,10 @@ const typen = {
   klammern(ctx){
     const leicht=ctx&&ctx.leicht;
     return versuche(()=>{
-      const e=klammerGl(leicht?{nKl:pick([1,2])}:{}), {v,S}=e, zw=glT(S,v), f=falscheZus(e,S);
+      const form=pick(leicht?['minus_klammer','zahl_klammer','zwei_seiten']:['minus_klammer','zahl_klammer','zwei_seiten','drei_klammern']);
+      const e=klammerGl({form}), {v,S}=e, zw=glT(S,v), f=falscheZus(e,S);
       if(leicht&&!f) return null;
-      return fertig({kind:'zahlen', q:`Löse zuerst die Klammern auf und löse dann die Gleichung! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
+      return fertig({kind:'zahlen', form, q:`Löse zuerst die Klammern auf und löse dann die Gleichung! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
         lead: leicht ? `${REIHENFOLGE}${ZW_LEICHT}` : 'Löse zuerst die Klammern auf und fasse jede Seite zusammen. Löse dann die Gleichung!',
         pruef:'klammern', daten:e, felder:[zwFeld(e,'zusammen',zw,f,leicht,'Ohne Klammern, jede Seite zusammengefasst'), G.xFeld(v, e.x)],
         why:`${KLAMMER_REGEL} Ohne Klammern und zusammengefasst: ${H(zw)}. ${probe(S, e.x, v)}`, stepsh:rechnung(zeilenKlammer(e))});
@@ -18841,7 +19096,7 @@ const typen = {
       if(fl[0]!==zt[0]||fl[1]!==zt[1]) zeilen.push({l:fl[0], r:fl[1]});
       zeilen.push(...weg(SN,v));
       return fertig({kind:'zahlen', q:`Löse die Gleichung! Beachte die Brüche. Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
-        lead: leicht ? `${merk(`Multipliziere alle Glieder auf beiden Seiten mit ${N}: Dann fallen die Brüche weg.`)}${ZW_LEICHT}` : 'Löse die Gleichung! Schreib zuerst die Gleichung ohne Bruch an.',
+        form:e.form, lead: leicht ? `${merk(`Multipliziere alle Glieder auf beiden Seiten mit ${N}: Dann fallen die Brüche weg.`)}${ZW_LEICHT}` : 'Löse die Gleichung! Schreib zuerst die Gleichung ohne Bruch an.',
         pruef:'brueche', daten:e, felder:[zwFeld(e,'ohneBruch',zw,f,leicht,'Gleichung ohne Bruch'), G.xFeld(v, e.x)],
         why:`Alle Glieder auf beiden Seiten mal ${N}: Die Brüche fallen weg. ${H(zw)}. ${probe(S, e.x, v)}`, stepsh:rechnung(zeilen)});
     });
@@ -18850,10 +19105,10 @@ const typen = {
   lzk(ctx){
     const leicht=ctx&&ctx.leicht;
     return versuche(()=>{
-      const e=lzkGl(), {v,S}=e, zw=glT(S,v), f=falscheZus(e,S);
+      const form=pick(['brueche','dezimal','drei_klammern']), e=lzkGl(form), {v,S}=e, zw=glT(S,v), f=falscheZus(e,S);
       if(leicht&&!f) return null;
       const xF=G.xFeld(v, e.x), lF=G.mengeFeld([e.x], {nach:xF, pruefen:!!ctx&&ctx.modus!=='check'});
-      return fertig({kind:'zahlen', q:`Löse die Gleichung und schreibe die Lösungsmenge an! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
+      return fertig({kind:'zahlen', form, q:`Löse die Gleichung und schreibe die Lösungsmenge an! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
         lead: leicht ? `${REIHENFOLGE}${ZW_LEICHT} Danach schreibst du die Lösungsmenge an.` : 'Löse die Gleichung in drei Schritten, gib das Ergebnis an und dann die Lösungsmenge! Den Taschenrechner darfst du verwenden.',
         pruef:'lzk', daten:e,
         felder:[zwFeld(e,'zusammen',zw,f,leicht,'Schritt 1: ohne Klammern, jede Seite zusammengefasst'),
@@ -18865,10 +19120,11 @@ const typen = {
   schritte(ctx){
     const leicht=ctx&&ctx.leicht;
     return versuche(()=>{
-      const v=pick(VARS), x=[nz(-20,20),1], drei=Math.random()<.6;
+      // Formen (bestätigt 05.12.2026): eine_seite (5x + 3 = 18), zahl_links (18 = 5x + 3), beide_seiten (5x + 3 = 2x − 9)
+      const form=pick(['eine_seite','zahl_links','beide_seiten','beide_seiten']), v=pick(VARS), x=[nz(-20,20),1], drei=form==='beide_seiten';
       let S;
       if(drei){ const a1=nz(-9,9), a2=nz(-9,9); if(a1===a2) return null; const b1=nz(-30,30), b2=(a1-a2)*x[0]+b1; if(!b2||Math.abs(b2)>50) return null; S=[[[a1,1],[b1,1]],[[a2,1],[b2,1]]]; }
-      else { const a=nz(-9,9); if(Math.abs(a)<2) return null; const b=nz(-40,40), c=a*x[0]+b; if(!c||Math.abs(c)>99) return null; S=Math.random()<.8?[[[a,1],[b,1]],[[0,1],[c,1]]]:[[[0,1],[c,1]],[[a,1],[b,1]]]; }
+      else { const a=nz(-9,9); if(Math.abs(a)<2) return null; const b=nz(-40,40), c=a*x[0]+b; if(!c||Math.abs(c)>99) return null; S=form==='eine_seite'?[[[a,1],[b,1]],[[0,1],[c,1]]]:[[[0,1],[c,1]],[[a,1],[b,1]]]; }
       const zz2=[Math.random()<.5, Math.random()<.5];
       const X = qz(S[0][0])-qz(S[1][0])>0 ? 0 : 1, O=1-X;
       const ops=[];
@@ -18885,7 +19141,7 @@ const typen = {
       const felder=ops.map((o,k)=>G.umformFeld(`${k+1}. Umformung`, [o.term?{op:o.op, term:o.term}:o], {term:true, fest:leicht, vor:H(texte[k]),
         pruefe:g=>gleichS(G.schritt(Sl[k], g, v), Sl[k+1])}));
       const wort = o => o.op==='+' ? `${o.term||qt(o.z)} addiert` : o.op===M ? `${o.term||qt(o.z)} subtrahiert` : o.op==='·' ? `mit ${qt(o.z)} multipliziert` : `durch ${o.z[0]<0?`(${qt(o.z)})`:qt(o.z)} dividiert`;
-      return fertig({kind:'zahlen', q:`Gib für jeden Umformungsschritt die Rechenoperation an! ${texte.join(' → ')}`, qh:`Gib für jeden Umformungsschritt die Rechenoperation an!<div class="ex">${H(texte[0])}</div>`,
+      return fertig({kind:'zahlen', form, q:`Gib für jeden Umformungsschritt die Rechenoperation an! ${texte.join(' → ')}`, qh:`Gib für jeden Umformungsschritt die Rechenoperation an!<div class="ex">${H(texte[0])}</div>`,
         lead: leicht ? merk('Vergleiche zwei Zeilen: Was ist auf beiden Seiten dazugekommen oder weggefallen? Das Rechenzeichen ist schon da.') : 'Die Umformung kann auch ein Glied mit der Variablen sein, z. B. − 3x.',
         pruef:'schritte', daten:{S, ops, texte}, felder, nachFeldern:`<div class="gl-um"><span class="gl-vor">${H(texte[texte.length-1])}</span></div>`,
         why:ops.map((o,k)=>`Aus ${H(texte[k])} wurde ${H(texte[k+1])}: Es wurde auf beiden Seiten ${esc(wort(o))}.`).join('<br>'),
@@ -18896,9 +19152,9 @@ const typen = {
   verschachtelt(ctx){
     const leicht=ctx&&ctx.leicht;
     return versuche(()=>{
-      const e=verschachteltGl(), {v,S}=e, zw=glT(S,v), f=falscheZus(e,S);
+      const form=pick(['minus_eckig','zahl_eckig','beide_seiten']), e=verschachteltGl(form), {v,S}=e, zw=glT(S,v), f=falscheZus(e,S);
       if(leicht&&!f) return null;
-      return fertig({kind:'zahlen', q:`Löse die Gleichung! Löse die Klammern von innen nach außen auf. Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
+      return fertig({kind:'zahlen', form, q:`Löse die Gleichung! Löse die Klammern von innen nach außen auf. Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
         lead: leicht ? `${merk('Zuerst die runde Klammer innen auflösen, dann die eckige Klammer außen.')}${ZW_LEICHT}` : 'Löse die Klammern von innen nach außen auf und fasse jede Seite zusammen. Löse dann die Gleichung!',
         pruef:'verschachtelt', daten:e, felder:[zwFeld(e,'zusammen',zw,f,leicht,'Ohne Klammern, jede Seite zusammengefasst'), G.xFeld(v, e.x)],
         why:`Innerste Klammer zuerst. ${KLAMMER_REGEL} ${H(zw)}. ${probe(S, e.x, v)}`, stepsh:rechnung(zeilenKlammer(e))});
@@ -18909,20 +19165,20 @@ const typen = {
     return versuche(()=>{
       const v=pick(VARS), p=nz(-6,6), q=nz(-6,6), r=nz(-6,6), s=nz(-6,6), k=rnd(2,6), e=nz(-30,30);
       const bin = c => `(${v} ${c<0?M:'+'} ${Math.abs(c)})`, zahl = c => `${c<0?M:'+'} ${Math.abs(c)}`;
-      const [l, rr] = pick([
+      const nr=rnd(0,4), [l, rr] = [
         () => [`${bin(p)} · ${bin(q)} ${M} ${bin(r)} · ${bin(s)}`, `${e}`.replace('-',M)],
         () => [`${v} · ${bin(p)}`, `${v}² ${zahl(e)}`],
         () => [`${k}${v} · ${bin(p)}`, `${k} · (${v}² ${zahl(e)})`],
         () => [`${bin(p)} · ${bin(q)}`, `${v} · ${bin(r)} ${zahl(e)}`],
         () => [`${bin(p)}²`, `${bin(q)} · ${bin(r)}`]
-      ])();
+      ][nr]();
       const PL=Tm.poly(l), PR=Tm.poly(rr), key=v+'2', sq=x=>x[key]||[0,1];
       if(!PL||!PR||!qg(sq(PL),sq(PR))||!sq(PL)[0]) return null;
       const lin = P => [P[v+'1']||[0,1], P['']||[0,1]], S=[lin(PL), lin(PR)], x=loes(S);
       if(!x||!x[0]||x[1]>20||Math.abs(qz(x))>50||G.isoliert(S)!==null) return null;   // x = 0: Zwischenschritt wäre schon gelöst
       const zw=glT(S,v), auf=[Tm.text(l.replace(/−/g,'-')), Tm.text(rr.replace(/−/g,'-'))];
       const zeilen=[{l, r:rr}, {l:auf[0], r:auf[1], u:umText(M, null, `${Tm.text(`${sq(PL)[0]}/${sq(PL)[1]}*${v}^2`)}`)}, ...weg(S,v)];
-      const t={kind:'zahlen', q:`Löse die Gleichung! Achtung, die quadratischen Glieder fallen weg. Gleichung: ${l} = ${rr}`, qh:`<div class="ex">${H(`${l} = ${rr}`)}</div>`,
+      const t={kind:'zahlen', form:['zwei_produkte','x_mal_klammer','zahl_x_mal_klammer','produkt_rechts_x','quadrat_binom'][nr], q:`Löse die Gleichung! Achtung, die quadratischen Glieder fallen weg. Gleichung: ${l} = ${rr}`, qh:`<div class="ex">${H(`${l} = ${rr}`)}</div>`,
         lead:'Multipliziere aus. Die quadratischen Glieder fallen weg. Ist die Lösung ein Bruch, schreib ihn gekürzt an.', pruef:'quadrat', daten:{l, r:rr, v, S, x},
         felder:[G.gleichungFeld('Gleichung ohne Klammern und ohne Quadrat', {x, v, vars:[v], ans:zw.replace(/−/g,'-'), art:'zusammen'}), G.xBruchFeld(v, x)],
         why:`Ausmultipliziert: ${H(`${auf[0]} = ${auf[1]}`)}. Auf beiden Seiten steht dasselbe quadratische Glied, es fällt weg: ${H(zw)}.`,
@@ -18963,7 +19219,7 @@ const typen = {
       if(zeilen.length<3||zeilen.length>6) return null;
       const txt = z => `${z.l} = ${z.r}${z.u?` | ${z.u}`:''}`;
       const opt=zeilen.map((z,i)=>['z'+i, `Zeile ${i+1}: ${H(txt(z))}`]);
-      return fertig({kind:'zahlen', q:`In einer Zeile steckt ein Fehler: ${qT(zeilen.map(txt).join('; '))}. Tippe sie an und gib die richtige Lösung an!`,
+      return fertig({kind:'zahlen', form:{vz:'minus_klammer', mal:'zahl_klammer', um:'vorzeichen_umformung', div:'division'}[a.f], q:`In einer Zeile steckt ein Fehler: ${qT(zeilen.map(txt).join('; '))}. Tippe sie an und gib die richtige Lösung an!`,
         qh:`In einer Zeile steckt ein Fehler. Tippe sie an und gib die richtige Lösung an!${rechnung(zeilen)}`, pruef:'fehler', daten:{e, zeilen, falsch},
         felder:[G.wahlFeld('Die falsche Zeile', opt, 'z'+falsch, 'fz', {klasse:'lang'}), G.xFeld(v, e.x, {label:'Richtiges Ergebnis'})],
         why:`Zeile ${falsch+1} ist nicht gleichwertig zu Zeile ${falsch}: ${a.f==='vz'?'Minus vor der Klammer ändert alle Vorzeichen in der Klammer.':a.f==='mal'?'Die Zahl vor der Klammer multipliziert jedes Glied in der Klammer.':a.f==='um'?'Auf beiden Seiten muss dasselbe gerechnet werden.':'Dividiert wird die Zahl durch die Zahl vor der Variablen.'} Richtig gerechnet:`,
@@ -18993,7 +19249,7 @@ const typen = {
       const letzte=`${qt(S[0][1])} = ${qt(S[1][1])}`;
       const wahl=G.wahlFeld('Nach dem Umformen: Wie viele Lösungen hat die Gleichung?', [['keine','keine Lösung'],['unendlich','unendlich viele Lösungen']], fall, 'anz', {klasse:'lang'});
       const lF=G.mengeFeld(fall==='keine'?'leer':'R', {nach:wahl, pruefen:!!ctx&&ctx.modus!=='check'});
-      return fertig({kind:'zahlen', q:`Sonderfall: Forme die Gleichung um. Wie viele Lösungen hat sie? Gib dann die Lösungsmenge an! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
+      return fertig({kind:'zahlen', form:{gleich:'gleich', tausch:'getauscht', klammer:'klammer', extra:'zusatzglied'}[art], q:`Sonderfall: Forme die Gleichung um. Wie viele Lösungen hat sie? Gib dann die Lösungsmenge an! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
         lead:`${leicht?MERK_SONDER:''}Forme um, bis die Variable wegfällt. Wähle dann, wie viele Lösungen es gibt, und gib die Lösungsmenge an.`,
         pruef:'anzahl', daten:{e, fall, S}, felder:[wahl, lF],
         why:`Auf beiden Seiten steht ${esc(gliedT(A,v))}. Es fällt weg, und es bleibt ${letzte}: ${fall==='unendlich'?'eine wahre Aussage. Jede Zahl ist eine Lösung, es gibt unendlich viele: 𝕃 = ℝ.':'eine falsche Aussage. Keine Zahl ist eine Lösung: 𝕃 = { }.'}`,
@@ -19043,7 +19299,7 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Glei-V2', typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
+UR.kompetenzAnmelden({id:'M-Glei-V2', mitFormen:true, typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
 UR.glei.v2 = {mo, zz, kl, br, seiteT, gleichT, linI, flachI, linF, flachT, loes, gleichS, probe, zeilenKlammer, falscheZus, klammerGl, bruchGl, lzkGl, beideGl, zweiGl, qT};
 })(window.UR = window.UR || {});
 </script>
@@ -19165,8 +19421,14 @@ const ausserhalbVon = (e, w) => q => w.aus.some(y=>qg(y,q)) ? `Prüfe D: Für ${
 const lin = p => ({t:'lin', p}), xk = k => ({t:'x', k}), quad = k => ({t:'quad', k});
 const einNenner = () => Math.random()<.35 ? xk(pick([1,1,2,3,4,5])) : lin(nz(-9,9));
 const vzT = (c, d) => T(Math.sign(c), 0, Math.abs(c), d);
-function einfachGl(fall, v){
-  return pick({
+/* Formen (bestätigt 05.12.2026): Jede Familie nennt ihre Form. Die Sonderfälle (schein, keine) gehören zu den Formen
+   gleicher_nenner, zaehler_x bzw. zwei_nenner. */
+const EINFACH_FORMEN = {eine:['ein_bruch','zwei_nenner','x_nenner','zaehler_x','gleicher_nenner'], schein:['gleicher_nenner','gleicher_nenner'], keine:['zaehler_x','zwei_nenner']};
+const LZK_FORMEN = {eine:['binom_rechts','zwei_plus_binom','kreuz','binom_links','x_nenner'], schein:['binom_rechts','zwei_plus_binom'], keine:['zwei_plus_binom','kreuz']};
+const familie = (liste, namen, i) => { const f=liste[i](); return f && Object.assign(f, {form:namen[i]}); };
+function einfachGl(fall, v, i){
+  const F=fall==='grund'?'eine':fall;
+  return familie({
     eine: [
       () => { const d=einNenner(), c=nz(-30,30), k=nz(-9,9); return [[vzT(c,d)],[vzT(k)]]; },
       () => { const d1=einNenner(), d2=einNenner(); if(JSON.stringify(d1)===JSON.stringify(d2)) return null; return [[vzT(nz(-12,12),d1)],[vzT(nz(-12,12),d2)]]; },
@@ -19182,11 +19444,11 @@ function einfachGl(fall, v){
       () => { const p=nz(-9,9), d=nz(-5,5), r=nz(-12,12); if(r===d*p||d===0) return null; return [[T(Math.sign(d),Math.abs(d),Math.sign(d)*r,lin(p))],[vzT(d)]]; },
       () => { const p=nz(-9,9), q=nz(-9,9), c=nz(-12,12); if(p===q) return null; return [[vzT(c,lin(p))],[vzT(c,lin(q))]]; }
     ]
-  }[fall==='grund'?'eine':fall])();
+  }[F], EINFACH_FORMEN[F], i);
 }
-function lzkGl(fall){
-  const k=rnd(1,9), xg=nz(-12,12);
-  return pick({
+function lzkGl(fall, i){
+  const k=rnd(1,9), xg=nz(-12,12), F=fall==='grund'?'eine':fall;
+  return familie({
     eine: [
       () => { const c=nz(-9,9), x=xg; if(Math.abs(x)===k) return null; const d=c*(x+k); if(!d) return null; return [[vzT(c,lin(-k))],[vzT(d,quad(k))]]; },
       () => { const a=nz(-9,9), b=nz(-9,9), x=xg; if(Math.abs(x)===k||!(a+b)) return null; const c=(a+b)*x+(a-b)*k; if(!c) return null; return [[vzT(a,lin(-k)), vzT(b,lin(k))],[vzT(c,quad(k))]]; },
@@ -19202,23 +19464,24 @@ function lzkGl(fall){
       () => { const a=nz(-9,9), c=nz(-30,30); if(c===2*a*k) return null; return [[vzT(a,lin(-k)), vzT(-a,lin(k))],[vzT(c,quad(k))]]; },
       () => { const p=nz(-9,9), q=nz(-9,9), c=nz(-12,12); if(p===q) return null; return [[vzT(c,lin(p))],[vzT(c,lin(q))]]; }
     ]
-  }[fall==='grund'?'eine':fall])();
+  }[F], LZK_FORMEN[F], i);
 }
 // Fall würfeln: etwa ein Drittel Sonderfälle; leicht nur reguläre
 const fallWahl = leicht => leicht ? 'eine' : pick(['eine','eine','eine','eine','eine','eine','schein','keine','grund']);
 function bruchGl(art, o={}){
-  const fall=o.fall||fallWahl(o.leicht);
+  const fall=o.fall||fallWahl(o.leicht), namen=(art==='lzk'?LZK_FORMEN:EINFACH_FORMEN)[fall==='grund'?'eine':fall], i=rnd(0,namen.length-1);   // Form zuerst
   return versuche(()=>{
-    const v=pick(VARS), s=art==='lzk' ? lzkGl(fall) : einfachGl(fall, v); if(!s) return null;
+    const v=pick(VARS), s=art==='lzk' ? lzkGl(fall, i) : einfachGl(fall, v, i); if(!s) return null;
     const [L,R] = Math.random()<.2&&art!=='lzk' ? [s[1],s[0]] : s;
     let Gm = fall==='grund' ? pick(['ℕ','ℕ','ℤ']) : Math.random()<.2 ? pick(['ℕ','ℤ']) : 'ℝ';
     const e={v, L, R, G:Gm}, w=auswerten(e);
     if(w.fall!==fall) return null;
-    if(w.x && (Math.abs(qz(w.x))>40 || (art==='lzk'&&w.x[1]!==1) || (w.x[1]!==1&&!o.bruch&&!G.abbrechend(w.x,2)) || w.x[1]>12)) return null;
+    // Lösungen als Bruch (z. B. 2/3) seit 05.12.2026 erlaubt (𝕃 nimmt Brüche); LZK-Niveau bleibt ganzzahlig
+    if(w.x && (Math.abs(qz(w.x))>40 || (art==='lzk'&&w.x[1]!==1) || w.x[1]>12)) return null;
     if(fall==='grund' && Gm==='ℤ' && w.x[1]===1) return null;
     if(w.S.some(s2=>s2.some(q=>Math.abs(qz(q))>400))) return null;
     if(G.isoliert(w.S)!==null && fall==='eine' && Math.random()<.7) return null;
-    return {...e, w, art, fall};
+    return {...e, w, art, fall, form:s.form};
   });
 }
 
@@ -19232,9 +19495,9 @@ function loeseAufgabe(e, ctx, pruef){
   const {v, w}=e, leicht=ctx&&ctx.leicht, pr=!!ctx&&ctx.modus!=='check', aus=ausserhalbVon(e,w);
   const soll = w.fall==='eine' ? w.x : 'keine';
   const keineText = w.fall==='keine' ? `Schau dir die letzte Zeile der Umformung an: ${qt(w.S[0][1])} = ${qt(w.S[1][1])}? Fällt die Variable weg und bleibt eine falsche Aussage, gibt es keine Lösung.` : '';
-  const anz=G.anzahlFeld(v, soll, {ausserhalb:aus, keineText}), lF=G.mengeFeld(w.fall==='eine'?[w.x]:'leer', {nach:anz, pruefen:pr, ausserhalb:aus});
+  const anz=G.anzahlFeld(v, soll, {ausserhalb:aus, keineText}), lF=G.mengeFeld(w.fall==='eine'?[w.x]:'leer', {nach:anz, pruefen:pr, ausserhalb:aus, bruch:true});
   const ans=w.Z1.replace(/−/g,'-');
-  const t={kind:'zahlen', q:`Gib die Definitionsmenge an und löse die Gleichung in ${e.G==='ℝ'?'G = ℝ':`G = ${e.G}`}! Gleichung: ${qT(gleichT(e))}`,
+  const t={kind:'zahlen', form:e.form, q:`Gib die Definitionsmenge an und löse die Gleichung in ${e.G==='ℝ'?'G = ℝ':`G = ${e.G}`}! Gleichung: ${qT(gleichT(e))}`,
     qh:`${kopf(e,true)}${leicht?hnHilfe(e,w):''}`,
     lead: leicht ? `${VORGANG}Gib die Definitionsmenge an und löse die Gleichung!` : 'Gib die Definitionsmenge an und löse die Gleichung! Prüfe am Ende, ob die Lösung erlaubt ist.',
     pruef, daten:{e, w},
@@ -19245,17 +19508,26 @@ function loeseAufgabe(e, ctx, pruef){
 }
 
 /* ---------- D und HN (N01, N02) ---------- */
+/* Formen (bestätigt 05.12.2026), o.form. dmenge: x_nenner (nur x, k · x), linear (x ± k, kein k · x ± m, kein x² − k²),
+   herausheben (k · x ± m kommt vor), binom (x² − k² kommt vor). hn (ohneKxm): linear (nur x ± k), mit_x (x bzw. k · x und
+   x ± k), binom (x² − k²), zahl (zusätzlich eine Zahl im Nenner). */
+const NENNER_ART = {
+  x: () => xk(pick([1,1,2,3,5])), lin: () => lin(nz(-12,12)), kxm: () => { const kk=rnd(2,5), j=nz(-6,6); return {t:'kxm', k:kk, m:kk*j}; }, quad: () => quad(rnd(1,12)),
+  x2: () => xk(pick([1,1,2,3,4])), lin2: () => lin(nz(-9,9)), quad2: () => quad(rnd(1,9))};
+const D_FORMEN = {x_nenner:{muss:'x', auch:['x']}, linear:{muss:'lin', auch:['x','lin']}, herausheben:{muss:'kxm', auch:['x','lin','kxm']}, binom:{muss:'quad', auch:['x','lin','kxm','quad']},
+  hn_linear:{muss:'lin2', auch:['lin2']}, hn_mit_x:{muss:'x2', auch:['x2','lin2'], dazu:'lin2'}, hn_binom:{muss:'quad2', auch:['x2','lin2','quad2']}, hn_zahl:{auch:['x2','lin2','quad2']}};
 function dGleichung(o={}){
   return versuche(()=>{
-    const v=pick(VARS), n=o.n||pick([1,2,2,3]), k=()=>rnd(1,12);
+    const v=pick(VARS), n=o.n||pick([1,2,2,3]), k=()=>rnd(1,12), F=D_FORMEN[o.form];
     const nenner = () => pick([() => xk(pick([1,1,2,3,5])), () => lin(nz(-12,12)), () => { const kk=rnd(2,5), j=nz(-6,6); return {t:'kxm', k:kk, m:kk*j}; }, () => quad(k())])();
-    const ts=[]; for(let i=0;i<n;i++){ const d=o.ohneKxm ? pick([()=>xk(pick([1,1,2,3,4])),()=>lin(nz(-9,9)),()=>quad(rnd(1,9))])() : nenner(); ts.push(Math.random()<.3&&!o.ohneZaehlerX ? T(pick([1,-1]),1,nz(-9,9),d) : vzT(nz(-12,12),d)); }
+    const ts=[]; for(let i=0;i<n;i++){ const d = F ? NENNER_ART[i===0&&F.muss ? F.muss : i===1&&F.dazu ? F.dazu : pick(F.auch)]() : o.ohneKxm ? pick([()=>xk(pick([1,1,2,3,4])),()=>lin(nz(-9,9)),()=>quad(rnd(1,9))])() : nenner(); ts.push(Math.random()<.3&&!o.ohneZaehlerX ? T(pick([1,-1]),1,nz(-9,9),d) : vzT(nz(-12,12),d)); }
     if(o.zahlNenner) ts.push(vzT(nz(1,9), {t:'zahl', n:rnd(2,6)}));
     const L=ts.slice(0,Math.ceil(ts.length/2)), R=ts.slice(Math.ceil(ts.length/2));
     if(!R.length) R.push(vzT(nz(-9,9)));
     const e={v, L, R, G:'ℝ'}, w=auswerten(e);
     if(w.aus.length>3) return null;
-    return {...e, w};
+    if(o.form==='hn_linear' && new Set(ts.map(t=>t.d.p)).size<2) return null;
+    return {...e, w, form:o.form};
   });
 }
 const nullText = (d, v) => `${nText(d,v)} = 0 für ${nNull(d).map(q=>`${v} = ${qt(q)}`).join(' und ')}`;
@@ -19277,9 +19549,9 @@ function hnOptionen(e, w){
 const typen = {
   // X1-N01 Definitionsmenge bestimmen
   dmenge(ctx){
-    const leicht=ctx&&ctx.leicht, e=dGleichung({n:leicht?pick([1,2]):undefined}), {v,w}=e;
+    const leicht=ctx&&ctx.leicht, form=pick(['x_nenner','linear','herausheben','binom']), e=dGleichung({n:leicht?pick([1,2]):undefined, form}), {v,w}=e;
     const dens=[...e.L,...e.R].map(t=>t.d).filter(d=>!einfach(d));
-    const t={kind:'zahlen', q:`Welche Zahlen darf man für die Variable nicht einsetzen? Gib die Definitionsmenge an! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
+    const t={kind:'zahlen', form, q:`Welche Zahlen darf man für die Variable nicht einsetzen? Gib die Definitionsmenge an! Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
       lead: leicht ? `${merk('Ein Nenner darf nie 0 sein. Setze jeden Nenner gleich 0: x − 2 = 0 für x = 2. Bei x² − 4 hilft die binomische Formel: (x + 2) · (x − 2).')}Gib die Definitionsmenge an!` : 'Welche Zahlen darf man für die Variable nicht einsetzen? Gib die Definitionsmenge an!',
       pruef:'dmenge', daten:{e, w}, felder:[G.dFeld(v, w.aus)],
       why:`Jeder Nenner gleich 0: ${H([...new Set(dens.map(d=>nullText(d,v)))].join('; '))}.${dens.some(d=>d.t==='quad')?` ${H(dens.filter(d=>d.t==='quad').map(d=>`${nText(d,v)} = ${zerlegt(d,v)}`).join(', '))}.`:''} Also ${esc(ausText(w,v))}.`,
@@ -19289,14 +19561,15 @@ const typen = {
   // X1-N02 Hauptnenner finden
   hn(ctx){
     const leicht=ctx&&ctx.leicht;
+    const form=pick(['linear','mit_x','binom','zahl']);
     return versuche(()=>{
-      const e=dGleichung({n:pick([2,2,3]), ohneKxm:true, ohneZaehlerX:true, zahlNenner:Math.random()<.3}), {v,w}=e;
+      const e=dGleichung({n:pick([2,2,3]), ohneKxm:true, ohneZaehlerX:true, zahlNenner:form==='zahl', form:'hn_'+form}), {v,w}=e;
       const dens=[...e.L,...e.R].map(t=>t.d).filter(d=>!einfach(d));
       if(w.fak.length>3||w.fak.length<1||dens.length<2) return null;
       const falsch=hnOptionen(e,w); if(!falsch) return null;
       const opt=mischen([['o0',H(w.hnT)], ['o1',H(falsch[0])], ['o2',H(falsch[1])]]);
       const z=[...new Set(dens.filter(d=>d.t==='quad').map(d=>`${nText(d,v)} = ${zerlegt(d,v)}`))];
-      return {kind:'fragen', q:`Welcher Ausdruck ist der Hauptnenner (HN)? Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
+      return {kind:'fragen', form, q:`Welcher Ausdruck ist der Hauptnenner (HN)? Gleichung: ${qT(gleichT(e))}`, qh:kopf(e),
         lead: leicht ? `${merk(`Zerlege jeden Nenner in Faktoren${z.length?`: ${H(z.join(', '))}`:''}. Jeder Faktor kommt so oft in den HN, wie er höchstens in einem Nenner vorkommt; Zahlen: das kleinste gemeinsame Vielfache.`)}Welcher Ausdruck ist der Hauptnenner?` : 'Welcher Ausdruck ist der Hauptnenner (HN)?',
         pruef:'hn', daten:{e, w}, gruppen:[{frage:'Hauptnenner:', optionen:opt, ans:'o0', klasse:'lang'}],
         why:`Nenner zerlegt: ${H(dens.map(d=>zerlegt(d,v)).join('; '))}. Gemeinsame Faktoren nur einmal: HN = ${H(w.hnT)}.`};
@@ -19319,7 +19592,7 @@ const typen = {
       const e=bruchGl('einfach', {fall}), {v,w}=e;
       if(w.x[1]!==1||[...e.L,...e.R].some(t=>t.d.t==='x')) return null;
       const opt=[['in','Sie liegt in D, also ist sie die Lösung.'],['nicht','Sie liegt nicht in D: 𝕃 = { }']];
-      return fertig({kind:'zahlen', q:`Löse die Gleichung und prüfe, ob die Lösung erlaubt ist! Gleichung: ${qT(gleichT({...e, G:'ℝ'}))}`, qh:kopf(e),
+      return fertig({kind:'zahlen', form:`${fall}_${e.form}`, q:`Löse die Gleichung und prüfe, ob die Lösung erlaubt ist! Gleichung: ${qT(gleichT({...e, G:'ℝ'}))}`, qh:kopf(e),
         lead:'Löse die Gleichung (mal HN) und prüfe dann, ob die Lösung in D liegt!', pruef:'schein', daten:{e, w, fall},
         felder:[G.xFeld(v, w.x, {label:`Lösung der Gleichung ohne Bruch`}), G.wahlFeld('Liegt sie in D?', opt, fall==='eine'?'in':'nicht', 'inD', {klasse:'lang'})],
         why:`D: ${esc(ausText(w,v))}. ${fall==='eine'?`${esc(v)} = ${H(qt(w.x))} liegt in D: 𝕃 = {${H(qt(w.x))}}.`:`Für ${esc(v)} = ${H(qt(w.x))} wäre ein Nenner 0. Deshalb gibt es keine Lösung: 𝕃 = { }.`}`,
@@ -19343,7 +19616,7 @@ const typen = {
       const tx = z => `${z.l} = ${z.r}${z.u?` | ${z.u}`:''}`;
       const opt=zl.map((z,i)=>['z'+i, `Zeile ${i+1}: ${H(tx(z))}`]);
       const grund = {klammer:'Die Zahl vor der Klammer wird mit jedem Glied in der Klammer multipliziert.', seite:'Jedes Glied auf beiden Seiten wird mit dem HN multipliziert, auch das Glied ohne Bruch.', vz:'Beim Umformen auf beiden Seiten dasselbe rechnen: Aus + wird auf der anderen Seite −.', div:'Zum Schluss wird die Zahl durch die Zahl vor der Variablen dividiert.'}[art];
-      return fertig({kind:'zahlen', q:`In einer Zeile steckt ein Fehler: ${qT(zl.map(tx).join('; '))}. Tippe sie an und gib die richtige Lösung an!`,
+      return fertig({kind:'zahlen', form:art, q:`In einer Zeile steckt ein Fehler: ${qT(zl.map(tx).join('; '))}. Tippe sie an und gib die richtige Lösung an!`,
         qh:`In einer Zeile steckt ein Fehler. Tippe sie an und gib die richtige Lösung an!${rechnung(zl)}`, pruef:'fehler', daten:{e, w, falsch},
         felder:[G.wahlFeld('Die falsche Zeile', opt, 'z'+falsch, 'fz', {klasse:'lang'}), G.xFeld(v, w.x, {label:'Richtige Lösung'})],
         why:`Zeile ${falsch+1} ist falsch: ${grund} Richtig gerechnet:`, stepsh:rechnung(richtig.z)});
@@ -19354,9 +19627,9 @@ const typen = {
     return versuche(()=>{
       const a=rnd(2,20), b=rnd(2,20); if(a>=b) return null;
       const t=Tm.Q(a*b, a+b); if(!G.abbrechend(t,1)) return null;
-      const k=pick(KONTEXTE), tT=qt(t), kg=kgV(a,b);
+      const ki=rnd(0,KONTEXTE.length-1), k=KONTEXTE[ki], tT=qt(t), kg=kgV(a,b);
       const opt=mischen([['o0',H(`1/${a} + 1/${b} = 1/t`)], ['o1',H(`1/${a} + 1/${b} = t`)], ['o2',H(`1/${a} ${M} 1/${b} = 1/t`)]]);
-      return fertig({kind:'zahlen', q:k(a,b), qh:`<p>${esc(k(a,b))}</p>`, lead:'Stelle eine Gleichung auf (t = gemeinsame Zeit in Stunden) und löse sie!', pruef:'gemeinsam', daten:{a, b, t},
+      return fertig({kind:'zahlen', form:['pumpen','zaun','drucker','maehroboter','bagger','lager'][ki], q:k(a,b), qh:`<p>${esc(k(a,b))}</p>`, lead:'Stelle eine Gleichung auf (t = gemeinsame Zeit in Stunden) und löse sie!', pruef:'gemeinsam', daten:{a, b, t},
         felder:[G.wahlFeld('Welche Gleichung passt?', opt, 'o0', 'gem', {klasse:'lang'}), {label:'Gemeinsame Zeit t', ans:qz(t), exakt:true, einheit:'h', ansText:`t = ${tT} h`}],
         why:`In einer Stunde schafft die erste ${H(`1/${a}`)}, die zweite ${H(`1/${b}`)} der Arbeit. Zusammen ${H(`1/${a} + 1/${b} = ${qt(Tm.Q(a+b,a*b))}`)} je Stunde. Die ganze Arbeit dauert den Kehrwert: t = ${H(tT)} h.`,
         stepsh:rechnung([{l:`1/${a} + 1/${b}`, r:'1/t', u:`· ${gliedT([kg,1],'t')}`}, {l:`${gliedT([kg/a,1],'t')} + ${gliedT([kg/b,1],'t')}`, r:String(kg), u:''}, {l:gliedT([kg/a+kg/b,1],'t'), r:String(kg), u:`: ${kg/a+kg/b}`}, {l:'t', r:tT}])});
@@ -19446,7 +19719,7 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Glei-X1', typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
+UR.kompetenzAnmelden({id:'M-Glei-X1', mitFormen:true, typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
 UR.glei.x1 = {auswerten, bruchGl, dGleichung, seiteT, gleichT, termT, nText, zerlegt, zeilen, schluss, pAdd, pMul, pDiv, T, lin, xk, quad, vzT};
 })(window.UR = window.UR || {});
 </script>
@@ -19530,8 +19803,8 @@ function negativUg(o={}){
   return versuche(()=>{
     const v=pick(VARS), rel=rels(), a=rnd(2,9), c=nz(-20,20), d=nz(-40,40), n=rnd(2,9);
     let L, R, Lt, Rt, art;
-    if(bleibt){ art=pick(['malneg','zweineg']); L=[[a,1], art==='zweineg'?[nz(1,20),1]:NULLQ]; R=[NULLQ,[-rnd(1,40),1]]; Lt=linT(L,v); Rt=linT(R,v); }
-    else { art=pick(['mal','zwei','teil','cminus']);
+    if(bleibt){ art=o.art&&o.art.endsWith('neg')?o.art:pick(['malneg','zweineg']); L=[[a,1], art==='zweineg'?[nz(1,20),1]:NULLQ]; R=[NULLQ,[-rnd(1,40),1]]; Lt=linT(L,v); Rt=linT(R,v); }
+    else { art=o.art&&!o.art.endsWith('neg')?o.art:pick(['mal','zwei','teil','cminus']);
       if(art==='mal'){ L=[[-a,1],NULLQ]; R=[NULLQ,[d,1]]; }
       else if(art==='zwei'){ L=[[-a,1],[c,1]]; R=[NULLQ,[d,1]]; }
       else if(art==='teil'){ L=[[-1,n],NULLQ]; R=[NULLQ,[nz(-9,9),1]]; }
@@ -19545,19 +19818,21 @@ function negativUg(o={}){
 // N02 oder N03 (N07, N09, N04)
 const irgendeine = o => Math.random()<.5 ? positivUg(o) : negativUg({...o, bleibt:false});
 // A01: zwei Klammern mit Plus, Minus oder Zahl davor (V2-Glieder)
-function lzkUg(){
+// Formen (bestätigt 05.12.2026): minus_klammer (zweite Klammer mit Minus davor), zahl_klammer (Zahl vor einer Klammer),
+// klammer_rechts (auch rechts eine Klammer)
+function lzkUg(form){
   return versuche(()=>{
     const v=pick(VARS), rel=rels(), {mo, zz, kl, seiteT, linI}=V2;
     const innen = () => { const p=mo(nz(-9,9)), q=zz(nz(-9,9)); return Math.random()<.65 ? [p,q] : [q,p]; };
     const fak = () => pick([[1,1],[-1,1],[-1,1],[nz(-5,5),1]]);
-    const L=[kl([1,1],innen()), kl(fak(),innen())];
-    if(Math.random()<.4) L[0].f=[rnd(2,5),1];
-    const R = Math.random()<.7 ? (Math.random()<.5?[mo(nz(-9,9)), zz(nz(-9,9))]:[zz(nz(-9,9)), mo(nz(-9,9))]) : [kl(fak(),innen())];
+    const L=[kl([1,1],innen()), kl(form==='minus_klammer'?[-1,1]:form==='zahl_klammer'?[pick([2,3,4,5,-2,-3]),1]:fak(),innen())];
+    if(form==='zahl_klammer' ? Math.random()<.5 : form!=='minus_klammer' && Math.random()<.4) L[0].f=[rnd(2,5),1];
+    const R = form==='klammer_rechts' ? [kl(fak(),innen())] : (Math.random()<.5?[mo(nz(-9,9)), zz(nz(-9,9))]:[zz(nz(-9,9)), mo(nz(-9,9))]);
     if(R[0].k==='kl'&&qg(R[0].f,EINS)) R[0].f=[rnd(2,5),1];
     const S=[linI(L), linI(R)], e={v, Lt:seiteT(L,v), Rt:seiteT(R,v), S, rel, L, R}, l=loesung(e);
     if(!l||l.g[1]!==1||Math.abs(l.g[0])>30||G.isoliert(S)!==null) return null;
     if(S.some(s=>!s[0][0]&&!s[1][0])) return null;
-    return {...e, l};
+    return {...e, l, form};
   });
 }
 
@@ -19575,9 +19850,10 @@ const loesWhy = (e, l, extra='') => `${extra}${H(`${e.v} ${l.rel} ${qt(l.g)}`)},
 const typen = {
   // X2-N01 Welche Zahlen erfüllen die Ungleichung?
   pruefen(ctx){
-    const leicht=ctx&&ctx.leicht;
+    const leicht=ctx&&ctx.leicht, form=pick(['plus','mal','halbe_grenze','zahl_links']);
     return versuche(()=>{
-      const v=pick(VARS), rel=rels(), a=rnd(1,5), b=nz(-9,9), g2=rnd(-10,16), g=[g2, a%2===0&&Math.random()<.4?2:1];
+      // Formen (bestätigt 05.12.2026): plus (x + 4 < 7), mal (3x − 2 ≥ 10), halbe_grenze (Grenze wie 2,5), zahl_links (10 > 3x − 2)
+      const v=pick(VARS), rel=rels(), a=form==='plus'?1:form==='halbe_grenze'?pick([2,4]):rnd(2,5), b=nz(-9,9), g2=rnd(-10,16), g=[g2, form==='halbe_grenze'?2:1];
       if(g[1]===2&&g2%2===0) return null;
       const c=qa(qm([a,1],Tm.Q(g[0],g[1])),[b,1]); if(c[1]!==1) return null;
       const G0=Tm.Q(g[0],g[1]), gw=qz(G0);
@@ -19586,11 +19862,11 @@ const typen = {
       if(new Set(zahlen).size!==6) return null;
       const ja=zahlen.filter(x=>gilt(x,rel,gw));
       if(ja.length<1||ja.length>5) return null;
-      const L=[[a,1],[b,1]], e={v, Lt:linT(L,v), Rt:qt(c), S:[L,[NULLQ,c]], rel};
+      const L=[[a,1],[b,1]], e = form==='zahl_links' ? {v, Lt:qt(c), Rt:linT(L,v), S:[[NULLQ,c],L], rel:G.DREH[rel]} : {v, Lt:linT(L,v), Rt:qt(c), S:[L,[NULLQ,c]], rel};
       const sort=[...zahlen].sort((x,y)=>x-y), opt=sort.map((x,i)=>['n'+i, UR.raza.Z(x)]);
       const ans=sort.map((x,i)=>gilt(x,rel,gw)?'n'+i:null).filter(Boolean).join(',');
       const zeile = x => { const L2=qa(qm([a,1],Tm.Q(Math.round(x*2),2)),[b,1]), ok=gitQ(L2,rel,c); return `<span class="${ok?'c-g':'c-r'}">${H(`${a===1?'':a+' · '}${x<0?`(${UR.raza.Z(x)})`:UR.raza.Z(x)}${b?` ${b<0?M:'+'} ${Math.abs(b)}`:''} = ${Zt(L2)}`)}: ${ok?'stimmt':'stimmt nicht'}</span>`; };
-      return {kind:'fragen', q:`Welche Zahlen erfüllen die Ungleichung? Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
+      return {kind:'fragen', form, q:`Welche Zahlen erfüllen die Ungleichung? Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
         lead: leicht ? `${merk(`Setze jede Zahl für ${v} ein und rechne die linke Seite aus. Stimmt dann ${rel} ${qt(c)}? Auch die Grenze selbst prüfen.`)}Tippe alle Zahlen an, die passen!` : 'Welche Zahlen erfüllen die Ungleichung? Tippe alle an!',
         pruef:'pruefen', daten:{e}, gruppen:[{frage:'Diese Zahlen passen:', optionen:opt, ans, mehrfach:true, klasse:'drei'}],
         why:`Jede Zahl eingesetzt:<br>${sort.map(zeile).join('<br>')}`};
@@ -19598,18 +19874,21 @@ const typen = {
   },
   // X2-N02 Ungleichungen lösen (wie Gleichungen)
   loesen(ctx){
-    const leicht=ctx&&ctx.leicht, e=positivUg(leicht?{art:pick(['plus','mal','zwei'])}:{}), {l}=e;
-    return fertig({kind:'zahlen', q:`Löse die Ungleichung! Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
+    // Formen (bestätigt 05.12.2026): plus, mal, teil, zwei_schritte, beide_seiten
+    const leicht=ctx&&ctx.leicht, art=pick(leicht?['plus','mal','zwei']:['plus','mal','teil','zwei','beide']), e=positivUg({art}), {l}=e;
+    return fertig({kind:'zahlen', form:{plus:'plus', mal:'mal', teil:'teil', zwei:'zwei_schritte', beide:'beide_seiten'}[art], q:`Löse die Ungleichung! Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
       lead: leicht ? `${MERK}Löse die Ungleichung! Gib zuerst das Ergebnis an, dann die Lösungsmenge.` : 'Löse die Ungleichung! Gib zuerst das Ergebnis an, dann die Lösungsmenge.',
       pruef:'loesen', daten:{e}, felder:ergebnisFelder(e, ctx),
       why:loesWhy(e, l, 'Umformen wie bei Gleichungen: '), stepsh:urechnung(uweg(e.S, e.rel, e.v, e))});
   },
   // X2-N03 Mal oder geteilt durch eine negative Zahl
   umdrehen(ctx){
-    const leicht=ctx&&ctx.leicht, e=negativUg(leicht?{bleibt:false}:{}), {l, v}=e;
+    // Formen (bestätigt 05.12.2026): mal_negativ, zwei_schritte, geteilt_negativ, minus_x, bleibt (Zeichen bleibt, Falle)
+    const leicht=ctx&&ctx.leicht, form=pick(leicht?['mal_negativ','zwei_schritte','geteilt_negativ','minus_x']:['mal_negativ','zwei_schritte','geteilt_negativ','minus_x','bleibt']);
+    const e=negativUg({bleibt:form==='bleibt', art:{mal_negativ:'mal', zwei_schritte:'zwei', geteilt_negativ:'teil', minus_x:'cminus'}[form]}), {l, v}=e;
     const wahl=G.wahlFeld('Beim letzten Schritt: Was passiert mit dem Zeichen?', [['bleibt','Das Zeichen bleibt.'],['dreht','Das Zeichen dreht sich um.']], l.dreht?'dreht':'bleibt', 'dreh', {klasse:'lang'});
     const w=uweg(e.S, e.rel, v, e), letzte=w[w.length-2];
-    return fertig({kind:'zahlen', q:`Löse die Ungleichung! Achte auf das Zeichen. Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
+    return fertig({kind:'zahlen', form, q:`Löse die Ungleichung! Achte auf das Zeichen. Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
       lead: leicht ? `${MERK}Löse die Ungleichung! Achte auf das Zeichen.` : 'Löse die Ungleichung! Achte auf das Zeichen.',
       pruef:'umdrehen', daten:{e}, felder:ergebnisFelder(e, ctx, [wahl]),
       why:loesWhy(e, l, l.dreht ? `Du ${letzte&&/·/.test(letzte.u||'')?'multiplizierst mit':'dividierst durch'} ${H(letzte?(letzte.u||'').replace(/^[·:] /,''):'')}, eine negative Zahl: Das Zeichen dreht sich um. ` : 'Die Zahl vor der Variablen ist positiv: Das Zeichen bleibt, auch wenn rechts eine negative Zahl steht. '),
@@ -19618,20 +19897,21 @@ const typen = {
   },
   // X2-A01 Ungleichungen auf LZK-Niveau
   lzk(ctx){
-    const leicht=ctx&&ctx.leicht, e=lzkUg(), {l, v, S}=e;
+    const leicht=ctx&&ctx.leicht, form=pick(['minus_klammer','zahl_klammer','klammer_rechts']), e=lzkUg(form), {l, v, S}=e;
     const zus=`${linT(S[0],v)} ${e.rel} ${linT(S[1],v)}`;
     const zw=G.ungleichungFeld('Schritt 1: ohne Klammern, jede Seite zusammengefasst', {v, S, rel:e.rel, ans:zus.replace(/−/g,'-')});
     const fl=[V2.flachT(V2.flachI(e.L).l,v), V2.flachT(V2.flachI(e.R).l,v)];
     const zeilen=[{l:e.Lt, g:e.rel, r:e.Rt}];
     if(fl[0]!==linT(S[0],v)||fl[1]!==linT(S[1],v)) zeilen.push({l:fl[0], g:e.rel, r:fl[1]});
-    return fertig({kind:'zahlen', q:`Bestimme die Lösungsmenge! Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
+    return fertig({kind:'zahlen', form, q:`Bestimme die Lösungsmenge! Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
       lead: leicht ? `${merk('Minus vor der Klammer: Alle Vorzeichen in der Klammer ändern sich. Zahl vor der Klammer: Jedes Glied wird mit ihr multipliziert. Dann wie bei Gleichungen, aber mal oder durch eine negative Zahl → Zeichen umdrehen.')}Bestimme die Lösungsmenge!` : 'Bestimme die Lösungsmenge! Löse zuerst die Klammern auf und fasse jede Seite zusammen.',
       pruef:'lzk', daten:{e}, felder:ergebnisFelder(e, ctx, [zw]),
       why:loesWhy(e, l, `Ohne Klammern und zusammengefasst: ${H(zus)}. Dann: `), stepsh:urechnung([...zeilen, ...uweg(S, e.rel, v)])});
   },
   // X2-N08 Intervall zuordnen
   intervall(ctx){
-    const leicht=ctx&&ctx.leicht;
+    // Formen (bestätigt 05.12.2026): gleiche_grenze (nur offen/geschlossen und Richtung), zwei_grenzen, beschraenkt (mit ]a; b[ bzw. [a; b])
+    const leicht=ctx&&ctx.leicht, form=pick(leicht?['gleiche_grenze','zwei_grenzen']:['gleiche_grenze','zwei_grenzen','beschraenkt']);
     return versuche(()=>{
       const n = leicht ? 3 : pick([3,3,4]), a=rnd(-8,8), b=a+pick([-4,-3,-2,2,3,4]);
       const Z = w => [w,1];
@@ -19639,19 +19919,20 @@ const typen = {
         {lo:-INF, loZu:false, hi:a, hiZu:false, hiQ:Z(a)}, {lo:-INF, loZu:false, hi:a, hiZu:true, hiQ:Z(a)},
         {lo:a, loZu:false, loQ:Z(a), hi:INF, hiZu:false}, {lo:a, loZu:true, loQ:Z(a), hi:INF, hiZu:false},
         {lo:-INF, loZu:false, hi:b, hiZu:pick([true,false]), hiQ:Z(b)}, {lo:b, loZu:pick([true,false]), loQ:Z(b), hi:INF, hiZu:false}];
-      if(!leicht&&Math.random()<.3){ const lo=Math.min(a,b), hi=Math.max(a,b); kand.push({lo, loZu:pick([true,false]), loQ:Z(lo), hi, hiZu:pick([true,false]), hiQ:Z(hi)}); }
-      const wahl=[...mischen(kand.slice(0,4)).slice(0,2), ...mischen(kand.slice(2)).slice(0,n)];
+      if(form==='beschraenkt'){ const lo=Math.min(a,b), hi=Math.max(a,b); kand.push({lo, loZu:pick([true,false]), loQ:Z(lo), hi, hiZu:pick([true,false]), hiQ:Z(hi)}); }
+      const wahl = form==='gleiche_grenze' ? mischen(kand.slice(0,4)) : [...mischen(kand.slice(0,4)).slice(0,2), ...mischen(kand.slice(4)), ...mischen(kand.slice(2,4))];
       const liste=[]; for(const x of wahl) if(!liste.some(y=>G.intervallText(y)===G.intervallText(x))) liste.push(x);
       if(liste.length<n) return null;
-      const bs=liste.slice(0,n);
-      if(kand.length>6&&!bs.includes(kand[6])&&Math.random()<.7) bs[n-1]=kand[6];
+      const bs=mischen(liste.slice(0,n));
+      if(form==='beschraenkt'&&!bs.includes(kand[6])) bs[n-1]=kand[6];
+      if(form!=='gleiche_grenze'&&!bs.some(x=>x.lo===b||x.hi===b)) return null;
       if(new Set(bs.map(G.intervallText)).size!==n) return null;
       const alle=bs.flatMap(x=>[x.lo,x.hi]).filter(Number.isFinite), von=Math.min(...alle)-3, bis=Math.max(...alle)+3;
       const ziele=bs.map((x,i)=>({id:'b'+i, text:H(G.beschreibung(x))}));
       const dinge=mischen(bs.flatMap((x,i)=>[{id:'i'+i, html:`<span class="gl-ivk">${esc(G.intervallText(x))}</span>`, kurz:G.intervallText(x)},
         {id:'g'+i, html:G.bereichSVG(x,{klein:true, von, bis}), kurz:`Zahlengerade: ${G.beschreibungText(x)}`}]));
       const ans={}; bs.forEach((x,i)=>{ ans['i'+i]='b'+i; ans['g'+i]='b'+i; });
-      return {kind:'zuordnen', q:`Ordne zu: ${bs.map(x=>G.beschreibung(x)).join('; ')}`, qh:'Was gehört zusammen?',
+      return {kind:'zuordnen', form, q:`Ordne zu: ${bs.map(x=>G.beschreibung(x)).join('; ')}`, qh:'Was gehört zusammen?',
         lead: `${leicht ? merk(G.INTERVALL_MERK) : ''}Ordne jedes Intervall und jede Zahlengerade der passenden Lösungsmenge zu!`, pruef:'intervall', daten:{bs}, dinge, ziele, ans,
         why:bs.map(x=>`${H(G.beschreibung(x))} = ${esc(G.intervallText(x))}: ${esc(G.beschreibungText(x))}.`).join('<br>')+'<br>Voller Punkt = die Grenze gehört dazu = Klammer nach innen. Leerer Punkt = Klammer nach außen. ∞ ist immer offen.'};
     });
@@ -19659,7 +19940,7 @@ const typen = {
   // X2-N04 (Plus) Lösungsmenge auf der Zahlengeraden
   bild(ctx){
     return versuche(()=>{
-      const e = Math.random()<.5 ? (()=>{ const v=pick(VARS), rel=rels(), g=nz(-10,10); return {v, Lt:v, Rt:String(g).replace('-',M), S:[[EINS,NULLQ],[NULLQ,[g,1]]], rel}; })() : irgendeine({});
+      const nurX=Math.random()<.5, e = nurX ? (()=>{ const v=pick(VARS), rel=rels(), g=nz(-10,10); return {v, Lt:v, Rt:String(g).replace('-',M), S:[[EINS,NULLQ],[NULLQ,[g,1]]], rel}; })() : irgendeine({});
       const l=loesung(e); if(!l||l.g[1]!==1||Math.abs(l.g[0])>10) return null;
       const b=G.bereichAus(l.rel,l.g), gw=qz(l.g);
       const richtung={lo:b.hi===INF?-INF:gw, loZu:b.hi===INF?false:b.loZu||b.hiZu, loQ:l.g, hi:b.hi===INF?gw:INF, hiZu:b.hi===INF?b.loZu:false, hiQ:l.g};
@@ -19667,7 +19948,7 @@ const typen = {
       const o={von:gw-5, bis:gw+5};
       const opt=mischen([['r',G.bereichSVG(b,o)],['f1',G.bereichSVG(richtung,o)],['f2',G.bereichSVG(punkt,o)]]);
       const l2={...l}, w=uweg(e.S, e.rel, e.v, e);
-      return fertig({kind:'fragen', q:`Welches Bild zeigt die Lösungsmenge? Ungleichung: ${qT(ugT(e))}`, qh:kopf(e), lead:'Welches Bild zeigt die Lösungsmenge?', pruef:'bild', daten:{e},
+      return fertig({kind:'fragen', form:nurX?'nur_x':e.l&&e.l.dreht?'mit_drehen':'umformen', q:`Welches Bild zeigt die Lösungsmenge? Ungleichung: ${qT(ugT(e))}`, qh:kopf(e), lead:'Welches Bild zeigt die Lösungsmenge?', pruef:'bild', daten:{e},
         gruppen:[{frage:'Lösungsmenge:', optionen:opt, ans:'r', klasse:'lang'}],
         why:`${H(`${e.v} ${l.rel} ${qt(l.g)}`)}: ${esc(G.beschreibungText(b))}. ${probeText(e,l2)}${bereichBild(l, [{v:gw+(b.hi===INF?2:-2), ok:true},{v:gw+(b.hi===INF?-2:2), ok:false}])}`,
         stepsh:w.length>1?urechnung(w):''});
@@ -19688,7 +19969,7 @@ const typen = {
       if(endlich&&(!nat.length||nat.length>10)) return null;
       const soll = endlich ? {liste:nat.map(n=>[n,1])} : {ab:nat[0]};
       const f=G.nMengeFeld(soll);
-      return fertig({kind:'zahlen', q:`Gib die Lösungsmenge in ℕ an! Ungleichung: ${qT(ugT(e))}`, qh:`${kopf(e)}<p class="small gl-gm">G = ℕ (natürliche Zahlen 0, 1, 2, …)</p>`,
+      return fertig({kind:'zahlen', form:art, q:`Gib die Lösungsmenge in ℕ an! Ungleichung: ${qT(ugT(e))}`, qh:`${kopf(e)}<p class="small gl-gm">G = ℕ (natürliche Zahlen 0, 1, 2, …)</p>`,
         lead:'Gib die Lösungsmenge in ℕ an! Trenne die Zahlen mit Strichpunkt. Sind es unendlich viele, schreib die ersten drei und dann …', pruef:'nat', daten:{e}, felder:[f],
         why:`${H(`${v} ${l.rel} ${qt(l.g)}`)}. Natürliche Zahlen, die passen: ${esc(f.ansText)}.${G.bereichSVG(G.bereichAus(l.rel,l.g),{von:-1, bis:12, probe:(endlich?nat:nat.slice(0,4)).map(n=>({v:n, ok:true}))})}`,
         stepsh:urechnung(uweg(e.S, e.rel, v, e))});
@@ -19697,7 +19978,7 @@ const typen = {
   // X2-N06 (Plus) Sachaufgaben: Ab wann lohnt es sich?
   tarif(ctx){
     return versuche(()=>{
-      const k=pick(TARIFE), pa=k.preis(), pb=k.pauschal ? 0 : rnd(1,pa-1), base=rnd(5,100);
+      const ki=rnd(0,TARIFE.length-1), k=TARIFE[ki], pa=k.preis(), pb=k.pauschal ? 0 : rnd(1,pa-1), base=rnd(5,100);
       if(!k.pauschal&&pb>=pa) return null;
       const grenze=Tm.Q(base*100, pa-pb), n=Math.floor(qz(grenze))+1;
       if(n>2000||n<3) return null;
@@ -19707,7 +19988,7 @@ const typen = {
         ? mischen([['o0',`${base} &lt; ${A}x`],['o1',`${base} &gt; ${A}x`],['o2',`${base} + ${A}x &lt; ${A}`]])
         : mischen([['o0',`${base} + ${B}x &lt; ${A}x`],['o1',`${base} + ${B}x &gt; ${A}x`],['o2',`${base} + ${A}x &lt; ${B}x`]]);
       const q=k.text(A, B, base);
-      return fertig({kind:'zahlen', q, qh:`<p>${esc(q)}</p>`, lead:`Stelle eine Ungleichung auf (x = Anzahl der ${k.einheit}) und löse sie!`, pruef:'tarif', daten:{pa, pb, base, n},
+      return fertig({kind:'zahlen', form:['handy','verleih','copyshop','hallenbad','bus'][ki]||'tarif'+ki, q, qh:`<p>${esc(q)}</p>`, lead:`Stelle eine Ungleichung auf (x = Anzahl der ${k.einheit}) und löse sie!`, pruef:'tarif', daten:{pa, pb, base, n},
         felder:[G.wahlFeld('Welche Ungleichung passt?', opt, 'o0', 'tarif', {klasse:'lang'}), {label:k.frage, ans:n, exakt:true, einheit:k.einheit, ansText:`ab ${n} ${k.einheit}`}],
         why:`${k.pauschal?`${base} < ${A}x`:`${base} + ${B}x < ${A}x`}, also x > ${esc(Zt(grenze))}${grenze[1]===1?'':' (gerundet)'}. ${grenze[1]===1?`Bei genau ${grenze[0]} ${k.einheit} kostet beides gleich viel. `:''}Ab der nächsten ganzen Zahl lohnt es sich: ab ${n} ${k.einheit}.`});
     });
@@ -19724,7 +20005,7 @@ const typen = {
         else { rel=G.STRENG[l.rel]; fehler='grenze'; }
       }
       const beh=`${v} ${rel} ${qt(g)}`;
-      return fertig({kind:'zahlen', q:`Stimmt die Lösung? Ungleichung: ${qT(ugT(e))}. Lösung: ${qT(beh)}`, qh:`${kopf(e)}<p>Lösung: ${H(beh)}</p>`,
+      return fertig({kind:'zahlen', form:richtig?'richtig':fehler==='dreh'?'nicht_gedreht':fehler==='vz'?'vorzeichen':'grenze', q:`Stimmt die Lösung? Ungleichung: ${qT(ugT(e))}. Lösung: ${qT(beh)}`, qh:`${kopf(e)}<p>Lösung: ${H(beh)}</p>`,
         lead:'Stimmt die Lösung? Gib dann die richtige Lösung an!', pruef:'stimmt', daten:{e, beh},
         felder:[G.wahlFeld('Stimmt die Lösung?', [['ja','stimmt'],['nein','stimmt nicht']], richtig?'ja':'nein', 'stimmt', {klasse:'drei'}), G.relFeld(v, l.rel, l.g, {label:'Richtige Lösung'})],
         why:`${richtig?'Die Lösung stimmt.':fehler==='dreh'?'Die Lösung stimmt nicht: Beim Dividieren durch eine negative Zahl dreht sich das Zeichen um.':fehler==='vz'?'Die Lösung stimmt nicht: Das Vorzeichen der Grenze ist falsch.':'Die Lösung stimmt nicht: Die Grenze gehört '+(l.rel==='≤'||l.rel==='≥'?'dazu.':'nicht dazu.')} Richtig: ${H(`${v} ${l.rel} ${qt(l.g)}`)}. ${probeText(e,l)}`,
@@ -19734,7 +20015,7 @@ const typen = {
   // X2-N09 (Plus) Intervall eingeben
   ieingabe(ctx){
     const e=irgendeine({}), {l, v}=e, b=G.bereichAus(l.rel, l.g);
-    return fertig({kind:'zahlen', q:`Schreibe die Lösungsmenge als Intervall! Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
+    return fertig({kind:'zahlen', form:l.rel==='<'||l.rel==='≤'?(l.rel==='<'?'nach_links_offen':'nach_links_geschlossen'):(l.rel==='>'?'nach_rechts_offen':'nach_rechts_geschlossen'), q:`Schreibe die Lösungsmenge als Intervall! Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
       lead:'Löse die Ungleichung und schreibe die Lösungsmenge als Intervall! Tippe auf eine Klammer, um sie umzudrehen.', pruef:'ieingabe', daten:{e},
       felder:[G.intervallFeld(b)],
       why:`${H(`${v} ${l.rel} ${qt(l.g)}`)} = ${esc(G.intervallText(b))}. ${l.rel==='≤'||l.rel==='≥'?'Die Grenze gehört dazu: Klammer nach innen.':'Die Grenze gehört nicht dazu: Klammer nach außen.'} ∞ ist immer offen.${bereichBild(l)}`,
@@ -19751,7 +20032,7 @@ const typen = {
       const wahl=G.wahlFeld('Nach dem Umformen: Welche Zahlen sind Lösungen?', [['alle','alle Zahlen'],['keine','keine Zahl']], wahr?'alle':'keine', 'sond', {klasse:'lang'});
       const lF=G.mengeFeld(wahr?'R':'leer', {nach:wahl, pruefen:!!ctx&&ctx.modus!=='check'});
       const letzte=`${qt([b,1])} ${rel} ${qt([c,1])}`;
-      return fertig({kind:'zahlen', q:`Forme die Ungleichung um. Welche Zahlen sind Lösungen? Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
+      return fertig({kind:'zahlen', form:wahr?(gleich?'gleich_wahr':'alle'):'keine', q:`Forme die Ungleichung um. Welche Zahlen sind Lösungen? Ungleichung: ${qT(ugT(e))}`, qh:kopf(e),
         lead:'Forme um, bis die Variable wegfällt. Welche Zahlen sind Lösungen? Gib dann die Lösungsmenge an.', pruef:'sonder', daten:{e, wahr}, felder:[wahl, lF],
         why:`Auf beiden Seiten steht ${esc(gliedT([a,1],v))}, es fällt weg. Es bleibt ${H(letzte)}: ${wahr?'wahr. Jede Zahl ist eine Lösung: 𝕃 = ℝ.':'falsch. Keine Zahl ist eine Lösung: 𝕃 = { }.'}`,
         stepsh:urechnung([{l:e.Lt, g:rel, r:e.Rt, u:G.umText(a>0?M:'+', null, gliedT([Math.abs(a),1],v))}, {l:qt([b,1]), g:rel, r:qt([c,1])}])},
@@ -19812,7 +20093,7 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Glei-X2', typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
+UR.kompetenzAnmelden({id:'M-Glei-X2', mitFormen:true, typen, stationen, kern, leicht, plus:plusTypen, plusHint, erklaerung, lzk});
 UR.glei.x2 = {loesung, uweg, urechnung, positivUg, negativUg, lzkUg, ugT};
 })(window.UR = window.UR || {});
 </script>
@@ -20107,7 +20388,16 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Vier-G1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, festeAuswahl:['luecken','haus','diagonalen_weg','stimmt']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.dreiecke.formen(typen, {
+  benennen: t=>t.art,
+  bezeichnen: (t,s)=>/Diagonale/.test(s)?'diagonale':/Schenkel|Grundseite/.test(s)?'trapez_seiten':/zwischen/.test(s)?'seite_zwischen':/Winkel|Ecke/.test(s)?'winkel_ecke':'sonst',
+  eigenschaften: t=>t.art,
+  in_frage: (t,s)=>/Winkel/.test(s)?'winkel':/Eigenschaften/.test(s)?'eigenschaften':'sonst',
+  immer_auch: (t,s)=>(s.match(/Eine? (.+?) ist immer/)||[])[1],
+  kennzeichnen: (t,s)=>(s.match(/Tippe alle (\S+)/)||[])[1]
+});
+UR.kompetenzAnmelden({id:'M-Vier-G1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true, festeAuswahl:['luecken','haus','diagonalen_weg','stimmt']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -20541,7 +20831,18 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Vier-G2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, festeAuswahl:['formeln_zuordnen']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+const mehrEinheiten = s => UR.dreiecke.einheitenIn(s).length>1;
+UR.dreiecke.formen(typen, {
+  quadrat_rechteck: (t,s)=>`${t.art}_${/Umfang/.test(s)?'umfang':'flaeche'}`,
+  parallelogramm: (t,s)=>/Umfang/.test(s)?'umfang':/h ?b/.test(s)?'flaeche_hb':'flaeche_ha',
+  raute: (t,s)=>/Umfang/.test(s)?'umfang':/e =/.test(s)?'flaeche_ef':'flaeche_ah',
+  deltoid: (t,s)=>/Umfang/.test(s)?'umfang':mehrEinheiten(s)?'flaeche_gemischte_einheiten':'flaeche',
+  trapez: (t,s)=>/Umfang/.test(s)?'umfang':mehrEinheiten(s)?'flaeche_gemischte_einheiten':'flaeche',
+  lzk: t=>t.art,
+  koordinaten: t=>t.art
+});
+UR.kompetenzAnmelden({id:'M-Vier-G2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true, festeAuswahl:['formeln_zuordnen'], eineForm:['sachaufgabe','fehler_finden']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -21022,7 +21323,15 @@ const erklaerung = {
 };
 
 UR.vier.v1 = {KON, aufgabe, konstruiert, skizze, istWert, nameVon};
-UR.kompetenzAnmelden({id:'M-Vier-V1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, festeAuswahl:['eigenschaft']});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+const gesForm = (t,s) => `${t.art}_${/miss die Diagonale/i.test(s)?'diagonale':/miss die Seite/i.test(s)?'seite':'winkel'}`;
+UR.dreiecke.formen(typen, {
+  skizze: t=>t.art,
+  ordnen: t=>t.art,
+  kon_pr: t=>t.art,
+  kon_dt: gesForm
+});
+UR.kompetenzAnmelden({id:'M-Vier-V1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, mitFormen:true, festeAuswahl:['eigenschaft'], eineForm:['zeichnen','reichen','fehler_konstruktion']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -21640,7 +21949,16 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:'M-Vier-V2', typen, stationen, kern, leicht, plus, plusHint, erklaerung});
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.dreiecke.formen(typen, {
+  winkel: t=>/Parallelogramm|Raute/.test(t.art)&&!/Trapez/.test(t.art)?t.art:'trapez_deltoid',
+  rueckwaerts: t=>/Raute|Parallelogramm/.test(t.art)?t.art:'rechteck_trapez',
+  diagonale: (t,s)=>/^Quadrat/.test(s)?'quadrat':/^Rechteck/.test(s)?'rechteck':'sachsituation',
+  raute: (t,s)=>/A =/.test(s)?'aus_flaeche':`gesucht_${t.daten.ges}`,
+  deltoid: t=>t.v,
+  trapez: t=>t.v
+});
+UR.kompetenzAnmelden({id:'M-Vier-V2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true, eineForm:['sache','winkel_bild','parallelogramm','fehler_finden']});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -21997,7 +22315,11 @@ const erklaerung = {
   }
 };
 
-UR.kompetenzAnmelden({id:ID, typen, stationen, kern, leicht, plus, plusHint, erklaerung,
+/* ---------- Formen (LEITFADEN „Formen“): jede Aufgabe nennt ihre Form in t.form ---------- */
+UR.dreiecke.formen(typen, {
+  bedingung: t=>t.daten.art
+});
+UR.kompetenzAnmelden({id:ID, typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true, eineForm:['diagonale'],
   festeAuswahl:['ordnen','luecken','begruendung','umstellen','fehler','selbst']});
 })(window.UR = window.UR || {});
 </script>
