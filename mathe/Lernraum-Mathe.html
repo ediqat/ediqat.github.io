@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mathe-Übungsraum 7/8</title>
+<title>Mathe-Lernraum 7/8</title>
 <style>
 /* kern/stil.css */
-/* Übungsraum, Kern: fachneutrales Aussehen. Karopapier wie das Infoportal; eine schmale Spalte,
+/* Lernraum, Kern: fachneutrales Aussehen. Karopapier wie das Infoportal; eine schmale Spalte,
    große Tipp-Flächen, eine Aufgabe pro Bildschirm. Die Fachfarbe (--ink, --ink-soft) legt fach.css
    des jeweiligen Fachs fest; G/V/X und die Bewertungssymbole sind in allen Fächern gleich. */
 :root{
@@ -38,6 +38,8 @@ body{margin:0;color:var(--text);font:17px/1.55 var(--f-body);
   display:flex;flex-direction:column;gap:18px}
 h1,h2,h3{font-family:var(--f-display);color:var(--ink);margin:0;text-wrap:balance;line-height:1.15}
 h1{font-size:clamp(1.8rem,5vw,2.4rem)}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
+.lead{font-size:1.08rem;font-weight:600;margin:6px 0 8px}
 h2{font-size:1.5rem}
 h3{font-size:1.15rem}
 p{margin:0}
@@ -736,7 +738,7 @@ svg.viele,svg.vi-haus,svg.vi-baum{width:100%;max-width:360px;height:auto;display
 
 <script>
 /* kern/texte.js */
-/* Übungsraum, Kern: alle fachneutralen Oberflächentexte an einer Stelle.
+/* Lernraum, Kern: alle fachneutralen Oberflächentexte an einer Stelle.
    Fachwörter und Erklärungen stehen beim Fach bzw. bei der Kompetenz. */
 (function(UR){
 UR.TEXTE = {
@@ -774,7 +776,7 @@ UR.TEXTE = {
   kleinOffenTitel: 'Fortschritt in deine Datei sichern',
   ladenOk: n => `Fortschritt geladen: ${n} ${n===1?'Kompetenz':'Kompetenzen'} aus der Datei, mit dem bisherigen zusammengeführt.`,
   ladenDatei: datei => `Gesichert wird ab jetzt in „${datei}“.`,
-  ladenFalsch: fach => `Das ist keine Fortschritt-Datei für den ${fach}-Übungsraum.`,
+  ladenFalsch: fach => `Das ist keine Fortschritt-Datei für den ${fach}-Lernraum.`,
   ladenFehler: 'Die Datei konnte nicht gelesen werden.',
   fassung: (datum,nummer) => `Fassung vom ${datum} (${nummer})`,
   neueFassung: datum => `Neue Fassung vom ${datum}:`,
@@ -878,7 +880,7 @@ UR.TEXTE = {
 
   /* Lernzielkontrolle zum Ausdrucken (Lehrer-Seite) */
   lzkSeitenTitel: 'LZK erstellen',
-  lzkEinleitung: 'Wähle die Art (G-checkt, LZK oder GKÜ), das Thema bzw. die GKÜ und die Kompetenzen. Die LZK wird aus den Aufgaben der Übungsräume zusammengestellt (Kern-Typen, Plus-Typen auf Wunsch): möglichst eine Doppelseite, schwierige Aufgaben einmal, leichte in Varianten, keine Aufgabenart doppelt. Je Aufgabe: ↻ neu würfeln, anderer Typ, 📌 fixieren (bleibt bei „Neu zusammenstellen“), ✕ löschen. Ausgabe als Word; das PDF entsteht in Word („Speichern unter → PDF“).',
+  lzkEinleitung: 'Wähle die Art (G-checkt, LZK oder GKÜ), das Thema bzw. die GKÜ und die Kompetenzen. Die LZK wird aus den Aufgaben der Lernräume zusammengestellt (Kern-Typen, Plus-Typen auf Wunsch): möglichst eine Doppelseite, schwierige Aufgaben einmal, leichte in Varianten, keine Aufgabenart doppelt. Je Aufgabe: ↻ neu würfeln, anderer Typ, 📌 fixieren (bleibt bei „Neu zusammenstellen“), ✕ löschen. Ausgabe als Word; das PDF entsteht in Word („Speichern unter → PDF“).',
   lzkThema: 'Thema',
   lzkArtGku: 'GKÜ',
   lzkGku: 'GKÜ',
@@ -887,7 +889,7 @@ UR.TEXTE = {
   lzkThemenWahl: n => `Themen (${n} gewählt): weitere dazu oder weg`,
   lzkKeinThema: 'Kein Thema gewählt.',
   lzkGkuUmfang: (n, k, a) => `${n} ${n===1?'Seite':'Seiten'} A4, ${k} ${k===1?'Aufgabe':'Aufgaben'}, Aufwand ${a} (1 = kurz, 2 = mittel, 3 = lang). Arbeitszeit der GKÜ: 60 Minuten.`,
-  lzkOhneBaustein: 'noch kein Übungsraum, keine Aufgaben',
+  lzkOhneBaustein: 'noch kein Lernraum, keine Aufgaben',
   lzkNeu: 'Neu zusammenstellen',
   lzkWord: 'Word: LZK',
   lzkWordLoesung: 'Word: Lösungen',
@@ -953,7 +955,7 @@ UR.TEXTE = {
 </script>
 <script>
 /* kern/basis.js */
-/* Übungsraum, Kern: gemeinsamer Namensraum UR, Anmeldung von Fach und Kompetenzen, Hilfsfunktionen
+/* Lernraum, Kern: gemeinsamer Namensraum UR, Anmeldung von Fach und Kompetenzen, Hilfsfunktionen
    und die fachneutralen Antwortformen. Jede Datei hängt sich an window.UR an, damit die Seite auch
    ohne Server (Doppelklick) und als eine zusammengefügte Datei läuft. */
 (function(UR){
@@ -1080,7 +1082,7 @@ UR.formAnmelden('wahl', {
 </script>
 <script>
 /* kern/wurzel.js */
-/* Übungsraum, Kern: Wurzeln mit Wurzelzeichen UND durchgehendem Strich über dem ganzen Radikanden.
+/* Lernraum, Kern: Wurzeln mit Wurzelzeichen UND durchgehendem Strich über dem ganzen Radikanden.
    Alle Bausteine schreiben die Wurzel einfach als Text („√75“, „√(a² − c²/4)“, „2 · √3“). UR.wurzelSetzen(el) wandelt
    das nach jedem Zeichnen der Seite (kern/ablauf.js, kern/lzk.js, über UR.umbruchSetzen) in eine echte Wurzel um:
      <span class="wurzel"><svg class="wz">…</svg><span class="rad">Radikand</span></span>
@@ -1162,7 +1164,7 @@ UR.wurzelSetzen = root => { if (!root || !root.querySelectorAll) return; altesUm
 </script>
 <script>
 /* kern/formen.js */
-/* Übungsraum, Kern: weitere fachneutrale Antwortformen (LEITFADEN.md, „Antwortformen“, 19.11.2026).
+/* Lernraum, Kern: weitere fachneutrale Antwortformen (LEITFADEN.md, „Antwortformen“, 19.11.2026).
    Alle nutzen das Formular multiForm: Der Kern liest die Felder [data-feld] in ihrer Reihenfolge (ablauf.js).
    - 'fragen':      eine oder mehrere Auswahlfragen auf einem Bildschirm (t.gruppen), auch mehrfach oder im Bild
                     antippen. Antippbare Stellen im Bild tragen data-wg="q<Nummer der Frage>" und data-wert.
@@ -1423,7 +1425,7 @@ UR.formen.zahlen.papier = t => ({
 </script>
 <script>
 /* kern/speicher.js */
-/* Übungsraum, Kern: Fortschritt nur in diesem Browser (localStorage), keine Namen.
+/* Lernraum, Kern: Fortschritt nur in diesem Browser (localStorage), keine Namen.
    Gespeichert wird je Kompetenz-ID: {checks:[…], stations:{…}, path:[…]}. */
 (function(UR){
 const KEY = 'uebungsraeume-v1';
@@ -1446,7 +1448,7 @@ UR.lastCheck = c => c.checks[c.checks.length-1];
 </script>
 <script>
 /* kern/ablauf.js */
-/* Übungsraum, Kern: Ablauf für ein Kind (LEITFADEN.md, „Ablauf für ein Kind“).
+/* Lernraum, Kern: Ablauf für ein Kind (LEITFADEN.md, „Ablauf für ein Kind“).
    Übersicht → Eingangscheck → Lernweg mit Stationen (Einstieg mit Hilfe, dann allein) → Abschlusscheck,
    Fortschritt und Verlauf; Plus-Aufgaben freiwillig. Checks werden aus den Kern-Typen zusammengesetzt. Fachneutral: Aufgaben, Stationen, Erklärung und Antwortformen kommen aus den
    angemeldeten Bausteinen (UR.kompetenzen, UR.formen). */
@@ -1530,8 +1532,8 @@ function renderHub(){
       <div class="small muted">${T.themaStand(geschafft,da.length,th.kompetenzen.length)}</div></div></button>`;
   }).join('');
   const fassung = UR.versionHTML ? UR.versionHTML() : '';   // kern/sicherung.js
-  return `${fassung?fassung.oben:''}<header class="sheet"><h1>${UR.fach.titel}</h1>
-    <p>${UR.fach.einleitung||T.einleitung}</p></header>
+  return `${fassung?fassung.oben:''}<header class="sheet">${UR.fach.bereich?`<p class="eyebrow keinbruch">${UR.fach.bereich}</p>`:''}<h1>${UR.fach.titel}</h1>
+    ${UR.fach.beschreibung?`<p class="lead">${UR.fach.beschreibung}</p>`:''}<p>${UR.fach.einleitung||T.einleitung}</p></header>
     <section class="sheet topic">${tabs}${kacheln}</section>
     <p class="small muted">${T.speicherHinweis}</p>
     ${UR.sicherungHTML?UR.sicherungHTML():''}${fassung?fassung.unten:''}`;
@@ -1753,7 +1755,7 @@ UR.intern = {go, startCheck, submitCheck, startStation, submitStation, newTask, 
 </script>
 <script>
 /* kern/sicherung.js */
-/* Übungsraum, Kern: Fortschritt in eine Datei sichern und daraus laden (Wunsch der Lehrkraft, 19.11.2026),
+/* Lernraum, Kern: Fortschritt in eine Datei sichern und daraus laden (Wunsch der Lehrkraft, 19.11.2026),
    dazu der Hinweis auf eine neue Fassung. Fachneutral; Dateiname und Webseite kommen aus dem Fach.
    - Der Fortschritt bleibt wie bisher automatisch im Browser (kern/speicher.js).
    - Chrome/Edge (File System Access API): Datei einmal wählen, danach geht jedes Sichern direkt dorthin.
@@ -1986,11 +1988,13 @@ UR.sicherungStart = function(){
 UR.fachAnmelden({
   kuerzel: 'M',
   name: 'Mathe',
-  titel: 'Mathe-Übungsraum',
-  seitentitel: 'Mathe-Übungsraum 7/8',
+  titel: 'Lernräume',
+  seitentitel: 'Lernräume Mathe 7/8',
+  bereich: 'Mathe 7/8',     // kleine Zeile über dem Titel (Downloadseite und Übersicht)
+  beschreibung: 'Individuelle Lernwege gestalten: Kompetenzen gezielt erlernen, üben und überprüfen und dich so auf Überprüfungen vorbereiten.',
   einleitung: 'Wähle oben die GKÜ, dann ein Thema und eine Kompetenz. Zuerst kommt ein kurzer <b>Eingangscheck</b>. Danach weißt du, ob du sie schon kannst oder was du noch üben solltest.',
   fachseite: 'Mathematik',   // Name der Fach-Startseite im Lernportal (Rücklink auf der Downloadseite)
-  webseite: 'https://ediqat.github.io/mathe/uebungsraum/',   // Downloadseite (öffentlich, seit 20.11.2026 Unterordner)
+  webseite: 'https://ediqat.github.io/mathe/lernraum/',   // Downloadseite (öffentlich, seit 20.11.2026 Unterordner)
   versionsdatei: 'https://ediqat.github.io/mathe/version.json',   // fest: so fragen auch ältere Fassungen ab
   minusTaste: true,          // eigene Taste für − (die Zahlentastatur am Handy hat keine)
   // Zahlenantworten (LEITFADEN „Antwortprüfung und Vielfalt“): ohne genannte Stelle gilt bei echten Größen (Einheit
@@ -2127,9 +2131,9 @@ UR.fachAnmelden({
 </script>
 <script>
 /* Mathe/version.js */
-/* Fassung dieser Datei. Schreibt „node Uebungsraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
+/* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-05.12","datum":"05.12.2026","pruefsumme":"3c44e09415314af3"};
+UR.version = {"nummer":"2026-12-05.21","datum":"05.12.2026","pruefsumme":"f12d09554f06fc70"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -2888,7 +2892,7 @@ function bruchAnzeige(text){
 UR.bindungen.push(app=>{
   if(!app.querySelectorAll||typeof NodeFilter==='undefined') return;   // Testumgebung ohne DOM
   const w=document.createTreeWalker(app, NodeFilter.SHOW_TEXT), knoten=[]; let n;
-  while((n=w.nextNode())) if(n.nodeValue.includes('/')&&!n.parentNode.closest('input, textarea, svg, a, .bruch')) knoten.push(n);
+  while((n=w.nextNode())) if(n.nodeValue.includes('/')&&!n.parentNode.closest('input, textarea, svg, a, .bruch, .keinbruch')) knoten.push(n);
   for(const k of knoten){ const sp=document.createElement('span'); sp.innerHTML=bruchAnzeige(k.nodeValue); k.replaceWith(...sp.childNodes); }
 });
 // Eingabe: Zähler über dem Bruchstrich, Nenner darunter; das versteckte Feld enthält den Bruch als Text für die Bewertung.
@@ -9115,7 +9119,7 @@ UR.kompetenzAnmelden({id:'M-RaZa-V3', typen, stationen, kern, leicht, plus, plus
 (function(UR){
 const {M, rnd, pick, mischen, versuche, D, dMul, dPot, dText, hoch, ZT, basisText, pot, malT, exaktFeld, bau, normName, aufg, merk, quadratSVG, quadratTabelle} = UR.powu;
 const R = UR.raza;
-const MAL = {2:'zweimal',3:'dreimal',4:'viermal',5:'fünfmal',6:'sechsmal',7:'siebenmal',8:'achtmal',9:'neunmal'};
+const MAL = {2:'zweimal',3:'dreimal',4:'viermal',5:'fünfmal',6:'sechsmal',7:'siebenmal',8:'achtmal',9:'neunmal',10:'zehnmal',11:'elfmal',12:'zwölfmal'};
 const NAMEN = ['Tim','Lena','Ali','Mia','Jonas','Sara','Emil','Lea'];
 const BUCHST = ['a','b','c','m','x','y','z'];
 const FLAECHEN = ['mm²','cm²','dm²','m²','km²'], RAEUME = ['mm³','cm³','dm³','m³','km³'], LAENGEN = ['mm','cm','dm','m','km'];
@@ -9145,6 +9149,9 @@ const BEGRIFFE = [
   ['Bei (−2)⁴ ist die … negativ, der Potenzwert positiv.', 'Basis (Grundzahl)', ['Hochzahl (Exponent)','Wurzel','Faktor']]
 ];
 const KREIS = ['①','②','③'];
+// Sachlagen für G1-A06 und G1-A07: [Gegenstand, passende Längeneinheiten]
+const SACH_Q = [['Ein quadratisches Beet',['m']], ['Eine quadratische Fliese',['cm','dm']], ['Ein quadratischer Tisch',['cm','dm']], ['Eine quadratische Terrasse',['m']], ['Ein quadratisches Foto',['cm','mm']]];
+const SACH_W = [['Eine würfelförmige Kiste',['dm','cm']], ['Ein Spielwürfel',['mm','cm']], ['Ein würfelförmiger Karton',['cm','dm']], ['Ein würfelförmiger Wassertank',['m','dm']]];
 const satzHTML = s => s.replace('…','<span class="luecke">…</span>');
 
 /* G1-A08: Aussagen (feste Auswahl): [Aussage, wahr?, Begründung] */
@@ -9177,24 +9184,30 @@ const typen = {
   als_produkt(ctx){
     const leicht=!!(ctx&&ctx.leicht);
     return versuche(()=>{
-      const b=(Math.random()<.25?-1:1)*rnd(2,9), n=rnd(2,6), richtig=malT(b,n);
-      const falsch={mal:`${ZT(b)} · ${n}`, hoch:Array(Math.abs(b)).fill(n).join(' · '), viel:malT(b,n+1), wenig:n>2?malT(b,n-1):null};
+      // Formen (bestätigt 05.12.2026): Basis ganze Zahl, negativ, Buchstabe oder Dezimalzahl
+      const form=pick(['zahl','negativ','buchstabe','dezimal']);
+      const b = form==='zahl' ? rnd(2,9) : form==='negativ' ? -rnd(2,9) : form==='buchstabe' ? pick(BUCHST) : D(pick(['0.5','0.2','1.5','2.5','0.3','1.2']));
+      const n=rnd(2,6), richtig=malT(b,n), bt=typeof b==='number'?ZT(b):typeof b==='string'?b:dText(b);
+      const falsch={mal:`${bt} · ${n}`, hoch:typeof b==='number'?Array(Math.abs(b)).fill(n).join(' · '):null, plus:Array(n).fill(basisText(b)).join(' + '), viel:malT(b,n+1), wenig:n>2?malT(b,n-1):null};
       const keys=Object.keys(falsch).filter(k=>falsch[k]&&falsch[k]!==richtig);
       const wahl=['mal',...mischen(keys.filter(k=>k!=='mal'))].slice(0,leicht?1:2);
       if(new Set([richtig,...wahl.map(k=>falsch[k])]).size<wahl.length+1) return null;
       const p=pot(b,n);
-      return aufg({kind:'fragen', q:p, qh:`<span class="pw-gross">${p}</span>`, lead:'Welche Multiplikation gehört zur Potenz?',
+      return aufg({kind:'fragen', form, q:p, qh:`<span class="pw-gross">${p}</span>`, lead:'Welche Multiplikation gehört zur Potenz?',
         gruppen:[{optionen:mischen([['r',richtig],...wahl.map(k=>[k,falsch[k]])]), ans:'r', klasse:'lang'}], basis:b, hochzahl:n,
         bild:leicht?MERK_HOCH:'',
-        why:`Die Hochzahl sagt, wie oft die Basis als Faktor steht: ${p} = ${richtig}. ${ZT(b)} · ${n} ist etwas anderes: Dort steht ${basisText(b)} nur einmal.`});
+        why:`Die Hochzahl sagt, wie oft die Basis als Faktor steht: ${p} = ${richtig}. ${bt} · ${n} ist etwas anderes: Dort steht ${basisText(b)} nur einmal.`});
     });
   },
   // G1-A02 Produkt als Potenz schreiben (Potenzfeld: Basis und Hochzahl)
   als_potenz(ctx){
     const leicht=!!(ctx&&ctx.leicht);
-    const b=Math.random()<.3?pick(BUCHST):nzB(), n=rnd(2,7), B=bau(), q=malT(b,n);
+    // Formen (bestätigt 05.12.2026): Zahl, negative Zahl, Buchstabe, viele Faktoren (Hochzahl 8 bis 12)
+    const form=pick(['zahl','negativ','buchstabe','viele']);
+    const b = form==='buchstabe' ? pick(BUCHST) : form==='negativ' ? -rnd(2,9) : form==='viele' ? (Math.random()<.3?pick(BUCHST):rnd(2,12)) : rnd(2,12);
+    const n = form==='viele' ? rnd(8,12) : rnd(2,7), B=bau(), q=malT(b,n);
     const zeile=`${B.potenz({ans:b, ansText:typeof b==='string'?b:ZT(b), name:'Basis'}, {ans:n, ansText:String(n), name:'Hochzahl'})}`;
-    return aufg({kind:'pfeld', q, qh:`<span class="pw-gross">${q}</span>`, lead:'Schreibe als Potenz!', zeile, felder:B.felder, minus:true,
+    return aufg({kind:'pfeld', form, q, qh:`<span class="pw-gross">${q}</span>`, lead:'Schreibe als Potenz!', zeile, felder:B.felder, minus:true,
       basis:b, hochzahl:n, bild:leicht?MERK_HOCH:'',
       hinweisNach:r=>normName(r[0])===String(n)&&normName(r[1])===normName(String(b)) ? 'Die Basis ist die Zahl, die malgenommen wird; die Hochzahl sagt, wie oft.'
         : typeof b==='number'&&b<0&&normName(r[0])===String(-b) ? 'Die Basis ist negativ: Schreibe sie mit dem Minus.' : '',
@@ -9204,16 +9217,22 @@ const typen = {
   teile_benennen(ctx){
     const leicht=!!(ctx&&ctx.leicht);
     const OPT={basis:'Basis', hoch:'Hochzahl', wert:'Potenzwert'};
+    // Formen (bestätigt 05.12.2026): nur Zahlen; eine Potenz mit Buchstaben als Basis; eine mit negativer Basis
+    const form=pick(['zahl','buchstabe','negativ']);
     const rollen=mischen(['basis','hoch','wert']);
+    const besonders = form==='buchstabe' ? pick(rollen.filter(r=>r!=='wert')) : form==='negativ' ? pick(rollen) : null;
     const gruppen=rollen.map(r=>{
-      const [b,n]=versuche(()=>{ const b=rnd(2,9), n=rnd(2,6); return b!==n&&b**n<100000?[b,n]:null; }), v=R.Z(b**n);
-      const mk=x=>`<span class="pw-mark">${x}</span>`;
-      const frage = r==='basis' ? `In <b>${mk(b)}${hoch(n)}</b>: Wie heißt die ${b}?` : r==='hoch' ? `In <b>${b}${mk(hoch(n))}</b>: Wie heißt die ${n}?`
-        : `<b>${b}${hoch(n)} = ${mk(v)}</b>: Wie heißt die ${v}?`;
+      const art = r===besonders ? form : 'zahl';
+      const [b,n]=versuche(()=>{ const b=art==='buchstabe'?pick(BUCHST):art==='negativ'?-rnd(2,5):rnd(2,9), n=rnd(2,6);
+        return (typeof b==='string'||Math.abs(b)!==n)&&(typeof b==='string'||Math.abs(b)**n<100000)?[b,n]:null; });
+      const v=typeof b==='string'?null:R.Z(b**n), bt=basisText(b);
+      const mk=x=>`<span class="pw-mark">${x}</span>`, art_=typeof b==='string'?'das':'die';
+      const frage = r==='basis' ? `In <b>${mk(bt)}${hoch(n)}</b>: Wie heißt ${art_} ${bt}?` : r==='hoch' ? `In <b>${bt}${mk(hoch(n))}</b>: Wie heißt die ${n}?`
+        : `<b>${bt}${hoch(n)} = ${mk(v)}</b>: Wie heißt die ${v}?`;
       const andere=mischen(Object.keys(OPT).filter(k=>k!==r)).slice(0,leicht?1:2);
       return {frage, optionen:['basis','hoch','wert'].filter(k=>k===r||andere.includes(k)).map(k=>[k,OPT[k]]), ans:r, klasse:leicht?'':'drei', teil:{r,b,n,v}};
     });
-    return aufg({kind:'fragen', q:`Teile benennen: ${gruppen.map(g=>g.teil.r==='wert'?`${g.teil.b}${hoch(g.teil.n)} = ${g.teil.v}`:`${g.teil.b}${hoch(g.teil.n)}`).join(', ')}`,
+    return aufg({kind:'fragen', form, q:`Teile benennen: ${gruppen.map(g=>g.teil.r==='wert'?`${pot(g.teil.b,g.teil.n)} = ${g.teil.v}`:pot(g.teil.b,g.teil.n)).join(', ')}`,
       qh:'Basis, Hochzahl oder Potenzwert?', lead:'Wie heißt die markierte Zahl?', gruppen, bild:leicht?merk(WOERTER):'', why:WOERTER});
   },
   // G1-A05 Begriffe in Lücken (feste Auswahl)
@@ -9227,13 +9246,17 @@ const typen = {
   },
   // G1-A06 Fläche und Volumen berechnen (zwei Schritte: Rechnung wählen, Ergebnis mit Einheit)
   flaeche_volumen(){
-    const art=Math.random()<.55?'q':'w';
+    // Formen (bestätigt 05.12.2026): Quadrat, Würfel, Sachlage (quadratischer oder würfelförmiger Gegenstand, gleiche Rechnung)
+    const form=pick(['quadrat','wuerfel','sachlage']);
+    const art = form==='quadrat' ? 'q' : form==='wuerfel' ? 'w' : (Math.random()<.5?'q':'w');
     const a = art==='q' ? (Math.random()<.5?D(rnd(1,20)):D(`${rnd(0,19)}.${rnd(1,9)}`)) : (Math.random()<.5?D(rnd(1,12)):D(`${rnd(0,4)}.${rnd(1,9)}`));
     if(a.n===0n) return typen.flaeche_volumen();
-    const e = art==='q' ? pick(['mm','cm','dm','m']) : pick(['cm','dm','m']);
+    const ding = form==='sachlage' ? pick(art==='q'?SACH_Q:SACH_W) : null;
+    const e = ding ? pick(ding[1]) : art==='q' ? pick(['mm','cm','dm','m']) : pick(['cm','dm','m']);
     const w = art==='q' ? dMul(a,a) : dPot(a,3), aT=`${dText(a)}${UR.powu.NB}${e}`, eA=e+(art==='q'?'²':'³');
     const rech = art==='q' ? `${dText(a)} · ${dText(a)}` : `${dText(a)} · ${dText(a)} · ${dText(a)}`;
-    const t = {kind:'zweischritt', text:true, schritt:'Rechnung', q:art==='q'?`Ein Quadrat hat die Seite a = ${aT}. Berechne den Flächeninhalt A!`:`Ein Würfel hat die Kante a = ${aT}. Berechne das Volumen V!`,
+    const t = {kind:'zweischritt', form, text:true, schritt:'Rechnung', q:ding ? `${ding[0]} hat die ${art==='q'?'Seitenlänge':'Kantenlänge'} a = ${aT}. Berechne ${art==='q'?'den Flächeninhalt A':'das Volumen V'}!`
+      : art==='q'?`Ein Quadrat hat die Seite a = ${aT}. Berechne den Flächeninhalt A!`:`Ein Würfel hat die Kante a = ${aT}. Berechne das Volumen V!`,
       lead:'Wähle zuerst die Rechnung, dann rechne!', art, a, einheit:e,
       s1:{label:'Schritt 1: Welche Rechnung passt?', kurz:'Rechnung', wahl:[['aa','a · a'],['aaa','a · a · a'],['4a','4 · a']], ans:art==='q'?'aa':'aaa', ansText:art==='q'?'a · a':'a · a · a'},
       s2:{label:'Schritt 2: Ergebnis mit Einheit', felder:[exaktFeld(art==='q'?'A =':'V =', w, {einheiten:[...FLAECHEN,...RAEUME], einheitAns:eA})], ansText:`${dText(w)} ${eA}`},
@@ -9245,12 +9268,16 @@ const typen = {
   },
   // G1-A07 Seitenlänge aus Fläche oder Volumen ablesen (volle Quadrat- und Kubikzahlen, ohne Taschenrechner)
   seite_ablesen(ctx){
-    const leicht=!!(ctx&&ctx.leicht), art=Math.random()<.6?'q':'w';
-    const n = art==='q' ? rnd(2,15) : rnd(2,10), e = art==='q' ? pick(['mm','cm','dm','m']) : pick(['cm','dm','m']);
+    // Formen (bestätigt 05.12.2026): Quadrat, Würfel, Sachlage
+    const leicht=!!(ctx&&ctx.leicht), form=pick(['quadrat','wuerfel','sachlage']);
+    const art = form==='quadrat' ? 'q' : form==='wuerfel' ? 'w' : (Math.random()<.5?'q':'w');
+    const ding = form==='sachlage' ? pick(art==='q'?SACH_Q:SACH_W) : null;
+    const n = art==='q' ? rnd(2,15) : rnd(2,10), e = ding ? pick(ding[1]) : art==='q' ? pick(['mm','cm','dm','m']) : pick(['cm','dm','m']);
     const v = art==='q' ? n*n : n**3, eV = e+(art==='q'?'²':'³');
     const f = exaktFeld('a =', n, {einheiten:LAENGEN, einheitAns:e});
     const beleg = art==='q' ? `${n} · ${n} = ${R.Z(v)}` : `${n} · ${n} · ${n} = ${R.Z(v)}`;
-    return aufg({kind:'zahlen', text:true, q:art==='q'?`Ein Quadrat hat den Flächeninhalt A = ${R.Z(v)} ${eV}. Wie lang ist die Seite a?`:`Ein Würfel hat das Volumen V = ${R.Z(v)} ${eV}. Wie lang ist die Kante a?`,
+    return aufg({kind:'zahlen', form, text:true, q:ding ? `${ding[0]} hat ${art==='q'?'den Flächeninhalt A':'das Volumen V'} = ${R.Z(v)} ${eV}. Wie lang ist ${art==='q'?'eine Seite':'eine Kante'} a?`
+      : art==='q'?`Ein Quadrat hat den Flächeninhalt A = ${R.Z(v)} ${eV}. Wie lang ist die Seite a?`:`Ein Würfel hat das Volumen V = ${R.Z(v)} ${eV}. Wie lang ist die Kante a?`,
       lead:'Rechne ohne Taschenrechner!', felder:[f], art, n, einheit:e,
       bild:leicht?merk(art==='q'?`Welche Zahl mal sich selbst ergibt ${R.Z(v)}?${quadratTabelle(15)}`:`Welche Zahl dreimal mit sich selbst malgenommen ergibt ${R.Z(v)}?<br>${[2,3,4,5,6,7,8,9,10].map(k=>`${k}³ = ${R.Z(k**3)}`).join(' · ')}`):'',
       hinweisNach:erg=>/[²³]/.test(erg[0].e||'') ? `Die Seite ist eine Länge: ${e}, nicht ${erg[0].e}.` : erg[0].zahlOk&&!erg[0].einheitOk&&!erg[0].fehltEinheit ? UR.TEXTE.einheitFalsch : '',
@@ -9279,12 +9306,18 @@ const typen = {
   },
   // G1-N01 Hochzahl bei Flächen- und Raummaßen (umrechnen)
   umrechnen(){
-    const [von,nach,f]=pick([['m²','dm²',100],['cm²','mm²',100],['dm²','cm²',100],['m³','dm³',1000],['dm³','cm³',1000],['cm³','mm³',1000]]);
-    const x = Math.random()<.2 ? D(pick(['0.5','2.5','1.5'])) : D(rnd(1,50)), w=dMul(x,D(f)), k=f===100?2:3;
-    return aufg({kind:'zahlen', text:true, q:`Rechne ${dText(x)} ${von} in ${nach} um!`, lead:'Rechne um!', felder:[exaktFeld(`${dText(x)} ${von} =`, w, {einheiten:[...FLAECHEN,...RAEUME], einheitAns:nach})],
+    // Formen: Fläche, Rauminhalt (je in die kleinere Einheit), rückwärts (in die größere Einheit, dividieren)
+    const form=pick(['flaeche','raum','rueckwaerts']);
+    const paare = form==='flaeche' ? [['m²','dm²',100],['cm²','mm²',100],['dm²','cm²',100]] : form==='raum' ? [['m³','dm³',1000],['dm³','cm³',1000],['cm³','mm³',1000]]
+      : [['dm²','m²',100],['mm²','cm²',100],['cm²','dm²',100],['dm³','m³',1000],['cm³','dm³',1000],['mm³','cm³',1000]];
+    const [von,nach,f]=pick(paare), k=f===100?2:3, gross=form==='rueckwaerts'?nach:von, klein=form==='rueckwaerts'?von:nach;
+    let x, w;
+    if(form==='rueckwaerts'){ w = Math.random()<.25 ? D(pick(['0.5','2.5','1.5','0.25'])) : D(rnd(1,50)); x=dMul(w,D(f)); }
+    else { x = Math.random()<.2 ? D(pick(['0.5','2.5','1.5'])) : D(rnd(1,50)); w=dMul(x,D(f)); }
+    return aufg({kind:'zahlen', form, text:true, q:`Rechne ${dText(x)} ${von} in ${nach} um!`, lead:'Rechne um!', felder:[exaktFeld(`${dText(x)} ${von} =`, w, {einheiten:[...FLAECHEN,...RAEUME], einheitAns:nach})],
       von, nach, x, faktor:f,
-      why:`1 ${von.slice(0,-1)} = 10 ${nach.slice(0,-1)}, also 1 ${von} = 10${hoch(k)} ${nach} = ${R.Z(f)} ${nach}. Bei Flächen kommt 10² = 100 heraus, bei Rauminhalten 10³ = 1 000.`,
-      steps:`${dText(x)} · ${R.Z(f)} = ${dText(w)} ${nach}`});
+      why:`1 ${gross.slice(0,-1)} = 10 ${klein.slice(0,-1)}, also 1 ${gross} = 10${hoch(k)} ${klein} = ${R.Z(f)} ${klein}. Bei Flächen kommt 10² = 100 heraus, bei Rauminhalten 10³ = 1 000.${form==='rueckwaerts'?' In die größere Einheit wird dividiert.':''}`,
+      steps:form==='rueckwaerts'?`${dText(x)} : ${R.Z(f)} = ${dText(w)} ${nach}`:`${dText(x)} · ${R.Z(f)} = ${dText(w)} ${nach}`});
   },
   // G1-N02 Fehler finden
   fehler_finden(){
@@ -9301,7 +9334,7 @@ const typen = {
         q=`${name} sagt: ${b}${hoch(n)} = ${R.Z(wert)}.`; steps=`Richtig: ${b}${hoch(n)} = ${malT(b,n)} = ${R.Z(b**n)}.`;
       }
       const opt=[art,...mischen(Object.keys(FEHLER).filter(k=>k!==art)).slice(0,2)];
-      return aufg({kind:'fragen', text:true, q, lead:'Was wurde falsch gemacht?', fehler:art, b, n,
+      return aufg({kind:'fragen', form:art, text:true, q, lead:'Was wurde falsch gemacht?', fehler:art, b, n,
         gruppen:[{optionen:mischen(opt).map(k=>[k,`Es wurde ${FEHLER[k]}.`]), ans:art, klasse:'lang'}], why:steps});
     });
   }
@@ -9343,7 +9376,9 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{als_produkt:'powu_produkt', als_potenz:'powu_potenz_schreiben', teile_benennen:'powu_teile', begriffe:'powu_luecken', flaeche_volumen:'powu_flaeche_volumen', seite_ablesen:'powu_seite'}};
-UR.kompetenzAnmelden({id:'M-PoWu-G1', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, festeAuswahl, erklaerung, lzk});
+// nur eine Form: G1-A04 ordnet vier Paare zu, die Sprechweisen wechseln schon innerhalb der Aufgabe
+const eineForm = ['sprechweise'];
+UR.kompetenzAnmelden({id:'M-PoWu-G1', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, festeAuswahl, mitFormen:true, eineForm, erklaerung, lzk});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -9376,51 +9411,75 @@ const typen = {
   },
   // G2-A03 Quadratzahlen im Raster finden (mehrere antippen)
   raster(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): Quadratzahlen antippen; alle, die keine sind; nur Quadratzahlen in einem Bereich
+    const leicht=!!(ctx&&ctx.leicht), form=leicht?'quadrate':pick(['quadrate','keine','bereich']);
     return versuche(()=>{
-      const anz = leicht ? 9 : rnd(9,12), q = leicht ? 3 : rnd(3,6);
+      const anz = leicht ? 9 : rnd(9,12), q = leicht ? 3 : form==='bereich' ? rnd(4,6) : rnd(3,6);
       const quadrate = mischen(BIS15.slice(1)).slice(0,q).map(n=>n*n);
       const andere = new Set();
       for(let i=0; andere.size<anz-q && i<200; i++){ const n=rnd(2,15), d=rnd(1,n)*(Math.random()<.5?-1:1), z=n*n+d;
         if(z>=2&&z<=250&&!istQ(z)&&!quadrate.includes(z)) andere.add(z); }
       if(andere.size<anz-q) return null;
       const zahlen = mischen([...quadrate, ...andere]);
-      return aufg({kind:'fragen', q:`Raster: ${zahlen.map(z=>Z(z)).join(', ')}`, qh:'Welche Zahlen sind Quadratzahlen?', lead:'Tippe alle Quadratzahlen an!', zahlen,
-        gruppen:[{optionen:zahlen.map(z=>[String(z),Z(z)]), ans:quadrate.map(String).sort().join(','), mehrfach:true, klasse:'raster'}],
-        bild:leicht?merk(TABELLE):'',
-        why:`Quadratzahlen: ${[...quadrate].sort((a,b)=>a-b).map(z=>`${Z(z)} = ${Math.sqrt(z)}²`).join(', ')}. Keine Quadratzahl: ${[...andere].sort((a,b)=>a-b).map(zwischen).join('; ')}.`});
+      const why=`Quadratzahlen: ${[...quadrate].sort((a,b)=>a-b).map(z=>`${Z(z)} = ${Math.sqrt(z)}²`).join(', ')}. Keine Quadratzahl: ${[...andere].sort((a,b)=>a-b).map(zwischen).join('; ')}.`;
+      let ans=quadrate, qh='Welche Zahlen sind Quadratzahlen?', lead='Tippe alle Quadratzahlen an!', zusatz='';
+      if(form==='keine'){ ans=[...andere]; qh='Welche Zahlen sind keine Quadratzahlen?'; lead='Tippe alle Zahlen an, die keine Quadratzahl sind!'; }
+      if(form==='bereich'){
+        const s=[...quadrate].sort((a,b)=>a-b), i=rnd(0,s.length-2), j=rnd(i+1,s.length-1);
+        if(i===0&&j===s.length-1) return null;   // mindestens eine Quadratzahl außerhalb
+        const lo=rnd(i?s[i-1]+1:2, s[i]-1), hi=rnd(s[j]+1, j<s.length-1?s[j+1]-1:s[j]+20);
+        if(lo>=s[i]||hi<=s[j]) return null;
+        ans=s.slice(i,j+1); qh=`Welche Quadratzahlen liegen zwischen ${Z(lo)} und ${Z(hi)}?`; lead=`Tippe alle Quadratzahlen zwischen ${Z(lo)} und ${Z(hi)} an!`;
+        zusatz=` Zwischen ${Z(lo)} und ${Z(hi)} liegen davon nur ${ans.map(Z).join(', ')}.`;
+      }
+      return aufg({kind:'fragen', form, q:`Raster: ${zahlen.map(z=>Z(z)).join(', ')}${form==='quadrate'?'':` (${qh})`}`, qh, lead, zahlen,
+        gruppen:[{optionen:zahlen.map(z=>[String(z),Z(z)]), ans:ans.map(String).sort().join(','), mehrfach:true, klasse:'raster'}],
+        bild:leicht?merk(TABELLE):'', why:why+zusatz});
     });
   },
   // G2-A04 Quadrate und Flächeninhalte verbinden (Zuordnen, 3 bis 4 Paare)
   zuordnen_flaeche(ctx){
-    const leicht=!!(ctx&&ctx.leicht), anz=leicht?3:rnd(3,4), ns=mischen(BIS15.slice(2)).slice(0,anz), fassung=Math.random()<.5?1:2;
-    const dinge = ns.map((n,i)=>({id:'d'+i, html:fassung===1?`${n}²`:`${quadratSVG(n,{groesse:n<=6?48:64})}Seite ${n} cm`, kurz:fassung===1?`${n}²`:`Seite ${n} cm`}));
-    const ziele = mischen(ns.map((n,i)=>({id:'z'+i, text:fassung===1?Z(n*n):`${Z(n*n)} cm²`})));
+    // Formen (bestätigt 05.12.2026): Potenz → Wert, Seite → Fläche (Bild), Fläche → Seite (rückwärts), Wurzel → Wert
+    const leicht=!!(ctx&&ctx.leicht), anz=leicht?3:rnd(3,4), ns=mischen(BIS15.slice(2)).slice(0,anz), form=pick(['potenz_wert','seite_flaeche','flaeche_seite','wurzel_wert']);
+    const DING = {potenz_wert:n=>`${n}²`, seite_flaeche:n=>`Seite ${n} cm`, flaeche_seite:n=>`A = ${Z(n*n)} cm²`, wurzel_wert:n=>`√(${Z(n*n)})`};
+    const ZIEL = {potenz_wert:n=>Z(n*n), seite_flaeche:n=>`${Z(n*n)} cm²`, flaeche_seite:n=>`Seite ${n} cm`, wurzel_wert:n=>String(n)};
+    const dinge = ns.map((n,i)=>({id:'d'+i, html:form==='seite_flaeche'?`${quadratSVG(n,{groesse:n<=6?48:64})}Seite ${n} cm`:DING[form](n), kurz:DING[form](n)}));
+    const ziele = mischen(ns.map((n,i)=>({id:'z'+i, text:ZIEL[form](n)})));
     const ans={}; ns.forEach((n,i)=>ans['d'+i]='z'+i);
-    return aufg({kind:'zuordnen', q:fassung===1?`Verbinde ${ns.map(n=>n+'²').join(', ')} mit den Quadratzahlen`:`Seiten ${ns.map(n=>n+' cm').join(', ')}: Flächeninhalte`,
-      qh:fassung===1?'Potenz → Quadratzahl':'Seitenlänge → Flächeninhalt',
-      lead:fassung===1?'Verbinde die Potenz mit ihrem Wert!':'Ordne die Seitenlänge dem passenden Flächeninhalt zu!', dinge, ziele, ans, ns, fassung,
+    const TXT = {potenz_wert:['Potenz → Quadratzahl','Verbinde die Potenz mit ihrem Wert!'], seite_flaeche:['Seitenlänge → Flächeninhalt','Ordne die Seitenlänge dem passenden Flächeninhalt zu!'],
+      flaeche_seite:['Flächeninhalt → Seitenlänge','Ein Quadrat hat diesen Flächeninhalt: Wie lang ist seine Seite?'], wurzel_wert:['Wurzel → Zahl','Verbinde die Wurzel mit ihrem Wert!']}[form];
+    return aufg({kind:'zuordnen', form, q:`${TXT[0]}: ${ns.map(DING[form]).join(', ')}`, qh:TXT[0], lead:TXT[1], dinge, ziele, ans, ns,
       bild:leicht?merk(TABELLE):'',
-      why:ns.map(n=>fassung===1?`${n}² = ${Z(n*n)}`:`${n} cm · ${n} cm = ${Z(n*n)} cm²`).join(', ')+'.'});
+      why:ns.map(n=>form==='potenz_wert'?`${n}² = ${Z(n*n)}`:form==='wurzel_wert'?`√(${Z(n*n)}) = ${n}, denn ${n}² = ${Z(n*n)}`:`${n} cm · ${n} cm = ${Z(n*n)} cm²`).join(', ')+'.'});
   },
 
   /* ---------- Plus ---------- */
   // G2-A05 Tabelle: Zahl, Quadrat, Wurzel
   tabelle(){
-    const n=rnd(1,15), gegeben=pick(['n','q']);
-    const felder = gegeben==='n' ? [exaktFeld(`n² =`, n*n), exaktFeld(`√(n²) =`, n)] : [exaktFeld('n =', n), exaktFeld(`√(${Z(n*n)}) =`, n)];
-    return aufg({kind:'zahlen', q:gegeben==='n'?`n = ${n}: n² und √(n²)`:`n² = ${Z(n*n)}: n und √(n²)`, lead:'Fülle die Zeile aus!', felder, n, gegeben,
+    // Formen: gegeben ist n, n² oder √(n²)
+    const n=rnd(1,15), form=pick(['zahl','quadrat','wurzel']), gegeben={zahl:'n',quadrat:'q',wurzel:'w'}[form];
+    const felder = gegeben==='n' ? [exaktFeld(`n² =`, n*n), exaktFeld(`√(n²) =`, n)] : gegeben==='q' ? [exaktFeld('n =', n), exaktFeld(`√(${Z(n*n)}) =`, n)] : [exaktFeld('n =', n), exaktFeld('n² =', n*n)];
+    return aufg({kind:'zahlen', form, q:gegeben==='n'?`n = ${n}: n² und √(n²)`:gegeben==='q'?`n² = ${Z(n*n)}: n und √(n²)`:`√(n²) = ${n}: n und n²`, lead:'Fülle die Zeile aus!', felder, n, gegeben,
       why:`${n} · ${n} = ${Z(n*n)}, √(${Z(n*n)}) = ${n}.`});
   },
   // G2-N01 Zwischen welchen Quadratzahlen liegt …?
   zwischen_quadraten(){
+    // Formen: zwischen welchen Quadratzahlen liegt z; zwischen welchen ganzen Zahlen liegt √(z); welche Quadratzahl liegt am nächsten
+    const form=pick(['zahl','wurzel','naechste']);
     return versuche(()=>{
       const z=rnd(2,224); if(istQ(z)) return null;
       const n=Math.floor(Math.sqrt(z)), opt=[n-1,n,n+1].filter(k=>k>=1&&k<=15);
       if(opt.length<3) return null;
-      return aufg({kind:'fragen', q:`Zwischen welchen Quadratzahlen liegt ${Z(z)}?`, lead:'Zwischen welchen Quadratzahlen liegt die Zahl?', z,
-        gruppen:[{optionen:mischen(opt).map(k=>[String(k),`${k}² = ${Z(k*k)} und ${k+1}² = ${Z((k+1)**2)}`]), ans:String(n), klasse:'lang'}],
-        why:`${n}² = ${Z(n*n)} < ${Z(z)} < ${n+1}² = ${Z((n+1)**2)}, also liegt √(${Z(z)}) zwischen ${n} und ${n+1}.`});
+      const why=`${n}² = ${Z(n*n)} < ${Z(z)} < ${n+1}² = ${Z((n+1)**2)}, also liegt √(${Z(z)}) zwischen ${n} und ${n+1}.`;
+      if(form==='wurzel') return aufg({kind:'fragen', form, q:`Zwischen welchen ganzen Zahlen liegt √(${Z(z)})?`, lead:'Zwischen welchen ganzen Zahlen liegt die Wurzel?', z,
+        gruppen:[{optionen:mischen(opt).map(k=>[String(k),`${k} und ${k+1}`]), ans:String(n)}], why});
+      if(form==='naechste'){ const nah = z-n*n < (n+1)**2-z ? n : n+1, wahl=[n-1,n,n+1,n+2].filter(k=>k>=1&&k<=16);
+        const l=mischen([nah, ...mischen(wahl.filter(k=>k!==nah)).slice(0,2)]);
+        return aufg({kind:'fragen', form, q:`Welche Quadratzahl liegt am nächsten bei ${Z(z)}?`, lead:'Welche Quadratzahl liegt am nächsten?', z,
+          gruppen:[{optionen:l.map(k=>[String(k),`${Z(k*k)} = ${k}²`]), ans:String(nah), klasse:'drei'}],
+          why:`${why} ${Z(z)} − ${Z(n*n)} = ${z-n*n} und ${Z((n+1)**2)} − ${Z(z)} = ${(n+1)**2-z}: ${Z(nah*nah)} liegt näher.`}); }
+      return aufg({kind:'fragen', form, q:`Zwischen welchen Quadratzahlen liegt ${Z(z)}?`, lead:'Zwischen welchen Quadratzahlen liegt die Zahl?', z,
+        gruppen:[{optionen:mischen(opt).map(k=>[String(k),`${k}² = ${Z(k*k)} und ${k+1}² = ${Z((k+1)**2)}`]), ans:String(n), klasse:'lang'}], why});
     });
   },
   // G2-N02 Quadratzahlen 16² bis 25² (feste Auswahl)
@@ -9474,7 +9533,7 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{quadratzahl:'powu_quadratzahl', wurzel_quadrat:'powu_wurzel_quadrat', raster:'powu_raster', zuordnen_flaeche:'powu_zuordnen_flaeche'}};
-UR.kompetenzAnmelden({id:'M-PoWu-G2', ohneFallB:true, typen, stationen, kern, jeTyp, leicht, plus, plusHint, festeAuswahl, erklaerung, lzk});
+UR.kompetenzAnmelden({id:'M-PoWu-G2', ohneFallB:true, typen, stationen, kern, jeTyp, leicht, plus, plusHint, festeAuswahl, mitFormen:true, erklaerung, lzk});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -9505,29 +9564,32 @@ const beispielZeile = html => merk(`So geht es: ${html}`);
 const typen = {
   // G3-A01 Quadrieren mit dem Taschenrechner
   quadrieren(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): Dezimalzahl über 1, Zahl unter 1, negative Basis
+    const leicht=!!(ctx&&ctx.leicht), form=pick(['dezimal','unter_eins','negativ']);
     return versuche(()=>{
-      const b=zufallsZahl(0.2,99), k=k13(), {w,g,muss}=potenzAufgabe(b,2,k);
+      const b = form==='dezimal' ? zufallsZahl(1.1,99) : form==='unter_eins' ? zufallsZahl(0.1,0.99,2) : dNeg(zufallsZahl(0.2,30));
+      const k=k13(), {w,g,muss}=potenzAufgabe(b,2,k);
       if(!muss && Math.random()<.85) return null;   // mindestens 70 % wirklich runden
       if(dZahl(b)===0) return null;
       const aufgabe=`${pot(b,2)}`, wort=rundWort(k);
-      return aufg({kind:'zahlen', q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne und runde ${wort}!`,
+      return aufg({kind:'zahlen', form, q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne und runde ${wort}!`,
         felder:[rundFeld(`${aufgabe} ≈`, dZahl(w), g, k)], basis:b, hochzahl:2, stellen:k,
         bild:leicht?beispielZeile(`${pot(D('8.36'),2)} = 8,36 · 8,36 = 69,8896 ≈ 69,89 (auf Hundertstel)`):'',
         hinweisNach:erg=>zuLang(erg[0].roh,k),
-        why:`${aufgabe} = ${dText(b)} · ${dText(b)} = ${dText(w)}${muss?` ≈ ${dText(g,k)}`:''}. Runden: Ist die nächste Ziffer 5 oder mehr, wird aufgerundet.`,
+        why:`${aufgabe} = ${basisText(b)} · ${basisText(b)} = ${dText(w)}${muss?` ≈ ${dText(g,k)}`:''}.${form==='negativ'?' Minus mal Minus ist Plus.':''} Runden: Ist die nächste Ziffer 5 oder mehr, wird aufgerundet.`,
         steps:`${aufgabe} = ${dText(w)}${muss?` ≈ ${dText(g,k)}`:''}`});
     });
   },
   // G3-A02 Kubieren mit dem Taschenrechner (etwa jede fünfte Basis negativ)
   kubieren(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): Dezimalzahl über 1, Zahl unter 1, negative Basis
+    const leicht=!!(ctx&&ctx.leicht), form=pick(['dezimal','unter_eins','negativ']);
     return versuche(()=>{
-      let b=zufallsZahl(0.2,30,pick([1,2,2])); if(Math.random()<.2) b=dNeg(b);
+      let b = form==='unter_eins' ? zufallsZahl(0.2,0.99,2) : zufallsZahl(1.1,30,pick([1,2,2])); if(form==='negativ') b=dNeg(b);
       const k=k13(), {w,g,muss}=potenzAufgabe(b,3,k);
       if(!muss || dRund(w,k).n===0n) return null;
       const aufgabe=pot(b,3), wort=rundWort(k), neg=b.n<0n;
-      return aufg({kind:'zahlen', q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne und runde ${wort}!`,
+      return aufg({kind:'zahlen', form, q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne und runde ${wort}!`,
         felder:[rundFeld(`${aufgabe} ≈`, dZahl(w), g, k, {vz:true})], basis:b, hochzahl:3, stellen:k,
         bild:leicht?beispielZeile(`${pot(D('-2.4'),3)} = (−2,4) · (−2,4) · (−2,4) = −13,824 ≈ −13,82 (auf Hundertstel)`):'',
         hinweisNach:erg=>neg&&erg[0].v!==null&&erg[0].v>0 ? 'Minus mal Minus mal Minus ist Minus: Das Ergebnis ist negativ.' : zuLang(erg[0].roh,k),
@@ -9537,15 +9599,16 @@ const typen = {
   },
   // G3-A03 Quadratwurzel mit dem Taschenrechner
   quadratwurzel(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): ganze Zahl, Dezimalzahl über 1, Zahl unter 1 (Wurzel kleiner als 1)
+    const leicht=!!(ctx&&ctx.leicht), form=pick(['ganz','dezimal','unter_eins']);
     return versuche(()=>{
-      const x = Math.random()<.5 ? D(rnd(2,9999)) : zufallsZahl(0.02, 999, pick([1,2]));
+      const x = form==='ganz' ? D(rnd(2,9999)) : form==='dezimal' ? zufallsZahl(1.1, 999, pick([1,2])) : zufallsZahl(0.02, 0.99, 2);
       if(dZahl(x)<0.02) return null;
       const quad=istPotenz(x,2); if(quad && Math.random()<.85) return null;   // höchstens 20 % Quadratzahlen
       const k=k13(), {r:g, nahe, wert}=wurzelRund(x,2,k);
       if(nahe || !kernGleich(wert,g,k)) return null;
       const aufgabe=wz(dText(x)), wort=rundWort(k);
-      return aufg({kind:'zahlen', q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne mit dem Taschenrechner und runde ${wort}!`,
+      return aufg({kind:'zahlen', form, q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne mit dem Taschenrechner und runde ${wort}!`,
         felder:[rundFeld(`${aufgabe} ≈`, wert, g, k)], radikand:x, wurzel:2, stellen:k,
         bild:leicht?beispielZeile(`${wz('47,3')} ≈ 6,8775 ≈ 6,88 (auf Hundertstel), Probe: 6,88² ≈ 47,3`):'',
         why:`${aufgabe} ≈ ${dText(g,k)}, denn ${dText(g,k)}² ≈ ${dText(dRund(dMul(g,g),2))} ≈ ${dText(x)} (Probe durch Quadrieren).`,
@@ -9554,15 +9617,16 @@ const typen = {
   },
   // G3-A05 Kubikwurzel mit dem Taschenrechner (etwa jeder vierte Radikand negativ)
   kubikwurzel(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): ganze Zahl, Dezimalzahl, negativer Radikand
+    const leicht=!!(ctx&&ctx.leicht), form=pick(['ganz','dezimal','negativ']);
     return versuche(()=>{
-      let x = Math.random()<.8 ? D(rnd(2,999)) : zufallsZahl(0.1, 99, 1);
-      if(Math.random()<.25) x=dNeg(x);
+      let x = form==='dezimal' ? zufallsZahl(0.1, 99, 1) : form==='ganz' || Math.random()<.7 ? D(rnd(2,999)) : zufallsZahl(0.1, 99, 1);
+      if(form==='negativ') x=dNeg(x);
       if(istPotenz(x,3) && Math.random()<.85) return null;
       const k=k13(), {r:g, nahe, wert}=wurzelRund(x,3,k);
       if(nahe || g.n===0n || !kernGleich(wert,g,k)) return null;
       const aufgabe=wz(dText(x),3), wort=rundWort(k), neg=x.n<0n;
-      return aufg({kind:'zahlen', q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne und runde ${wort}!`,
+      return aufg({kind:'zahlen', form, q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne und runde ${wort}!`,
         felder:[rundFeld(`${aufgabe} ≈`, wert, g, k, {vz:true})], radikand:x, wurzel:3, stellen:k,
         bild:leicht?beispielZeile(`${wz('−340',3)} ≈ −6,979 ≈ −6,98 (auf Hundertstel), denn (−6,98)³ ≈ −340`):'',
         hinweisNach:erg=>neg&&erg[0].v!==null&&erg[0].v>0 ? 'Eine Kubikwurzel aus einer negativen Zahl ist negativ, denn (−7)³ = −343. Anders als bei der Quadratwurzel.' : '',
@@ -9572,15 +9636,16 @@ const typen = {
   },
   // G3-A06 Quadrieren und Kubieren von Brüchen (als gekürzter Bruch oder als Dezimalzahl, positiv und negativ)
   bruch_potenz(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): Ergebnis als Bruch (positiver Bruch), als Bruch (negativer Bruch), als gerundete Dezimalzahl
+    const leicht=!!(ctx&&ctx.leicht), form=pick(['bruch','bruch_negativ','dezimal']);
     return versuche(()=>{
-      const z=(Math.random()<.4?-1:1)*rnd(1,9), n=rnd(2,9), e=pick([2,3]);
+      const z=(form==='bruch_negativ'||(form==='dezimal'&&Math.random()<.4)?-1:1)*rnd(1,9), n=rnd(2,9), e=pick([2,3]);
       if(R.ggT(z,n)!==1) return null;
-      const zz=z**e, nn=n**e, alsBruch=Math.random()<.5;
+      const zz=z**e, nn=n**e, alsBruch=form!=='dezimal';
       const aufgabeH=bruchPotH(z,n,e), aufgabeT=bruchPotT(z,n,e), ergH=brH(zz,nn), ergT=brT(zz,nn);
       const hilfe = leicht ? merk(`Zähler und Nenner werden beide hoch ${e} genommen. Zähler: ${basisText(z)}${hoch(e)} = ${R.Z(zz)}`) : '';
       const why=`Zähler und Nenner werden beide hoch ${e} genommen: ${aufgabeH} = ${ergH}.${z<0&&e===3?' Bei ungerader Hochzahl bleibt das Ergebnis negativ.':''}${z<0&&e===2?' Minus mal Minus ist Plus.':''}`;
-      if(alsBruch) return aufg({kind:'zahlen', q:`${aufgabeT} als gekürzter Bruch`, qh:`<span class="pw-gross">${aufgabeH}</span>`, lead:'Berechne und schreibe als gekürzten Bruch!',
+      if(alsBruch) return aufg({kind:'zahlen', form, q:`${aufgabeT} als gekürzter Bruch`, qh:`<span class="pw-gross">${aufgabeH}</span>`, lead:'Berechne und schreibe als gekürzten Bruch!',
         felder:[bruchFeld(`${aufgabeH} =`, zz, nn)], z, n, e, art:'bruch', bild:hilfe, hinweisNach:kuerzenHinweis, why, stepsh:`${aufgabeH} = ${ergH}`});
       const k=pick([2,3]), wort=rundWort(k);
       // exakter Wert zz/nn: auf k Stellen runden mit ganzen Zahlen
@@ -9588,7 +9653,7 @@ const typen = {
       if(r===0n) return null;
       const wert=zz/nn; if(Math.abs(UR.runde(wert,k)-dZahl(g))>1e-12) return null;
       const exakt=(P*a)%b===0n;
-      return aufg({kind:'zahlen', q:`${aufgabeT} ${wort}`, qh:`<span class="pw-gross">${aufgabeH}</span>`, lead:`Berechne und runde ${wort}!`,
+      return aufg({kind:'zahlen', form, q:`${aufgabeT} ${wort}`, qh:`<span class="pw-gross">${aufgabeH}</span>`, lead:`Berechne und runde ${wort}!`,
         felder:[rundFeld(`${aufgabeH} ${exakt?'=':'≈'}`, wert, g, k, {vz:true})], z, n, e, art:'dezimal', stellen:k, bild:hilfe,
         why:`${why} ${ergH} ${exakt?'=':'≈'} ${dText(g,k)}.`, stepsh:`${aufgabeH} = ${ergH} ${exakt?'=':'≈'} ${dText(g,k)}`});
     });
@@ -9597,13 +9662,14 @@ const typen = {
   /* ---------- Plus ---------- */
   // G3-A04 Im Kopf: Nullen und Kommastellen
   kopf(){
-    const n=rnd(1,15), k=pick([-2,-1,1,2]), art=pick(['quadrat','wurzel']);
+    // Formen: quadrat/wurzel × Nullen/Kommastellen
+    const n=rnd(1,15), k=pick([-2,-1,1,2]), art=pick(['quadrat','wurzel']), form=`${art}_${k>0?'nullen':'komma'}`;
     const x=D(k>0?String(n*10**k):(n/10**(-k)).toFixed(-k));
     if(art==='quadrat'){ const w=dMul(x,x);
-      return aufg({kind:'zahlen', q:`${pot(x,2)} = ?`, qh:`<span class="pw-gross">${pot(x,2)}</span>`, lead:'Rechne im Kopf!', felder:[exaktFeld(`${pot(x,2)} =`, w)], x, art,
+      return aufg({kind:'zahlen', form, q:`${pot(x,2)} = ?`, qh:`<span class="pw-gross">${pot(x,2)}</span>`, lead:'Rechne im Kopf!', felder:[exaktFeld(`${pot(x,2)} =`, w)], x, art,
         why:`${n}² = ${n*n}. ${k>0?`Jede Null der Zahl gibt zwei Nullen im Quadrat.`:`Die Nachkommastellen werden verdoppelt: ${-k} wird ${-2*k}.`}`, steps:`${pot(x,2)} = ${dText(w)}`}); }
     const q=dMul(x,x);
-    return aufg({kind:'zahlen', q:`${wz(dText(q))} = ?`, qh:`<span class="pw-gross">${wz(dText(q))}</span>`, lead:'Rechne im Kopf!', felder:[exaktFeld(`${wz(dText(q))} =`, x)], x, art,
+    return aufg({kind:'zahlen', form, q:`${wz(dText(q))} = ?`, qh:`<span class="pw-gross">${wz(dText(q))}</span>`, lead:'Rechne im Kopf!', felder:[exaktFeld(`${wz(dText(q))} =`, x)], x, art,
       why:`${n}² = ${n*n}. ${k>0?'Beim Wurzelziehen wird die Zahl der Nullen halbiert.':'Beim Wurzelziehen werden die Nachkommastellen halbiert.'} Probe: ${pot(x,2)} = ${dText(q)}.`, steps:`${wz(dText(q))} = ${dText(x)}`});
   },
   // G3-A08 Seitenlänge aus Fläche bzw. Volumen (Taschenrechner, Sachaufgabe)
@@ -9614,7 +9680,7 @@ const typen = {
       const e = art==='q' ? 'm' : pick(['dm','cm']), {r:g, nahe, wert}=wurzelRund(x, art==='q'?2:3, k);
       if(nahe || istPotenz(x, art==='q'?2:3) || !kernGleich(wert,g,k)) return null;
       const ding = art==='q' ? pick(['Ein quadratisches Beet','Ein quadratischer Spielplatz','Eine quadratische Terrasse']) : pick(['Ein würfelförmiger Behälter','Ein Würfel','Eine würfelförmige Kiste']);
-      return aufg({kind:'zahlen', text:true, q:art==='q'?`${ding} hat ${dText(x)} m². Wie lang ist eine Seite? Runde ${wort}!`:`${ding} hat ${dText(x)} ${e}³ Rauminhalt. Wie lang ist die Kante? Runde ${wort}!`,
+      return aufg({kind:'zahlen', form:art==='q'?'quadrat':'wuerfel', text:true, q:art==='q'?`${ding} hat ${dText(x)} m². Wie lang ist eine Seite? Runde ${wort}!`:`${ding} hat ${dText(x)} ${e}³ Rauminhalt. Wie lang ist die Kante? Runde ${wort}!`,
         lead:'Berechne mit dem Taschenrechner!', felder:[rundFeld('a ≈', wert, g, k, {einheiten:LAENGEN, einheitAns:e})], art, x, stellen:k, einheit:e,
         why:`${art==='q'?`a = ${wz(dText(x))}`:`a = ${wz(dText(x),3)}`} ≈ ${dText(g,k)} ${e}. Die Seite ist eine Länge: ${e}.`, steps:`a = ${art==='q'?wz(dText(x)):wz(dText(x),3)} ≈ ${dText(g,k)} ${e}`});
     });
@@ -9628,7 +9694,7 @@ const typen = {
       if(nahe || !kernGleich(wert,g,k) || g0<1) return null;
       const aufgabe=wz(dText(x),n), opt=[g0-1,g0,g0+1].filter(a=>a>=1);
       if(opt.length<3) return null;
-      const t={kind:'zweischritt', schritt:'Schätzung', q:`${aufgabe}: schätzen, dann ${wort} runden`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Schätze zuerst, rechne dann mit dem Taschenrechner und runde ${wort}!`,
+      const t={kind:'zweischritt', form:n===2?'quadratwurzel':'kubikwurzel', schritt:'Schätzung', q:`${aufgabe}: schätzen, dann ${wort} runden`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Schätze zuerst, rechne dann mit dem Taschenrechner und runde ${wort}!`,
         x, wurzel:n, stellen:k,
         s1:{label:'Schritt 1: Zwischen welchen ganzen Zahlen liegt das Ergebnis?', kurz:'Schätzung', wahl:mischen(opt).map(a=>[String(a),`${a} und ${a+1}`]), ans:String(g0), ansText:`${g0} und ${g0+1}`},
         s2:{label:`Schritt 2: ${aufgabe} ≈ (${wort.replace('auf ','')})`, felder:[rundFeld(`${aufgabe} ≈`, wert, g, k)], ansText:dText(g,k)},
@@ -9690,7 +9756,9 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{quadrieren:'powu_quadrieren', kubieren:'powu_kubieren', quadratwurzel:'powu_quadratwurzel', kubikwurzel:'powu_kubikwurzel', bruch_potenz:'powu_bruch_hoch'}};
-UR.kompetenzAnmelden({id:'M-PoWu-G3', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk});
+// nur eine Form: G3-N03 bildet genau eine Sachaufgabe nach (Rechteck gegen flächengleiches Quadrat)
+const eineForm = ['flaechengleich'];
+UR.kompetenzAnmelden({id:'M-PoWu-G3', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, mitFormen:true, eineForm, erklaerung, lzk});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -9733,15 +9801,16 @@ const NAMEN = ['Jonas','Mia','Lena','Paul','Emir','Sara','Noah','Lea','Elif','Da
 const typen = {
   // V1-A01 Potenz mit beliebiger Hochzahl
   potenz(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): Dezimalzahl über 1, Zahl unter 1, negative Basis
+    const leicht=!!(ctx&&ctx.leicht), form=pick(['dezimal','unter_eins','negativ']);
     return versuche(()=>{
-      let b = Math.random()<.25 ? zufallsZahl(0.3,0.99,2) : zufallsZahl(1,9.99,pick([1,2,2]));
+      let b = form==='unter_eins' || (form==='negativ'&&Math.random()<.25) ? zufallsZahl(0.3,0.99,2) : zufallsZahl(1,9.99,pick([1,2,2]));
       if(b.n===0n || dStellen(b)===0) return null;
-      if(Math.random()<.3) b=dNeg(b);
+      if(form==='negativ') b=dNeg(b);
       const e=rnd(4,9), k=pick([1,2,3]), w=dPot(b,e), g=dRund(w,k), a=Math.abs(dZahl(w));
       if(a<0.05 || a>1e7 || g.n===0n || dStellen(w)<=k || !kernGleich(dZahl(w),g,k)) return null;
       const aufgabe=pot(b,e), wort=rundWort(k), neg=b.n<0n, sollNeg=neg&&!gerade(e);
-      return aufg({kind:'zahlen', q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne mit dem Taschenrechner und runde ${wort}!`,
+      return aufg({kind:'zahlen', form, q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne mit dem Taschenrechner und runde ${wort}!`,
         felder:[rundFeld(`${aufgabe} ≈`, dZahl(w), g, k, {vz:true})], basis:b, hochzahl:e, stellen:k,
         bild:leicht?soGehts(`${pot(D('2.35'),7)} = 2,35 · 2,35 · … (7 Faktoren) = 395,79932… ≈ 395,799 (auf Tausendstel). Bei negativer Basis: gerade Hochzahl +, ungerade −.`):'',
         hinweisNach:erg=>(neg?vzHinweis(erg[0].v, sollNeg, VZ_POT(e)):'') || zuLang(erg[0].roh,k),
@@ -9751,17 +9820,18 @@ const typen = {
   },
   // V1-A02 n-te Wurzel mit dem Taschenrechner
   nte_wurzel(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): ganze Zahl, Dezimalzahl, negativer Radikand (nur ungerade Wurzelexponenten)
+    const leicht=!!(ctx&&ctx.leicht), form=pick(['ganz','dezimal','negativ']);
     return versuche(()=>{
-      const n=rnd(3,8);
-      let x = Math.random()<.7 ? D(rnd(2,99999)) : zufallsZahl(2,9999,1);
-      if(!gerade(n) && Math.random()<.35) x=dNeg(x);
+      const n = form==='negativ' ? pick([3,5,7]) : rnd(3,8);
+      let x = form==='ganz' || (form==='negativ'&&Math.random()<.7) ? D(rnd(2,99999)) : zufallsZahl(2,9999,1);
+      if(form==='negativ') x=dNeg(x);
       if(istPotenz(x,n) && Math.random()<.9) return null;
       const k=pick([1,2,3]), {r:g, nahe, wert}=wurzelRund(x,n,k);
       if(nahe || g.n===0n || !kernGleich(wert,g,k)) return null;
       const aufgabe=wz(dText(x),n), wort=rundWort(k), neg=x.n<0n;
       const VZ=`Bei ungeradem Wurzelexponenten bleibt das Vorzeichen: Aus einer negativen Zahl kommt eine negative Wurzel, denn (${dText(g,k)})${hoch(n)} ist negativ.`;
-      return aufg({kind:'zahlen', q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne mit dem Taschenrechner und runde ${wort}!`,
+      return aufg({kind:'zahlen', form, q:`${aufgabe} ${wort}`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:`Berechne mit dem Taschenrechner und runde ${wort}!`,
         felder:[rundFeld(`${aufgabe} ≈`, wert, g, k, {vz:true})], radikand:x, wurzel:n, stellen:k,
         bild:leicht?soGehts(`${wz('500',4)} ≈ 4,7287 ≈ 4,729 (auf Tausendstel), Probe: 4,729⁴ ≈ 500. Die kleine Zahl am Wurzelzeichen sagt, wie oft die Wurzel als Faktor stehen muss.`):'',
         hinweisNach:erg=>(neg?vzHinweis(erg[0].v, true, VZ):'') || zuLang(erg[0].roh,k),
@@ -9771,24 +9841,46 @@ const typen = {
   },
   // V1-A03 Vorzeichen einer Potenz (zwei Schritte: Vorzeichen wählen, dann das Ergebnis)
   vorzeichen(){
-    const [b,e]=pick(VZ_POOL), w=b**e, neg=!gerade(e), aufgabe=pot(b,e);
-    const rechnung = e<=6 ? `${malT(b,e)} = ${dText(D(w))}` : `${e} Faktoren ${basisText(b)}, der Betrag ist ${Math.abs(b)}${hoch(e)} = ${dText(D(Math.abs(w)))}`;
-    const t={kind:'zweischritt', schritt:'Vorzeichen', q:aufgabe, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:'Berechne die Potenz ohne Taschenrechner!',
+    // Formen (bestätigt 05.12.2026): Basis −1, Basis −2 oder −3, Basis −10, Minus vor der Potenz ohne Klammer (immer negativ)
+    const form=pick(['minus_eins','kleine_basis','zehner','ohne_klammer']);
+    const pool = form==='minus_eins' ? VZ_POOL.filter(p=>p[0]===-1) : form==='zehner' ? VZ_POOL.filter(p=>p[0]===-10) : VZ_POOL.filter(p=>p[0]===-2||p[0]===-3);
+    const [b0,e] = form==='ohne_klammer' ? pick(VZ_POOL.filter(p=>p[0]!==-1)) : pick(pool);
+    const ohne = form==='ohne_klammer', b=b0, w = ohne ? -(Math.abs(b)**e) : b**e, neg = ohne || !gerade(e);
+    const aufgabe = ohne ? `${M}${Math.abs(b)}${hoch(e)}` : pot(b,e);
+    const VZ = ohne ? 'Ohne Klammer gehört die Hochzahl nur zur Zahl, das Minus bleibt davor: Das Ergebnis ist negativ.' : VZ_POT(e);
+    const rechnung = ohne ? `${M}(${e<=6?malT(Math.abs(b),e):`${Math.abs(b)}${hoch(e)}`}) = ${dText(D(w))}`
+      : e<=6 ? `${malT(b,e)} = ${dText(D(w))}` : `${e} Faktoren ${basisText(b)}, der Betrag ist ${Math.abs(b)}${hoch(e)} = ${dText(D(Math.abs(w)))}`;
+    const t={kind:'zweischritt', form, schritt:'Vorzeichen', q:aufgabe, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:'Berechne die Potenz ohne Taschenrechner!',
       basis:b, hochzahl:e,
       s1:{label:'Schritt 1: Welches Vorzeichen hat das Ergebnis?', kurz:'Vorzeichen', wahl:[['+','+ positiv'],['-',`${M} negativ`]], ans:neg?'-':'+', ansText:neg?'negativ':'positiv'},
       s2:{label:'Schritt 2: Rechne aus!', felder:[exaktFeld(`${aufgabe} =`, w, {vz:true})], ansText:dText(D(w))},
-      hinweisNach:(e1,e2)=>{ const v=e2&&e2[0]?e2[0].v:null; return v!==null&&v!==undefined&&Math.abs(v)===Math.abs(w)&&v!==w ? VZ_POT(e) : ''; },
-      why:`${VZ_POT(e)} ${rechnung}.`};
+      hinweisNach:(e1,e2)=>{ const v=e2&&e2[0]?e2[0].v:null; return v!==null&&v!==undefined&&Math.abs(v)===Math.abs(w)&&v!==w ? VZ : ''; },
+      why:`${VZ} ${rechnung}.`};
     return aufg(UR.prozent.wahlSchritt1(t));
   },
   // V1-A04 −3² oder (−3)²? (beide Schreibweisen nebeneinander, Reihenfolge wechselt)
   klammer(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): beide Schreibweisen nebeneinander; Summe bzw. Differenz der beiden; doppeltes Minus −(−a)ⁿ
+    const leicht=!!(ctx&&ctx.leicht), form=leicht?'paar':pick(['paar','summe','doppelt_minus']);
     const n=pick([2,2,2,3,4]), a=n===2?rnd(2,12):n===3?rnd(2,6):rnd(2,5);
     const ohne={t:`${M}${a}${hoch(n)}`, w:-(a**n)}, mit={t:`(${M}${a})${hoch(n)}`, w:(-a)**n};
+    if(form==='summe'){
+      const plus=Math.random()<.5, erst=Math.random()<.5, l=erst?[ohne,mit]:[mit,ohne], w=plus?l[0].w+l[1].w:l[0].w-l[1].w;
+      const ausdruck=`${l[0].t} ${plus?'+':M} ${plus||l[1]===mit?l[1].t:`(${l[1].t})`}`;
+      return aufg({kind:'zahlen', form, q:ausdruck, qh:`<span class="pw-gross">${ausdruck}</span>`, lead:'Berechne! Achte auf die Klammer!',
+        felder:[exaktFeld(`${ausdruck} =`, w, {vz:true})], a, hochzahl:n,
+        why:`${ohne.t} = ${dText(D(ohne.w))}, denn die Hochzahl gehört nur zur ${a}. ${mit.t} = ${dText(D(mit.w))}. Also ${dText(D(l[0].w))} ${plus?'+':M} ${l[1].w<0?`(${dText(D(l[1].w))})`:dText(D(l[1].w))} = ${dText(D(w))}.`});
+    }
+    if(form==='doppelt_minus'){
+      const t=`${M}(${M}${a})${hoch(n)}`, w=-((-a)**n);
+      return aufg({kind:'zahlen', form, q:t, qh:`<span class="pw-gross">${t}</span>`, lead:'Berechne! Achte auf die Klammer!',
+        felder:[exaktFeld(`${t} =`, w, {vz:true})], a, hochzahl:n,
+        hinweisNach:erg=>erg[0].v===-w ? `Zuerst die Klammer: (${M}${a})${hoch(n)} = ${dText(D(mit.w))}. Das Minus davor ändert dann das Vorzeichen.` : '',
+        why:`Zuerst die Klammer: (${M}${a})${hoch(n)} = ${dText(D(mit.w))}${gerade(n)?' (gerade Hochzahl: positiv)':' (ungerade Hochzahl: negativ)'}. Das Minus davor ändert das Vorzeichen: ${dText(D(w))}.`});
+    }
     const l = Math.random()<.5 ? [ohne,mit] : [mit,ohne];
     const why=`${ohne.t} heißt ${M}(${malT(a,n)}) = ${dText(D(ohne.w))}: Die Hochzahl gehört nur zur ${a}, das Minus bleibt davor. ${mit.t} heißt ${malT(-a,n)} = ${dText(D(mit.w))}: Die Klammer macht das Minus zur Basis.${gerade(n)?'':` Bei der ungeraden Hochzahl ${n} kommt beide Male dasselbe heraus.`}`;
-    return aufg({kind:'zahlen', q:`${l[0].t} und ${l[1].t}`, qh:`<span class="pw-gross">${l[0].t} und ${l[1].t}</span>`, lead:'Berechne! Achte auf die Klammer!',
+    return aufg({kind:'zahlen', form, q:`${l[0].t} und ${l[1].t}`, qh:`<span class="pw-gross">${l[0].t} und ${l[1].t}</span>`, lead:'Berechne! Achte auf die Klammer!',
       felder:l.map(x=>exaktFeld(`${x.t} =`, x.w, {vz:true})), a, hochzahl:n,
       bild:leicht?soGehts(`${M}5² = ${M}(5 · 5) = ${M}25, aber (${M}5)² = (${M}5) · (${M}5) = 25. Ohne Klammer gehört die Hochzahl nur zur Zahl.`):'',
       hinweisNach:erg=>gerade(n)&&erg.every(x=>x.v!==null&&x.v!==undefined)&&erg[0].v===erg[1].v ? 'Achte auf die Klammer: Ohne Klammer gehört die Hochzahl nur zur Zahl, das Minus bleibt davor.' : '',
@@ -9822,17 +9914,18 @@ const typen = {
   },
   // V1-A06 Potenz eines Bruchs mit Taschenrechner
   bruch_potenz(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): Bruch unter 1, Bruch über 1 (Ergebnis wächst), negativer Bruch
+    const leicht=!!(ctx&&ctx.leicht), form=pick(['unter_eins','ueber_eins','negativ']);
     return versuche(()=>{
-      const z=(Math.random()<.4?-1:1)*rnd(1,9), n=rnd(2,9), e=rnd(5,9);
-      if(R.ggT(Math.abs(z),n)!==1 || Math.abs(z)/n<0.5) return null;
+      const n=form==='ueber_eins'?rnd(2,8):rnd(2,9), z=form==='unter_eins'?rnd(1,n-1):form==='ueber_eins'?rnd(n+1,9):-rnd(1,9), e=rnd(5,9);
+      if(Math.abs(z)<1 || R.ggT(Math.abs(z),n)!==1 || Math.abs(z)/n<0.5) return null;
       const zz=z**e, nn=n**e, k=pick([1,2,3]), wort=rundWort(k);
       const P=10n**BigInt(k), A=BigInt(Math.abs(zz)), B=BigInt(nn), r=(2n*A*P+B)/(2n*B), g={n:zz<0?-r:r, k};
       if(r===0n) return null;
       const wert=zz/nn; if(!kernGleich(wert,g,k)) return null;
       const exakt=(P*A)%B===0n, aufgabeH=bruchPotH(z,n,e), aufgabeT=bruchPotT(z,n,e), sollNeg=zz<0;
       const vzSatz = z<0 ? ' '+VZ_POT(e) : '';
-      return aufg({kind:'zahlen', q:`${aufgabeT} ${wort}`, qh:`<span class="pw-gross">${aufgabeH}</span>`, lead:`Berechne mit dem Taschenrechner und runde ${wort}!`,
+      return aufg({kind:'zahlen', form, q:`${aufgabeT} ${wort}`, qh:`<span class="pw-gross">${aufgabeH}</span>`, lead:`Berechne mit dem Taschenrechner und runde ${wort}!`,
         felder:[rundFeld(`${aufgabeH} ${exakt?'=':'≈'}`, wert, g, k, {vz:true})], z, n, e, stellen:k,
         bild:leicht?soGehts(`${bruchPotH(-5,6,7)}: Zähler und Nenner hoch 7, also ${brH(-78125,279936)} ≈ ${M}0,279 (auf Tausendstel).`):'',
         hinweisNach:erg=>(z<0?vzHinweis(erg[0].v, sollNeg, VZ_POT(e)):'') || zuLang(erg[0].roh,k),
@@ -9853,13 +9946,13 @@ const typen = {
           4:['Eine Algenart in einem Teich','Algen','vervierfacht sich jede Woche','Wochen'], 5:['Ein Pilz im Labor','Sporen','bildet jeden Tag 5-mal so viele Sporen','Tagen']}[f];
         const q = f===5 ? `${K[0]} hat am Anfang ${R.Z(s)} ${K[1]} und ${K[2]}. Wie viele ${K[1]} sind es nach ${h} ${K[3]}?`
           : `${K[0]} mit ${R.Z(s)} ${K[1]} ${K[2]}. Wie viele ${K[1]} sind es nach ${h} ${K[3]}?`;
-        return aufg({kind:'zahlen', text:true, q, lead:'Rechne mit einer Potenz!', felder:[exaktFeld(`${K[1]}:`, w)], art, s, f, h,
+        return aufg({kind:'zahlen', form:art, text:true, q, lead:'Rechne mit einer Potenz!', felder:[exaktFeld(`${K[1]}:`, w)], art, s, f, h,
           why:`Nach jeder Zeiteinheit mal ${f}, nach ${h} ${K[3]} also ${h}-mal mal ${f}: ${R.Z(s)} · ${f}${hoch(h)} = ${R.Z(s)} · ${R.Z(f**h)} = ${R.Z(w)}.`,
           steps:`${R.Z(s)} · ${f}${hoch(h)} = ${R.Z(w)}`});
       }
       const k=rnd(2,10), e=art==='wuerfel'?3:2, wieLang=k===2?'doppelt so lang':k===3?'dreimal so lang':`${k}-mal so lang`;
       const q = art==='wuerfel' ? `Die Kante eines Würfels wird ${wieLang}. Wievielmal so groß wird das Volumen?` : `Die Seite eines Quadrats wird ${wieLang}. Wievielmal so groß wird der Flächeninhalt?`;
-      return aufg({kind:'zahlen', text:true, q, lead:'Rechne mit einer Potenz!', felder:[exaktFeld('Wievielmal so groß?', k**e)], art, k,
+      return aufg({kind:'zahlen', form:art, text:true, q, lead:'Rechne mit einer Potenz!', felder:[exaktFeld('Wievielmal so groß?', k**e)], art, k,
         why:`${art==='wuerfel'?'Das Volumen ist Kante · Kante · Kante':'Der Flächeninhalt ist Seite · Seite'}: Jede ${art==='wuerfel'?'Kante':'Seite'} wird mal ${k} genommen, also ${k}${hoch(e)} = ${k**e}. Das ${k**e}-Fache.`,
         steps:`${k}${hoch(e)} = ${k**e}`});
     });
@@ -9874,7 +9967,7 @@ const typen = {
     else { const [a,b]=versuche(()=>{ const a=rnd(2,12), b=rnd(2,12); return a!==b?[a,b]:null; }), s=a*a+b*b, r=wurzelRund(D(s),2,2).r, ganz=istPotenz(D(s),2);
       aussage=`${wz(`${a}² + ${b}²`)} = ${a+b}`; richtig=`${wz(`${a}² + ${b}²`)} = ${wz(String(s))} ${ganz?'=':'≈'} ${dText(r)}, nicht ${a} + ${b}.`; }
     const andere=mischen(Object.keys(FEHLER).filter(x=>x!==art)).slice(0,2);
-    return aufg({kind:'fragen', q:`${name} rechnet: ${aussage}. Was stimmt nicht?`, qh:`${name} rechnet: <span class="pw-gross">${aussage}</span>`, lead:'Finde den Fehler!', art,
+    return aufg({kind:'fragen', form:art, q:`${name} rechnet: ${aussage}. Was stimmt nicht?`, qh:`${name} rechnet: <span class="pw-gross">${aussage}</span>`, lead:'Finde den Fehler!', art,
       gruppen:[{frage:'Was stimmt nicht?', optionen:mischen([[art,FEHLER[art]],...andere.map(x=>[x,FEHLER[x]])]), ans:art, klasse:'lang'}],
       why:`Richtig ist: ${richtig}`});
   },
@@ -9886,7 +9979,7 @@ const typen = {
       const w=dPot(b,e), falsch=mischen([dMalZehn(w,1), dMalZehn(w,-1), dMul(b,D(e))]).filter(x=>dVgl(x,w)!==0).slice(0,2);
       if(falsch.length<2 || dVgl(falsch[0],falsch[1])===0) return null;
       const aufgabe=pot(b,e);
-      return aufg({kind:'fragen', q:`Welches Ergebnis kann für ${aufgabe} stimmen? ${[w,...falsch].map(x=>dText(x)).join(' oder ')}`, qh:`<span class="pw-gross">${aufgabe} = ?</span>`,
+      return aufg({kind:'fragen', form:e===2?'quadrat':'kubik', q:`Welches Ergebnis kann für ${aufgabe} stimmen? ${[w,...falsch].map(x=>dText(x)).join(' oder ')}`, qh:`<span class="pw-gross">${aufgabe} = ?</span>`,
         lead:'Prüfe, welches Ergebnis stimmen kann!', basis:b, hochzahl:e,
         gruppen:[{frage:'Welches Ergebnis passt?', optionen:mischen([['r',dText(w)],['a',dText(falsch[0])],['b',dText(falsch[1])]]), ans:'r'}],
         why:`${aufgabe} = ${malT(b,e)}. ${dText(b)} hat ${d} Nachkommastelle${d>1?'n':''}, ${aufgabe} hat dann ${d*e}: ${aufgabe} = ${dText(w)}.`});
@@ -9950,7 +10043,9 @@ const erklaerung = {
 
 const lzk = {merkmal:{potenz:'powu_v1_potenz', nte_wurzel:'powu_v1_nte_wurzel', vorzeichen:'powu_v1_vorzeichen', klammer:'powu_v1_klammer',
   wurzel_rechnung:'powu_v1_wurzel_rechnung', bruch_potenz:'powu_v1_bruch_hoch'}};
-UR.kompetenzAnmelden({id:'M-PoWu-V1', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk});
+// nur eine Form: V1-N03 vergleicht immer a hoch b mit b hoch a (eine Idee, die Zahlen wechseln)
+const eineForm = ['vertauscht'];
+UR.kompetenzAnmelden({id:'M-PoWu-V1', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, mitFormen:true, eineForm, erklaerung, lzk});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -10026,7 +10121,8 @@ const typen = {
     const zeile=`<span class="zt">${zeigeH}</span> = ${B.potenz('10', {ans:k, ansText:hochText(k), name:'Hochzahl'})}`;
     const why = k>0 ? `${zahl} ist eine 1 mit ${k} Null${k>1?'en':''}, also 10${hoch(k)}.`
       : `${art==='bruch'?`${zeigeH} = ${zahl}. `:''}Die 1 steht an der ${-k}. Stelle nach dem Komma: Jede Stelle nach rechts ist ein Zehntel mehr, also 10${hoch(k)}. Zahlen unter 1 haben eine negative Hochzahl.`;
-    return aufg({kind:'pfeld', q:`${zeigeT} = 10 hoch ?`, qh:`<span class="pw-gross">${zeigeH}</span>`, lead:'Schreibe als Zehnerpotenz!', zeile, felder:B.felder, minus:true,
+    // Formen (bestätigt 05.12.2026): große Zahl, Zahl unter 1, Bruch 1 durch 10…
+    return aufg({kind:'pfeld', form:art==='bruch'?'bruch':k>0?'gross':'klein', q:`${zeigeT} = 10 hoch ?`, qh:`<span class="pw-gross">${zeigeH}</span>`, lead:'Schreibe als Zehnerpotenz!', zeile, felder:B.felder, minus:true,
       hochzahl:k, art, bild:leicht?MERK_TAB:'',
       hinweisNach:r=>{ const v=Number(normName(r[0])); if(r[0]===''||!Number.isFinite(v)) return '';
         if(v===-k) return k<0 ? 'Die Zahl ist kleiner als 1: Die Hochzahl ist negativ.' : 'Die Zahl ist größer als 1: Die Hochzahl ist positiv.';
@@ -10044,7 +10140,8 @@ const typen = {
     const e = art==='bruch' ? -k : k;
     const why = (art==='bruch' ? `${zeigeH} = ${bruchEins(dText(dZehn(k)))} = ${dText(x)}. ` : '')
       + (e>0 ? `10${hoch(e)}: eine 1 mit ${e} Null${e>1?'en':''}, also ${dText(x)}.` : `10${hoch(e)}: Die 1 steht an der ${-e}. Stelle nach dem Komma, also ${dText(x)}.`);
-    return aufg({kind:'pfeld', q:`${zeigeT} = ?`, qh:`<span class="pw-gross">${zeigeH}</span>`, lead:'Schreibe als Zahl!', zeile, felder:B.felder,
+    // Formen (bestätigt 05.12.2026): 10 hoch positiv, 10 hoch negativ, Bruch 1 durch 10 hoch n
+    return aufg({kind:'pfeld', form:art==='bruch'?'bruch':k>0?'gross':'klein', q:`${zeigeT} = ?`, qh:`<span class="pw-gross">${zeigeH}</span>`, lead:'Schreibe als Zahl!', zeile, felder:B.felder,
       hochzahl:k, art, bild:leicht?MERK_TAB:'',
       hinweisNach:r=>{ let d; try{ d=D(normName(r[0])); }catch(err){ return ''; }
         if(dVgl(d,dMalZehn(x,1))===0||dVgl(d,dMalZehn(x,-1))===0) return e>0 ? `Zähle die Nullen noch einmal: 10${hoch(e)} hat ${e} Null${e>1?'en':''}.` : `Zähle die Stellen nach dem Komma noch einmal: Die 1 steht an der ${-e}. Stelle.`;
@@ -10053,26 +10150,29 @@ const typen = {
   },
   // V2-A03 Zahl in Gleitkommadarstellung (Gleitkommafeld: Zahl und Hochzahl von 10)
   gleitkomma(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
-    const m=mantisse(rnd(2,4)), k=Math.random()<.7?rnd(3,12):rnd(-9,-3), N=dMalZehn(m,k), B=bau();
+    // Formen (bestätigt 05.12.2026): große Zahl, kleine Zahl, unnormierte Schreibweise umnormieren (43 · 10⁵ = 4,3 · 10⁶)
+    const leicht=!!(ctx&&ctx.leicht), form=leicht?pick(['gross','klein']):pick(['gross','klein','umnormieren']);
+    const m=mantisse(rnd(2,form==='umnormieren'?3:4)), k=form==='klein'?rnd(-9,-3):form==='gross'?rnd(3,12):(Math.random()<.6?rnd(3,12):rnd(-9,-3)), N=dMalZehn(m,k), B=bau();
+    const s=form==='umnormieren'?pick([1,2,-1]):0, angabe=form==='umnormieren'?gleitT(dMalZehn(m,s),k-s):dText(N);
     // die Zahl steht groß darüber; in der Zeile nur das Gleitkommafeld (lange Zahlen passen sonst nicht auf 360 px)
     const zeile=B.gleitkomma({dez:true, ans:m, ansText:dText(m)}, {ans:k, ansText:hochText(k)});
-    return aufg({kind:'pfeld', q:`${dText(N)} als Gleitkommazahl`, qh:`<span class="pw-gross">${dText(N)}</span>`, lead:'Schreibe als Gleitkommazahl!', zeile, felder:B.felder, minus:true,
+    return aufg({kind:'pfeld', form, q:`${angabe} als Gleitkommazahl`, qh:`<span class="pw-gross">${angabe}</span>`, lead:form==='umnormieren'?'Schreibe als Gleitkommazahl (genau eine Ziffer von 1 bis 9 vor dem Komma)!':'Schreibe als Gleitkommazahl!', zeile, felder:B.felder, minus:true,
       mantisse:m, hochzahl:k, bild:leicht?MERK_GLEIT:'',
       hinweisNach:r=>gleitHinweis(r[0], r[1], N),
       fehlerBild:kommaPfeil(N, -k, `${stellenText(-k)}: · 10${hoch(k)}`),
-      loesungText:`${dText(N)} = ${gleitT(m,k)}`,
-      why:`${dText(N)} = ${gleitT(m,k)}. Das Komma wandert ${stellenText(-k)}, bis genau eine Ziffer (1 bis 9) davor steht: ${Math.abs(k)} Stellen, ${k>0?'nach links, also ist die Hochzahl positiv':'nach rechts, also ist die Hochzahl negativ'}.`});
+      loesungText:`${angabe} = ${gleitT(m,k)}`,
+      why:`${form==='umnormieren'?`${angabe} = ${dText(N)}, und `:''}${dText(N)} = ${gleitT(m,k)}. Das Komma wandert ${stellenText(-k)}, bis genau eine Ziffer (1 bis 9) davor steht: ${Math.abs(k)} Stellen, ${k>0?'nach links, also ist die Hochzahl positiv':'nach rechts, also ist die Hochzahl negativ'}.`});
   },
   // V2-A04 Gleitkommazahl als Zahl schreiben (auch unnormierte wie 43 · 10⁶)
   gleitkomma_zahl(ctx){
     const leicht=!!(ctx&&ctx.leicht);
-    const unnorm=Math.random()<.2;
+    // Formen (bestätigt 05.12.2026): Hochzahl positiv, negativ, unnormierte Schreibweise (43 · 10⁶)
+    const form=pick(['gross','klein','unnormiert']), unnorm=form==='unnormiert';
     const m = unnorm ? D(versuche(()=>{ const v=rnd(11,99); return v%10?v:null; })) : mantisse(rnd(1,3));
-    const k = unnorm ? rnd(2,9) : versuche(()=>{ const v=rnd(-9,12); return v?v:null; });
+    const k = unnorm ? rnd(2,9) : form==='gross' ? rnd(1,12) : rnd(-9,-1);
     const N=dMalZehn(m,k), B=bau();
     const zeile=`<span class="zt">${gleitT(m,k)}</span> = ${B.zahl({dez:true, ans:N, ansText:dText(N), breit:true, name:'Zahl'})}`;
-    return aufg({kind:'pfeld', q:`${gleitT(m,k)} = ?`, qh:`<span class="pw-gross">${gleitT(m,k)}</span>`, lead:'Schreibe als gewöhnliche Zahl!', zeile, felder:B.felder,
+    return aufg({kind:'pfeld', form, q:`${gleitT(m,k)} = ?`, qh:`<span class="pw-gross">${gleitT(m,k)}</span>`, lead:'Schreibe als gewöhnliche Zahl!', zeile, felder:B.felder,
       mantisse:m, hochzahl:k, unnorm, bild:leicht?MERK_ZAHL:'',
       hinweisNach:r=>{ let d; try{ d=D(normName(r[0])); }catch(err){ return ''; }
         if(dVgl(d,dMalZehn(N,1))===0||dVgl(d,dMalZehn(N,-1))===0) return `Zähle die Stellen noch einmal: Das Komma wandert ${stellenText(k)}.`;
@@ -10084,13 +10184,32 @@ const typen = {
   },
   // V2-A05 Welche Schreibweise ist normiert?
   normiert(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): welche ist eine Gleitkommazahl; welche ist keine; welche hat denselben Wert
+    const leicht=!!(ctx&&ctx.leicht), form=leicht?'welche_ist':pick(['welche_ist','welche_nicht','gleicher_wert']);
     const m=mantisse(rnd(2,3)), k=versuche(()=>{ const v=rnd(-9,12); return Math.abs(v)>=3?v:null; });
     const schiebe=mischen([1,2,-1,-2]).slice(0,leicht?1:2);
+    const MERK='Gleitkommazahl: genau eine Ziffer von 1 bis 9 vor dem Komma, mal einer Zehnerpotenz. Beispiel: 3,45 · 10⁴';
+    if(form==='welche_nicht') return versuche(()=>{
+      const m2=mantisse(rnd(2,3)), k2=versuche(()=>{ const v=rnd(-9,12); return Math.abs(v)>=2&&v!==k?v:null; }), s=pick([1,2,-1]);
+      const m3=mantisse(rnd(2,3)), k3=versuche(()=>{ const v=rnd(-9,12); return Math.abs(v)>=2?v:null; });
+      const falsch=gleitT(dMalZehn(m3,s),k3-s), l=mischen([['a',gleitT(m,k)],['b',gleitT(m2,k2)],['r',falsch]]);
+      if(new Set(l.map(o=>o[1])).size<3) return null;
+      return aufg({kind:'fragen', form, q:`Keine Gleitkommazahl: ${l.map(o=>o[1]).join(' oder ')}?`, lead:'Welche Darstellung ist keine Gleitkommazahl?', mantisse:m, hochzahl:k,
+        gruppen:[{frage:'Welche Schreibweise ist keine Gleitkommazahl?', optionen:l, ans:'r', klasse:'lang'}],
+        why:`Bei ${falsch} steht nicht genau eine Ziffer von 1 bis 9 vor dem Komma: ${falsch} = ${gleitT(m3,k3)}. Die beiden anderen sind Gleitkommazahlen.`});
+    });
+    if(form==='gleicher_wert'){
+      const s=pick([1,2,-1]), r=[dMalZehn(m,s),k-s], f1=[dMalZehn(m,s),k], f2=[dMalZehn(m,s),k+s];
+      const l=mischen([['r',gleitT(...r)],['a',gleitT(...f1)],['b',gleitT(...f2)]]);
+      return aufg({kind:'fragen', form, q:`Gleicher Wert wie ${gleitT(m,k)}: ${l.map(o=>o[1]).join(' oder ')}?`, qh:`<span class="pw-gross">${gleitT(m,k)}</span>`,
+        lead:'Welche Schreibweise hat denselben Wert?', mantisse:m, hochzahl:k,
+        gruppen:[{frage:`Welche Schreibweise hat denselben Wert wie ${gleitT(m,k)}?`, optionen:l, ans:'r', klasse:'lang'}],
+        why:`${gleitT(m,k)} = ${gleitT(...r)}: Wird die Zahl vor der Zehnerpotenz ${s>0?(s===1?'10-mal':'100-mal')+' so groß':'10-mal so klein'}, muss die Hochzahl um ${Math.abs(s)} ${s>0?'kleiner':'größer'} werden.`});
+    }
     const opt=[['r',gleitT(m,k)], ...schiebe.map((s,i)=>[String.fromCharCode(97+i), gleitT(dMalZehn(m,s),k-s)])];
     const l=mischen(opt);
-    return aufg({kind:'fragen', q:`Gleitkommazahl: ${l.map(o=>o[1]).join(' oder ')}?`, lead:'Welche Darstellung ist eine Gleitkommazahl?', mantisse:m, hochzahl:k,
-      bild:leicht?merk('Gleitkommazahl: genau eine Ziffer von 1 bis 9 vor dem Komma, mal einer Zehnerpotenz. Beispiel: 3,45 · 10⁴'):'',
+    return aufg({kind:'fragen', form, q:`Gleitkommazahl: ${l.map(o=>o[1]).join(' oder ')}?`, lead:'Welche Darstellung ist eine Gleitkommazahl?', mantisse:m, hochzahl:k,
+      bild:leicht?merk(MERK):'',
       gruppen:[{frage:'Welche Schreibweise ist eine Gleitkommazahl?', optionen:l, ans:'r', klasse:'lang'}],
       why:`Alle haben denselben Wert, aber nur bei ${gleitT(m,k)} steht genau eine Ziffer von 1 bis 9 vor dem Komma. ${opt.slice(1).map(o=>`Bei ${o[1]} nicht.`).join(' ')}`});
   },
@@ -10099,7 +10218,8 @@ const typen = {
     const leicht=!!(ctx&&ctx.leicht);
     const K=pick(KONTEXTE), fam=familieVon(K.u), F=FAMILIE[fam], einheiten=Object.keys(F);
     const X=kontextWert(K);
-    const fest=Math.random()<.65, u1 = fest ? (Math.random()<.7 ? pick(einheiten.filter(e=>e!==K.u)) : K.u) : K.u;
+    // Formen (bestätigt 05.12.2026): Einheit wie im Text, in eine andere genannte Einheit umrechnen, Einheit selbst wählen
+    const form=pick(['gleiche_einheit','umrechnen','einheit_waehlen']), fest=form!=='einheit_waehlen', u1 = form==='umrechnen' ? pick(einheiten.filter(e=>e!==K.u)) : K.u;
     const Y=dMalZehn(X, F[K.u]-F[u1]), {m,k}=dGleit(Y), B=bau();
     const angabe=K.s.replace('X', dText(X));
     const q=`${angabe} Gib ${K.was} ${fest?EWORT[u1]+' ':''}als Gleitkommazahl an.`;
@@ -10111,7 +10231,7 @@ const typen = {
     const gesamt = fest ? undefined : (rohs, erg) => {
       const e=gleitLesen(rohs[0], rohs[1]), u=rohs[2]; if(!e || F[u]===undefined || !istNormiert(e.m)) return false;
       const ok = dVgl(e.wert, dMalZehn(X, F[K.u]-F[u]))===0; if(ok) erg.forEach(x=>{ x.ok=true; }); return ok; };
-    return aufg({kind:'pfeld', text:true, q, lead:'Gib die Größe als Gleitkommazahl an!', zeile, felder:B.felder, minus:true, nachFeldern:nach, gesamt,
+    return aufg({kind:'pfeld', form, text:true, q, lead:'Gib die Größe als Gleitkommazahl an!', zeile, felder:B.felder, minus:true, nachFeldern:nach, gesamt,
       kontext:K.s, wert:X, einheit:K.u, ziel:fest?u1:null,
       bild:leicht?merk(fam==='laenge'?'1 km = 1 000 m = 10³ m, 1 m = 1 000 mm = 10³ mm. Gleitkommazahl: genau eine Ziffer von 1 bis 9 vor dem Komma.':'1 kg = 1 000 g = 10³ g, 1 t = 1 000 kg = 10³ kg. Gleitkommazahl: genau eine Ziffer von 1 bis 9 vor dem Komma.'):'',
       hinweisNach:r=>{ if(!fest && !r[2]) return 'Wähle noch die Einheit.';
@@ -10132,12 +10252,14 @@ const typen = {
   },
   // V2-A08 Welche Zahl ist größer?
   groesser(){
+    // Formen: gleiche Hochzahl, verschiedene Hochzahlen, beide Hochzahlen negativ
+    const form=pick(['gleiche_hochzahl','andere_hochzahl','negative_hochzahlen']);
     return versuche(()=>{
-      const m1=D((rnd(10,99)/10).toFixed(1)), m2=D((rnd(10,99)/10).toFixed(1)), k1=versuche(()=>{ const v=rnd(-6,12); return v?v:null; });
-      const k2 = Math.random()<.35 ? k1 : versuche(()=>{ const v=rnd(-6,12); return v&&v!==k1?v:null; });
+      const m1=D((rnd(10,99)/10).toFixed(1)), m2=D((rnd(10,99)/10).toFixed(1)), k1=form==='negative_hochzahlen'?rnd(-9,-1):versuche(()=>{ const v=rnd(-6,12); return v?v:null; });
+      const k2 = form==='gleiche_hochzahl' ? k1 : form==='negative_hochzahlen' ? versuche(()=>{ const v=rnd(-9,-1); return v!==k1?v:null; }) : versuche(()=>{ const v=rnd(-6,12); return v&&v!==k1?v:null; });
       const a=dMalZehn(m1,k1), b=dMalZehn(m2,k2), v=dVgl(a,b); if(v===0) return null;
       const t1=gleitT(m1,k1), t2=gleitT(m2,k2), gr=v>0?t1:t2;
-      return aufg({kind:'fragen', q:`Was ist größer: ${t1} oder ${t2}?`, lead:'Vergleiche die Gleitkommazahlen!', zahlen:[t1,t2],
+      return aufg({kind:'fragen', form, q:`Was ist größer: ${t1} oder ${t2}?`, lead:'Vergleiche die Gleitkommazahlen!', zahlen:[t1,t2],
         gruppen:[{frage:'Welche Zahl ist größer?', optionen:[['a',t1],['b',t2]], ans:v>0?'a':'b'}],
         why:`${t1} = ${dText(a)}, ${t2} = ${dText(b)}: ${gr} ist größer. ${k1===k2?'Bei gleicher Hochzahl entscheidet die Zahl vor der Zehnerpotenz.':'Bei Gleitkommazahlen entscheidet zuerst die Hochzahl.'}`});
     });
@@ -10151,7 +10273,7 @@ const typen = {
       else if(art==='vorzeichen') fk=-k;
       else { const s=pick([1,-1]); fm=dMalZehn(m,s); fk=k-s; }
       const falsch=`${dText(N)} = ${gleitT(fm,fk)}`;
-      return aufg({kind:'fragen', q:`${name} schreibt ${falsch}. Was stimmt nicht?`, qh:`${name} schreibt <span class="pw-gross">${falsch}</span>`, lead:'Finde den Fehler!', art,
+      return aufg({kind:'fragen', form:art, q:`${name} schreibt ${falsch}. Was stimmt nicht?`, qh:`${name} schreibt <span class="pw-gross">${falsch}</span>`, lead:'Finde den Fehler!', art,
         gruppen:[{frage:'Was stimmt nicht?', optionen:mischen(Object.entries(FEHLERART)), ans:art, klasse:'lang'}],
         fehlerBild:kommaPfeil(N, -k, `${stellenText(-k)}: · 10${hoch(k)}`),
         why:`Richtig ist ${dText(N)} = ${gleitT(m,k)}: Das Komma wandert ${stellenText(-k)}, bis genau eine Ziffer von 1 bis 9 davor steht.${art==='normiert'?` ${gleitT(fm,fk)} hat zwar denselben Wert, ist aber keine Gleitkommazahl.`:''}`});
@@ -10203,7 +10325,7 @@ const erklaerung = {
 
 const lzk = {merkmal:{zehnerpotenz:'powu_v2_zehnerpotenz', zehnerpotenz_zahl:'powu_v2_zehnerpotenz_zahl', gleitkomma:'powu_v2_gleitkomma',
   gleitkomma_zahl:'powu_v2_gleitkomma_zahl', normiert:'powu_v2_normiert', sach_gleit:'powu_v2_sach'}};
-UR.kompetenzAnmelden({id:'M-PoWu-V2', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, festeAuswahl, erklaerung, lzk});
+UR.kompetenzAnmelden({id:'M-PoWu-V2', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, festeAuswahl, mitFormen:true, erklaerung, lzk});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -10239,11 +10361,17 @@ const gw = (a,b) => { try{ return T.gleichwertig(a,b); }catch(e){ return false; 
 const typen = {
   // X1-A01 Größte Quadratzahl als Teiler finden
   teiler(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): größte Quadratzahl nennen; zerlegen n = [ ] · [ ]; in der Wurzel √(n) = √([ ] · r)
+    const leicht=!!(ctx&&ctx.leicht), form=pick(['zahl','zerlegen','aus_wurzel']);
     const n=versuche(()=>{ const n=rnd(8,500), {s,r}=zerlege(n); return s>=2&&s<=15&&r>1 ? n : null; }), {s,r}=zerlege(n);
     const kleinere=QUADRATE.filter(q=>q<s*s&&n%q===0);
-    return aufg({kind:'zahlen', q:`Größte Quadratzahl, die ${Z(n)} teilt`, qh:`<span class="pw-gross">${Z(n)}</span>`, lead:'Finde die größte Quadratzahl, die ein Teiler ist!',
-      felder:[exaktFeld(`Größte Quadratzahl in ${Z(n)}:`, s*s)], n,
+    const F = {zahl:{q:`Größte Quadratzahl, die ${Z(n)} teilt`, qh:`<span class="pw-gross">${Z(n)}</span>`, lead:'Finde die größte Quadratzahl, die ein Teiler ist!',
+        felder:[exaktFeld(`Größte Quadratzahl in ${Z(n)}:`, s*s)]},
+      zerlegen:{q:`${Z(n)} = ? · ? (größte Quadratzahl zuerst)`, qh:`<span class="pw-gross">${Z(n)}</span>`, lead:'Zerlege: größte Quadratzahl mal eine Zahl!',
+        felder:[exaktFeld(`${Z(n)} =`, s*s), exaktFeld('·', r)]},
+      aus_wurzel:{q:`√(${Z(n)}) = √(? · ${r})`, qh:`<span class="pw-gross">${wz(Z(n))} = ${wz(`? · ${r}`)}</span>`, lead:'Welche Quadratzahl steckt in der Wurzel?',
+        felder:[exaktFeld('? =', s*s)]}}[form];
+    return aufg({kind:'zahlen', form, q:F.q, qh:F.qh, lead:F.lead, felder:F.felder, n,
       bild:leicht?merk(`Quadratzahlen: ${QUADRATE.filter(q=>q<=n).map(q=>Z(q)).join(', ')}. Beginne bei der größten und prüfe, ob ${Z(n)} : Quadratzahl ohne Rest aufgeht.`):'',
       hinweisNach:erg=>{ const v=erg[0].v; if(!Number.isInteger(v)||v<=0) return '';
         if(v===s) return `Gesucht ist die Quadratzahl selbst: ${s}² = ${s*s}.`;
@@ -10258,31 +10386,38 @@ const typen = {
   },
   // X1-A02 Partiell Wurzelziehen (Zahl): Feld vor und Feld unter der Wurzel
   partiell(ctx){
-    const leicht=!!(ctx&&ctx.leicht), [a,b]=ziehA02(), n=a*a*b, B=bau();
-    const zeile=`<span class="zt">${wz(Z(n))} =</span>${B.wurzelFeld({ans:a, ansText:String(a)}, {ans:b, ansText:String(b)})}`;
-    const weg=`${wz(Z(n))} = ${wz(`${Z(a*a)} · ${b}`)} = ${a} · ${wz(b)}`;
-    return aufg({kind:'pfeld', q:`${wz(Z(n))} = ?`, qh:`<span class="pw-gross">${wz(Z(n))}</span>`, lead:'Vereinfache durch partielles Wurzelziehen!', zeile, felder:B.felder, a, b,
+    // Formen (bestätigt 05.12.2026): einfach √(72); Faktor steht schon davor 3 · √(50); großer Radikand bis 2 000
+    const leicht=!!(ctx&&ctx.leicht), form=leicht?'einfach':pick(['einfach','mit_faktor','gross']), B=bau();
+    const [a0,b] = form==='gross' ? versuche(()=>{ const a=rnd(6,15), b=pick(QF); return a*a*b>500&&a*a*b<=2000 ? [a,b] : null; })
+      : form==='mit_faktor' ? versuche(()=>{ const p=pick(POOL_A02); return p[0]<=6 ? p : null; }) : ziehA02();
+    const k = form==='mit_faktor' ? rnd(2,5) : 1, a=k*a0, n=a*a*b, m=a0*a0*b;     // n: Radikand, wenn alles unter der Wurzel steht
+    const angabe = k>1 ? `${k} · ${wz(Z(m))}` : wz(Z(m)), angabeT = k>1 ? `${k} · √(${Z(m)})` : `√(${Z(m)})`;
+    const zeile=`<span class="zt">${angabe} =</span>${B.wurzelFeld({ans:a, ansText:String(a)}, {ans:b, ansText:String(b)})}`;
+    const weg = k>1 ? `${angabe} = ${k} · ${wz(`${Z(a0*a0)} · ${b}`)} = ${k} · ${a0} · ${wz(b)} = ${a} · ${wz(b)}` : `${wz(Z(n))} = ${wz(`${Z(a*a)} · ${b}`)} = ${a} · ${wz(b)}`;
+    return aufg({kind:'pfeld', form, q:`${angabeT} = ?`, qh:`<span class="pw-gross">${angabe}</span>`, lead:'Vereinfache durch partielles Wurzelziehen!', zeile, felder:B.felder, a, b,
       bild:leicht?merk(`${Z(n)} = ${Z(a*a)} · ${b}, und ${wz(Z(a*a))} = ${a}. Die Wurzel aus der Quadratzahl kommt vor die Wurzel.`):'',
       hinweisNach:r=>{ const x=ganz(r[0]), y=ganz(r[1]); if(x===null||y===null) return '';
         if(x*x*y===n && nochTeiler(y)) return `Der Wert stimmt, aber unter der Wurzel steckt noch eine Quadratzahl: ${nochText(y)}.`;
         if(x*y===n && Number.isInteger(Math.sqrt(x))) return `Vor die Wurzel kommt die Wurzel der Quadratzahl: ${wz(Z(x))} = ${Math.sqrt(x)}.`;
-        if(x*x*y!==n) return `Prüfe: ${x}² · ${y} = ${Z(x*x*y)}, nicht ${Z(n)}.`;
+        if(k>1&&x*x*y===m*k) return `Der Faktor ${k} vor der Wurzel wird mit der Wurzel der Quadratzahl multipliziert: ${k} · ${a0} = ${a}.`;
+        if(x*x*y!==n) return k>1 ? `Prüfe: ${wz(Z(m))} = ${a0} · ${wz(b)}, dann mal ${k}.` : `Prüfe: ${x}² · ${y} = ${Z(x*x*y)}, nicht ${Z(n)}.`;
         return ''; },
-      loesungText:weg, why:`${weg}: ${Z(a*a)} ist die größte Quadratzahl in ${Z(n)}, ${wz(Z(a*a))} = ${a}.`, steps:weg});
+      loesungText:weg, why:`${weg}: ${Z(a0*a0)} ist die größte Quadratzahl in ${Z(m)}, ${wz(Z(a0*a0))} = ${a0}.${k>1?` Der Faktor ${k} davor wird damit multipliziert.`:''}`, steps:weg});
   },
   // X1-A03 Partiell Wurzelziehen mit Variablen (Term-Felder mit Taste „Hochzahl“)
   partiell_var(ctx){
-    const leicht=!!(ctx&&ctx.leicht);
+    // Formen (bestätigt 05.12.2026): nur eine Variable √(x⁵); Zahl und Variable √(18a³); zwei Variablen √(a³b⁵)
+    const leicht=!!(ctx&&ctx.leicht), form=leicht?pick(['eine_variable','zahl_variable']):pick(['eine_variable','zahl_variable','zwei_variablen']);
     return versuche(()=>{
-      const zwei=!leicht&&Math.random()<.4, vs=zwei?mischen(VARS).slice(0,2).sort():[pick(VARS)];
+      const zwei=form==='zwei_variablen', vs=zwei?mischen(VARS).slice(0,2).sort():[pick(VARS)];
       const e={}; vs.forEach(v=>e[v]=zwei?rnd(1,7):rnd(2,9));
       if(!Object.values(e).some(x=>x>=3)) return null;
-      const k=Math.random()<.3?1:rnd(2,50), {s,r}=zerlege(k), {o,i}=halb(e);
+      const k=form==='eine_variable'?1:form==='zahl_variable'?rnd(2,50):(Math.random()<.3?1:rnd(2,50)), {s,r}=zerlege(k), {o,i}=halb(e);
       const rad=mono(k,e), vor=mono(s,o), unter=mono(r,i);
       if(vor==='1'||unter==='1') return null;
       const B=bau(), zeile=`<span class="zt">${wz(rad)} =</span>${B.wurzelFeld({art:'term', ans:vor, ansText:vor}, {art:'term', ans:unter, ansText:unter})}`;
       const quad=mono(s*s,doppelt(o)), weg=`${wz(rad)} = ${wz(`${quad} · ${unter}`)} = ${vor} · ${wz(unter)}`;
-      return aufg({kind:'pfeld', q:`${wz(rad)} = ? (Variablen sind positiv)`, qh:`<span class="pw-gross">${wz(rad)}</span>`,
+      return aufg({kind:'pfeld', form, q:`${wz(rad)} = ? (Variablen sind positiv)`, qh:`<span class="pw-gross">${wz(rad)}</span>`,
         lead:'Vereinfache durch partielles Wurzelziehen! (Die Variablen sind positiv.)', zeile, felder:B.felder, hochTaste:true, rad, vor, unter,
         bild:leicht?merk(`${rad} = ${quad} · ${unter}, und ${wz(quad)} = ${vor}. Gerade Hochzahlen kommen aus der Wurzel, dabei wird die Hochzahl halbiert.`):'',
         hinweisNach:h=>{ if(!h[0]||!h[1]) return '';
@@ -10294,8 +10429,9 @@ const typen = {
   },
   // X1-A04 Wurzel aus einem Bruch: Bruch vor der Wurzel (Zähler, Nenner) und Feld unter der Wurzel
   wurzel_bruch(ctx){
-    const leicht=!!(ctx&&ctx.leicht), B=bau();
-    if(leicht||Math.random()<.5){
+    // Formen (bestätigt 05.12.2026): Zahlenbruch; Variable nur im Zähler √(196a³ durch 81); Variablen oben und unten wie in der LZK
+    const leicht=!!(ctx&&ctx.leicht), B=bau(), form=leicht?'zahlen':pick(['zahlen','variable_oben','variablen_beide']);
+    if(form==='zahlen'){
       // Stufe 1: Zahlenbruch, Nenner eine Quadratzahl
       return versuche(()=>{
         const m=rnd(2,7), n=m*m, z=rnd(8,200), {s,r}=zerlege(z); if(s<2||r<2||ggT(z,n)!==1) return null;
@@ -10303,7 +10439,7 @@ const typen = {
         const zeile=`${B.bruchWurzel({ans:p, ansText:String(p)}, {ans:q, ansText:String(q)}, {ans:r, ansText:String(r)})}`;
         const weg=`${wz(br(Z(z),n))} = ${br(wz(Z(z)), wz(n))} = ${br(`${s} · ${wz(r)}`, m)}${g>1?` = ${br(p,q)} · ${wz(r)}`:` = ${br(p,q)} · ${wz(r)}`}`;
         const wegT=`√(${Z(z)} durch ${n}) = ${s} · √(${r}) durch ${m}${g>1?` = ${p} durch ${q} · √(${r})`:''}`;
-        return aufg({kind:'pfeld', q:`√(${Z(z)} durch ${n}) = ?`, qh:`<span class="pw-gross">${wz(br(Z(z),n))} =</span>`, lead:'Vereinfache durch partielles Wurzelziehen!',
+        return aufg({kind:'pfeld', form, q:`√(${Z(z)} durch ${n}) = ?`, qh:`<span class="pw-gross">${wz(br(Z(z),n))} =</span>`, lead:'Vereinfache durch partielles Wurzelziehen!',
           zeile, felder:B.felder, stufe:1, z, n,
           bild:leicht?merk(`Zähler und Nenner getrennt: ${wz(br(Z(z),n))} = ${br(wz(Z(z)), wz(n))}, dabei ist ${Z(z)} = ${Z(s*s)} · ${r} und ${wz(n)} = ${m}.`):'',
           hinweisNach:h=>{ const x=ganz(h[0]), y=ganz(h[1]), u=ganz(h[2]); if(x===null||!y||u===null) return '';
@@ -10315,7 +10451,7 @@ const typen = {
     }
     // Stufe 2: Variablenbruch wie in der LZK (√(196a³ durch 81b²))
     return versuche(()=>{
-      const [v1,v2]=mischen(VARS).slice(0,2), s=rnd(1,14), r=pick([1,1,2,3,5]), m=rnd(2,9), p=pick([3,5,7]), q=pick([0,2,2,4,6]);
+      const [v1,v2]=mischen(VARS).slice(0,2), s=rnd(1,14), r=pick([1,1,2,3,5]), m=rnd(2,9), p=pick([3,5,7]), q=form==='variable_oben'?0:pick([2,4,6]);
       const kz=s*s*r; if(kz>200||ggT(kz,m*m)!==1) return null;
       const zr=mono(kz,{[v1]:p}), nr=mono(m*m,{[v2]:q});
       const za=mono(s,{[v1]:(p-1)/2}), na=mono(m,{[v2]:q/2}), un=mono(r,{[v1]:1});
@@ -10323,7 +10459,7 @@ const typen = {
       const weg=`${wz(br(zr,nr))} = ${br(wz(zr), wz(nr))} = ${br(za,na)} · ${wz(un)}`;
       const wegT=`√(${zr} durch ${nr}) = ${za} durch ${na} · √(${un})`;
       const soll=`(${zr})/(${nr})`;
-      return aufg({kind:'pfeld', q:`√(${zr} durch ${nr}) = ? (Variablen sind positiv)`, qh:`<span class="pw-gross">${wz(br(zr,nr))} =</span>`,
+      return aufg({kind:'pfeld', form, q:`√(${zr} durch ${nr}) = ? (Variablen sind positiv)`, qh:`<span class="pw-gross">${wz(br(zr,nr))} =</span>`,
         lead:'Vereinfache durch partielles Wurzelziehen! (Die Variablen sind positiv.)', zeile, felder:B.felder, hochTaste:true, stufe:2, zr, nr,
         hinweisNach:h=>{ if(!h[0]||!h[1]||!h[2]) return '';
           if(gw(`((${h[0]})/(${h[1]}))^2·(${h[2]})`, soll)) return gw(h[0],za)&&gw(h[1],na)&&gw(h[2],un) ? termKurzHinweis
@@ -10336,9 +10472,21 @@ const typen = {
   /* ---------- Plus ---------- */
   // X1-A05 Faktor unter die Wurzel
   unter_wurzel(){
-    const [a,b]=ziehA05(), B=bau();
+    // Formen: Quadratwurzel 3 · √(2) = √(18); Kubikwurzel 2 · ³√(3) = ³√(24)
+    const form=pick(['quadrat','kubik']), B=bau();
+    if(form==='kubik'){
+      const [a,b]=versuche(()=>{ const a=rnd(2,5), b=pick([2,3,5,6,7,10]); return a**3*b<=1000 ? [a,b] : null; }), w=a**3*b;
+      const zeile=`<span class="zt">${a} · ${wz(b,3)} =</span>${B.wurzel(B.zahl({ans:w, ansText:String(w), name:'unter der Wurzel'}), 3)}`;
+      return aufg({kind:'pfeld', form, q:`${a} · ³√(${b}) als eine Wurzel`, qh:`<span class="pw-gross">${a} · ${wz(b,3)}</span>`, lead:'Schreibe als eine einzige Wurzel!', zeile, felder:B.felder, a, b,
+        hinweisNach:r=>{ const v=ganz(r[0]); if(v===null) return '';
+          if(v===a*a*b) return `Bei der Kubikwurzel kommt der Faktor hoch 3 unter die Wurzel: ${a}³ · ${b} = ${w}.`;
+          if(v===a*b) return `Der Faktor kommt hoch 3 unter die Wurzel: ${a}³ · ${b} = ${w}.`;
+          return ''; },
+        loesungText:`${a} · ³√(${b}) = ³√(${w})`, why:`${a} = ${wz(a**3,3)}, also ${a} · ${wz(b,3)} = ${wz(`${a**3} · ${b}`,3)} = ${wz(w,3)}: ${a}³ · ${b} = ${w}.`});
+    }
+    const [a,b]=ziehA05();
     const zeile=`<span class="zt">${a} · ${wz(b)} =</span>${B.wurzel(B.zahl({ans:a*a*b, ansText:String(a*a*b), name:'unter der Wurzel'}))}`;
-    return aufg({kind:'pfeld', q:`${a} · √(${b}) als eine Wurzel`, qh:`<span class="pw-gross">${a} · ${wz(b)}</span>`, lead:'Schreibe als eine einzige Wurzel!', zeile, felder:B.felder, a, b,
+    return aufg({kind:'pfeld', form, q:`${a} · √(${b}) als eine Wurzel`, qh:`<span class="pw-gross">${a} · ${wz(b)}</span>`, lead:'Schreibe als eine einzige Wurzel!', zeile, felder:B.felder, a, b,
       hinweisNach:r=>{ const v=ganz(r[0]); if(v===null) return '';
         if(v===a*b) return `Der Faktor kommt quadriert unter die Wurzel: ${a}² · ${b} = ${a*a*b}.`;
         if(v===a*a) return `Multipliziere noch mit der Zahl unter der Wurzel: ${a}² · ${b}.`;
@@ -10421,7 +10569,9 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{teiler:'powu_x1_teiler', partiell:'powu_x1_partiell', partiell_var:'powu_x1_variablen', wurzel_bruch:'powu_x1_bruch'}};
-UR.kompetenzAnmelden({id:'M-PoWu-X1', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk});
+// nur eine Form (Plus): A06 Auswahl der fertigen Schreibweise, N01 eine Sachlage (Quadratseite), N02 partiell Kubikwurzelziehen
+const eineForm = ['fertig_wahl','sach_quadrat','kubik'];
+UR.kompetenzAnmelden({id:'M-PoWu-X1', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, mitFormen:true, eineForm, erklaerung, lzk});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -10453,38 +10603,49 @@ const bruchWertGleich = (rohs, zs, ns) => { const x=ganz(rohs[0]), y=ganz(rohs[1
 const typen = {
   // X2-A01 Gleiche Basis: Potenzen multiplizieren und dividieren (nur positive Hochzahlen)
   gleiche_basis(ctx){
-    const leicht=!!(ctx&&ctx.leicht), b=basisZufall(), mal=Math.random()<.55;
-    const [m,n]=versuche(()=>{ const m=rnd(2,15), n=rnd(2,15); return mal||m>n ? [m,n] : null; }), h=mal?m+n:m-n, B=bau();
-    const op=mal?'·':':', aufgabe=`${pot(b,m)} ${op} ${pot(b,n)}`;
-    const zeile=`<span class="zt">${aufgabe} =</span>${potFeld(B,b,h,leicht)}`;
+    // Formen (bestätigt 05.12.2026): mal a⁵ · a³; geteilt a⁸ : a³; mit Bruchstrich; drei Faktoren a² · a⁵ · a³
+    const leicht=!!(ctx&&ctx.leicht), b=basisZufall(), form=pick(['mal','geteilt','bruchstrich','drei_faktoren']), mal=form==='mal'||form==='drei_faktoren', drei=form==='drei_faktoren';
+    const [m,n,p]=versuche(()=>{ const m=rnd(2,drei?9:15), n=rnd(2,drei?9:15), p=drei?rnd(2,9):0; return mal||m>n ? [m,n,p] : null; }), h=mal?m+n+p:m-n, B=bau();
+    const op=mal?'·':':', aufgabe=drei?`${pot(b,m)} · ${pot(b,n)} · ${pot(b,p)}`:form==='bruchstrich'?`${pot(b,m)} durch ${pot(b,n)}`:`${pot(b,m)} ${op} ${pot(b,n)}`;
+    const aufgabeH=form==='bruchstrich'?br(pot(b,m),pot(b,n)):aufgabe;
+    const zeile=form==='bruchstrich'?potFeld(B,b,h,leicht):`<span class="zt">${aufgabe} =</span>${potFeld(B,b,h,leicht)}`;
     const regel = mal ? 'Gleiche Basis multiplizieren: Hochzahlen addieren.' : 'Gleiche Basis dividieren: Hochzahlen subtrahieren.';
-    return aufg({kind:'pfeld', q:`${aufgabe} = ?`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:'Schreibe als eine einzige Potenz!', zeile, felder:B.felder, b, m, n, mal,
-      bild:leicht?merk(`${regel} ${bT(b)}${farbe('cg',hoch(m))} ${op} ${bT(b)}${farbe('cv',hoch(n))} = ${bT(b)}${farbe('cg',hoch(m))}${farbe('cx',mal?'⁺':'⁻')}${farbe('cv',hoch(n))} = ${pot(b,h)}`):'',
+    return aufg({kind:'pfeld', form, q:`${aufgabe} = ?`, qh:`<span class="pw-gross">${aufgabeH}${form==='bruchstrich'?' =':''}</span>`, lead:'Schreibe als eine einzige Potenz!', zeile, felder:B.felder, b, m, n, mal,
+      bild:leicht?merk(`${regel} ${bT(b)}${farbe('cg',hoch(m))} ${op} ${bT(b)}${farbe('cv',hoch(n))} = ${bT(b)}${farbe('cg',hoch(m))}${farbe('cx',mal?'⁺':'⁻')}${farbe('cv',hoch(n))} = ${pot(b,m+(mal?n:-n))}`):'',
       hinweisNach:r=>{ const hv=ganz(r[r.length-1]);
         if(!leicht&&r[0]&&normName(r[0])!==normName(String(b))) return 'Die Basis bleibt gleich: Nur mit den Hochzahlen wird gerechnet.';
         if(hv===null) return '';
-        if(mal&&hv===m*n) return 'Beim Multiplizieren mit gleicher Basis werden die Hochzahlen addiert, nicht multipliziert.';
+        if(mal&&hv===m*n*(p||1)) return 'Beim Multiplizieren mit gleicher Basis werden die Hochzahlen addiert, nicht multipliziert.';
         if(!mal&&hv===m+n) return 'Beim Dividieren mit gleicher Basis werden die Hochzahlen subtrahiert.';
         if(!mal&&m%n===0&&hv===m/n) return 'Beim Dividieren mit gleicher Basis werden die Hochzahlen subtrahiert, nicht dividiert.';
         return ''; },
-      loesungText:`${aufgabe} = ${bT(b)}${hoch(m)}${mal?'⁺':'⁻'}${hoch(n)} = ${pot(b,h)}`, why:`${regel} ${m} ${mal?'+':M} ${n} = ${h}, also ${pot(b,h)}.`});
+      loesungText:`${aufgabe} = ${bT(b)}${hoch(m)}${mal?'⁺':'⁻'}${hoch(n)}${drei?'⁺'+hoch(p):''} = ${pot(b,h)}`, why:`${regel} ${m} ${mal?'+':M} ${n}${drei?` + ${p}`:''} = ${h}, also ${pot(b,h)}.`});
   },
   // X2-A02 Potenz von einer Potenz
   pot_pot(ctx){
-    const leicht=!!(ctx&&ctx.leicht), b=basisZufall();
-    const [m,n]=versuche(()=>{ const m=rnd(2,9), n=rnd(2,9); return m*n<=40 ? [m,n] : null; }), h=m*n, B=bau();
-    const aufgabe=`(${pot(b,m)})${hoch(n)}`, zeile=`<span class="zt">${aufgabe} =</span>${potFeld(B,b,h,leicht)}`;
-    return aufg({kind:'pfeld', q:`${aufgabe} = ?`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:'Schreibe als eine einzige Potenz!', zeile, felder:B.felder, b, m, n,
+    // Formen (bestätigt 05.12.2026): einfach (a³)⁴; doppelt ((a²)³)²; danach mal einer Potenz (a²)³ · a⁴
+    const leicht=!!(ctx&&ctx.leicht), b=basisZufall(), form=leicht?'einfach':pick(['einfach','doppelt','mal_potenz']);
+    const [m,n,p]=versuche(()=>{ const m=rnd(2,form==='doppelt'?4:9), n=rnd(2,form==='doppelt'?4:9), p=form==='einfach'?0:rnd(2,form==='doppelt'?3:9);
+      return (form==='doppelt'?m*n*p:m*n+p)<=40 ? [m,n,p] : null; }), B=bau();
+    const h = form==='doppelt' ? m*n*p : m*n+p;
+    const aufgabe = form==='doppelt' ? `((${pot(b,m)})${hoch(n)})${hoch(p)}` : form==='mal_potenz' ? `(${pot(b,m)})${hoch(n)} · ${pot(b,p)}` : `(${pot(b,m)})${hoch(n)}`;
+    const zeile=`<span class="zt">${aufgabe} =</span>${potFeld(B,b,h,leicht)}`;
+    const weg = form==='doppelt' ? `${m} · ${n} · ${p} = ${h}` : form==='mal_potenz' ? `${m} · ${n} = ${m*n}, dann gleiche Basis mal: ${m*n} + ${p} = ${h}` : `${m} · ${n} = ${h}`;
+    return aufg({kind:'pfeld', form, q:`${aufgabe} = ?`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:'Schreibe als eine einzige Potenz!', zeile, felder:B.felder, b, m, n,
       bild:leicht?merk(`Potenz von einer Potenz: Hochzahlen multiplizieren. (${bT(b)}${farbe('cg',hoch(m))})${farbe('cv',hoch(n))} = ${Array(n).fill(pot(b,m)).join(' · ')} = ${pot(b,h)}`):'',
       hinweisNach:r=>{ const hv=ganz(r[r.length-1]);
         if(!leicht&&r[0]&&normName(r[0])!==normName(String(b))) return 'Die Basis bleibt gleich: Nur mit den Hochzahlen wird gerechnet.';
-        if(hv===m+n) return 'Potenz von einer Potenz: Die Hochzahlen werden multipliziert, nicht addiert.';
+        if(hv===m+n+p || (form==='mal_potenz'&&hv===m+n+p)) return 'Potenz von einer Potenz: Die Hochzahlen werden multipliziert, nicht addiert.';
+        if(form==='mal_potenz'&&hv===m*n*p) return 'Erst die Klammer (Hochzahlen multiplizieren), dann mal der Potenz mit gleicher Basis: Hochzahlen addieren.';
         return ''; },
-      loesungText:`${aufgabe} = ${pot(b,h)}`, why:`Potenz von einer Potenz: Hochzahlen multiplizieren, ${m} · ${n} = ${h}, also ${pot(b,h)}.`});
+      loesungText:`${aufgabe} = ${pot(b,h)}`, why:`Potenz von einer Potenz: Hochzahlen multiplizieren${form==='mal_potenz'?'; gleiche Basis multiplizieren: Hochzahlen addieren':''}. ${weg}, also ${pot(b,h)}.`});
   },
   // X2-A03 Produkt und Quotient hoch n: Zahl-Feld (ausgerechnet), Basis-Feld und Hochzahl-Feld je Faktor
   produkt_hoch(ctx){
-    const leicht=!!(ctx&&ctx.leicht), art=leicht?pick(['ka','ab']):pick(['ka','ka','ab','kab','bruch','kbruch']), n=rnd(2,4), B=bau();
+    // Formen (bestätigt 05.12.2026): Zahl und Variable (3a)³; zwei Variablen (ab)⁴; Zahl und zwei Variablen (2xy)³; Bruch (a durch 3)², (2a durch 3)²
+    const leicht=!!(ctx&&ctx.leicht), FORM={ka:'zahl_variable', ab:'zwei_variablen', kab:'zahl_zwei_variablen', bruch:'bruch', kbruch:'bruch'};
+    const form=leicht?pick(['zahl_variable','zwei_variablen']):pick(['zahl_variable','zwei_variablen','zahl_zwei_variablen','bruch']);
+    const art=form==='bruch'?pick(['bruch','kbruch']):Object.keys(FORM).find(k=>FORM[k]===form), n=rnd(2,4), B=bau();
     const [v1,v2]=mischen(['a','b','x','y']).slice(0,2).sort(), k=rnd(2,5), m=versuche(()=>{ const m=rnd(2,5); return ggT(m,k)===1 ? m : null; });
     const pf = v => B.potenz({art:'basis', ans:v, ansText:v, name:'Basis'}, {ans:n, ansText:String(n), name:'Hochzahl'});
     const zf = (w,name) => B.zahl({ans:w, ansText:Z(w), name});
@@ -10505,7 +10666,7 @@ const typen = {
       const ok = zOk && p===vars.map(v=>`${v}|${n}`).sort().join('#'); if(ok) erg.forEach(e=>{ e.ok=true; }); return ok; } : undefined;
     const weg = nenner ? `(${zaehlerT} durch ${m})${hoch(n)} = ${zahl?`${zahl}${hoch(n)}`:''}${v1}${hoch(n)} durch ${m}${hoch(n)} = ${loes}`
       : `(${innen})${hoch(n)} = ${[zahl?`${zahl}${hoch(n)}`:null, ...vars.map(v=>v+hoch(n))].filter(Boolean).join(' · ')} = ${loes}`;
-    return aufg({kind:'pfeld', q, qh:`<span class="pw-gross">${qh}</span>`, lead:'Vereinfache! Rechne die Potenz der Zahl aus.', zeile, felder:B.felder, gesamt, art, n, anzahl,
+    return aufg({kind:'pfeld', form, q, qh:`<span class="pw-gross">${qh}</span>`, lead:'Vereinfache! Rechne die Potenz der Zahl aus.', zeile, felder:B.felder, gesamt, art, n, anzahl,
       bild:leicht?merk(`Die Hochzahl gehört zu jedem Faktor: (2a)³ = 2³ · a³ = 8a³.`):'',
       hinweisNach:r=>{
         if(zahl){ const zr=normName(r[0]), zv=ganz(r[0]);
@@ -10517,24 +10678,38 @@ const typen = {
   },
   // X2-A05 Wurzelregeln anwenden (ohne Taschenrechner, ganzzahliges Ergebnis)
   wurzelregeln(ctx){
-    const leicht=!!(ctx&&ctx.leicht), mal=Math.random()<.55, istQ = x => Number.isInteger(Math.sqrt(x));
+    // Formen (bestätigt 05.12.2026): mal √(8) · √(2); geteilt √(72) : √(2); mit Bruchstrich; drei Faktoren √(2) · √(3) · √(6)
+    const leicht=!!(ctx&&ctx.leicht), form=leicht?pick(['mal','geteilt']):pick(['mal','geteilt','bruchstrich','drei_faktoren']), istQ = x => Number.isInteger(Math.sqrt(x));
+    if(form==='drei_faktoren'){
+      // a · b = s · u² mit quadratfreiem s; d = s · t², dann ist a · b · d = (s · u · t)²
+      const [a,b,d,c]=versuche(()=>{ const a=rnd(2,15), b=rnd(2,15); if(istQ(a)||istQ(b)||a===b) return null;
+        let s=a*b, u=1; for(let f=2;f*f<=s;f++) while(s%(f*f)===0){ s/=f*f; u*=f; }
+        if(s<2) return null; const t=rnd(1,3), d=s*t*t, c=s*u*t; if(d>50||c>15||d===a||d===b) return null; return [a,b,d,c]; });
+      const aufgabe=`${wz(Z(a))} · ${wz(Z(b))} · ${wz(Z(d))}`, weg=`${aufgabe} = ${wz(`${a} · ${b} · ${d}`)} = ${wz(Z(c*c))} = ${c}`;
+      return aufg({kind:'zahlen', form, q:`${aufgabe} = ?`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:'Rechne mit den Wurzelregeln, ohne Taschenrechner!', felder:[exaktFeld(`${aufgabe} =`, c)], a, b, d, mal:true,
+        hinweisNach:erg=>erg[0].v===c*c ? `Das ist die Zahl unter der Wurzel. Ziehe noch die Wurzel: ${wz(Z(c*c))} = ${c}.` : '', why:`${weg}.`, steps:weg});
+    }
+    const mal=form==='mal';
     const [a,b,c]=versuche(()=>{ const c=rnd(2,15);
       if(mal){ const tl=[]; for(let a=2;a<=c*c/2;a++) if(c*c%a===0&&!istQ(a)&&!istQ(c*c/a)) tl.push(a); if(!tl.length) return null; const a=pick(tl); return [a,c*c/a,c]; }
       const b=rnd(2,13); if(istQ(b)||c*c*b>800) return null; return [c*c*b,b,c]; });
-    const op=mal?'·':':', aufgabe=`${wz(Z(a))} ${op} ${wz(Z(b))}`, innen=mal?a*b:a/b;
+    const op=mal?'·':':', aufgabe=form==='bruchstrich'?`${wz(Z(a))} durch ${wz(Z(b))}`:`${wz(Z(a))} ${op} ${wz(Z(b))}`, innen=mal?a*b:a/b;
+    const aufgabeH=form==='bruchstrich'?br(wz(Z(a)),wz(Z(b))):aufgabe;
     const weg = mal ? `${aufgabe} = ${wz(`${Z(a)} · ${Z(b)}`)} = ${wz(Z(innen))} = ${c}` : `${aufgabe} = ${wz(`${Z(a)} : ${Z(b)}`)} = ${wz(Z(innen))} = ${c}`;
-    return aufg({kind:'zahlen', q:`${aufgabe} = ?`, qh:`<span class="pw-gross">${aufgabe}</span>`, lead:'Rechne mit den Wurzelregeln, ohne Taschenrechner!', felder:[exaktFeld(`${aufgabe} =`, c)], a, b, mal,
+    return aufg({kind:'zahlen', form, q:`${aufgabe} = ?`, qh:`<span class="pw-gross">${aufgabeH}${form==='bruchstrich'?' =':''}</span>`, lead:'Rechne mit den Wurzelregeln, ohne Taschenrechner!', felder:[exaktFeld(form==='bruchstrich'?'Ergebnis =':`${aufgabe} =`, c)], a, b, mal,
       bild:leicht?merk(mal?`${wz('a')} · ${wz('b')} = ${wz('a · b')}: Erst unter einer Wurzel multiplizieren, dann die Wurzel ziehen.`:`${wz('a')} : ${wz('b')} = ${wz('a : b')}: Erst unter einer Wurzel dividieren, dann die Wurzel ziehen.`):'',
       hinweisNach:erg=>{ const v=erg[0].v; if(v===innen) return `Das ist die Zahl unter der Wurzel. Ziehe noch die Wurzel: ${wz(Z(innen))} = ${c}.`; return ''; },
       why:`${weg}.`, steps:weg});
   },
   // X2-A06 Vereinfachen wie in der LZK (Term-Felder mit Taste „Hochzahl“; Ergebnis als Bruch statt negativer Hochzahl)
   vereinfachen(ctx){
-    const stufe=rnd(1,3), B=bau();
+    // Formen (bestätigt 05.12.2026): Bruch kürzen; (Wurzel · Potenz) hoch n mal Potenz; Wurzel mal Potenz; Klammer hoch n durch Monom (LZK)
+    const form=pick(['bruch_kuerzen','wurzel_klammer','wurzel_mal','klammer_bruch']), stufe={bruch_kuerzen:1, wurzel_klammer:2, wurzel_mal:2, klammer_bruch:3}[form], B=bau();
+    const mitForm = t => { t.form=form; return t; };
     let za, na;
     if(stufe===1){
       // Bruch mit Potenzen und Zahlen: Zahlen kürzen, gleiche Basen (Hochzahlen subtrahieren)
-      return versuche(()=>{
+      return mitForm(versuche(()=>{
         const zwei=Math.random()<.7, vs=mischen(['a','b','c','d','x','y']).slice(0,zwei?2:1).sort();
         const g=rnd(2,15), kz=rnd(1,12), kn=rnd(1,12); if(ggT(kz,kn)!==1||kz*g>200||kn*g>200||kz===kn) return null;
         const eo={}, eu={}; vs.forEach(v=>{ eo[v]=rnd(1,9); eu[v]=rnd(1,9); });
@@ -10543,12 +10718,12 @@ const typen = {
         if(na==='1') return null;      // ein Nenner bleibt (sonst wäre es nur ein Produkt)
         return fertig(B, `${oben} durch ${unten}`, br(oben,unten), za, na, `(${oben})/(${unten})`, 'Zahlen kürzen, gleiche Basen: Hochzahlen subtrahieren. Was im Nenner größer ist, bleibt im Nenner.',
           `${br(oben,unten)} = ${na==='1'?za:br(za,na)}: ${Z(kz*g)} und ${Z(kn*g)} durch ${g} kürzen; ${vs.map(v=>`${v}${hoch(eo[v])} : ${v}${hoch(eu[v])}`).join(', ')}`, stufe);
-      });
+      }));
     }
     if(stufe===2){
-      return versuche(()=>{
+      return mitForm(versuche(()=>{
         const v=pick(['a','b','g','x','y']);
-        if(Math.random()<.6){
+        if(form==='wurzel_klammer'){
           // (ⁿ√(wⁿ) · gᵖ)^q · gʳ
           const w=rnd(2,9), n=rnd(2,7), qq=rnd(2,4), p=rnd(2,5), r=rnd(1,4); if(w**n>5e6||w**qq>10000) return null;
           const wurzel=wz(Z(w**n),n), aufgabe=`(${wurzel} · ${pot(v,p)})${hoch(qq)} · ${v}${hochT(r)}`, h=p*qq+r;
@@ -10561,10 +10736,10 @@ const typen = {
         za=mono(K,{[v]:p+r});
         return fertig(B, aufgabe, aufgabe, za, '1', `${K}·${v}^${p+r}`, 'Zuerst die Wurzel ziehen (Hochzahl halbieren), dann gleiche Basen multiplizieren (Hochzahlen addieren).',
           `${wz(rad)} = ${mono(K,{[v]:p})}, mal ${v}${hochT(r)} ergibt ${za}`, stufe);
-      });
+      }));
     }
     // Stufe 3 wie in der LZK: (k·aᵖ·b^q)ⁿ durch (L·aʳ·bˢ)
-    return versuche(()=>{
+    return mitForm(versuche(()=>{
       const zwei=Math.random()<.7, vs=mischen(['a','b','c','d','x','y']).slice(0,zwei?2:1).sort();
       const k=rnd(2,4), n=rnd(2,3), L=rnd(2,20), K=k**n, g=ggT(K,L); if(g===1) return null;
       const eo={}, eu={}; vs.forEach(v=>{ eo[v]=rnd(1,4); eu[v]=rnd(1,6); });
@@ -10574,16 +10749,17 @@ const typen = {
       const obenT=`(${innen})${hoch(n)}`;
       return fertig(B, `${obenT} durch ${unten}`, br(obenT,unten), za, na, `((${innen})^${n})/(${unten})`, 'Zuerst die Klammer: jeder Faktor hoch der Hochzahl. Dann Zahlen kürzen und gleiche Basen dividieren (Hochzahlen subtrahieren).',
         `${obenT} = ${mono(K,Object.fromEntries(vs.map(v=>[v,n*eo[v]])))}, dann durch ${unten}: ${Z(K)} : ${L} gekürzt, Hochzahlen subtrahieren`, stufe);
-    });
+    }));
   },
 
   /* ---------- Plus ---------- */
   // X2-A04 Hochzahl 0 und negative Hochzahl (Ergebnis als gekürzter Bruch, bei Buchstaben Potenzfeld im Nenner)
   hoch_null_negativ(){
-    const art=pick(['null','zahl','zahl','var']), B=bau();
+    // Formen: hoch 0, negative Hochzahl bei einer Zahl, negative Hochzahl bei einer Variablen
+    const art=pick(['null','zahl','zahl','var']), form={null:'null', zahl:'zahl', var:'variable'}[art], B=bau();
     if(art==='null'){
       const b=pick([basisZufall(), -rnd(2,9)]);
-      return aufg({kind:'pfeld', q:`${pot(b,0)} = ?`, qh:`<span class="pw-gross">${pot(b,0)}</span>`, lead:'Berechne!', zeile:`<span class="zt">${pot(b,0)} =</span>${B.zahl({ans:1, ansText:'1', name:'Ergebnis'})}`,
+      return aufg({kind:'pfeld', form, q:`${pot(b,0)} = ?`, qh:`<span class="pw-gross">${pot(b,0)}</span>`, lead:'Berechne!', zeile:`<span class="zt">${pot(b,0)} =</span>${B.zahl({ans:1, ansText:'1', name:'Ergebnis'})}`,
         felder:B.felder, minus:true, art, b,
         hinweisNach:r=>{ const v=ganz(r[0]); return v===0||v===b ? 'Hoch 0 ergibt immer 1.' : ''; },
         loesungText:`${pot(b,0)} = 1`, why:`Hoch 0 ergibt immer 1: ${pot(b,3)} : ${pot(b,3)} = ${pot(b,0)} = 1.`});
@@ -10591,14 +10767,14 @@ const typen = {
     if(art==='var'){
       const v=pick(VARS), n=rnd(2,6);
       const zeile=`<span class="zt">${pot(v,-n)} =</span>${B.bruch(B.zahl({ans:1, ansText:'1', name:'Zähler'}), B.potenz({art:'basis', ans:v, ansText:v, name:'Basis'}, {ans:n, ansText:String(n), name:'Hochzahl'}))}`;
-      return aufg({kind:'pfeld', q:`${pot(v,-n)} = ?`, qh:`<span class="pw-gross">${pot(v,-n)}</span>`, lead:'Schreibe ohne negative Hochzahl!', zeile, felder:B.felder, minus:true, art, v, n,
+      return aufg({kind:'pfeld', form, q:`${pot(v,-n)} = ?`, qh:`<span class="pw-gross">${pot(v,-n)}</span>`, lead:'Schreibe ohne negative Hochzahl!', zeile, felder:B.felder, minus:true, art, v, n,
         hinweisNach:r=>{ const h=ganz(r[2]); return h===-n ? 'Im Nenner steht die Hochzahl ohne Minus: Das Minus bedeutet „Kehrwert“.' : ''; },
         loesungText:`${pot(v,-n)} = 1 durch ${pot(v,n)}`, loesungH:`${pot(v,-n)} = ${br(1,pot(v,n))}`, why:`Negative Hochzahl: Kehrwert. ${pot(v,-n)} = 1 : ${pot(v,n)} = ${br(1,pot(v,n))}.`});
     }
     const [b,n]=versuche(()=>{ const b=Math.random()<.25?-rnd(2,5):rnd(2,10), n=rnd(1,6); return Math.abs(b)**n<=1e6 ? [b,n] : null; });
     const N=b**n, zs=N<0?-1:1, ns=Math.abs(N);
     const zeile=`<span class="zt">${pot(b,-n)} =</span>${B.bruchFelder({ans:zs, ansText:zs<0?`${M}1`:'1'}, {ans:ns, ansText:Z(ns)})}`;
-    return aufg({kind:'pfeld', q:`${pot(b,-n)} = ?`, qh:`<span class="pw-gross">${pot(b,-n)}</span>`, lead:'Schreibe als Bruch ohne negative Hochzahl!', zeile, felder:B.felder, minus:true, art, b, n,
+    return aufg({kind:'pfeld', form, q:`${pot(b,-n)} = ?`, qh:`<span class="pw-gross">${pot(b,-n)}</span>`, lead:'Schreibe als Bruch ohne negative Hochzahl!', zeile, felder:B.felder, minus:true, art, b, n,
       gesamt:bruchGesamt(zs,ns),
       hinweisNach:r=>{ if(bruchWertGleich(r,zs,ns)) return 'Der Wert stimmt. Kürze den Bruch noch vollständig.';
         if(bruchWertGleich(r,-zs,ns)) return b>0 ? `Eine negative Hochzahl macht die Zahl nicht negativ: ${pot(b,-n)} = 1 : ${pot(b,n)}.` : 'Achte auf das Vorzeichen: Ist die Hochzahl gerade, wird das Ergebnis positiv.';
@@ -10609,12 +10785,13 @@ const typen = {
   },
   // X2-A07 Wurzel als Potenz mit Bruch-Hochzahl (und umgekehrt als Auswahl)
   bruch_hochzahl(){
-    const v=pick(VARS);
-    if(Math.random()<.6){
-      const kuerzen=Math.random()<.25, [m,n]=versuche(()=>{ const n=rnd(2,9), m=rnd(1,9); if(m%n===0) return null; return (ggT(m,n)>1)===kuerzen ? [m,n] : null; });
+    // Formen: Wurzel als Potenz, dabei kürzen, Potenz als Wurzel (Auswahl)
+    const v=pick(VARS), form=pick(['wurzel_zu_potenz','mit_kuerzen','potenz_zu_wurzel']);
+    if(form!=='potenz_zu_wurzel'){
+      const kuerzen=form==='mit_kuerzen', [m,n]=versuche(()=>{ const n=rnd(2,9), m=rnd(1,9); if(m%n===0) return null; return (ggT(m,n)>1)===kuerzen ? [m,n] : null; });
       const g=ggT(m,n), p=m/g, q=n/g, B=bau(), wurzel=wz(mono(1,{[v]:m}),n);
       const zeile=`<span class="zt">${wurzel} =</span>${B.hochBruch(v, {ans:p, ansText:String(p)}, {ans:q, ansText:String(q)})}`;
-      return aufg({kind:'pfeld', q:`${wurzel} = ${v} hoch ?`, qh:`<span class="pw-gross">${wurzel}</span>`, lead:'Schreibe als Potenz mit einem Bruch als Hochzahl!', zeile, felder:B.felder, richtung:1, m, n,
+      return aufg({kind:'pfeld', form, q:`${wurzel} = ${v} hoch ?`, qh:`<span class="pw-gross">${wurzel}</span>`, lead:'Schreibe als Potenz mit einem Bruch als Hochzahl!', zeile, felder:B.felder, richtung:1, m, n,
         hinweisNach:r=>{ const x=ganz(r[0]), y=ganz(r[1]); if(x===null||!y) return '';
           if(x*n===y*m) return 'Der Wert stimmt. Kürze den Bruch in der Hochzahl noch.';
           if(x*m===y*n) return 'Vertauscht: Die Hochzahl unter der Wurzel kommt in den Zähler, der Wurzelexponent in den Nenner.';
@@ -10625,7 +10802,7 @@ const typen = {
     const [m,n]=versuche(()=>{ const n=rnd(2,9), m=rnd(2,9); return m!==n&&ggT(m,n)===1 ? [m,n] : null; });
     const potH=`${v}<span class="pw-hb">${br(m,n)}</span>`;
     const opt=mischen([['r',wz(mono(1,{[v]:m}),n)], ['t',wz(mono(1,{[v]:n}),m)], ['d',`${pot(v,m)} : ${n}`]]);
-    return aufg({kind:'fragen', q:`${v} hoch (${m} durch ${n}) als Wurzel: ${opt.map(o=>o[1]).join(' oder ')}?`, qh:`<span class="pw-gross">${potH}</span>`, lead:'Schreibe als Wurzel!', richtung:2, m, n, v,
+    return aufg({kind:'fragen', form, q:`${v} hoch (${m} durch ${n}) als Wurzel: ${opt.map(o=>o[1]).join(' oder ')}?`, qh:`<span class="pw-gross">${potH}</span>`, lead:'Schreibe als Wurzel!', richtung:2, m, n, v,
       gruppen:[{frage:'Welche Wurzel ist gleich?', optionen:opt, ans:'r'}],
       why:`Der Nenner der Hochzahl ist der Wurzelexponent, der Zähler die Hochzahl unter der Wurzel: ${potH} = ${wz(mono(1,{[v]:m}),n)}.`});
   },
@@ -10650,21 +10827,23 @@ const typen = {
       else { if(m*n===m+n) return null; falsch=`${pot(v,m)} · ${pot(v,n)} = ${pot(v,m*n)}`; richtig=`${pot(v,m)} · ${pot(v,n)} = ${pot(v,m+n)}`; }
       const andere=mischen(Object.keys(FEHLER).filter(x=>x!==art&&!(KONFLIKT[art]||[]).includes(x))).slice(0,2);
       const opt=mischen([art,...andere].map(x=>[x,FEHLER[x]]));
-      return aufg({kind:'fragen', q:`${name}: ${falsch}. Was stimmt nicht?`, qh:`${name} schreibt <span class="pw-gross">${falsch}</span>`, lead:'Finde den Fehler!', art,
+      return aufg({kind:'fragen', form:art, q:`${name}: ${falsch}. Was stimmt nicht?`, qh:`${name} schreibt <span class="pw-gross">${falsch}</span>`, lead:'Finde den Fehler!', art,
         gruppen:[{frage:'Was stimmt nicht?', optionen:opt, ans:art, klasse:'lang'}],
         why:`${FEHLER[art]} Richtig: ${richtig}.`});
     });
   },
   // X2-N02 Negative Basis und Bruch als Basis
   bruch_basis(){
-    const [z,n,k]=versuche(()=>{ const z=rnd(-5,5), n=rnd(2,5), k=pick([-4,-3,-2,-1,2,3,4]);
+    // Formen: positive Basis mit positiver Hochzahl; positive Basis mit negativer Hochzahl (Kehrwert); negative Basis
+    const form=pick(['positiv_hoch','negativ_hoch','negative_basis']);
+    const [z,n,k]=versuche(()=>{ const z=form==='negative_basis'?-rnd(1,5):rnd(1,5), n=rnd(2,5), k=form==='positiv_hoch'?pick([2,3,4]):form==='negativ_hoch'?pick([-4,-3,-2,-1]):pick([-4,-3,-2,-1,2,3,4]);
       if(!z||ggT(z,n)!==1||(k<0&&Math.abs(z)<2)) return null; return [z,n,k]; });
     const e=Math.abs(k), oben=k>0?z**e:n**e*(z<0&&e%2?-1:1), unten=k>0?n**e:Math.abs(z)**e, B=bau();
     const zeile=`<span class="zt">${bruchPotH(z,n,k)} =</span>${B.bruchFelder({ans:oben, ansText:oben<0?`${M}${Z(-oben)}`:Z(oben)}, {ans:unten, ansText:Z(unten)})}`;
     const kehr = k<0 ? ` = ${bruchPotH(z<0?-n:n, Math.abs(z), e)}` : '';
     const kehrT = k<0 ? ` = ${bruchPotT(z<0?-n:n, Math.abs(z), e)}` : '';
     const ergH = `${oben<0?M:''}${br(Z(Math.abs(oben)),Z(unten))}`;
-    return aufg({kind:'pfeld', q:`${bruchPotT(z,n,k)} = ?`, qh:`<span class="pw-gross">${bruchPotH(z,n,k)}</span>`, lead:'Berechne! Schreibe das Ergebnis als gekürzten Bruch.', zeile, felder:B.felder, minus:true, z, n, k,
+    return aufg({kind:'pfeld', form, q:`${bruchPotT(z,n,k)} = ?`, qh:`<span class="pw-gross">${bruchPotH(z,n,k)}</span>`, lead:'Berechne! Schreibe das Ergebnis als gekürzten Bruch.', zeile, felder:B.felder, minus:true, z, n, k,
       gesamt:bruchGesamt(oben,unten),
       hinweisNach:r=>{ if(bruchWertGleich(r,oben,unten)) return 'Der Wert stimmt. Kürze den Bruch noch vollständig.';
         if(k<0&&bruchWertGleich(r,z**e,n**e)) return 'Negative Hochzahl: Nimm zuerst den Kehrwert, dann potenziere.';
@@ -10749,7 +10928,7 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{gleiche_basis:'powu_x2_basis', pot_pot:'powu_x2_potpot', produkt_hoch:'powu_x2_produkt', wurzelregeln:'powu_x2_wurzel', vereinfachen:'powu_x2_lzk'}};
-UR.kompetenzAnmelden({id:'M-PoWu-X2', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, festeAuswahl, erklaerung, lzk});
+UR.kompetenzAnmelden({id:'M-PoWu-X2', ohneFallB:true, typen, stationen, kern, leicht, plus, plusHint, festeAuswahl, mitFormen:true, erklaerung, lzk});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -18953,7 +19132,7 @@ const erklaerung = {
     <div class="rule"><h3>Weitere Sonderfälle</h3><p><b>Die Variable fällt weg:</b> Bleibt eine falsche Aussage (z. B. 6 = 4), gibt es keine Lösung: 𝕃 = { }.</p>
       <p><b>Grundmenge:</b> Steht G = ℕ (natürliche Zahlen 0, 1, 2, …) oder G = ℤ (ganze Zahlen) dabei, gehört nur eine Lösung aus G in 𝕃. Liegt die Lösung nicht in G, ist 𝕃 = { }.</p>
       <p><b>So gibst du es ein:</b> erst D, dann die Gleichung ohne Bruch, dann wie viele Lösungen es gibt (bei genau einer auch die Lösung), zum Schluss 𝕃.</p></div>
-    <p class="small muted">Der Übungsraum ersetzt das „Informiere dich“ im Mathe Know How. Dein Endprodukt (Steckbrief oder Poster) gestaltest du im Heft. Das steht auch im Lernpaket 3.1 Gleichungen.</p>
+    <p class="small muted">Der Lernraum ersetzt das „Informiere dich“ im Mathe Know How. Dein Endprodukt (Steckbrief oder Poster) gestaltest du im Heft. Das steht auch im Lernpaket 3.1 Gleichungen.</p>
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
   }
 };
@@ -19319,7 +19498,7 @@ const erklaerung = {
     <div class="rule"><h3>Intervalle (so schreibt man in Österreich)</h3><p>Gehört die Grenze dazu (≤, ≥, voller Punkt), zeigt die Klammer <b>nach innen</b>. Gehört sie nicht dazu (&lt;, &gt;, leerer Punkt), zeigt sie <b>nach außen</b>. Bei ∞ und −∞ zeigt die Klammer immer nach außen.</p>
       <table class="gl-tab gl-ivtab">${iv({lo:-INF, loZu:false, hi:5, hiZu:false, hiQ:Z(5)})}${iv({lo:-2, loZu:true, loQ:Z(-2), hi:INF, hiZu:false})}${iv({lo:-1, loZu:false, loQ:Z(-1), hi:3, hiZu:true, hiQ:Z(3)})}</table></div>
     <div class="rule"><h3>Sonderfälle</h3><p>Fällt die Variable weg, bleibt eine Zeile ohne Variable. Ist sie wahr (3 &lt; 5), passt jede Zahl: 𝕃 = ℝ. Ist sie falsch (3 &lt; 3), passt keine: 𝕃 = { }.</p></div>
-    <p class="small muted">So gibst du es ein: zuerst das Ergebnis (Zeichen antippen, Zahl eintippen), dann die Lösungsmenge 𝕃 = {x ∈ ℝ | …}. Der Übungsraum ersetzt das „Informiere dich“ im Mathe Know How; das steht auch im Lernpaket 3.1 Gleichungen.</p>
+    <p class="small muted">So gibst du es ein: zuerst das Ergebnis (Zeichen antippen, Zahl eintippen), dann die Lösungsmenge 𝕃 = {x ∈ ℝ | …}. Der Lernraum ersetzt das „Informiere dich“ im Mathe Know How; das steht auch im Lernpaket 3.1 Gleichungen.</p>
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
   }
 };

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Downloadseite des Kopfrechentrainers (https://ediqat.github.io/mathe/kopfrechnen/). Vorlage für bauen.js, Gestaltung wie die Übungsraum-Downloadseite. -->
+<!-- Downloadseite des Kopfrechentrainers (https://ediqat.github.io/mathe/kopfrechnen/). Vorlage für bauen.js, Gestaltung wie die Lernraum-Downloadseite. -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -49,14 +49,20 @@ a{color:var(--ink)}
 ol,ul{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
 code{font-size:.95em;background:var(--ink-soft);border-radius:5px;padding:0 4px}
 .hinweis{border-left:4px solid var(--v);background:var(--v-soft);border-radius:8px;padding:10px 14px}
+/* Kopf wie auf allen Fachseiten (Infoseite, Lernräume, Kopfrechentrainer, Rechenfit) */
+.eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:6px 0 2px}
+.lead{font-size:1.12rem;color:var(--fg);max-width:62ch;margin-top:6px}
+.kopf .small.muted{margin-top:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
+<header class="kopf">
   <p class="small"><a href="../index.html">← Mathematik</a></p>
+  <p class="eyebrow">Mathe 7/8</p>
   <h1>Kopfrechentrainer</h1>
-  <p class="muted">Mathe-Grundkenntnisse: täglich 5 bis 10 Minuten üben, mit Check-ups und Niveaus. Zum Herunterladen, läuft am eigenen Rechner ohne Internet und ohne Anmeldung.</p>
+  <p class="lead">Mathe-Grundkenntnisse: täglich 5 bis 10 Minuten üben, mit Check-ups und Niveaus.</p>
+  <p class="small muted">Zum Herunterladen. Läuft am eigenen Rechner ohne Internet und ohne Anmeldung.</p>
 </header>
 
 <section class="sheet download">
@@ -87,7 +93,7 @@ code{font-size:.95em;background:var(--ink-soft);border-radius:5px;padding:0 4px}
     <li>Im privaten Fenster und nach dem Löschen der Browserdaten ist der Lernstand weg. Dafür gibt es die Sicherungsdatei.</li>
     <li>In Firefox wird die Sicherungsdatei bei jedem Sichern neu heruntergeladen (Firefox kann nicht in eine gewählte Datei schreiben). Chrome und Edge sichern in dieselbe Datei.</li>
     <li>Ist das Gerät online, fragt der Trainer nur ab, ob es eine neue Fassung gibt (Datei <code>version.json</code> auf dieser Website). Dabei werden keine Daten über das Kind gesendet.</li>
-    <li>Der Kopfrechentrainer ist unabhängig vom Übungsraum: eigene Datei, eigener Lernstand.</li>
+    <li>Der Kopfrechentrainer ist unabhängig vom Lernraum: eigene Datei, eigener Lernstand.</li>
   </ul>
 </section>
 

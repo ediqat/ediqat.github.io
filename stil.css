@@ -33,3 +33,20 @@ a{color:var(--ink)}
 .kachel h2{font-size:1.35rem}
 .kachel .zeile{font-size:.9rem;color:var(--muted)}
 .kachel .los{margin-top:auto;font-weight:700;color:var(--ink)}
+
+/* Startseite (body.portal): allgemein und fächerneutral, ohne Karopapier und ohne Mathe-Blau.
+   Die Fach-Startseiten (z. B. mathe/) behalten den Heftlook oben. */
+body.portal{--bg:#f7f6f3;--paper:#ffffff;--fg:#22252b;--muted:#646a73;--line:#e3e1dc;--ink:#22252b;--akzent:#2f7d6d;
+  background-image:none;font-size:17px}
+@media (prefers-color-scheme:dark){body.portal{--bg:#16181c;--paper:#1e2126;--fg:#e8e9ec;--muted:#a4a9b2;--line:#30343b;--ink:#e8e9ec;--akzent:#6cc2ae}}
+body.portal h1,body.portal h2{font-family:var(--f-body);letter-spacing:-.01em}
+body.portal h1{font-size:clamp(2.2rem,7vw,3.2rem);font-weight:800}
+body.portal h1::after{content:"";display:block;width:56px;height:4px;border-radius:2px;background:var(--akzent);margin-top:10px}
+body.portal .text{border:none;box-shadow:0 1px 3px rgba(0,0,0,.06);border-radius:12px}
+body.portal .kachel{border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.06);border-radius:12px;border-top:5px solid var(--farbe,var(--akzent))}
+body.portal .kachel:hover{box-shadow:0 6px 16px rgba(0,0,0,.08)}
+body.portal .kachel h2{font-weight:700}
+body.portal .kachel .los{color:var(--farbe,var(--akzent))}
+body.portal .kachel.mathe{--farbe:#1f4e8c}
+body.portal .kachel.denken{--farbe:#8a5a9e}
+@media (prefers-color-scheme:dark){body.portal .kachel.mathe{--farbe:#8fb4ec}body.portal .kachel.denken{--farbe:#c9a2dc}}

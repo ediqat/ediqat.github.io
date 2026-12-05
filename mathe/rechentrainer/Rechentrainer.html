@@ -622,7 +622,7 @@ if (typeof module !== 'undefined') module.exports = { AUFGABEN };
 //                  geuebt (Anzahl), ein [Checks], aus [Checks] }
 //   tage[datum] = { n, ok, r (Runden) }, opt = { zeit: 'normal' | 'mehr' | 'aus' }, zuletzt (Station)
 //
-// Regeln (Entscheidungen in NOTIZEN.md, Abschnitt Rechentrainer):
+// Regeln (Entscheidungen in notizen/volksschultrainer.md):
 // - Box: falsch −2; richtig und schnell +1; richtig, aber langsam höchstens Box 2. In der Auswahl (Form 1, 2) höchstens
 //   Box 2: „sicher“ (Box ≥ 3, zuletzt schnell) gibt es nur beim Eintippen.
 // - Formen je Station: 1 Auswahl, 2 knifflige Auswahl, 3 Eintippen, 4 Blitz. Aufstieg bei 7 der letzten 8 richtig,
@@ -975,7 +975,7 @@ if (typeof module !== 'undefined') module.exports = { ENGINE };
 const KEY = 'volksschultrainer-v1';
 // Fassung und Offline-Datei: bauen.js setzt FASSUNG ({nummer, datum}). Als heruntergeladene Datei (file:) fragt der Trainer bei
 // Internet nur die Versionsdatei der Webseite ab, ob es eine neuere Fassung gibt. Es werden keine Daten gesendet.
-const FASSUNG = {"nummer":"2026-12-05.4","datum":"2026-12-05"};
+const FASSUNG = {"nummer":"2026-12-05.5","datum":"2026-12-05"};
 const WEBSEITE = 'https://ediqat.github.io/mathe/rechentrainer/';
 const OFFLINE = typeof location !== 'undefined' && location.protocol === 'file:';
 let neueFassung = null;
