@@ -42,8 +42,6 @@ p { margin: 0; }
 .bsp { font-family: var(--display); font-size: 1.3rem; color: var(--muted); }
 .msg.neu { border-left-color: var(--accent); }
 .rueck { font-size: .9rem; color: var(--muted); }
-.sicher { margin: 0; }
-.sicher .btn { min-height: 36px; margin-left: 6px; }
 .msg { background: var(--card); border-left: 4px solid var(--bad); padding: 10px 14px; border-radius: 8px; }
 
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
@@ -658,6 +656,31 @@ const ENGINE = (function () {
     if (!o.units || typeof o.units !== 'object' || !o.st || typeof o.st !== 'object') return { ok: false, grund: 'Lernstand unvollständig' };
     return { ok: true, s: laden(o) };
   }
+  // Zwei Lernstände zusammenführen (05.12.2026, gemeinsamer Speicherbaustein): Laden ersetzt nie. hier = Browser, dort = Datei.
+  // units: zuletzt geübter Eintrag (last), bei Gleichstand mehr Aufgaben. st: Grundlage ist der mehr geübte Eintrag; Sterne das
+  // Höhere, bestanden bleibt bestanden, Form das Höhere, Ein-/Ausgangschecks aus beiden (gleiche Zeit nur einmal, die letzten 30).
+  // tage: je Tag mehr Aufgaben; abs: je Abschnitt beide Verläufe. opt, zuletzt und einstufung von hier, fehlt es dort, von dort.
+  function zusammenfuehren(hier, dort) {
+    const a = laden(hier), b = laden(dort), kopie = x => x == null ? x : JSON.parse(JSON.stringify(x));
+    const je = (x, y, wahl) => { const r = {}; for (const k of new Set([...Object.keys(x || {}), ...Object.keys(y || {})])) {
+      const p = x && x[k], q = y && y[k]; r[k] = kopie(!p ? q : !q ? p : wahl(p, q)); } return r; };
+    const liste = (x, y, max) => { const l = [...(x || [])], z = new Set(l.map(e => e.t)); for (const e of y || []) if (!z.has(e.t)) l.push(e);
+      return l.sort((p, q) => (p.t || 0) - (q.t || 0)).slice(-max); };
+    const n = Object.assign(neu(), kopie(a));
+    n.units = je(a.units, b.units, (p, q) => (q.last || 0) > (p.last || 0) || ((q.last || 0) === (p.last || 0) && (q.n || 0) > (p.n || 0)) ? q : p);
+    n.st = je(a.st, b.st, (p, q) => {
+      const g = (q.geuebt || 0) > (p.geuebt || 0) ? q : p, x = kopie(g);
+      x.sterne = Math.max(p.sterne || 0, q.sterne || 0); x.bestanden = !!(p.bestanden || q.bestanden);
+      x.form = Math.max(p.form || 1, q.form || 1); x.geuebt = Math.max(p.geuebt || 0, q.geuebt || 0);
+      x.ein = liste(p.ein, q.ein, 30); x.aus = liste(p.aus, q.aus, 30);
+      return x;
+    });
+    n.tage = je(a.tage, b.tage, (p, q) => (q.n || 0) > (p.n || 0) ? q : p);
+    n.abs = je(a.abs, b.abs, (p, q) => liste(p, q, 30));
+    if (!n.einstufung && b.einstufung) n.einstufung = kopie(b.einstufung);
+    if (!n.zuletzt && b.zuletzt) n.zuletzt = b.zuletzt;
+    return n;
+  }
   // Kurzüberblick über einen Lernstand (für Rückfragen und den Bereich „Für Erwachsene“)
   function uebersicht(K, S) {
     const tage = Object.keys(S.tage || {}).sort(), t = tage.map(k => S.tage[k]);
@@ -964,9 +987,336 @@ const ENGINE = (function () {
     return { S, station, alle, einheiten, abschnittsCheck, frei, aktuelle, stufe, zaehle, st, start, naechste, antwort, ende, serie, heute, limit, formVon };
   }
 
-  return { trainer, neu, laden, pruefen, uebersicht, dayKey, FORMEN, EIN_N, AUS_N };
+  return { trainer, neu, laden, pruefen, zusammenfuehren, uebersicht, dayKey, FORMEN, EIN_N, AUS_N };
 })();
 if (typeof module !== 'undefined') module.exports = { ENGINE };
+
+</script>
+<script>
+/* Gemeinsamer Speicherbaustein der Kindertools (Kopfrechentrainer, Rechenfit, Lernraum), seit 05.12.2026.
+   Konzept „Einheitliches Speichern in allen Tools“, Schritt 2. Fachneutral, ohne Bibliotheken; jedes bauen.js fügt diese Datei
+   in die fertige HTML-Datei ein (die Tools bleiben einzelne Dateien ohne Abhängigkeit zur Laufzeit).
+
+   Ablauf für die Kinder (überall gleich, gleiche Wörter):
+   - Erster Start (Chrome/Edge): Fenster „Wo soll dein Fortschritt gespeichert werden?“ mit „Neue Speicherdatei anlegen“ und
+     „Ich habe schon eine Speicherdatei“. Danach wird nach jeder Änderung von selbst in diese Datei gespeichert.
+   - Oben rechts immer dasselbe Zeichen: „✓ gespeichert“ (grün) oder „Speichern“ (orange, zum Antippen).
+   - Nach einem Neustart des Browsers: Fenster mit dem großen Knopf „Weiter speichern erlauben“ (ein Klick).
+   - Laden führt immer zusammen und ersetzt nie. Vor dem ersten Schreiben nach dem Start liest der Baustein die Datei und führt
+     sie mit dem Stand im Browser zusammen (z. B. wenn ein Kind einmal Chrome und einmal Edge nimmt).
+   - Andere Browser (Firefox, iPad): „Speichern“ lädt die Datei herunter, „Speicherdatei laden“ wählt sie aus.
+   Der Stand bleibt wie bisher zusätzlich im Browser (localStorage des Tools). Die Datei enthält keine Namen.
+
+   Einbinden (je Tool):
+     const SP = SPEICHERN.erstellen({
+       werkzeug: 'den Kopfrechentrainer',          // in den Texten nach „für“
+       datei: 'kopfrechentrainer-lernstand.json',  // vorgeschlagener Dateiname, auch beim Herunterladen
+       idb: ['kopfrechentrainer', 'lernstand'],    // gemerkte Datei: IndexedDB-Name und Schlüssel (nie ändern)
+       meta: 'kopfrechentrainer-sicherung',        // localStorage-Schlüssel für {geaendert, zuletzt, datei} (nie ändern)
+       inhalt: () => JSON.stringify(S),            // Text für die Datei
+       lesen: text => stand | null,                // Datei prüfen; null = keine Datei dieses Tools
+       zusammenfuehren: stand => n,                // Stand aus der Datei in den eigenen einarbeiten und speichern (Zahl optional)
+       hatDaten: () => true/false,                 // gibt es schon etwas zu speichern?
+       neuZeichnen: () => {},                      // eigene Seite neu zeichnen (nur wo sicher, nie mitten in einer Aufgabe)
+     });
+     SP.geaendert()  nach jedem eigenen Speichern im Browser aufrufen
+     SP.zeigen(ja)   Zeichen oben rechts ein/aus (z. B. während Aufgaben aus)
+     SP.abschnittHTML()  Abschnitt „Speicherdatei“ für die Seite mit Lernstand/Einstellungen
+     SP.start()      einmal nach dem ersten Zeichnen
+   Knöpfe im Abschnitt tragen data-sp="…"; der Baustein hört selbst darauf. */
+const SPEICHERN = (function () {
+  const W = typeof window !== 'undefined' ? window : {};
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const zeitTxt = d => { const x = new Date(d), z = n => String(n).padStart(2, '0');
+    return `${z(x.getDate())}.${z(x.getMonth() + 1)}.${x.getFullYear()}, ${z(x.getHours())}:${z(x.getMinutes())}`; };
+
+  // Gemerkte Datei in IndexedDB (für Tests austauschbar: SPEICHERN.ablage)
+  const ablage = {
+    db(name) {
+      return new Promise((ok, no) => {
+        if (typeof indexedDB === 'undefined') return no(new Error('kein IndexedDB'));
+        const r = indexedDB.open(name, 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('dateien');
+        r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+      });
+    },
+    async lesen([name, schluessel]) {
+      try { const d = await ablage.db(name); return await new Promise(ok => { const q = d.transaction('dateien').objectStore('dateien').get(schluessel);
+        q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (e) { return null; }
+    },
+    async merken([name, schluessel], h) {
+      try { const d = await ablage.db(name); await new Promise(ok => { const t = d.transaction('dateien', 'readwrite'); t.objectStore('dateien').put(h, schluessel);
+        t.oncomplete = ok; t.onerror = ok; }); } catch (e) { }
+    },
+  };
+
+  let cssDa = false;
+  function cssEinfuegen() {
+    if (cssDa || typeof document === 'undefined' || !document.head) return; cssDa = true;
+    const st = document.createElement('style');
+    st.textContent = `
+.sp-zeichen{position:fixed;top:10px;right:10px;z-index:900;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+  border-radius:999px;padding:7px 13px;cursor:pointer;border:2px solid;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.sp-zeichen.ok{background:#e8f6ec;color:#17642f;border-color:#8fd0a2;cursor:default}
+.sp-zeichen.offen{background:#fff1e0;color:#9a4a00;border-color:#f0a54a}
+.sp-zeichen[hidden]{display:none}
+.sp-huelle{position:fixed;inset:0;z-index:950;background:rgba(20,30,50,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.sp-fenster{background:#fff;color:#1d2433;max-width:460px;width:100%;border-radius:16px;padding:22px 22px 16px;
+  box-shadow:0 10px 40px rgba(0,0,0,.3);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.sp-fenster h2{margin:0 0 8px;font-size:21px}
+.sp-fenster p{margin:0 0 12px}
+.sp-fenster .sp-knoepfe{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px}
+.sp-knopf{font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 16px;border-radius:12px;border:2px solid #2f6fd6;
+  background:#fff;color:#1f4f9e;cursor:pointer;text-align:center}
+.sp-knopf.haupt{background:#2f6fd6;color:#fff}
+.sp-knopf.gross{font-size:19px;padding:15px 18px}
+.sp-leise{background:none;border:0;color:#5a6478;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:6px 0}
+.sp-meldung{background:#eef4ff;border-radius:10px;padding:8px 12px}
+.sp-abschnitt .sp-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sp-abschnitt .sp-knopf{font-size:15px;padding:9px 14px}
+.sp-stand{color:#3d4658}
+@media (max-width:600px){.sp-zeichen{position:absolute;top:4px;right:4px;font-size:12px;padding:4px 9px}}`;
+    document.head.appendChild(st);
+  }
+
+  function erstellen(cfg) {
+    const FSA = typeof W.showSaveFilePicker === 'function';
+    const FOPEN = typeof W.showOpenFilePicker === 'function';
+    const TYP = [{ description: 'Fortschritt für ' + cfg.werkzeug, accept: { 'application/json': ['.json'] } }];
+    let handle = null;          // gemerkte Datei (nur Chrome/Edge)
+    let erlaubt = false;        // Schreiben ohne Rückfrage möglich
+    let abgeglichen = false;    // Datei seit dem Start schon gelesen und zusammengeführt
+    let fremd = false;          // gemerkte Datei gehört nicht zu diesem Tool: nie hineinschreiben
+    let wartet = null;          // geplantes Schreiben
+    let meldung = '';
+    let fenster = null;         // 'start' | 'erlauben' | null
+    let spaeter = false;        // Fenster in dieser Sitzung weggeklickt
+    let sichtbar = true;
+
+    const meta = () => { try { return JSON.parse(localStorage.getItem(cfg.meta)) || {}; } catch (e) { return {}; } };
+    const metaSetzen = m => { try { localStorage.setItem(cfg.meta, JSON.stringify(m)); } catch (e) { } };
+    const ungesichert = () => { const m = meta(); return cfg.hatDaten() && (m.geaendert || 0) > (m.zuletzt || 0); };
+    const gesichert = () => FSA ? !!(handle && erlaubt && abgeglichen && !fremd && !wartet && !ungesichert())
+      : !ungesichert() && !!meta().zuletzt;
+
+    /* ---------- Anzeige: Zeichen oben rechts und Fenster ---------- */
+    let zeichenEl = null, huelleEl = null;
+    function zeichenZeichnen() {
+      if (typeof document === 'undefined' || !document.body) return;
+      cssEinfuegen();
+      if (!zeichenEl) { zeichenEl = document.createElement('button'); zeichenEl.type = 'button'; zeichenEl.dataset.sp = 'zeichen'; document.body.appendChild(zeichenEl); }
+      const ok = gesichert();
+      zeichenEl.className = 'sp-zeichen ' + (ok ? 'ok' : 'offen');
+      zeichenEl.textContent = ok ? '✓ gespeichert' : 'Speichern';
+      zeichenEl.title = ok ? 'Dein Fortschritt ist in deiner Speicherdatei.' : (FSA ? 'Antippen, um deinen Fortschritt in deine Speicherdatei zu speichern' : 'Antippen, um deinen Fortschritt als Datei herunterzuladen');
+      zeichenEl.hidden = !sichtbar;
+    }
+    function fensterZeichnen() {
+      if (typeof document === 'undefined' || !document.body) return;
+      cssEinfuegen();
+      if (!fenster) { if (huelleEl) { huelleEl.remove(); huelleEl = null; } return; }
+      if (!huelleEl) { huelleEl = document.createElement('div'); huelleEl.className = 'sp-huelle'; document.body.appendChild(huelleEl); }
+      const mld = meldung ? `<p class="sp-meldung" role="status">${esc(meldung)}</p>` : '';
+      huelleEl.innerHTML = fenster === 'erlauben'
+        ? `<div class="sp-fenster" role="dialog" aria-modal="true" aria-labelledby="spTitel"><h2 id="spTitel">Willkommen zurück!</h2>
+            <p>Dein Fortschritt wird in „${esc(handle ? handle.name : cfg.datei)}“ gespeichert. Der Browser fragt nach einem Neustart einmal nach, ob das weiter erlaubt ist.</p>${mld}
+            <div class="sp-knoepfe"><button class="sp-knopf haupt gross" data-sp="erlauben">Weiter speichern erlauben</button></div>
+            <button class="sp-leise" data-sp="spaeter">Später</button></div>`
+        : `<div class="sp-fenster" role="dialog" aria-modal="true" aria-labelledby="spTitel"><h2 id="spTitel">Wo soll dein Fortschritt gespeichert werden?</h2>
+            <p>Lege einmal eine Speicherdatei an und merke dir, wo sie liegt. Danach wird nach jeder Aufgabe von selbst gespeichert.</p>${mld}
+            <div class="sp-knoepfe"><button class="sp-knopf haupt gross" data-sp="neu">Neue Speicherdatei anlegen</button>
+            <button class="sp-knopf gross" data-sp="vorhanden">Ich habe schon eine Speicherdatei</button></div>
+            <button class="sp-leise" data-sp="spaeter">Später</button></div>`;
+      const f = huelleEl.querySelector('[data-sp="neu"],[data-sp="erlauben"]'); if (f && f.focus) f.focus();
+    }
+    function zeichnen(seiteAuch) {
+      zeichenZeichnen(); fensterZeichnen();
+      if (seiteAuch !== false && cfg.neuZeichnen) cfg.neuZeichnen();
+    }
+    function fensterPruefen() {
+      if (!FSA || spaeter) fenster = null;
+      else if (!handle) fenster = 'start';
+      else if (!erlaubt && !fremd) fenster = 'erlauben';
+      else fenster = null;
+    }
+
+    /* ---------- Datei lesen, zusammenführen, schreiben ---------- */
+    async function schreiben(h = handle) {
+      if (!h || (h === handle && fremd)) return;
+      const w = await h.createWritable(); await w.write(cfg.inhalt()); await w.close();
+      const m = meta(); m.zuletzt = Date.now(); m.datei = h.name; metaSetzen(m);
+    }
+    // Datei lesen und in den Stand im Browser einarbeiten. Leere Datei: nichts zu tun. Fremde Datei: nie überschreiben.
+    async function abgleichen(h) {
+      let text = '';
+      try { text = await (await h.getFile()).text(); }
+      catch (e) { if (!(e && e.name === 'NotFoundError')) throw e; text = ''; }   // gelöscht: neu anlegen; sonst nie blind überschreiben
+      if (!text.trim()) return { ok: true, n: 0 };
+      const d = cfg.lesen(text);
+      if (d == null) return { ok: false };
+      const n = cfg.zusammenfuehren(d);
+      return { ok: true, n: typeof n === 'number' ? n : null };
+    }
+    async function erlaubnis(h, fragen) {
+      try {
+        if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') return true;
+        return fragen ? await h.requestPermission({ mode: 'readwrite' }) === 'granted' : false;
+      } catch (e) { return false; }
+    }
+    // gemerkte Datei verwenden: lesen, zusammenführen, dann schreiben
+    async function verbinden(h, quelle) {
+      const r = await abgleichen(h);
+      if (!r.ok) {
+        if (h === handle) { fremd = true; abgeglichen = false; }   // eine neu gewählte fremde Datei ändert nichts am Bisherigen
+        meldung = `„${h.name}“ ist keine Speicherdatei für ${cfg.werkzeug}. Darin wird nichts verändert. Bitte eine andere Datei wählen.`;
+        return false;
+      }
+      await schreiben(h);
+      fremd = false; abgeglichen = true;
+      meldung = quelle === 'vorhanden'
+        ? `Speicherdatei „${h.name}“ geladen und mit dem Fortschritt hier zusammengeführt. Ab jetzt wird von selbst dorthin gespeichert.`
+        : quelle === 'neu' ? `Gespeichert in „${h.name}“. Ab jetzt wird nach jeder Aufgabe von selbst gespeichert.` : '';
+      return true;
+    }
+    function planen() {
+      clearTimeout(wartet);
+      wartet = setTimeout(() => { wartet = null; schreiben().then(() => zeichen(), () => { erlaubt = false; zeichnen(); }); }, 400);
+    }
+    function zeichen() { zeichenZeichnen(); }
+
+    /* ---------- Knöpfe ---------- */
+    async function neueDatei() {
+      if (!FSA) return herunterladen();
+      try {
+        const h = await W.showSaveFilePicker({ suggestedName: cfg.datei, types: TYP });
+        if (!(await erlaubnis(h, true))) { meldung = 'Speichern wurde nicht erlaubt. Bitte noch einmal versuchen und erlauben.'; return zeichnen(); }
+        if (await verbinden(h, 'neu')) { handle = h; erlaubt = true; await ablage.merken(cfg.idb, h); spaeter = false; }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        meldung = 'Speichern hat nicht geklappt. Bitte noch einmal versuchen oder eine andere Datei wählen.';
+      }
+      fensterPruefen(); zeichnen();
+    }
+    async function vorhandeneDatei() {
+      if (!FOPEN) return dateiWaehlen();
+      try {
+        const [h] = await W.showOpenFilePicker({ types: TYP });
+        const ok = await erlaubnis(h, true);
+        if (!ok) {                                   // nur lesen: zusammenführen, aber nicht als Speicherdatei merken
+          const r = await abgleichen(h);
+          meldung = r.ok ? `„${h.name}“ geladen und zusammengeführt. Speichern in diese Datei wurde nicht erlaubt.` : `„${h.name}“ ist keine Speicherdatei für ${cfg.werkzeug}.`;
+          return zeichnen();
+        }
+        if (await verbinden(h, 'vorhanden')) { handle = h; erlaubt = true; await ablage.merken(cfg.idb, h); spaeter = false; }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        meldung = 'Die Datei ließ sich nicht öffnen.';
+      }
+      fensterPruefen(); zeichnen();
+    }
+    async function weiterErlauben() {
+      if (!handle) return neueDatei();
+      erlaubt = await erlaubnis(handle, true);
+      if (!erlaubt) { meldung = 'Speichern wurde nicht erlaubt. Tippe noch einmal auf „Weiter speichern erlauben“ und wähle „Erlauben“.'; return zeichnen(); }
+      try { await verbinden(handle, 'erlauben'); }
+      catch (e) { erlaubt = false; handle = null; meldung = 'Die Speicherdatei ließ sich nicht öffnen. Vielleicht wurde sie verschoben. Bitte die Datei neu wählen.'; }
+      fensterPruefen(); zeichnen();
+    }
+    function herunterladen() {
+      try {
+        const u = URL.createObjectURL(new Blob([cfg.inhalt()], { type: 'application/json' })), a = document.createElement('a');
+        a.href = u; a.download = cfg.datei; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000);
+        if (!FSA) { const m = meta(); m.zuletzt = Date.now(); metaSetzen(m); }
+        meldung = `„${cfg.datei}“ wurde heruntergeladen. Lege die Datei an einen festen Ort.`;
+      } catch (e) { meldung = 'Herunterladen ist hier nicht möglich.'; }
+      zeichnen();
+    }
+    function dateiWaehlen() {                       // Laden ohne File System Access API (Firefox, iPad)
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+      inp.onchange = () => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        f.text().then(t => {
+          const d = cfg.lesen(t);
+          if (d == null) meldung = `Das ist keine Speicherdatei für ${cfg.werkzeug}. Es wurde nichts verändert.`;
+          else { cfg.zusammenfuehren(d); meldung = 'Speicherdatei geladen und mit dem Fortschritt hier zusammengeführt.'; }
+          zeichnen();
+        }, () => { meldung = 'Die Datei ließ sich nicht lesen.'; zeichnen(); });
+      };
+      inp.click();
+    }
+    function zeichenTippen() {
+      if (gesichert()) return;
+      if (!FSA) return herunterladen();
+      if (!handle || fremd) { spaeter = false; fenster = 'start'; return zeichnen(false); }
+      return weiterErlauben();
+    }
+
+    if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+      const b = e.target && e.target.closest && e.target.closest('[data-sp]'); if (!b) return;
+      const a = b.dataset.sp;
+      if (a === 'zeichen') zeichenTippen();
+      else if (a === 'neu') neueDatei();
+      else if (a === 'vorhanden') vorhandeneDatei();
+      else if (a === 'erlauben') weiterErlauben();
+      else if (a === 'spaeter') { spaeter = true; fenster = null; meldung = ''; zeichnen(false); }
+      else if (a === 'herunterladen') herunterladen();
+      else if (a === 'laden') FSA ? vorhandeneDatei() : dateiWaehlen();
+    });
+    // Beim Schließen: Geplantes sofort schreiben; Rückfrage nur, wenn Neues fehlt und nicht von selbst gespeichert werden kann
+    if (FSA && W.addEventListener) W.addEventListener('beforeunload', e => {
+      if (handle && erlaubt && abgeglichen && !fremd) { if (wartet) { clearTimeout(wartet); wartet = null; schreiben().catch(() => { }); } return; }
+      if (handle && ungesichert()) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    return {
+      FSA,
+      geaendert() {
+        const m = meta(); m.geaendert = Date.now(); metaSetzen(m);
+        if (FSA && handle && erlaubt && abgeglichen && !fremd) planen();
+        zeichen();
+      },
+      zeigen(ja) { sichtbar = !!ja; zeichen(); },
+      async start() {
+        if (FSA) {
+          const h = await ablage.lesen(cfg.idb);
+          if (h) {
+            handle = h; erlaubt = await erlaubnis(h, false);
+            if (erlaubt) { try { await verbinden(h, 'start'); } catch (e) { erlaubt = false; } }
+          }
+        }
+        fensterPruefen(); zeichnen();
+      },
+      abschnittHTML() {
+        const m = meta();
+        let stand, knoepfe;
+        if (FSA) {
+          if (!handle) stand = 'Noch keine Speicherdatei gewählt.';
+          else if (fremd) stand = `„${esc(handle.name)}“ ist keine Speicherdatei für ${esc(cfg.werkzeug)}.`;
+          else if (erlaubt) stand = `✓ Wird von selbst in „${esc(handle.name)}“ gespeichert${m.zuletzt ? `, zuletzt am ${zeitTxt(m.zuletzt)}` : ''}.`;
+          else stand = `Speicherdatei „${esc(handle.name)}“: Nach einem Neustart des Browsers einmal „Weiter speichern erlauben“ antippen.`;
+          knoepfe = (!handle || fremd ? '<button class="sp-knopf haupt" data-sp="neu">Neue Speicherdatei anlegen</button>' : '')
+            + (handle && !erlaubt && !fremd ? '<button class="sp-knopf haupt" data-sp="erlauben">Weiter speichern erlauben</button>' : '')
+            + `<button class="sp-knopf" data-sp="laden">${handle && !fremd ? 'Andere Speicherdatei laden' : 'Ich habe schon eine Speicherdatei'}</button>`
+            + '<button class="sp-knopf" data-sp="herunterladen">Kopie herunterladen</button>';
+        } else {
+          stand = 'Dieser Browser kann nicht von selbst in eine Datei speichern (das geht in Chrome und Edge). Lade deinen Fortschritt ab und zu als Datei herunter'
+            + (m.zuletzt ? `, zuletzt am ${zeitTxt(m.zuletzt)}.` : '.');
+          knoepfe = '<button class="sp-knopf haupt" data-sp="herunterladen">Speichern (herunterladen)</button><button class="sp-knopf" data-sp="laden">Speicherdatei laden</button>';
+        }
+        cssEinfuegen();
+        return `<div class="sp-abschnitt"><p class="sp-stand">${stand}</p>${meldung ? `<p class="sp-meldung" role="status">${esc(meldung)}</p>` : ''}
+          <div class="sp-knoepfe">${knoepfe}</div>
+          <p class="sp-stand" style="font-size:.9em">Laden führt zusammen: Was hier schon geübt wurde, bleibt erhalten, dazu kommt alles aus der Datei.</p></div>`;
+      },
+      // für Tests
+      _zustand: () => ({ handle, erlaubt, abgeglichen, fremd, fenster, meldung, gesichert: gesichert() }),
+      _knopf: { neueDatei, vorhandeneDatei, weiterErlauben, zeichenTippen, herunterladen },
+      _jetztSchreiben: async () => { if (wartet) { clearTimeout(wartet); wartet = null; await schreiben(); } },
+    };
+  }
+  return { erstellen, ablage };
+})();
+if (typeof module !== 'undefined') module.exports = SPEICHERN;
 
 </script>
 <script>
@@ -975,7 +1325,7 @@ if (typeof module !== 'undefined') module.exports = { ENGINE };
 const KEY = 'volksschultrainer-v1';
 // Fassung und Offline-Datei: bauen.js setzt FASSUNG ({nummer, datum}). Als heruntergeladene Datei (file:) fragt der Trainer bei
 // Internet nur die Versionsdatei der Webseite ab, ob es eine neuere Fassung gibt. Es werden keine Daten gesendet.
-const FASSUNG = {"nummer":"2026-12-05.5","datum":"2026-12-05"};
+const FASSUNG = {"nummer":"2026-12-05.8","datum":"2026-12-05"};
 const WEBSEITE = 'https://ediqat.github.io/mathe/rechentrainer/';
 const OFFLINE = typeof location !== 'undefined' && location.protocol === 'file:';
 let neueFassung = null;
@@ -989,11 +1339,21 @@ function ladeS() {
 }
 let S = ladeS();
 let T = ENGINE.trainer(K, S);
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOk = false; } nachSpeichern(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOk = false; } SP.geaendert(); }
+// Speicherdatei: gemeinsamer Baustein Gemeinsam/speichern.js (05.12.2026). IndexedDB „volksschultrainer“/„lernstand“ und der
+// Meta-Schlüssel bleiben wie bisher, damit gemerkte Dateien weiter gelten. Laden führt zusammen (ENGINE.zusammenfuehren), nie ersetzen.
+const SP = SPEICHERN.erstellen({
+  werkzeug: 'Rechenfit', datei: 'volksschultrainer-lernstand.json', idb: ['volksschultrainer', 'lernstand'], meta: 'volksschultrainer-sicherung',
+  inhalt: () => JSON.stringify(S),
+  lesen: text => { const r = ENGINE.pruefen(text); return r.ok ? r.s : null; },
+  zusammenfuehren: o => { S = ENGINE.zusammenfuehren(S, o); T = ENGINE.trainer(K, S); save(); },
+  hatDaten: () => !ENGINE.uebersicht(K, S).leer,
+  neuZeichnen: () => { if (screen === 'weg' || screen === 'erw' || screen === 'einstufung') render(); },   // nie mitten in einer Aufgabe
+});
 
 let screen = 'weg', sel = null, sess = null, cur = null, eingabe = '', fb = null, sum = null, timer = null, t0 = 0;
 let einstufungKlasse = null;
-let tafelSel = 0, ansicht = 'plus', zelleSel = null, resetFrage = false, ladeVor = null, erwMsg = '';
+let tafelSel = 0, ansicht = 'plus', zelleSel = null, resetFrage = false, erwMsg = '';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const zahl = n => String(n);
@@ -1055,8 +1415,9 @@ function taste(k) {
 const $app = document.getElementById('app');
 function render() {
   if (screen === 'weg' && ersterStart()) screen = 'einstufung';
-  const v = { weg: vWeg, station: vStation, aufgabe: vAufgabe, ende: vEnde, karte: vKarte, erw: vErw, laden: vLaden, einstufung: vEinstufung, wissen: vWissen }[screen] || vWeg;
+  const v = { weg: vWeg, station: vStation, aufgabe: vAufgabe, ende: vEnde, karte: vKarte, erw: vErw, einstufung: vEinstufung, wissen: vWissen }[screen] || vWeg;
   $app.innerHTML = v();
+  SP.zeigen(screen !== 'aufgabe');
   if (screen === 'aufgabe' && cur && cur.form === 4 && !cur.antwort && cur.limit < Infinity) {
     const b = document.getElementById('zeitbalken');
     if (b) { b.style.transitionDuration = cur.limit + 'ms'; requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('leer'))); }
@@ -1119,7 +1480,6 @@ function vWeg() {
     </section>
     <nav class="links"><button class="btn" data-act="karte">Rechenkarte</button><button class="btn" data-act="wissen">Was kann ich schon?</button></nav>
     ${K.WEGE.map(w => `<section class="wegbox"><h2>${esc(w.titel)}</h2>${wegSperre(w)}${wegBild(w)}</section>`).join('')}
-    ${vSicherKurz()}
     <footer class="foot"><button class="btn klein ghost" data-act="erw">Für Erwachsene</button>
       ${FASSUNG ? `<span class="hint">Fassung ${esc(FASSUNG.nummer)}</span>` : ''}</footer>
   </div>`;
@@ -1321,7 +1681,6 @@ function vWissen() {
     ${karten}</div>`;
 }
 
-const zeitTxt = d => { const x = new Date(d), z = n => String(n).padStart(2, '0'); return `${z(x.getDate())}.${z(x.getMonth() + 1)}.${x.getFullYear()}, ${z(x.getHours())}:${z(x.getMinutes())}`; };
 const tagTxt = k => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k || ''); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : '–'; };
 function vErw() {
   const zeilen = K.STATIONEN.map(s => {
@@ -1336,14 +1695,14 @@ function vErw() {
   const klasse = S.einstufung && S.einstufung.klasse ? KLASSEN.find(x => x.k === S.einstufung.klasse) : null;
   return `<div class="wrap"><button class="btn ghost klein" data-act="weg">← Zum Weg</button>
     <header class="kopf"><h1>Für Erwachsene</h1><p class="lead">Rechenfit übt Grundrechenfertigkeiten, bis sie sicher und schnell sitzen.
-      Falsch oder langsam gelöste Aufgaben kommen öfter wieder, sichere seltener. Gespeichert wird nur in diesem Browser, ohne Namen.</p></header>
+      Falsch oder langsam gelöste Aufgaben kommen öfter wieder, sichere seltener. Gespeichert wird in diesem Browser und in der Speicherdatei, ohne Namen.</p></header>
     ${erwMsg ? `<p class="msg neu" role="status">${esc(erwMsg)}</p>` : ''}
     <section class="karte"><h2>Überblick</h2><ul class="verlauf">
       <li><b>${u.stationen}</b> von ${u.gesamt} Stationen geschafft, <b>${u.geuebt}</b> davon geübt oder gekonnt.</li>
       <li><b>${u.aufgaben}</b> Aufgaben gerechnet (<b>${u.richtig}</b> richtig) an <b>${u.tage}</b> Tagen, ${u.runden} Tagesrunden.</li>
       <li>Heute: ${heute.n} Aufgaben. Serie: ${T.serie()} ${T.serie() === 1 ? 'Tag' : 'Tage'}. Zuletzt geübt am ${tagTxt(u.letzter)}.</li>
       ${FASSUNG ? `<li>Fassung ${esc(FASSUNG.nummer)} vom ${datumAT(FASSUNG.datum)}.</li>` : ''}</ul></section>
-    ${vSicherung()}
+    <section class="karte"><h2>Speicherdatei</h2>${SP.abschnittHTML()}</section>
     <section class="karte"><h2>Zeit</h2><p class="hint">Zielzeit je Aufgabe 4 bis 7 Sekunden (Auswahl × 1,5). Zu langsam zählt nie als falsch,
       die Aufgabe kommt nur öfter wieder. Ohne Zeitdruck gibt es keinen Zeitbalken; der dritte Stern zählt dann nur Richtiges.</p><div class="radios">${zeit}</div></section>
     <section class="karte"><h2>Stand je Station</h2><div class="tabwrap"><table class="tab"><thead><tr><th>Station</th><th>Sterne</th><th>Stufe</th>
@@ -1351,127 +1710,11 @@ function vErw() {
       <p class="hint">Checks: richtig/Anzahl beim letzten Mal. „sicher“: Box 3 oder höher und zuletzt schnell eingetippt.</p></section>
     <section class="karte"><h2>Einstufung</h2><p class="hint">${klasse ? `Gewählt: ${esc(klasse.text)} (${datum(S.einstufung.t)}).` : S.einstufung ? 'Gewählt: vorne anfangen.' : 'Noch keine Klasse gewählt.'}
       Der Einstufungs-Check fragt 2 Aufgaben je Station; was richtig und schnell geht, gilt als geschafft.</p><button class="btn" data-act="einstufung-neu">Einstufung noch einmal</button></section>
-    <section class="karte"><h2>Neu beginnen</h2><p class="hint">Löscht den Lernstand in diesem Browser. Eine Sicherungsdatei bleibt unverändert, bis der Trainer wieder dorthin sichert.
-      Tipp: vorher mit „Jetzt als Datei speichern“ eine Kopie anlegen.</p>
+    <section class="karte"><h2>Neu beginnen</h2><p class="hint">Löscht den Lernstand in diesem Browser und leert die Speicherdatei.
+      Tipp: vorher mit „Kopie herunterladen“ eine Kopie anlegen.</p>
       ${resetFrage ? '<p><b>Wirklich alles löschen?</b> Das lässt sich nicht rückgängig machen.</p><div class="knoepfe zeile"><button class="btn rot" data-act="reset-ja">Ja, löschen</button><button class="btn" data-act="reset-nein">Nein</button></div>'
       : '<button class="btn" data-act="reset">Lernstand löschen</button>'}</section>
   </div>`;
-}
-
-// ---------- Sichern in eine Datei ----------
-// Chrome/Edge (File System Access API): Datei einmal wählen, danach wird nach jeder Änderung von selbst dorthin gesichert.
-// Das Datei-Handle merkt sich der Browser (IndexedDB „volksschultrainer“). Nach einem Neustart des Browsers einmal „Sichern“ tippen und
-// erlauben. Andere Browser: „Jetzt als Datei speichern“ (Download) und „Datei wählen“ zum Laden. Dateiinhalt = Lernstand wie im Browser (S, inkl. abs und einstufung).
-// Eigener Code, kein gemeinsamer Code mit dem Kopfrechentrainer. KEY bleibt unberührt.
-const FSA = typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function';
-const FOPEN = typeof window !== 'undefined' && typeof window.showOpenFilePicker === 'function';
-const SICHER_DATEI = 'volksschultrainer-lernstand.json';
-const META = 'volksschultrainer-sicherung';
-const DATEITYP = [{ description: 'Lernstand Rechenfit', accept: { 'application/json': ['.json'] } }];
-let fHandle = null, fErlaubt = false, fMeldung = '', fWartet = null;
-const fMeta = () => { try { return JSON.parse(localStorage.getItem(META)) || {}; } catch (e) { return {}; } };
-const fMetaSetzen = m => { try { localStorage.setItem(META, JSON.stringify(m)); } catch (e) { } };
-const fUngesichert = () => { const m = fMeta(); return (m.geaendert || 0) > (m.zuletzt || 0); };
-function fDb() {
-  return new Promise((ok, no) => {
-    if (typeof indexedDB === 'undefined') return no(new Error('kein IndexedDB'));
-    const r = indexedDB.open('volksschultrainer', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('dateien');
-    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
-  });
-}
-async function fHandleLesen() {
-  try { const d = await fDb(); return await new Promise(ok => { const q = d.transaction('dateien').objectStore('dateien').get('lernstand'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (e) { return null; }
-}
-async function fHandleMerken(h) {
-  try { const d = await fDb(); await new Promise(ok => { const t = d.transaction('dateien', 'readwrite'); t.objectStore('dateien').put(h, 'lernstand'); t.oncomplete = ok; t.onerror = ok; }); } catch (e) { }
-}
-function fNeuZeichnen() { if (screen === 'weg' || screen === 'erw') render(); }   // nie mitten in einer Aufgabe
-async function fSchreiben() {
-  const w = await fHandle.createWritable(); await w.write(JSON.stringify(S)); await w.close();
-  const m = fMeta(); m.zuletzt = Date.now(); m.datei = fHandle.name; fMetaSetzen(m);
-}
-async function fErlauben(h) {
-  try { if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') return true; return await h.requestPermission({ mode: 'readwrite' }) === 'granted'; } catch (e) { return false; }
-}
-async function fSichern(neueDatei) {                       // Knopf: Datei wählen bzw. jetzt sichern
-  if (!FSA) return;
-  try {
-    if (!fHandle || neueDatei) {
-      fHandle = await window.showSaveFilePicker({ suggestedName: SICHER_DATEI, types: DATEITYP });
-      await fHandleMerken(fHandle);
-    }
-    fErlaubt = await fErlauben(fHandle);
-    if (!fErlaubt) fMeldung = 'Sichern wurde nicht erlaubt. Tippe noch einmal auf „Sichern“ und erlaube es.';
-    else { await fSchreiben(); fMeldung = `Gesichert in „${fHandle.name}“. Ab jetzt sichert der Trainer von selbst dorthin.`; }
-  } catch (e) {
-    if (e && e.name === 'AbortError') return;
-    fErlaubt = false; fMeldung = 'Sichern hat nicht geklappt. Bitte noch einmal versuchen oder eine andere Datei wählen.';
-  }
-  fNeuZeichnen();
-}
-function nachSpeichern() {                                 // nach jedem save(): merken und ggf. mitsichern
-  if (!FSA) return;
-  const m = fMeta(); m.geaendert = Date.now(); fMetaSetzen(m);
-  if (fHandle && fErlaubt) { clearTimeout(fWartet); fWartet = setTimeout(() => { fWartet = null; fSchreiben().catch(() => { fErlaubt = false; fNeuZeichnen(); }); }, 400); }
-}
-function dateiSpeichern() {                                // Download (alle Browser)
-  try {
-    const bl = new Blob([JSON.stringify(S)], { type: 'application/json' }), u = URL.createObjectURL(bl), l = document.createElement('a');
-    l.href = u; l.download = 'volksschultrainer-lernstand-' + ENGINE.dayKey(Date.now()) + '.json'; document.body.appendChild(l); l.click(); l.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 2000); erwMsg = 'Datei gespeichert. Bewahre sie an einem sicheren Ort auf.';
-  } catch (e) { erwMsg = 'Speichern ist hier nicht möglich.'; }
-  render();
-}
-// Laden: erst prüfen, dann (wenn schon etwas geübt wurde) Rückfrage, nie stillschweigend überschreiben
-function ladenAusText(text, handle, erlaubt) {
-  const r = ENGINE.pruefen(text);
-  if (!r.ok) { erwMsg = 'Das ist kein Lernstand von Rechenfit (' + r.grund + '). Es wurde nichts verändert.'; ladeVor = null; return nach('erw'); }
-  if (ENGINE.uebersicht(K, S).leer) return ladenAnwenden({ s: r.s, handle, erlaubt });
-  ladeVor = { s: r.s, handle: handle || null, erlaubt: !!erlaubt }; nach('laden');
-}
-function ladenAnwenden(v) {
-  S = v.s; T = ENGINE.trainer(K, S); einstufungKlasse = null; sess = null; sel = null;
-  if (v.handle) { fHandle = v.handle; fErlaubt = v.erlaubt; fHandleMerken(fHandle); }
-  save(); ladeVor = null; erwMsg = 'Lernstand geladen.' + (v.handle ? ` Der Trainer sichert ab jetzt in „${v.handle.name}“.` : ''); nach('erw');
-}
-async function fOeffnen() {
-  try {
-    const [h] = await window.showOpenFilePicker({ types: DATEITYP });
-    const text = await (await h.getFile()).text();
-    const erlaubt = await fErlauben(h);
-    ladenAusText(text, h, erlaubt);
-  } catch (e) { if (!(e && e.name === 'AbortError')) { erwMsg = 'Die Datei ließ sich nicht öffnen.'; nach('erw'); } }
-}
-function vSicherung() {
-  let h = '';
-  if (FSA) {
-    const m = fMeta(); let stand, knoepfe;
-    if (!fHandle) { stand = 'Noch keine Datei gewählt.'; knoepfe = '<button class="btn primary" data-act="fsave">Sicherungsdatei wählen</button>'; }
-    else if (fErlaubt) { stand = `✓ Sichert von selbst in „${esc(fHandle.name)}“${m.zuletzt ? `, zuletzt am ${zeitTxt(m.zuletzt)}` : ''}.`; knoepfe = '<button class="btn" data-act="fnew">Andere Datei wählen</button>'; }
-    else { stand = `Datei „${esc(fHandle.name)}“: Nach einem Neustart des Browsers bitte einmal sichern und erlauben.`; knoepfe = '<button class="btn primary" data-act="fsave">Sichern</button><button class="btn" data-act="fnew">Andere Datei wählen</button>'; }
-    h += `<p class="hint">Wähle einmal eine Datei, am besten <code>${SICHER_DATEI}</code> im selben Ordner wie der Trainer. Danach sichert der Trainer nach jeder Aufgabe von selbst dorthin.
-      Gibt es schon eine Sicherungsdatei, die du behalten willst, dann lade sie unten mit „Sicherung laden“ (sonst wird sie überschrieben).</p>
-      <p class="hint">${stand}</p><div class="knoepfe zeile">${knoepfe}</div>`;
-  } else h += '<p class="hint">Dieser Browser kann nicht von selbst in eine Datei sichern (das geht in Chrome und Edge). Speichere den Lernstand von Zeit zu Zeit von Hand als Datei.</p>';
-  h += `<div class="knoepfe zeile"><button class="btn" data-act="dl">Jetzt als Datei speichern</button>
-    ${FOPEN ? '<button class="btn" data-act="fopen">Sicherung laden</button>' : '<label class="btn dateiwahl">Sicherung laden <input id="file" type="file" accept=".json,application/json" hidden></label>'}</div>
-    <p class="hint">Mit „Sicherung laden“ holst du den Lernstand auf einem anderen Gerät oder nach dem Löschen der Browserdaten zurück. Vor dem Ersetzen fragt der Trainer nach.</p>`;
-  return `<section class="karte"><h2>Sichern und laden</h2>${fMeldung ? `<p class="msg neu" role="status">${esc(fMeldung)}</p>` : ''}${h}</section>`;
-}
-function vSicherKurz() {                                   // Zeile auf der Startseite
-  if (!FSA || !fHandle) return '';
-  if (fErlaubt) return `<p class="sicher ok hint">✓ Gesichert in „${esc(fHandle.name)}“</p>`;
-  return `<p class="sicher offen hint">Noch nicht in „${esc(fHandle.name)}“ gesichert. <button class="btn klein" data-act="fsave">Sichern</button></p>`;
-}
-function vLaden() {
-  const v = ladeVor; if (!v) return vErw();
-  const n = ENGINE.uebersicht(K, v.s), j = ENGINE.uebersicht(K, S);
-  const zeile = u => `<li><b>${u.stationen}</b> von ${u.gesamt} Stationen geschafft</li><li><b>${u.aufgaben}</b> Aufgaben an <b>${u.tage}</b> Tagen</li><li>Zuletzt geübt am ${tagTxt(u.letzter)}</li>`;
-  return `<div class="wrap schmal"><header class="kopf"><h1>Lernstand ersetzen?</h1><p class="lead">In diesem Browser gibt es schon einen Lernstand. Wenn du die Datei lädst, wird er ersetzt.</p></header>
-    <section class="karte"><h2>In der Datei</h2><ul class="verlauf">${zeile(n)}</ul></section>
-    <section class="karte"><h2>Jetzt in diesem Browser</h2><ul class="verlauf">${zeile(j)}</ul></section>
-    <div class="knoepfe"><button class="btn rot" data-act="laden-ja">Ja, durch die Datei ersetzen</button><button class="btn primary" data-act="laden-nein" data-fokus>Nein, nichts ändern</button></div></div>`;
 }
 
 // ---------- Bedienung ----------
@@ -1495,13 +1738,7 @@ document.addEventListener('click', e => {
     case 'ansicht': ansicht = b.dataset.an; zelleSel = null; render(); break;
     case 'zelle': zelleSel = [+b.dataset.z, +b.dataset.s]; render(); break;
     case 'orange': { const l = orangeListe(); if (l.length) starte('orange', null, l); break; }
-    case 'erw': erwMsg = ''; fMeldung = ''; nach('erw'); break;
-    case 'fsave': fSichern(false); break;
-    case 'fnew': fSichern(true); break;
-    case 'fopen': fOeffnen(); break;
-    case 'dl': dateiSpeichern(); break;
-    case 'laden-ja': if (ladeVor) ladenAnwenden(ladeVor); break;
-    case 'laden-nein': ladeVor = null; erwMsg = 'Nichts geändert.'; nach('erw'); break;
+    case 'erw': erwMsg = ''; nach('erw'); break;
     case 'wissen': nach('wissen'); break;
     case 'wissen-los': startAbs([b.dataset.ab], JE.check, null); break;
     case 'einstufung-klasse': einstufungKlasse = KLASSEN.find(x => x.k === +b.dataset.k); if (einstufungKlasse.k === 1) { S.einstufung = { klasse: 1, t: Date.now() }; save(); einstufungKlasse = null; nach('weg'); } else nach('einstufung'); break;
@@ -1515,9 +1752,6 @@ document.addEventListener('click', e => {
     case 'reset-ja': S = ENGINE.neu(); T = ENGINE.trainer(K, S); save(); resetFrage = false; einstufungKlasse = null; erwMsg = 'Lernstand gelöscht.'; nach('weg'); break;
   }
 });
-document.addEventListener('change', e => {
-  if (e.target.id === 'file' && e.target.files[0]) { const r = new FileReader(); r.onload = () => ladenAusText(String(r.result), null, false); r.readAsText(e.target.files[0]); }
-});
 document.addEventListener('keydown', e => {
   if (screen !== 'aufgabe' || !cur || e.ctrlKey || e.metaKey || e.altKey) return;
   if (cur.antwort) { if (e.key === 'Enter' && fb && fb.ok === false) { e.preventDefault(); weiter(); } return; }
@@ -1526,13 +1760,6 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace') { e.preventDefault(); taste('del'); }
   else if (e.key === 'Enter') { e.preventDefault(); taste('ok'); }
 });
-if (FSA) fHandleLesen().then(async h => { if (!h) return; fHandle = h; try { fErlaubt = await h.queryPermission({ mode: 'readwrite' }) === 'granted'; } catch (e) { fErlaubt = false; } fNeuZeichnen(); });
-// Rückfrage beim Schließen nur, wenn eine Datei gewählt ist, Neues fehlt und gerade nicht von selbst gesichert werden kann
-if (FSA) window.addEventListener('beforeunload', e => {
-  if (!fHandle) return;
-  if (fErlaubt) { if (fWartet) { clearTimeout(fWartet); fWartet = null; fSchreiben().catch(() => { }); } return; }
-  if (fUngesichert()) { e.preventDefault(); e.returnValue = ''; }
-});
 if (OFFLINE && FASSUNG && navigator.onLine !== false && typeof fetch === 'function') {
   try {
     fetch(WEBSEITE + 'version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
@@ -1540,6 +1767,7 @@ if (OFFLINE && FASSUNG && navigator.onLine !== false && typeof fetch === 'functi
   } catch (e) { }
 }
 render();
+SP.start();
 
 </script>
 </body>

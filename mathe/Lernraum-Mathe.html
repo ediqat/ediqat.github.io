@@ -752,32 +752,13 @@ UR.TEXTE = {
   fortschrittAria: p => `Fortschritt ${p} %`,
   geschafftProzent: p => `${p} % geschafft`,
   mitEingangStarten: 'Starte mit dem Eingangscheck',
-  speicherHinweis: 'Dein Fortschritt wird nur auf diesem Gerät in diesem Browser gespeichert. Es werden keine Namen erfasst.',
+  speicherHinweis: 'Dein Fortschritt bleibt auf diesem Gerät: im Browser und in deiner Speicherdatei. Es werden keine Namen erfasst.',
 
   /* Fortschritt sichern und laden, Fassung (kern/sicherung.js) */
-  sicherTitel: 'Fortschritt sichern',
-  sicherText: 'Dein Fortschritt bleibt von selbst in diesem Browser. Sichere ihn zusätzlich in eine Datei, dann geht er nicht verloren, und du kannst ihn auf einem anderen Gerät laden.',
-  sichernKnopf: 'Fortschritt sichern',
-  ladenKnopf: 'Fortschritt laden',
-  andereDatei: 'andere Datei wählen',
+  sicherTitel: 'Speicherdatei',
+  sicherText: 'Dein Fortschritt bleibt von selbst in diesem Browser. In Chrome und Edge wird er zusätzlich nach jeder Aufgabe in deine Speicherdatei gespeichert. Mit ihr geht nichts verloren, und du kannst ihn auf einem anderen Gerät laden.',
+  sicherWerkzeug: fach => `den ${fach}-Lernraum`,
   sicherDatei: fach => `Fortschritt-${fach}.json`,
-  sicherTyp: 'Fortschritt (JSON)',
-  sicherNie: 'Noch nicht in eine Datei gesichert.',
-  sicherZuletzt: z => `Zuletzt gesichert: ${z}.`,
-  sicherZiel: (datei,z) => `Wird automatisch in „${datei}“ mitgesichert${z?`, zuletzt ${z}`:''}.`,
-  sicherNeuErlauben: datei => `Gesichert wird in „${datei}“. Tippe einmal auf „Fortschritt sichern“ und erlaube es, dann geht es wieder automatisch.`,
-  sicherOk: datei => `Gesichert in „${datei}“.`,
-  sicherDownload: datei => `„${datei}“ wurde heruntergeladen. Leg die Datei an einen festen Ort.`,
-  sicherNichtErlaubt: 'Nicht gesichert: Der Browser hat das Speichern nicht erlaubt.',
-  sicherFehler: 'Sichern hat nicht geklappt. Wähle die Datei neu („andere Datei wählen“).',
-  kleinOk: '✓ gesichert',
-  kleinOffen: 'Sichern',
-  kleinOkTitel: 'Dein Fortschritt ist in deiner Datei gesichert.',
-  kleinOffenTitel: 'Fortschritt in deine Datei sichern',
-  ladenOk: n => `Fortschritt geladen: ${n} ${n===1?'Kompetenz':'Kompetenzen'} aus der Datei, mit dem bisherigen zusammengeführt.`,
-  ladenDatei: datei => `Gesichert wird ab jetzt in „${datei}“.`,
-  ladenFalsch: fach => `Das ist keine Fortschritt-Datei für den ${fach}-Lernraum.`,
-  ladenFehler: 'Die Datei konnte nicht gelesen werden.',
   fassung: (datum,nummer) => `Fassung vom ${datum} (${nummer})`,
   neueFassung: datum => `Neue Fassung vom ${datum}:`,
   neueFassungText: 'Herunterladen und die alte Datei damit ersetzen. Dein Fortschritt bleibt erhalten.',
@@ -1754,120 +1735,352 @@ UR.intern = {go, startCheck, submitCheck, startStation, submitStation, newTask, 
 })(window.UR = window.UR || {});
 </script>
 <script>
+/* ../Gemeinsam/speichern.js */
+/* Gemeinsamer Speicherbaustein der Kindertools (Kopfrechentrainer, Rechenfit, Lernraum), seit 05.12.2026.
+   Konzept „Einheitliches Speichern in allen Tools“, Schritt 2. Fachneutral, ohne Bibliotheken; jedes bauen.js fügt diese Datei
+   in die fertige HTML-Datei ein (die Tools bleiben einzelne Dateien ohne Abhängigkeit zur Laufzeit).
+
+   Ablauf für die Kinder (überall gleich, gleiche Wörter):
+   - Erster Start (Chrome/Edge): Fenster „Wo soll dein Fortschritt gespeichert werden?“ mit „Neue Speicherdatei anlegen“ und
+     „Ich habe schon eine Speicherdatei“. Danach wird nach jeder Änderung von selbst in diese Datei gespeichert.
+   - Oben rechts immer dasselbe Zeichen: „✓ gespeichert“ (grün) oder „Speichern“ (orange, zum Antippen).
+   - Nach einem Neustart des Browsers: Fenster mit dem großen Knopf „Weiter speichern erlauben“ (ein Klick).
+   - Laden führt immer zusammen und ersetzt nie. Vor dem ersten Schreiben nach dem Start liest der Baustein die Datei und führt
+     sie mit dem Stand im Browser zusammen (z. B. wenn ein Kind einmal Chrome und einmal Edge nimmt).
+   - Andere Browser (Firefox, iPad): „Speichern“ lädt die Datei herunter, „Speicherdatei laden“ wählt sie aus.
+   Der Stand bleibt wie bisher zusätzlich im Browser (localStorage des Tools). Die Datei enthält keine Namen.
+
+   Einbinden (je Tool):
+     const SP = SPEICHERN.erstellen({
+       werkzeug: 'den Kopfrechentrainer',          // in den Texten nach „für“
+       datei: 'kopfrechentrainer-lernstand.json',  // vorgeschlagener Dateiname, auch beim Herunterladen
+       idb: ['kopfrechentrainer', 'lernstand'],    // gemerkte Datei: IndexedDB-Name und Schlüssel (nie ändern)
+       meta: 'kopfrechentrainer-sicherung',        // localStorage-Schlüssel für {geaendert, zuletzt, datei} (nie ändern)
+       inhalt: () => JSON.stringify(S),            // Text für die Datei
+       lesen: text => stand | null,                // Datei prüfen; null = keine Datei dieses Tools
+       zusammenfuehren: stand => n,                // Stand aus der Datei in den eigenen einarbeiten und speichern (Zahl optional)
+       hatDaten: () => true/false,                 // gibt es schon etwas zu speichern?
+       neuZeichnen: () => {},                      // eigene Seite neu zeichnen (nur wo sicher, nie mitten in einer Aufgabe)
+     });
+     SP.geaendert()  nach jedem eigenen Speichern im Browser aufrufen
+     SP.zeigen(ja)   Zeichen oben rechts ein/aus (z. B. während Aufgaben aus)
+     SP.abschnittHTML()  Abschnitt „Speicherdatei“ für die Seite mit Lernstand/Einstellungen
+     SP.start()      einmal nach dem ersten Zeichnen
+   Knöpfe im Abschnitt tragen data-sp="…"; der Baustein hört selbst darauf. */
+const SPEICHERN = (function () {
+  const W = typeof window !== 'undefined' ? window : {};
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const zeitTxt = d => { const x = new Date(d), z = n => String(n).padStart(2, '0');
+    return `${z(x.getDate())}.${z(x.getMonth() + 1)}.${x.getFullYear()}, ${z(x.getHours())}:${z(x.getMinutes())}`; };
+
+  // Gemerkte Datei in IndexedDB (für Tests austauschbar: SPEICHERN.ablage)
+  const ablage = {
+    db(name) {
+      return new Promise((ok, no) => {
+        if (typeof indexedDB === 'undefined') return no(new Error('kein IndexedDB'));
+        const r = indexedDB.open(name, 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('dateien');
+        r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+      });
+    },
+    async lesen([name, schluessel]) {
+      try { const d = await ablage.db(name); return await new Promise(ok => { const q = d.transaction('dateien').objectStore('dateien').get(schluessel);
+        q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (e) { return null; }
+    },
+    async merken([name, schluessel], h) {
+      try { const d = await ablage.db(name); await new Promise(ok => { const t = d.transaction('dateien', 'readwrite'); t.objectStore('dateien').put(h, schluessel);
+        t.oncomplete = ok; t.onerror = ok; }); } catch (e) { }
+    },
+  };
+
+  let cssDa = false;
+  function cssEinfuegen() {
+    if (cssDa || typeof document === 'undefined' || !document.head) return; cssDa = true;
+    const st = document.createElement('style');
+    st.textContent = `
+.sp-zeichen{position:fixed;top:10px;right:10px;z-index:900;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+  border-radius:999px;padding:7px 13px;cursor:pointer;border:2px solid;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.sp-zeichen.ok{background:#e8f6ec;color:#17642f;border-color:#8fd0a2;cursor:default}
+.sp-zeichen.offen{background:#fff1e0;color:#9a4a00;border-color:#f0a54a}
+.sp-zeichen[hidden]{display:none}
+.sp-huelle{position:fixed;inset:0;z-index:950;background:rgba(20,30,50,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.sp-fenster{background:#fff;color:#1d2433;max-width:460px;width:100%;border-radius:16px;padding:22px 22px 16px;
+  box-shadow:0 10px 40px rgba(0,0,0,.3);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.sp-fenster h2{margin:0 0 8px;font-size:21px}
+.sp-fenster p{margin:0 0 12px}
+.sp-fenster .sp-knoepfe{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px}
+.sp-knopf{font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 16px;border-radius:12px;border:2px solid #2f6fd6;
+  background:#fff;color:#1f4f9e;cursor:pointer;text-align:center}
+.sp-knopf.haupt{background:#2f6fd6;color:#fff}
+.sp-knopf.gross{font-size:19px;padding:15px 18px}
+.sp-leise{background:none;border:0;color:#5a6478;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:6px 0}
+.sp-meldung{background:#eef4ff;border-radius:10px;padding:8px 12px}
+.sp-abschnitt .sp-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sp-abschnitt .sp-knopf{font-size:15px;padding:9px 14px}
+.sp-stand{color:#3d4658}
+@media (max-width:600px){.sp-zeichen{position:absolute;top:4px;right:4px;font-size:12px;padding:4px 9px}}`;
+    document.head.appendChild(st);
+  }
+
+  function erstellen(cfg) {
+    const FSA = typeof W.showSaveFilePicker === 'function';
+    const FOPEN = typeof W.showOpenFilePicker === 'function';
+    const TYP = [{ description: 'Fortschritt für ' + cfg.werkzeug, accept: { 'application/json': ['.json'] } }];
+    let handle = null;          // gemerkte Datei (nur Chrome/Edge)
+    let erlaubt = false;        // Schreiben ohne Rückfrage möglich
+    let abgeglichen = false;    // Datei seit dem Start schon gelesen und zusammengeführt
+    let fremd = false;          // gemerkte Datei gehört nicht zu diesem Tool: nie hineinschreiben
+    let wartet = null;          // geplantes Schreiben
+    let meldung = '';
+    let fenster = null;         // 'start' | 'erlauben' | null
+    let spaeter = false;        // Fenster in dieser Sitzung weggeklickt
+    let sichtbar = true;
+
+    const meta = () => { try { return JSON.parse(localStorage.getItem(cfg.meta)) || {}; } catch (e) { return {}; } };
+    const metaSetzen = m => { try { localStorage.setItem(cfg.meta, JSON.stringify(m)); } catch (e) { } };
+    const ungesichert = () => { const m = meta(); return cfg.hatDaten() && (m.geaendert || 0) > (m.zuletzt || 0); };
+    const gesichert = () => FSA ? !!(handle && erlaubt && abgeglichen && !fremd && !wartet && !ungesichert())
+      : !ungesichert() && !!meta().zuletzt;
+
+    /* ---------- Anzeige: Zeichen oben rechts und Fenster ---------- */
+    let zeichenEl = null, huelleEl = null;
+    function zeichenZeichnen() {
+      if (typeof document === 'undefined' || !document.body) return;
+      cssEinfuegen();
+      if (!zeichenEl) { zeichenEl = document.createElement('button'); zeichenEl.type = 'button'; zeichenEl.dataset.sp = 'zeichen'; document.body.appendChild(zeichenEl); }
+      const ok = gesichert();
+      zeichenEl.className = 'sp-zeichen ' + (ok ? 'ok' : 'offen');
+      zeichenEl.textContent = ok ? '✓ gespeichert' : 'Speichern';
+      zeichenEl.title = ok ? 'Dein Fortschritt ist in deiner Speicherdatei.' : (FSA ? 'Antippen, um deinen Fortschritt in deine Speicherdatei zu speichern' : 'Antippen, um deinen Fortschritt als Datei herunterzuladen');
+      zeichenEl.hidden = !sichtbar;
+    }
+    function fensterZeichnen() {
+      if (typeof document === 'undefined' || !document.body) return;
+      cssEinfuegen();
+      if (!fenster) { if (huelleEl) { huelleEl.remove(); huelleEl = null; } return; }
+      if (!huelleEl) { huelleEl = document.createElement('div'); huelleEl.className = 'sp-huelle'; document.body.appendChild(huelleEl); }
+      const mld = meldung ? `<p class="sp-meldung" role="status">${esc(meldung)}</p>` : '';
+      huelleEl.innerHTML = fenster === 'erlauben'
+        ? `<div class="sp-fenster" role="dialog" aria-modal="true" aria-labelledby="spTitel"><h2 id="spTitel">Willkommen zurück!</h2>
+            <p>Dein Fortschritt wird in „${esc(handle ? handle.name : cfg.datei)}“ gespeichert. Der Browser fragt nach einem Neustart einmal nach, ob das weiter erlaubt ist.</p>${mld}
+            <div class="sp-knoepfe"><button class="sp-knopf haupt gross" data-sp="erlauben">Weiter speichern erlauben</button></div>
+            <button class="sp-leise" data-sp="spaeter">Später</button></div>`
+        : `<div class="sp-fenster" role="dialog" aria-modal="true" aria-labelledby="spTitel"><h2 id="spTitel">Wo soll dein Fortschritt gespeichert werden?</h2>
+            <p>Lege einmal eine Speicherdatei an und merke dir, wo sie liegt. Danach wird nach jeder Aufgabe von selbst gespeichert.</p>${mld}
+            <div class="sp-knoepfe"><button class="sp-knopf haupt gross" data-sp="neu">Neue Speicherdatei anlegen</button>
+            <button class="sp-knopf gross" data-sp="vorhanden">Ich habe schon eine Speicherdatei</button></div>
+            <button class="sp-leise" data-sp="spaeter">Später</button></div>`;
+      const f = huelleEl.querySelector('[data-sp="neu"],[data-sp="erlauben"]'); if (f && f.focus) f.focus();
+    }
+    function zeichnen(seiteAuch) {
+      zeichenZeichnen(); fensterZeichnen();
+      if (seiteAuch !== false && cfg.neuZeichnen) cfg.neuZeichnen();
+    }
+    function fensterPruefen() {
+      if (!FSA || spaeter) fenster = null;
+      else if (!handle) fenster = 'start';
+      else if (!erlaubt && !fremd) fenster = 'erlauben';
+      else fenster = null;
+    }
+
+    /* ---------- Datei lesen, zusammenführen, schreiben ---------- */
+    async function schreiben(h = handle) {
+      if (!h || (h === handle && fremd)) return;
+      const w = await h.createWritable(); await w.write(cfg.inhalt()); await w.close();
+      const m = meta(); m.zuletzt = Date.now(); m.datei = h.name; metaSetzen(m);
+    }
+    // Datei lesen und in den Stand im Browser einarbeiten. Leere Datei: nichts zu tun. Fremde Datei: nie überschreiben.
+    async function abgleichen(h) {
+      let text = '';
+      try { text = await (await h.getFile()).text(); }
+      catch (e) { if (!(e && e.name === 'NotFoundError')) throw e; text = ''; }   // gelöscht: neu anlegen; sonst nie blind überschreiben
+      if (!text.trim()) return { ok: true, n: 0 };
+      const d = cfg.lesen(text);
+      if (d == null) return { ok: false };
+      const n = cfg.zusammenfuehren(d);
+      return { ok: true, n: typeof n === 'number' ? n : null };
+    }
+    async function erlaubnis(h, fragen) {
+      try {
+        if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') return true;
+        return fragen ? await h.requestPermission({ mode: 'readwrite' }) === 'granted' : false;
+      } catch (e) { return false; }
+    }
+    // gemerkte Datei verwenden: lesen, zusammenführen, dann schreiben
+    async function verbinden(h, quelle) {
+      const r = await abgleichen(h);
+      if (!r.ok) {
+        if (h === handle) { fremd = true; abgeglichen = false; }   // eine neu gewählte fremde Datei ändert nichts am Bisherigen
+        meldung = `„${h.name}“ ist keine Speicherdatei für ${cfg.werkzeug}. Darin wird nichts verändert. Bitte eine andere Datei wählen.`;
+        return false;
+      }
+      await schreiben(h);
+      fremd = false; abgeglichen = true;
+      meldung = quelle === 'vorhanden'
+        ? `Speicherdatei „${h.name}“ geladen und mit dem Fortschritt hier zusammengeführt. Ab jetzt wird von selbst dorthin gespeichert.`
+        : quelle === 'neu' ? `Gespeichert in „${h.name}“. Ab jetzt wird nach jeder Aufgabe von selbst gespeichert.` : '';
+      return true;
+    }
+    function planen() {
+      clearTimeout(wartet);
+      wartet = setTimeout(() => { wartet = null; schreiben().then(() => zeichen(), () => { erlaubt = false; zeichnen(); }); }, 400);
+    }
+    function zeichen() { zeichenZeichnen(); }
+
+    /* ---------- Knöpfe ---------- */
+    async function neueDatei() {
+      if (!FSA) return herunterladen();
+      try {
+        const h = await W.showSaveFilePicker({ suggestedName: cfg.datei, types: TYP });
+        if (!(await erlaubnis(h, true))) { meldung = 'Speichern wurde nicht erlaubt. Bitte noch einmal versuchen und erlauben.'; return zeichnen(); }
+        if (await verbinden(h, 'neu')) { handle = h; erlaubt = true; await ablage.merken(cfg.idb, h); spaeter = false; }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        meldung = 'Speichern hat nicht geklappt. Bitte noch einmal versuchen oder eine andere Datei wählen.';
+      }
+      fensterPruefen(); zeichnen();
+    }
+    async function vorhandeneDatei() {
+      if (!FOPEN) return dateiWaehlen();
+      try {
+        const [h] = await W.showOpenFilePicker({ types: TYP });
+        const ok = await erlaubnis(h, true);
+        if (!ok) {                                   // nur lesen: zusammenführen, aber nicht als Speicherdatei merken
+          const r = await abgleichen(h);
+          meldung = r.ok ? `„${h.name}“ geladen und zusammengeführt. Speichern in diese Datei wurde nicht erlaubt.` : `„${h.name}“ ist keine Speicherdatei für ${cfg.werkzeug}.`;
+          return zeichnen();
+        }
+        if (await verbinden(h, 'vorhanden')) { handle = h; erlaubt = true; await ablage.merken(cfg.idb, h); spaeter = false; }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        meldung = 'Die Datei ließ sich nicht öffnen.';
+      }
+      fensterPruefen(); zeichnen();
+    }
+    async function weiterErlauben() {
+      if (!handle) return neueDatei();
+      erlaubt = await erlaubnis(handle, true);
+      if (!erlaubt) { meldung = 'Speichern wurde nicht erlaubt. Tippe noch einmal auf „Weiter speichern erlauben“ und wähle „Erlauben“.'; return zeichnen(); }
+      try { await verbinden(handle, 'erlauben'); }
+      catch (e) { erlaubt = false; handle = null; meldung = 'Die Speicherdatei ließ sich nicht öffnen. Vielleicht wurde sie verschoben. Bitte die Datei neu wählen.'; }
+      fensterPruefen(); zeichnen();
+    }
+    function herunterladen() {
+      try {
+        const u = URL.createObjectURL(new Blob([cfg.inhalt()], { type: 'application/json' })), a = document.createElement('a');
+        a.href = u; a.download = cfg.datei; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000);
+        if (!FSA) { const m = meta(); m.zuletzt = Date.now(); metaSetzen(m); }
+        meldung = `„${cfg.datei}“ wurde heruntergeladen. Lege die Datei an einen festen Ort.`;
+      } catch (e) { meldung = 'Herunterladen ist hier nicht möglich.'; }
+      zeichnen();
+    }
+    function dateiWaehlen() {                       // Laden ohne File System Access API (Firefox, iPad)
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+      inp.onchange = () => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        f.text().then(t => {
+          const d = cfg.lesen(t);
+          if (d == null) meldung = `Das ist keine Speicherdatei für ${cfg.werkzeug}. Es wurde nichts verändert.`;
+          else { cfg.zusammenfuehren(d); meldung = 'Speicherdatei geladen und mit dem Fortschritt hier zusammengeführt.'; }
+          zeichnen();
+        }, () => { meldung = 'Die Datei ließ sich nicht lesen.'; zeichnen(); });
+      };
+      inp.click();
+    }
+    function zeichenTippen() {
+      if (gesichert()) return;
+      if (!FSA) return herunterladen();
+      if (!handle || fremd) { spaeter = false; fenster = 'start'; return zeichnen(false); }
+      return weiterErlauben();
+    }
+
+    if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+      const b = e.target && e.target.closest && e.target.closest('[data-sp]'); if (!b) return;
+      const a = b.dataset.sp;
+      if (a === 'zeichen') zeichenTippen();
+      else if (a === 'neu') neueDatei();
+      else if (a === 'vorhanden') vorhandeneDatei();
+      else if (a === 'erlauben') weiterErlauben();
+      else if (a === 'spaeter') { spaeter = true; fenster = null; meldung = ''; zeichnen(false); }
+      else if (a === 'herunterladen') herunterladen();
+      else if (a === 'laden') FSA ? vorhandeneDatei() : dateiWaehlen();
+    });
+    // Beim Schließen: Geplantes sofort schreiben; Rückfrage nur, wenn Neues fehlt und nicht von selbst gespeichert werden kann
+    if (FSA && W.addEventListener) W.addEventListener('beforeunload', e => {
+      if (handle && erlaubt && abgeglichen && !fremd) { if (wartet) { clearTimeout(wartet); wartet = null; schreiben().catch(() => { }); } return; }
+      if (handle && ungesichert()) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    return {
+      FSA,
+      geaendert() {
+        const m = meta(); m.geaendert = Date.now(); metaSetzen(m);
+        if (FSA && handle && erlaubt && abgeglichen && !fremd) planen();
+        zeichen();
+      },
+      zeigen(ja) { sichtbar = !!ja; zeichen(); },
+      async start() {
+        if (FSA) {
+          const h = await ablage.lesen(cfg.idb);
+          if (h) {
+            handle = h; erlaubt = await erlaubnis(h, false);
+            if (erlaubt) { try { await verbinden(h, 'start'); } catch (e) { erlaubt = false; } }
+          }
+        }
+        fensterPruefen(); zeichnen();
+      },
+      abschnittHTML() {
+        const m = meta();
+        let stand, knoepfe;
+        if (FSA) {
+          if (!handle) stand = 'Noch keine Speicherdatei gewählt.';
+          else if (fremd) stand = `„${esc(handle.name)}“ ist keine Speicherdatei für ${esc(cfg.werkzeug)}.`;
+          else if (erlaubt) stand = `✓ Wird von selbst in „${esc(handle.name)}“ gespeichert${m.zuletzt ? `, zuletzt am ${zeitTxt(m.zuletzt)}` : ''}.`;
+          else stand = `Speicherdatei „${esc(handle.name)}“: Nach einem Neustart des Browsers einmal „Weiter speichern erlauben“ antippen.`;
+          knoepfe = (!handle || fremd ? '<button class="sp-knopf haupt" data-sp="neu">Neue Speicherdatei anlegen</button>' : '')
+            + (handle && !erlaubt && !fremd ? '<button class="sp-knopf haupt" data-sp="erlauben">Weiter speichern erlauben</button>' : '')
+            + `<button class="sp-knopf" data-sp="laden">${handle && !fremd ? 'Andere Speicherdatei laden' : 'Ich habe schon eine Speicherdatei'}</button>`
+            + '<button class="sp-knopf" data-sp="herunterladen">Kopie herunterladen</button>';
+        } else {
+          stand = 'Dieser Browser kann nicht von selbst in eine Datei speichern (das geht in Chrome und Edge). Lade deinen Fortschritt ab und zu als Datei herunter'
+            + (m.zuletzt ? `, zuletzt am ${zeitTxt(m.zuletzt)}.` : '.');
+          knoepfe = '<button class="sp-knopf haupt" data-sp="herunterladen">Speichern (herunterladen)</button><button class="sp-knopf" data-sp="laden">Speicherdatei laden</button>';
+        }
+        cssEinfuegen();
+        return `<div class="sp-abschnitt"><p class="sp-stand">${stand}</p>${meldung ? `<p class="sp-meldung" role="status">${esc(meldung)}</p>` : ''}
+          <div class="sp-knoepfe">${knoepfe}</div>
+          <p class="sp-stand" style="font-size:.9em">Laden führt zusammen: Was hier schon geübt wurde, bleibt erhalten, dazu kommt alles aus der Datei.</p></div>`;
+      },
+      // für Tests
+      _zustand: () => ({ handle, erlaubt, abgeglichen, fremd, fenster, meldung, gesichert: gesichert() }),
+      _knopf: { neueDatei, vorhandeneDatei, weiterErlauben, zeichenTippen, herunterladen },
+      _jetztSchreiben: async () => { if (wartet) { clearTimeout(wartet); wartet = null; await schreiben(); } },
+    };
+  }
+  return { erstellen, ablage };
+})();
+if (typeof module !== 'undefined') module.exports = SPEICHERN;
+</script>
+<script>
 /* kern/sicherung.js */
-/* Lernraum, Kern: Fortschritt in eine Datei sichern und daraus laden (Wunsch der Lehrkraft, 19.11.2026),
-   dazu der Hinweis auf eine neue Fassung. Fachneutral; Dateiname und Webseite kommen aus dem Fach.
+/* Lernraum, Kern: Fortschritt in eine Speicherdatei (Wunsch der Lehrkraft, 19.11.2026), dazu der Hinweis auf eine neue Fassung.
+   Seit 05.12.2026 über den gemeinsamen Speicherbaustein Gemeinsam/speichern.js (gleich wie Kopfrechentrainer und Rechenfit):
+   Startfenster, Zeichen „✓ gespeichert / Speichern“ oben rechts, „Weiter speichern erlauben“ nach einem Browser-Neustart,
+   Laden führt immer zusammen. Fachneutral; Dateiname und Webseite kommen aus dem Fach.
    - Der Fortschritt bleibt wie bisher automatisch im Browser (kern/speicher.js).
-   - Chrome/Edge (File System Access API): Datei einmal wählen, danach geht jedes Sichern direkt dorthin.
-     Die gewählte Datei merkt sich der Browser (IndexedDB). Solange die Erlaubnis gilt, wird nach jeder Änderung
-     von selbst mitgesichert; nach einem Neustart des Browsers genügt ein Klick auf „Fortschritt sichern“.
-   - Andere Browser (Firefox): Download mit festem Dateinamen.
-   - Kleiner Knopf oben rechts auf Themen-, Kompetenz- und Ergebnisseite („✓ gesichert“ / „Sichern“), dazu in
-     Chrome/Edge eine Rückfrage beim Schließen, wenn Neues noch nicht in der Datei ist (19.11.2026).
-   - Laden führt zusammen: je Kompetenz bleibt alles, was schon da ist, dazu kommt alles aus der Datei.
-   - Neue Fassung: Ist das Gerät online, wird die kleine Versionsdatei der Webseite abgefragt. Offline passiert nichts.
+   - Gemerkte Datei (IndexedDB „uebungsraeume“, Schlüssel „fortschritt-<Fach>“), Meta-Schlüssel und Dateiinhalt
+     ({app:'uebungsraeume', fach, format:1, …, fortschritt}) bleiben wie vor dem Umbenennen in Lernräume, damit gemerkte und
+     gesicherte Dateien weiter gelten. Nie ändern.
+   - Das Zeichen oben rechts erscheint auf Themen-, Kompetenz- und Ergebnisseite (Marke #sichernKlein), nicht während Aufgaben.
    Die Datei enthält keine Namen, nur den Fortschritt (wie im Browser). */
 (function(UR){
 const T = UR.TEXTE;
-const FSA = typeof window!=='undefined' && typeof window.showSaveFilePicker==='function';
-const dateiName = () => T.sicherDatei(UR.fach.name);
-const HANDLE_KEY = () => 'fortschritt-'+UR.fach.kuerzel;
-const META_KEY = () => 'uebungsraeume-sicherung-'+UR.fach.kuerzel;
-
-let handle = null;        // gewählte Datei (nur Chrome/Edge)
-let erlaubt = false;      // Schreiben ohne Rückfrage möglich
-let meldung = '';         // letzte Rückmeldung unter den Knöpfen
+let SP = null;            // Speicherbaustein, entsteht beim Start (UR.fach ist dann geladen)
 let neueFassung = null;   // {nummer, datum}, wenn auf der Webseite eine neuere liegt
 
-function lieMeta(){try{return JSON.parse(localStorage.getItem(META_KEY()))||{}}catch(e){return {}}}
-function schreibMeta(m){try{localStorage.setItem(META_KEY(),JSON.stringify(m))}catch(e){}}
-// Übersicht ganz neu zeichnen; anderswo nur den kleinen Knopf austauschen (keine Eingaben verlieren)
-function neuZeichnen(){
-  if(!UR.intern) return;
-  if(UR.intern.view().name==='hub') return UR.intern.render();
-  const k=typeof document!=='undefined'&&document.getElementById&&document.getElementById('sichernKlein');
-  if(k){ k.outerHTML=UR.sicherKnopfHTML(); knopfBinden(document); }
-}
-// seit der letzten Sicherung in die Datei hat sich etwas geändert
-const ungesichert = () => { const m=lieMeta(); return Object.keys(UR.store).length>0 && (m.geaendert||0)>(m.zuletzt||0); };
-const zeit = d => { const x=new Date(d), z=n=>String(n).padStart(2,'0');
-  return `${z(x.getDate())}.${z(x.getMonth()+1)}.${x.getFullYear()}, ${z(x.getHours())}:${z(x.getMinutes())}`; };
-
-/* ---------- gemerkte Datei (IndexedDB) ---------- */
-function db(){
-  return new Promise((ok,fehler)=>{
-    if(typeof indexedDB==='undefined') return fehler(new Error('kein IndexedDB'));
-    const r=indexedDB.open('uebungsraeume',1);
-    r.onupgradeneeded=()=>r.result.createObjectStore('dateien');
-    r.onsuccess=()=>ok(r.result); r.onerror=()=>fehler(r.error);
-  });
-}
-async function handleLesen(){
-  try{ const d=await db(); return await new Promise(ok=>{const q=d.transaction('dateien').objectStore('dateien').get(HANDLE_KEY());
-    q.onsuccess=()=>ok(q.result||null); q.onerror=()=>ok(null);}); }catch(e){ return null; }
-}
-async function handleMerken(h){
-  try{ const d=await db(); await new Promise(ok=>{const t=d.transaction('dateien','readwrite');t.objectStore('dateien').put(h,HANDLE_KEY());
-    t.oncomplete=ok; t.onerror=ok;}); }catch(e){}
-}
-
-/* ---------- Inhalt der Datei ---------- */
-const inhalt = () => JSON.stringify({app:'uebungsraeume', fach:UR.fach.kuerzel, format:1,
-  fassung:UR.version?UR.version.nummer:null, gesichert:new Date().toISOString(), fortschritt:UR.store}, null, 1);
-
-async function schreiben(){
-  const w=await handle.createWritable(); await w.write(inhalt()); await w.close();
-  const m=lieMeta(); m.zuletzt=Date.now(); m.datei=handle.name; schreibMeta(m);
-  neuZeichnen();
-}
-
-/* Knopf „Fortschritt sichern“ */
-async function sichern(neueDatei){
-  if(!FSA){
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([inhalt()],{type:'application/json'}));
-    a.download=dateiName(); document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    const m=lieMeta(); m.zuletzt=Date.now(); schreibMeta(m);
-    meldung=T.sicherDownload(dateiName()); neuZeichnen(); return;
-  }
-  try{
-    if(!handle||neueDatei){
-      handle=await window.showSaveFilePicker({suggestedName:dateiName(),
-        types:[{description:T.sicherTyp, accept:{'application/json':['.json']}}]});
-      await handleMerken(handle);
-    }
-    if(await handle.queryPermission({mode:'readwrite'})!=='granted' &&
-       await handle.requestPermission({mode:'readwrite'})!=='granted'){ meldung=T.sicherNichtErlaubt; neuZeichnen(); return; }
-    erlaubt=true; await schreiben(); meldung=T.sicherOk(handle.name);
-  }catch(e){
-    if(e && e.name==='AbortError') return;          // Auswahl abgebrochen
-    meldung=T.sicherFehler; erlaubt=false;
-  }
-  neuZeichnen();
-}
-
-/* nach jeder Änderung von selbst mitsichern, wenn die Erlaubnis schon gilt */
-let wartet = null;
-function mitsichern(){
-  if(!FSA||!handle||!erlaubt) return;
-  clearTimeout(wartet);
-  wartet=setTimeout(()=>{ wartet=null; schreiben().catch(()=>{erlaubt=false;neuZeichnen()}); },400);
-}
+function neuZeichnen(){ if(UR.intern && UR.intern.view().name==='hub') UR.intern.render(); }
 const speichernAlt = UR.save;
-UR.save = function(){
-  speichernAlt();
-  const m=lieMeta(); m.geaendert=Date.now(); schreibMeta(m);
-  if(FSA&&handle&&erlaubt) mitsichern(); else neuZeichnen();
-};
-
-/* Rückfrage beim Schließen (nur Chrome/Edge, Wunsch der Lehrkraft 19.11.2026): nur wenn etwas Neues noch nicht in der
-   Datei ist und gerade nicht von selbst gesichert werden kann. Text und Knöpfe legt der Browser fest. Firefox sichert
-   nie von selbst (jedes Sichern ist ein Download), dort käme die Frage bei jedem Schließen, deshalb nicht. */
-if(FSA) window.addEventListener('beforeunload', e=>{
-  if(handle&&erlaubt){ if(wartet){ clearTimeout(wartet); wartet=null; schreiben().catch(()=>{}); } return; }
-  if(ungesichert()){ e.preventDefault(); e.returnValue=''; }
-});
+UR.save = function(){ speichernAlt(); if(SP) SP.geaendert(); };
 
 /* ---------- Laden und zusammenführen ---------- */
 // Je Kompetenz: Checks aus beiden (doppelte nur einmal), Stationen: geschafft bleibt geschafft, Zähler das Höhere,
@@ -1895,45 +2108,25 @@ UR.zusammenfuehren = function(hier, dort){
   return neu;
 };
 
-function uebernehmen(text, h){
-  let d; try{ d=JSON.parse(text); }catch(e){ d=null; }
-  if(!d || d.app!=='uebungsraeume' || d.fach!==UR.fach.kuerzel || typeof d.fortschritt!=='object' || !d.fortschritt){
-    meldung=T.ladenFalsch(UR.fach.name); neuZeichnen(); return;
-  }
-  const neu=UR.zusammenfuehren(UR.store, d.fortschritt);
-  Object.keys(UR.store).forEach(k=>delete UR.store[k]); Object.assign(UR.store, neu);
-  if(h){ handle=h; erlaubt=false; handleMerken(h); }
-  UR.save();
-  meldung=T.ladenOk(Object.keys(d.fortschritt).length) + (h?' '+T.ladenDatei(h.name):'');
-  neuZeichnen();
+function speicherbaustein(){
+  return SPEICHERN.erstellen({
+    werkzeug: T.sicherWerkzeug(UR.fach.name), datei: T.sicherDatei(UR.fach.name),
+    idb: ['uebungsraeume', 'fortschritt-'+UR.fach.kuerzel], meta: 'uebungsraeume-sicherung-'+UR.fach.kuerzel,
+    inhalt: () => JSON.stringify({app:'uebungsraeume', fach:UR.fach.kuerzel, format:1,
+      fassung:UR.version?UR.version.nummer:null, gesichert:new Date().toISOString(), fortschritt:UR.store}, null, 1),
+    lesen: text => { let d; try{ d=JSON.parse(text); }catch(e){ return null; }
+      return d && d.app==='uebungsraeume' && d.fach===UR.fach.kuerzel && d.fortschritt && typeof d.fortschritt==='object' ? d.fortschritt : null; },
+    zusammenfuehren: dort => { const neu=UR.zusammenfuehren(UR.store, dort);
+      Object.keys(UR.store).forEach(k=>delete UR.store[k]); Object.assign(UR.store, neu); UR.save(); return Object.keys(dort).length; },
+    hatDaten: () => Object.keys(UR.store).length>0,
+    neuZeichnen,
+  });
 }
 
-/* Knopf „Fortschritt laden“ */
-async function laden(){
-  if(FSA && typeof window.showOpenFilePicker==='function'){
-    try{
-      const [h]=await window.showOpenFilePicker({types:[{description:T.sicherTyp, accept:{'application/json':['.json']}}]});
-      uebernehmen(await (await h.getFile()).text(), h);
-    }catch(e){ if(!(e&&e.name==='AbortError')){ meldung=T.ladenFehler; neuZeichnen(); } }
-    return;
-  }
-  const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
-  inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f) return;
-    f.text().then(t=>uebernehmen(t,null), ()=>{meldung=T.ladenFehler;neuZeichnen()}); };
-  inp.click();
-}
-
-/* ---------- Anzeige auf der Übersicht ---------- */
+/* ---------- Anzeige ---------- */
 UR.sicherungHTML = function(){
-  const m=lieMeta();
-  let stand;
-  if(FSA && handle) stand = erlaubt ? T.sicherZiel(handle.name, m.zuletzt?zeit(m.zuletzt):null) : T.sicherNeuErlauben(handle.name);
-  else stand = m.zuletzt ? T.sicherZuletzt(zeit(m.zuletzt)) : T.sicherNie;
-  return `<section class="sheet sicherung"><h3>${T.sicherTitel}</h3>
-    <p class="small muted">${T.sicherText}</p>
-    <div class="row"><button class="big alt" id="sichernKnopf">${T.sichernKnopf}</button><button class="big alt" id="ladenKnopf">${T.ladenKnopf}</button></div>
-    <p class="small" id="sicherStand">${meldung?`<b>${UR.esc(meldung)}</b><br>`:''}<span class="muted">${UR.esc(stand)}</span>
-    ${FSA&&handle?` <button class="link" id="andereDatei">${T.andereDatei}</button>`:''}</p></section>`;
+  if(!SP) return '';
+  return `<section class="sheet sicherung"><h3>${T.sicherTitel}</h3><p class="small muted">${T.sicherText}</p>${SP.abschnittHTML()}</section>`;
 };
 UR.versionHTML = function(){
   const v=UR.version; if(!v) return '';
@@ -1942,18 +2135,9 @@ UR.versionHTML = function(){
     <div class="small">${T.neueFassungText}</div></div>` : '';
   return {oben:neu, unten:`<p class="small muted">${T.fassung(v.datum, v.nummer)}</p>`};
 };
-/* kleiner Knopf oben rechts auf Themen-, Kompetenz- und Ergebnisseite: zeigt den Stand, ein Tipp sichert */
-UR.sicherKnopfHTML = function(){
-  const ok = FSA ? !!(handle && erlaubt && !ungesichert()) : !ungesichert() && !!lieMeta().zuletzt;
-  return `<button class="sicherklein ${ok?'ok':'offen'}" id="sichernKlein" title="${UR.esc(ok?T.kleinOkTitel:T.kleinOffenTitel)}">${ok?T.kleinOk:T.kleinOffen}</button>`;
-};
-function knopfBinden(el){ const k=el.querySelector&&el.querySelector('#sichernKlein'); if(k) k.onclick=()=>sichern(false); }
-UR.bindungen.push(app=>{
-  knopfBinden(app);
-  const s=app.querySelector&&app.querySelector('#sichernKnopf'); if(s) s.onclick=()=>sichern(false);
-  const l=app.querySelector&&app.querySelector('#ladenKnopf'); if(l) l.onclick=laden;
-  const a=app.querySelector&&app.querySelector('#andereDatei'); if(a) a.onclick=()=>sichern(true);
-});
+// Marke für das Zeichen oben rechts: Wo sie steht, ist das Zeichen sichtbar (Themen-, Kompetenz-, Ergebnisseite)
+UR.sicherKnopfHTML = () => '<span id="sichernKlein" hidden></span>';
+UR.bindungen.push(app=>{ if(SP && app.querySelector) SP.zeigen(!!app.querySelector('#sichernKlein') || UR.intern.view().name==='hub'); });
 
 /* ---------- Start: gemerkte Datei holen, nach neuer Fassung fragen ---------- */
 // Vergleich „2026-11-19.2“: erst Datum, dann laufende Nummer
@@ -1970,11 +2154,7 @@ function fassungPruefen(){
     .catch(()=>{});   // offline oder gesperrt: nichts anzeigen
 }
 UR.sicherungStart = function(){
-  if(FSA) handleLesen().then(async h=>{
-    if(!h) return; handle=h;
-    try{ erlaubt = await h.queryPermission({mode:'readwrite'})==='granted'; }catch(e){ erlaubt=false; }
-    neuZeichnen();
-  });
+  if(typeof SPEICHERN!=='undefined'){ SP = speicherbaustein(); SP.zeigen(true); SP.start(); neuZeichnen(); }
   fassungPruefen();
 };
 })(window.UR = window.UR || {});
@@ -2133,7 +2313,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-05.22","datum":"05.12.2026","pruefsumme":"29c1973ee0007e1c"};
+UR.version = {"nummer":"2026-12-05.24","datum":"05.12.2026","pruefsumme":"6566352971261795"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -6924,9 +7104,9 @@ const RECHTS = 'Rechts von 0 liegen die positiven, links die negativen Zahlen. J
 
 /* ---------- Skala der Zahlengeraden: ganze Zahlen (1 oder 2 je Strich), Dezimalzahlen (0,1), Brüche ---------- */
 // liefert {start, schritt, n, beschriftet, ziele (Striche, die gefragt werden dürfen), art}; leicht: mehr Beschriftung
-function skala(art, leicht){
+function skala(art, leicht, zwei){
   const s={art};
-  if(art==='ganz'){ const zwei=Math.random()<.4; s.schritt=[zwei?2:1,1]; s.n=20;
+  if(art==='ganz'){ s.schritt=[zwei?2:1,1]; s.n=20;
     s.start=zwei?-2*rnd(4,16):-rnd(4,16); }
   else if(art==='dez'){ s.schritt=[1,10]; s.n=20; s.start=pick([-2,-1,-2]); }
   else { const d=pick([2,3,4,4,5,8]), einh=d>=5?2:4; s.schritt=[1,d]; s.n=einh*d; s.start=einh===4?-pick([2,3]):-pick([1,2]); }
@@ -6940,7 +7120,8 @@ function skala(art, leicht){
   s.q=q; s.v=v;
   return s;
 }
-const skalaArt = ctx => pick(['ganz','dez','bruch']);
+// Form der Skala (Formen: ganze Zahlen mit Strich 1 oder 2, Dezimalzahlen, Brüche)
+const skalaForm = ctx => pick(['ganz1','ganz2','dezimal','bruch']);
 // Anzeige eines Strichs: Dezimal-Skala mit Komma, sonst gemischte Zahl mit waagrechtem Bruchstrich (Text: ¼, ½ …)
 const zahlHTML = (s,q) => s.art==='dez' ? Z(qwert(q)) : gemHTML(q);
 const zahlText = (s,q) => s.art==='dez' ? Z(qwert(q)) : gemText(q);
@@ -6950,10 +7131,16 @@ const schrittWort = s => `Ein Strich bedeutet ${schrittText(s)}.`;
 /* ---------- Vorzeichen und Rechenzeichen: Term aus Zahlen, Klammern und Zeichen ---------- */
 // Teile: {z:'…'} Zahl/Klammer, {c:'+'|'−', art:'V'|'R'} Zeichen. Rechenzeichen stehen zwischen zwei Zahlen,
 // Vorzeichen direkt vor einer Zahl (am Anfang oder nach einer öffnenden Klammer).
-function zeichenTerm(anzahlGlieder){
-  const teile=[], vz=()=>pick(['+',M]), n=()=>String(rnd(1,12));
+// Formen: minus_anfang (Minus am Anfang), klammer_vz (Klammern mit Vorzeichen), klammer_rechnung (Klammer mit Rechnung), dezimal (Dezimalzahlen)
+const ZEICHEN_FORMEN = ['minus_anfang','klammer_vz','klammer_rechnung','dezimal'];
+function zeichenTerm(anzahlGlieder, form){
+  const teile=[], vz=()=>pick(['+',M]), dez=form==='dezimal', n=()=>dez ? Z(rnd(11,99)/10) : String(rnd(1,12));
   const glied=(erstes)=>{
-    const art=pick(erstes?['vz','klammer','klammer','teil']:['zahl','klammer','klammer','teil']);
+    let arten = form==='minus_anfang' ? (erstes?['vz']:['zahl','klammer'])
+      : form==='klammer_vz'||dez ? (erstes?['klammer']:['klammer','zahl'])
+      : form==='klammer_rechnung' ? (erstes?['teil']:['zahl','klammer','teil'])
+      : (erstes?['vz','klammer','klammer','teil']:['zahl','klammer','klammer','teil']);
+    const art=pick(arten);
     if(art==='zahl') teile.push({z:n()});
     else if(art==='vz'){ teile.push({c:M, art:'V'}); teile.push({z:n()}); }
     else if(art==='klammer'){ teile.push({z:'('}); teile.push({c:vz(), art:'V'}); teile.push({z:n()+')'}); }
@@ -7019,23 +7206,23 @@ const AUSSAGEN = [
 const typen = {
   // G1-A01 Zahl auf der Zahlengeraden markieren (Strich antippen)
   markieren(ctx){
-    const leicht=!!(ctx&&ctx.leicht), s=skala(skalaArt(ctx), leicht), k=pick(s.ziele), q=s.q(k);
+    const leicht=!!(ctx&&ctx.leicht), form=skalaForm(ctx), s=skala(form==='dezimal'?'dez':form==='bruch'?'bruch':'ganz', leicht, form==='ganz2'), k=pick(s.ziele), q=s.q(k);
     const bild=skalaSVG({start:s.start, schritt:s.schritt, n:s.n, beschriftet:s.beschriftet, tipp:'q0', null:true, pfeil:leicht});
     const loesungBild=skalaSVG({start:s.start, schritt:s.schritt, n:s.n, beschriftet:s.beschriftet, null:true, loesung:[{k, text:zahlText(s,q), q:s.art==='dez'?null:q}]});
     const ab=Math.round(Math.abs(qwert(q))/qwert(Q(...s.schritt))), seite=qwert(q)<0?'links':'rechts';
-    return aufg({kind:'fragen', q:`Markiere ${zahlText(s,q)} auf der Zahlengeraden!`, qh:`Markiere <b>${zahlHTML(s,q)}</b> auf der Zahlengeraden! Tippe den Strich an.`,
+    return aufg({kind:'fragen', form, q:`Markiere ${zahlText(s,q)} auf der Zahlengeraden!`, qh:`Markiere <b>${zahlHTML(s,q)}</b> auf der Zahlengeraden! Tippe den Strich an.`,
       lead: leicht ? merk(`${schrittWort(s)} ${RECHTS}`) : '', bild, loesungBild, daten:{s:{start:s.start, schritt:s.schritt, n:s.n}, k},
       gruppen:[{imBild:true, optionen:[...Array(s.n+1).keys()].map(i=>[String(i), zahlText(s,s.q(i))]), ans:String(k), ansHTML:zahlHTML(s,q)}],
       why:`${schrittWort(s)} ${zahlHTML(s,q)} liegt ${ab} ${ab===1?'Strich':'Striche'} ${seite} von 0. ${RECHTS.split('. ')[0]}.`});
   },
   // G1-A02 markierte Zahl ablesen; leicht: aus vier Zahlen wählen
   ablesen(ctx){
-    const leicht=!!(ctx&&ctx.leicht), s=skala(skalaArt(ctx), leicht), k=pick(s.ziele), q=s.q(k);
+    const leicht=!!(ctx&&ctx.leicht), form=skalaForm(ctx), s=skala(form==='dezimal'?'dez':form==='bruch'?'bruch':'ganz', leicht, form==='ganz2'), k=pick(s.ziele), q=s.q(k);
     const bild=skalaSVG({start:s.start, schritt:s.schritt, n:s.n, beschriftet:s.beschriftet, marke:k, null:true, pfeil:leicht});
     const loesungBild=skalaSVG({start:s.start, schritt:s.schritt, n:s.n, beschriftet:s.beschriftet, null:true, loesung:[{k, text:zahlText(s,q), q:s.art==='dez'?null:q}]});
     const ab=Math.round(Math.abs(qwert(q))/qwert(Q(...s.schritt))), seite=qwert(q)<0?'links':'rechts';
     const why=`${schrittWort(s)} Zähle die Striche von 0 aus: ${ab} ${ab===1?'Strich':'Striche'} nach ${seite}${qwert(q)<0?', also negativ':''}.`;
-    const basis={q:'Welche Zahl ist auf der Zahlengeraden markiert?', papierLead:'Lies ab!', bild, loesungBild, daten:{s:{start:s.start, schritt:s.schritt, n:s.n}, k}, why};
+    const basis={form, q:'Welche Zahl ist auf der Zahlengeraden markiert?', papierLead:'Lies ab!', bild, loesungBild, daten:{s:{start:s.start, schritt:s.schritt, n:s.n}, k}, why};
     if(leicht){
       const kand=[s.q(k-1>=0?k-1:k+2), s.q(k+1<=s.n?k+1:k-2), Q(-q[0],q[1]), Q(q[0]+q[1],q[1]), Q(q[0]-q[1],q[1])]
         .filter(x=>qvgl(x,q)!==0);
@@ -7049,11 +7236,13 @@ const typen = {
   // G1-A03 Zahlen der Größe nach ordnen; „größer und kleiner“: im Check Aufgabe 0 aufsteigend, Aufgabe 1 absteigend
   ordnen(ctx){
     const leicht=!!(ctx&&ctx.leicht);
+    const form=leicht?'klein':pick(['klein','gross','dez','null']);   // Formen: kleine ganze, große ganze, Dezimalzahlen, eine Null dabei
     const auf = ctx&&ctx.nr!==undefined ? ctx.nr%2===0 : Math.random()<.5;
     const werte=versuche(()=>{
-      const art=leicht?'klein':pick(['klein','dez','gross']), anz=leicht?3:art==='gross'?5:4;
+      const art=leicht?'klein':form, anz=leicht?3:art==='gross'?5:4;
       let l;
       if(art==='klein') l=Array.from({length:anz},()=>rnd(-9,9));
+      else if(art==='null'){ l=[0,...Array.from({length:anz-1},()=>rnd(-12,12))]; }
       else if(art==='gross') l=Array.from({length:anz},()=>rnd(10,999)*(Math.random()<.6?-1:1));
       else { const a=rnd(-10,9); l=[a, a-0.5, ...Array.from({length:anz-2},()=>rnd(-99,99)/10)]; }
       l=l.map(x=>Math.round(x*10)/10);
@@ -7065,7 +7254,7 @@ const typen = {
     const richtung = auf ? 'von der kleinsten bis zur größten' : 'von der größten bis zur kleinsten';
     const zeichen = auf ? ' < ' : ' > ';
     const negs=werte.filter(v=>v<0).sort((a,b)=>a-b);
-    return aufg({kind:'reihenfolge', qh:`Ordne die Zahlen <b>${richtung}</b>!`, q:`Ordne ${richtung}: ${karten.map(k=>k.text).join('; ')}`,
+    return aufg({kind:'reihenfolge', form, qh:`Ordne die Zahlen <b>${richtung}</b>!`, q:`Ordne ${richtung}: ${karten.map(k=>k.text).join('; ')}`,
       lead: leicht ? merk(RECHTS) : '', karten, loesungen:[sortiert.map(k=>k.id)], fest:leicht?1:0, auf,
       loesungBild:punkteSVG(werte.map(v=>({v, text:Z(v,plus)}))),
       why:`${RECHTS} Achtung bei negativen Zahlen: ${Z(negs[0])} ist kleiner als ${Z(negs[1])}, weil ${Z(negs[0])} weiter links liegt.`,
@@ -7087,28 +7276,51 @@ const typen = {
     const c=qvgl(va,vb), ans=c<0?'<':c>0?'>':'=';
     const why = ans==='=' ? 'Eine Null am Ende nach dem Komma ändert nichts: Beide Zahlen sind gleich groß.'
       : `Weiter links ist kleiner: ${ans==='<'?a:b} liegt weiter links als ${ans==='<'?b:a}.`;
-    return aufg({kind:'fragen', q:`${a} ☐ ${b}`, qh:`${a} <span class="luecke">☐</span> ${b}`, lead:leicht?merk('Weiter links auf der Zahlengeraden ist kleiner.'):'Setze das richtige Zeichen!', art,
+    return aufg({kind:'fragen', q:`${a} ☐ ${b}`, qh:`${a} <span class="luecke">☐</span> ${b}`, lead:leicht?merk('Weiter links auf der Zahlengeraden ist kleiner.'):'Setze das richtige Zeichen!', art, form:art,
       gruppen:[{optionen:[['<','<'],['=','='],['>','>']], ans, klasse:'drei'}],
       loesungBild: ans==='=' ? '' : punkteSVG([{v:qwert(va), text:a},{v:qwert(vb), text:b}]),
       why, steps:`${a} ${ans} ${b}`});
   },
   // G1-A05 Betrag bestimmen
+  // Formen: ganze Zahl, Dezimalzahl, Bruch, Abstand im Alltag
   betrag(){
-    const v=rnd(1,999)*(Math.random()<.65?-1:1), plus=v>0&&Math.random()<.6;
-    return aufg({kind:'zahlen', q:`|${Z(v,plus)}| =`, felder:[vzFeld('Betrag', Math.abs(v))], wert:v, lead:'Bestimme den Betrag!',
+    const form=pick(['ganz','dezimal','bruch','alltag']), vz=Math.random()<.65?-1:1;
+    if(form==='bruch'){
+      const q=Q(vz*rnd(1,19), pick([2,3,4,5,8])); if(q[1]===1) return typen.betrag();
+      return aufg({kind:'zahlen', form, q:`|${gemText(q)}| =`, qh:`|${gemHTML(q)}| =`, felder:[mischFeld('Betrag', Q(Math.abs(q[0]),q[1]))], wert:qwert(q), lead:'Bestimme den Betrag!',
+        loesungBild:punkteSVG([{v:qwert(q)}], {abstand:qwert(q)}),
+        why:'Der Betrag ist der Abstand von 0, also nie negativ.', steps:`|${gemText(q)}| = ${gemText(Q(Math.abs(q[0]),q[1]))}`});
+    }
+    const v = form==='dezimal' ? Math.round(rnd(11,999)*vz)/10 : form==='alltag' ? rnd(2,40)*(Math.random()<.8?-1:1) : rnd(1,999)*vz, plus=v>0&&Math.random()<.6;
+    if(form==='alltag'){
+      const [,einheit]=pick([['Wie weit ist die Temperatur','°C'],['Wie weit ist die Höhe','m'],['Wie weit ist der Kontostand','€']]);
+      const satz = einheit==='°C' ? `Wie weit ist ${Z(v,true)} °C von 0 °C entfernt?` : einheit==='m' ? `Ein Taucher ist auf ${Z(v,true)} m (Meeresspiegel = 0 m). Wie weit ist er vom Meeresspiegel entfernt?` : `Dein Kontostand ist ${Z(v,true)} €. Wie weit ist er von 0 € entfernt?`;
+      return aufg({kind:'zahlen', form, text:true, q:satz, felder:[Object.assign(vzFeld('Abstand', Math.abs(v)),{ansText:Z(Math.abs(v))+' '+einheit})], wert:v, lead:'Der Abstand von 0 ist der Betrag.',
+        loesungBild:punkteSVG([{v}], {abstand:v}),
+        why:'Der Abstand von 0 ist der Betrag, also nie negativ.', steps:`|${Z(v,true)}| = ${Z(Math.abs(v))}`});
+    }
+    return aufg({kind:'zahlen', form, q:`|${Z(v,plus)}| =`, felder:[vzFeld('Betrag', Math.abs(v))], wert:v, lead:'Bestimme den Betrag!',
       loesungBild:punkteSVG([{v}], {abstand:v}),
       why:'Der Betrag ist der Abstand von 0, also nie negativ.', steps:`|${Z(v,plus)}| = ${Z(Math.abs(v))}`});
   },
   // G1-A06 Gegenzahl angeben (ganze Zahlen bis 4 Stellen)
+  // Formen: kleine ganze Zahl, große ganze Zahl, Dezimalzahl, Gegenzahl der Gegenzahl
   gegenzahl(){
-    const v=(Math.random()<.5?rnd(1,99):rnd(100,9999))*(Math.random()<.6?-1:1);
-    return aufg({kind:'zahlen', q:`Gegenzahl von ${Z(v,true)}`, felder:[vzFeld('Gegenzahl', -v, {plus:true})], wert:v, lead:'Gib die Gegenzahl an!',
+    const form=pick(['klein','gross','dezimal','doppelt']), vz=Math.random()<.6?-1:1;
+    const v = form==='klein' ? rnd(1,99)*vz : form==='gross' ? rnd(100,9999)*vz : form==='dezimal' ? Math.round(rnd(11,999)*vz)/10 : rnd(1,99)*vz;
+    if(form==='doppelt') return aufg({kind:'zahlen', form, q:`Gegenzahl von der Gegenzahl von ${Z(v,true)}`, felder:[vzFeld('Ergebnis', v, {plus:true})], wert:v, lead:'Gib die Zahl an!',
+      loesungBild:punkteSVG([{v, text:Z(v,true)},{v:-v, text:Z(-v,true), farbe:'var(--c2)'}], {spiegel:v}),
+      why:'Die Gegenzahl der Gegenzahl ist wieder die Zahl selbst: zweimal spiegeln an 0 bringt dich zurück.', steps:`Gegenzahl von ${Z(-v,true)} = ${Z(v,true)}`});
+    return aufg({kind:'zahlen', form, q:`Gegenzahl von ${Z(v,true)}`, felder:[vzFeld('Gegenzahl', -v, {plus:true})], wert:v, lead:'Gib die Gegenzahl an!',
       loesungBild:punkteSVG([{v, text:Z(v,true)},{v:-v, text:Z(-v,true), farbe:'var(--c2)'}], {spiegel:v}),
       why:'Gegenzahlen haben den gleichen Abstand von 0, aber verschiedene Vorzeichen.', steps:`Gegenzahl von ${Z(v,true)} = ${Z(-v,true)}`});
   },
   // G1-A07 Tabelle: Zahl, Gegenzahl, Betrag (je Zeile eine andere Spalte vorgegeben)
+  // Formen: kleine ganze Zahlen, große ganze Zahlen, Dezimalzahlen
   tabelle(){
-    const werte=versuche(()=>{ const l=[rnd(1,30),rnd(1,30),rnd(1,30)].map(x=>x*(Math.random()<.5?-1:1)); return new Set(l.map(Math.abs)).size===3 ? l : null; });
+    const form=pick(['klein','gross','dezimal']);
+    const werte=versuche(()=>{ const g=()=>form==='gross'?rnd(100,999):form==='dezimal'?rnd(11,300)/10:rnd(1,30);
+      const l=[g(),g(),g()].map(x=>x*(Math.random()<.5?-1:1)); return new Set(l.map(Math.abs)).size===3 ? l : null; });
     const arten=mischen(['zahl','gegen','betrag']), felder=[], zeilen=[];
     arten.forEach((art,i)=>{ const z=werte[i], nr=i+1, P=x=>Z(x,true);
       if(art==='zahl'){ zeilen.push([P(z),'?','?']); felder.push(vzFeld(`Zeile ${nr}: Gegenzahl`, -z, {plus:true}), vzFeld(`Zeile ${nr}: Betrag`, Math.abs(z))); }
@@ -7117,17 +7329,18 @@ const typen = {
     });
     const tab=`<div class="tablewrap"><table class="mini zgtab"><thead><tr><th></th><th>Zahl</th><th>Gegenzahl</th><th>Betrag</th></tr></thead><tbody>${
       zeilen.map((r,i)=>`<tr><th>${i+1}</th>${r.map(c=>`<td>${c==='?'?'<span class="luecke">?</span>':c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    return aufg({kind:'zahlen', qh:`Ergänze die Tabelle!${tab}`, q:`Ergänze die Tabelle: ${zeilen.map(r=>r.join(' | ')).join(' ; ')}`, felder, zeilen, arten, werte,
+    return aufg({kind:'zahlen', form, qh:`Ergänze die Tabelle!${tab}`, q:`Ergänze die Tabelle: ${zeilen.map(r=>r.join(' | ')).join(' ; ')}`, felder, zeilen, arten, werte,
       why:'Die Gegenzahl hat das andere Vorzeichen. Der Betrag ist der Abstand von 0, also nie negativ.',
       steps:arten.map((a,i)=>`${Z(werte[i],true)} | ${Z(-werte[i],true)} | ${Z(Math.abs(werte[i]))}`).join(' · ')});
   },
   // G1-A08 Vorzeichen oder Rechenzeichen? Jedes Zeichen zuordnen
   zeichen(ctx){
     const leicht=!!(ctx&&ctx.leicht);
-    const teile=versuche(()=>{ const t=zeichenTerm(leicht?2:pick([2,3,3])), n=t.filter(x=>x.c).length;
+    const form=pick(ZEICHEN_FORMEN);
+    const teile=versuche(()=>{ const t=zeichenTerm(leicht?2:pick([2,3,3]), form), n=t.filter(x=>x.c).length;
       return (leicht?n>=2&&n<=3:n>=3&&n<=5) && t.some(x=>x.art==='V') && t.some(x=>x.art==='R') ? t : null; });
     const z=teile.filter(x=>x.c);
-    return aufg({kind:'fragen', q:termText(teile), qh:termHTML(teile,false), teile,
+    return aufg({kind:'fragen', form, q:termText(teile), qh:termHTML(teile,false), teile,
       lead: leicht ? merk(VR_REGEL) : 'Ist das Zeichen ein Vorzeichen oder ein Rechenzeichen?',
       gruppen:z.map((x,i)=>({frage:`Zeichen ${KREIS[i]} <span class="sgn">${x.c}</span>`, optionen:[['V','Vorzeichen'],['R','Rechenzeichen']], ans:x.art})),
       loesungBild:`<div class="vrblock"><div class="task vrterm">${termHTML(teile,true)}</div><p class="small muted">V = Vorzeichen, R = Rechenzeichen</p></div>`,
@@ -7135,8 +7348,12 @@ const typen = {
   },
   // G1-N01 Begriffe in Lücken (Auswahl je Lücke); leicht: ein Satz, drei Wörter
   luecken(ctx){
-    const leicht=!!(ctx&&ctx.leicht), saetze=mischen(LUECKEN).slice(0,leicht?1:2);
-    return aufg({kind:'fragen', text:true, q:saetze.map(s=>s[0]).join(' '), qh:saetze.map((s,i)=>`${saetze.length>1?KREIS[i]+' ':''}${satzHTML(s[0])}`).join('<br>'), saetze,
+    // Formen: Sätze zur Zahlengeraden, zu Betrag und Gegenzahl, zu Vorzeichen und Rechenzeichen
+    const GRUPPEN={zahlengerade:[0,5,6,9], betrag_gegenzahl:[1,2,7,8], vorzeichen:[3,4]};
+    const form=pick(Object.keys(GRUPPEN));
+    const leicht=!!(ctx&&ctx.leicht), saetze=[LUECKEN[pick(GRUPPEN[form])]];   // erster Satz aus dem Thema der Form, der zweite aus allen übrigen
+    if(!leicht) saetze.push(pick(LUECKEN.filter(x=>x!==saetze[0])));
+    return aufg({kind:'fragen', form, text:true, q:saetze.map(s=>s[0]).join(' '), qh:saetze.map((s,i)=>`${saetze.length>1?KREIS[i]+' ':''}${satzHTML(s[0])}`).join('<br>'), saetze,
       lead:'Ergänze die Sätze mit den richtigen Begriffen!',
       gruppen:saetze.map((s,i)=>({frage:saetze.length>1?`Lücke ${KREIS[i]}`:'', optionen:mischen([s[1],...mischen(s[2]).slice(0,leicht?2:3)]).map(x=>[x,x]), ans:s[1]})),
       why:saetze.map(s=>satzHTML(s[0].replace('…',s[1]))).join(' ')});
@@ -7144,7 +7361,7 @@ const typen = {
   /* ---------- Plus ---------- */
   // G1-A09 zwei Zahlen mit gegebenem Betrag (Reihenfolge egal)
   mitBetrag(){
-    const b=pick([rnd(1,20),rnd(21,999)]);
+    const b=pick([rnd(1,20),rnd(21,99),rnd(100,999)]);
     const felder=[vzFeld('1. Zahl', b, {auch:[-b], plus:true}), vzFeld('2. Zahl', -b, {auch:[b], plus:true})];
     return aufg({kind:'zahlen', q:`Finde zwei Zahlen mit dem Betrag ${Z(b)}!`, felder, betrag:b,
       zusammen:erg=>erg[0].v!==erg[1].v, zusammenHinweis:'Die beiden Zahlen müssen verschieden sein.',
@@ -7185,7 +7402,7 @@ const plus = ['mitBetrag','dreiZahlen','stimmt'];
 const plusHint = 'Zahlen mit gegebenem Betrag · Zahlen in einem Bereich · Stimmt das?';
 
 /* ---------- Erklärung ---------- */
-function zgBeispiel(art){ const s=skala(art,false), k=pick(s.ziele), q=s.q(k);
+function zgBeispiel(art){ const s=skala(art,false,Math.random()<.4), k=pick(s.ziele), q=s.q(k);
   return {s, k, q, svg:skalaSVG({start:s.start, schritt:s.schritt, n:s.n, beschriftet:s.beschriftet, null:true, pfeil:true, loesung:[{k, text:zahlText(s,q), q:s.art==='dez'?null:q}]})}; }
 const bgBeispiel = () => { const v=rnd(2,15)*(Math.random()<.5?-1:1); return {v, l:[v, -rnd(16,40), rnd(1,9)]}; };
 const erklaerung = {
@@ -7213,7 +7430,12 @@ const erklaerung = {
 
 const lzk = {merkmal:{markieren:'zahlengerade', ablesen:'zahlengerade', ordnen:'ordnen', vergleichen:'ordnen', betrag:'betrag', gegenzahl:'betrag',
   tabelle:'betrag', zeichen:'begriffe', luecken:'begriffe'}};
-UR.kompetenzAnmelden({id:'M-RaZa-G1', typen, stationen, kern, jeTyp, leicht, plus, plusHint, erklaerung, lzk});
+const formVon = (name, f) => { const alt=typen[name]; typen[name]=function(...a){ const t=alt.apply(this,a); t.form=f(t); return t; }; };   // Form nachträglich aus der Aufgabe lesen (Plus-Typen)
+formVon('mitBetrag', t=>t.betrag<=20?'klein':t.betrag<100?'mittel':'gross');
+formVon('dreiZahlen', t=>t.art);   // kleiner, groesser, zwischen, zwischenDez
+formVon('stimmt', t=>/Betrag/.test(t.q)?'betrag':/Gegenzahl/.test(t.q)?'gegenzahl':'ordnung');
+
+UR.kompetenzAnmelden({id:'M-RaZa-G1', mitFormen:true, typen, stationen, kern, jeTyp, leicht, plus, plusHint, erklaerung, lzk});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -7225,37 +7447,79 @@ UR.kompetenzAnmelden({id:'M-RaZa-G1', typen, stationen, kern, jeTyp, leicht, plu
 const {M, rnd, pick, sgn, nz, P, R, chip, strich, punkt, walkSVG, miniMove} = UR.mathe;
 
 /* ---------- Aufgabentypen ---------- */
+// Formen (bestätigt 05.12.2026): je Typ nach Vorzeichen der Zahlen und Zahlengröße, die Form wird zuerst gewürfelt.
+const mitForm = (t, form) => Object.assign(t, {form});
 const typen = {
-  add_gleich(){const s=sgn();return strich(rnd(1,30)*s,'+',rnd(1,30)*s)},
-  add_versch(){const s=sgn();return strich(rnd(1,30)*s,'+',rnd(1,30)*-s)},
-  sub(){return strich(nz(-25,25),'-',nz(-25,25))},
-  mul(){const a=rnd(2,12)*sgn(),b=rnd(2,12)*sgn(),r=a*b;return punkt(`${P(a)} · ${P(b)}`,a,b,r,'·',`${Math.abs(a)} · ${Math.abs(b)} = ${Math.abs(r)}`)},
-  div(){const b=rnd(2,10)*sgn(),q=rnd(2,10)*sgn(),a=b*q;return punkt(`${P(a)} : ${P(b)}`,a,b,q,':',`${Math.abs(a)} : ${Math.abs(b)} = ${Math.abs(q)}`)},
-  blitz(){const f=[rnd(11,60)*sgn(),rnd(2,9)*sgn()];const neg=f.filter(x=>x<0).length;const op=Math.random()<.5?' · ':' : ';if(op===' : ')f[0]=f[0]*Math.abs(f[1]);
-    return {kind:'wahl',q:`${f.map(P).join(op)}`,ans:neg%2===0?'positiv':'negativ',optionen:[['positiv','positiv (+)'],['negativ',`negativ (${M})`]],
+  // Formen: beide positiv, beide negativ, ein Faktor klein / ein großer Betrag, Hunderterzahlen
+  add_gleich(){ const form=pick(['beide_positiv','beide_negativ','gross','hunderter']), s=form==='beide_positiv'?1:form==='beide_negativ'?-1:sgn();
+    const zahl = form==='hunderter' ? ()=>rnd(2,9)*100 : form==='gross' ? ()=>rnd(31,99) : ()=>rnd(1,30);
+    return mitForm(strich(zahl()*s,'+',zahl()*s), form)},
+  // Formen: Plus gewinnt (Ergebnis positiv), Minus gewinnt (Ergebnis negativ), Ergebnis null, Hunderterzahlen
+  add_versch(){ const form=pick(['plus_gewinnt','minus_gewinnt','null','hunderter']);
+    const g = form==='hunderter' ? ()=>rnd(2,9)*100 : ()=>rnd(1,30); let x=g(), y=g();
+    if(form==='null') y=x; else if(x===y) y=x+(form==='hunderter'?100:1);
+    const gross=Math.max(x,y), klein=Math.min(x,y), pos = form==='plus_gewinnt' ? true : form==='minus_gewinnt' ? false : Math.random()<.5;
+    let a = form==='null' ? x*(pos?1:-1) : (pos?gross:-gross), b = form==='null' ? -a : (pos?-klein:klein);
+    if(Math.random()<.5) [a,b]=[b,a];
+    return mitForm(strich(a,'+',b), form)},
+  // Formen nach den Vorzeichen: (+) − (+), (+) − (−), (−) − (+), (−) − (−)
+  sub(){ const form=pick(['pos_pos','pos_neg','neg_pos','neg_neg']), vorA=form[0]==='p'?1:-1, vorB=form.slice(4)==='pos'?1:-1;
+    let a=rnd(1,25)*vorA, b=rnd(1,25)*vorB; if(a===b) b+=vorB; return mitForm(strich(a,'-',b), form)},
+  // Formen nach den Vorzeichen der Faktoren: beide positiv, beide negativ, erster negativ, zweiter negativ
+  mul(){ const form=pick(['beide_positiv','beide_negativ','erster_negativ','zweiter_negativ']),
+      va=form==='beide_negativ'||form==='erster_negativ'?-1:1, vb=form==='beide_negativ'||form==='zweiter_negativ'?-1:1,
+      a=rnd(2,12)*va, b=rnd(2,12)*vb, r=a*b;
+    return mitForm(punkt(`${P(a)} · ${P(b)}`,a,b,r,'·',`${Math.abs(a)} · ${Math.abs(b)} = ${Math.abs(r)}`), form)},
+  // Formen nach den Vorzeichen: beide positiv, beide negativ, Dividend negativ, Divisor negativ
+  div(){ const form=pick(['beide_positiv','beide_negativ','dividend_negativ','divisor_negativ']),
+      va=form==='beide_negativ'||form==='dividend_negativ'?-1:1, vb=form==='beide_negativ'||form==='divisor_negativ'?-1:1,
+      b=rnd(2,10)*vb,q=rnd(2,10)*(va*vb),a=b*q;
+    return mitForm(punkt(`${P(a)} : ${P(b)}`,a,b,q,':',`${Math.abs(a)} : ${Math.abs(b)} = ${Math.abs(q)}`), form)},
+  // Formen (G bleibt zweiteilig): Produkt mit zweistelligem Faktor, Produkt aus einstelligen Faktoren, Quotient mit großem Dividenden, Quotient mit kleinen Zahlen
+  blitz(){ const form=pick(['produkt_gross','produkt_klein','quotient_gross','quotient_klein']), quot=form.startsWith('quotient');
+    const f=[(form==='produkt_gross'||form==='quotient_gross'?rnd(11,60):rnd(2,9))*sgn(),rnd(2,9)*sgn()]; const neg=f.filter(x=>x<0).length;
+    if(quot) f[0]=f[0]*Math.abs(f[1]);
+    return {kind:'wahl',form,q:`${f.map(P).join(quot?' : ':' · ')}`,ans:neg%2===0?'positiv':'negativ',optionen:[['positiv','positiv (+)'],['negativ',`negativ (${M})`]],
       lead:'Ohne zu rechnen: Ist das Ergebnis positiv oder negativ?',
       why:neg===1?'Verschiedene Vorzeichen: Das Ergebnis ist negativ.':'Gleiche Vorzeichen: Das Ergebnis ist positiv.',steps:''}},
-  sach(){const t=pick(['temp','lift','konto']);
+  // Formen: Temperatur, Lift/Stockwerk, Kontostand, Höhe über/unter dem Meer
+  sach(){const t=pick(['temp','lift','konto','hoehe']);
     if(t==='temp'){const a=rnd(-12,4),d=rnd(3,15),up=Math.random()<.5,r=up?a+d:a-d;
-      return {kind:'num',text:true,q:`Am Morgen hat es ${R(a)} °C. Bis Mittag wird es ${d} Grad ${up?'wärmer':'kälter'}. Wie viel Grad hat es zu Mittag?`,ans:r,unit:'°C',
+      return {kind:'num',form:t,text:true,q:`Am Morgen hat es ${R(a)} °C. Bis Mittag wird es ${d} Grad ${up?'wärmer':'kälter'}. Wie viel Grad hat es zu Mittag?`,ans:r,unit:'°C',
         why:`${up?'Wärmer heißt plus':'Kälter heißt minus'}.`,steps:`${R(a)} ${up?'+':M} ${d} = ${R(r)} °C`}}
     if(t==='lift'){const a=rnd(-3,6),d=rnd(2,8),up=a+d<=10&&Math.random()<.5||a-d< -4,r=up?a+d:a-d;
-      return {kind:'num',text:true,q:`Du bist im Stockwerk ${R(a)} (Erdgeschoß = 0, Tiefgarage negativ) und fährst ${d} Stockwerke nach ${up?'oben':'unten'}. In welchem Stockwerk bist du?`,ans:r,
+      return {kind:'num',form:t,text:true,q:`Du bist im Stockwerk ${R(a)} (Erdgeschoß = 0, Tiefgarage negativ) und fährst ${d} Stockwerke nach ${up?'oben':'unten'}. In welchem Stockwerk bist du?`,ans:r,
         why:`Nach ${up?'oben heißt plus':'unten heißt minus'}.`,steps:`${R(a)} ${up?'+':M} ${d} = ${R(r)}`}}
+    if(t==='hoehe'){const a=rnd(-30,20)*10||-10,d=rnd(2,15)*10,up=Math.random()<.5,r=up?a+d:a-d;
+      return {kind:'num',form:t,text:true,q:`Ein Taucher ist auf ${R(a)} m (Meeresspiegel = 0 m) und ${up?'taucht':'sinkt'} ${d} m ${up?'auf':'tiefer'}. Auf welcher Höhe ist er jetzt?`,ans:r,unit:'m',
+        why:`${up?'Auftauchen heißt plus':'Tiefer heißt minus'}.`,steps:`${R(a)} ${up?"+":M} ${d} = ${R(r)}`}}
     const a=rnd(-20,20)*10,d=rnd(2,15)*10,gut=Math.random()<.5,r=gut?a+d:a-d;
-    return {kind:'num',text:true,q:`Dein Kontostand ist ${R(a)} €. Es gibt eine ${gut?'Gutschrift':'Abbuchung'} von ${d} €. Wie hoch ist der neue Kontostand?`,ans:r,unit:'€',
+    return {kind:'num',form:t,text:true,q:`Dein Kontostand ist ${R(a)} €. Es gibt eine ${gut?'Gutschrift':'Abbuchung'} von ${d} €. Wie hoch ist der neue Kontostand?`,ans:r,unit:'€',
       why:`${gut?'Gutschrift heißt plus':'Abbuchung heißt minus'}.`,steps:`${R(a)} ${gut?'+':M} ${d} = ${R(r)} €`}},
-  fehler(){if(Math.random()<.5){const a=nz(-15,15),b=-rnd(2,15),right=a-b,wrong=a+b;
-      return {kind:'num',text:true,q:`${pick(['Lea','Tom','Mia','Jonas'])} rechnet: ${P(a)} ${M} ${P(b)} = ${R(wrong)}. Das stimmt nicht. Was ist richtig?`,ans:right,
+  // Formen: Klammer mit Minus falsch aufgelöst, Plus mit negativer Zahl falsch, Minus mal Minus falsch, Division mit Vorzeichenfehler
+  fehler(){const form=pick(['minus_klammer','plus_klammer','mal','geteilt']), wer=pick(['Lea','Tom','Mia','Jonas']);
+    if(form==='minus_klammer'){const a=nz(-15,15),b=-rnd(2,15),right=a-b,wrong=a+b;
+      return {kind:'num',form,text:true,q:`${wer} rechnet: ${P(a)} ${M} ${P(b)} = ${R(wrong)}. Das stimmt nicht. Was ist richtig?`,ans:right,
         why:'Minus und Minus ergibt beim Auflösen der Klammer Plus.',steps:`${P(a)} ${M} ${P(b)} = ${R(a)} + ${-b} = ${R(right)}`}}
-    const a=-rnd(2,9),b=-rnd(2,9),right=a*b;
-    return {kind:'num',text:true,q:`${pick(['Lea','Tom','Mia','Jonas'])} rechnet: ${P(a)} · ${P(b)} = ${R(-right)}. Das stimmt nicht. Was ist richtig?`,ans:right,
-      why:'Minus mal Minus ergibt Plus.',steps:`${-a} · ${-b} = ${right}, also ${R(right)}`}},
-  luecke(){if(Math.random()<.5){const a=nz(-15,15),x=nz(-15,15),c=a+x;
-      return {kind:'num',q:`${P(a)} + ☐ = ${P(c)}`,ans:x,lead:'Welche Zahl gehört in das Kästchen?',
+    if(form==='plus_klammer'){const a=nz(-15,-2)*-1,b=-rnd(a+1,a+12),right=a+b,wrong=a-b;
+      return {kind:'num',form,text:true,q:`${wer} rechnet: ${P(a)} + ${P(b)} = ${R(wrong)}. Das stimmt nicht. Was ist richtig?`,ans:right,
+        why:'Plus und Minus ergibt beim Auflösen der Klammer Minus.',steps:`${P(a)} + ${P(b)} = ${R(a)} ${M} ${-b} = ${R(right)}`}}
+    if(form==='mal'){const a=-rnd(2,9),b=-rnd(2,9),right=a*b;
+      return {kind:'num',form,text:true,q:`${wer} rechnet: ${P(a)} · ${P(b)} = ${R(-right)}. Das stimmt nicht. Was ist richtig?`,ans:right,
+        why:'Minus mal Minus ergibt Plus.',steps:`${-a} · ${-b} = ${right}, also ${R(right)}`}}
+    const b=rnd(2,9),q=rnd(2,9),a=-b*q;
+    return {kind:'num',form,text:true,q:`${wer} rechnet: ${P(a)} : ${P(b)} = ${R(q)}. Das stimmt nicht. Was ist richtig?`,ans:-q,
+      why:'Verschiedene Vorzeichen ergeben beim Teilen Minus.',steps:`${Math.abs(a)} : ${Math.abs(b)} = ${q}, also ${R(-q)}`}},
+  // Formen: Summand fehlt, Subtrahend fehlt, Faktor fehlt
+  luecke(){const form=pick(['plus','minus','mal']);
+    if(form==='plus'){const a=nz(-15,15),x=nz(-15,15),c=a+x;
+      return {kind:'num',form,q:`${P(a)} + ☐ = ${P(c)}`,ans:x,lead:'Welche Zahl gehört in das Kästchen?',
         why:'Überlege: Was muss ich dazuzählen, um vom ersten Wert zum Ergebnis zu kommen?',steps:`${R(c)} ${M} ${P(a)} = ${R(x)}`}}
+    if(form==='minus'){const a=nz(-15,15),x=nz(-15,15),c=a-x;
+      return {kind:'num',form,q:`${P(a)} ${M} ☐ = ${P(c)}`,ans:x,lead:'Welche Zahl gehört in das Kästchen?',
+        why:'Überlege: Was muss ich abziehen, um vom ersten Wert zum Ergebnis zu kommen? Es ist a − c.',steps:`${R(a)} ${M} ${P(c)} = ${R(x)}`}}
     const b=rnd(2,9)*sgn(),x=rnd(2,9)*sgn(),c=b*x;
-    return {kind:'num',q:`☐ · ${P(b)} = ${P(c)}`,ans:x,lead:'Welche Zahl gehört in das Kästchen?',
+    return {kind:'num',form,q:`☐ · ${P(b)} = ${P(c)}`,ans:x,lead:'Welche Zahl gehört in das Kästchen?',
       why:'Umkehren: Ergebnis durch die bekannte Zahl dividieren.',steps:`${P(c)} : ${P(b)} = ${R(x)}`}}
 };
 
@@ -7306,7 +7570,7 @@ const erklaerung = {
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`
 };
 
-UR.kompetenzAnmelden({id:'M-RaZa-G2', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung});
+UR.kompetenzAnmelden({id:'M-RaZa-G2', mitFormen:true, typen, stationen, kern, jeTyp, plus, plusHint, erklaerung});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -7350,8 +7614,8 @@ const punktZeile = n => ({vor:`${n}(`, zwischen:'|', nach:')'});
 const ansHTML = (n,x,y) => `${n}(${Z(x)}|${Z(y)})`;
 
 /* ---------- Zahlen mit Vorzeichen für A03 und N03: ganze Zahlen, Dezimalzahlen, Brüche ---------- */
-function rationaleZahl(){
-  const art=pick(['ganz','ganz','dez','bruch']), s=Math.random()<.5?-1:1;
+function rationaleZahl(form){
+  const art=form||pick(['ganz','ganz','dez','bruch']), s=Math.random()<.5?-1:1;
   if(art==='ganz'){ const v=s*rnd(1,60); return {q:Q(v), text:Z(v), html:Z(v)}; }
   if(art==='dez'){ const v=s*rnd(1,99)/10; return {q:Q(Math.round(v*10),10), text:Z(v), html:Z(v)}; }
   const [z,n]=pick([[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,8],[3,8],[5,8],[7,8]]), g=rnd(0,9), q=Q(s*(g*n+z),n);
@@ -7402,7 +7666,11 @@ const WOERTER = ['ZAHL','HALB','PLUS','GRAD','WERT','FELD','MAUS','HAUS','BAUM',
 const typen = {
   // G3-A01 Begriffe im Koordinatensystem zuordnen (Kärtchen antippen, dann die Nummer im Bild)
   begriffe(ctx){
-    const leicht=!!(ctx&&ctx.leicht), teile=mischen(TEILE).slice(0, leicht?3:pick([4,5]));
+    // Formen: achsen (x-Achse, y-Achse, Nullpunkt), quadranten (I bis IV), gemischt
+    const leicht=!!(ctx&&ctx.leicht), form=pick(['achsen','quadranten','gemischt']), T=id=>TEILE.find(t=>t.id===id), anz=leicht?3:pick([4,5]);
+    const teile = form==='achsen' ? [...['xa','ya','np'].map(T), ...mischen(['q1','q2','q3','q4']).slice(0,anz-3).map(T)]
+      : form==='quadranten' ? [...mischen(['q1','q2','q3','q4']).slice(0,leicht?3:4).map(T), ...(anz>4?[T('np')]:[])]
+      : mischen(TEILE).slice(0, anz);
     const orte=teile.map(t=>teilOrt(t.id)), nummern=mischen(teile.map((_,i)=>i));
     const marken=teile.map((t,i)=>({x:orte[i][0], y:orte[i][1], text:KREIS[nummern[i]], zahl:nummern[i]+1}));
     const bild=ksSVG({marken});
@@ -7412,7 +7680,7 @@ const typen = {
           plaetze:t.id==='xa'?[[0,-33,'middle'],[16,-14,'start'],[-16,-14,'end'],[0,-49,'middle'],...WEITER]:t.id==='ya'?[[33,5,'start'],[33,-12,'start'],[33,22,'start'],...WEITER]:t.id==='np'?[[33,-14,'start'],[19,-34,'middle'],[33,4,'start'],...WEITER]:undefined}; })});
     const ans={}; teile.forEach((t,i)=>ans[t.id]='m'+nummern[i]);
     const ziele=teile.map((_,i)=>({id:'m'+i, text:KREIS[i]})).sort((a,b)=>a.id<b.id?-1:1);
-    return aufg({kind:'zuordnen', q:'Welcher Teil des Koordinatensystems ist das? Ordne zu!', qh:'Welcher Teil des Koordinatensystems ist das? Ordne zu!',
+    return aufg({kind:'zuordnen', form, q:'Welcher Teil des Koordinatensystems ist das? Ordne zu!', qh:'Welcher Teil des Koordinatensystems ist das? Ordne zu!',
       lead: leicht ? merk(MERK_TEILE) : '', bild, loesungBild, marken, teile:teile.map(t=>t.id),
       dinge:teile.map(t=>({id:t.id, html:t.text, kurz:t.kurz})), ziele, ans,
       why:`${MERK_TEILE} Merke: x vor y, zuerst waagrecht.`});
@@ -7420,9 +7688,13 @@ const typen = {
   // G3-A02 Koordinaten ablesen (zwei Felder mit Vorzeichen-Taste); leicht: nur der Punkt, mit Weg
   ablesen(ctx){
     const leicht=!!(ctx&&ctx.leicht);
+    // Formen: beide Koordinaten positiv, eine negativ, beide negativ, Punkt auf einer Achse (gilt für den gefragten Punkt)
+    const form=pick(['plus_plus','ein_minus','beide_minus','achse']);
+    const passt=({x,y})=> form==='plus_plus' ? x>0&&y>0 : form==='beide_minus' ? x<0&&y<0 : form==='ein_minus' ? x*y<0 : (x===0)!==(y===0);
     const pkte=versuche(()=>{ const l=[]; const anz=leicht?1:3;
       while(l.length<anz){ const achse=Math.random()<.15; let x=rnd(-8,8), y=rnd(-8,8);
-        if(achse){ if(Math.random()<.5) x=0; else y=0; } else if(!x||!y) continue;
+        if(!l.length){ if(form==='achse'){ if(Math.random()<.5) x=0; else y=0; } else if(!x||!y||!passt({x,y})) continue; }
+        else if(achse){ if(Math.random()<.5) x=0; else y=0; } else if(!x||!y) continue;
         if(!x&&!y) continue;
         if(l.some(p=>Math.abs(p.x-x)+Math.abs(p.y-y)<2)) continue;
         l.push({x,y}); }
@@ -7431,7 +7703,7 @@ const typen = {
     const p=pkte[0], {x,y}=p;
     const bild=ksSVG({punkte:pkte.map(q=>({x:q.x, y:q.y, name:q.name})), wege:leicht?[{x,y}]:[]});
     const loesungBild=ksSVG({punkte:[{x,y,name:p.name,farbe:'var(--g)'}], wege:[{x,y}]});
-    return aufg({kind:'zahlen', q:`Gib die Koordinaten des Punktes ${p.name} an!`, qh:`Gib die Koordinaten des Punktes <b>${p.name}</b> an!${leicht?` <span class="nw">${p.name}( x | y )</span>`:''}`,
+    return aufg({kind:'zahlen', form, q:`Gib die Koordinaten des Punktes ${p.name} an!`, qh:`Gib die Koordinaten des Punktes <b>${p.name}</b> an!${leicht?` <span class="nw">${p.name}( x | y )</span>`:''}`,
       // Einstieg: x- und y-Koordinate getrennt; danach und im Check wie im Heft: P( … | … ) (Lehrkraft, 21.11.2026)
       zeile: leicht ? undefined : punktZeile(p.name),
       lead: leicht ? merk(`${ZUERST} Folge dem Weg im Bild.`) : '', papierLead:'Lies die Koordinaten ab!', bild, loesungBild, punkt:p,
@@ -7440,9 +7712,11 @@ const typen = {
   },
   // G3-A03 In welchem Quadranten liegt der Punkt? (ohne Bild; nie auf einer Achse)
   quadrant(ctx){
-    const leicht=!!(ctx&&ctx.leicht), A=rationaleZahl(), B=rationaleZahl(), a=A.q, b=B.q, n=pick(NAMEN);
+    // Formen: ganze Zahlen, Dezimalzahlen, Brüche, gemischt (je Koordinate eine andere Art)
+    const form=pick(['ganz','dez','bruch','gemischt']), art=()=>form==='gemischt'?pick(['ganz','dez','bruch']):form;
+    const leicht=!!(ctx&&ctx.leicht), A=rationaleZahl(art()), B=rationaleZahl(art()), a=A.q, b=B.q, n=pick(NAMEN);
     const qa=ksQuadrant(qwert(a),qwert(b));
-    return aufg({kind:'fragen', q:`In welchem Quadranten liegt ${n}(${A.text}|${B.text})?`, qh:`In welchem Quadranten liegt <b>${n}(${A.html}|${B.html})</b>?`,
+    return aufg({kind:'fragen', form, q:`In welchem Quadranten liegt ${n}(${A.text}|${B.text})?`, qh:`In welchem Quadranten liegt <b>${n}(${A.html}|${B.html})</b>?`,
       lead: leicht ? merk(`Schau auf die Vorzeichen: zuerst x, dann y.${ksVzTabelle()}`) : '', x:qwert(a), y:qwert(b), name:n,
       gruppen:[{optionen:[['I','I'],['II','II'],['III','III'],['IV','IV']], ans:qa, klasse:'vier'}],
       loesungBild:ksSVG({quadranten:true}),
@@ -7450,17 +7724,18 @@ const typen = {
   },
   // G3-A04 Punkt im Koordinatensystem einzeichnen (antippen; Stufe 3 mit 0,5)
   einzeichnen(ctx){
-    const leicht=!!(ctx&&ctx.leicht), halb=!leicht&&Math.random()<.35;
+    // Formen: ganze Koordinaten, x mit ,5, y mit ,5, beide mit ,5
+    const leicht=!!(ctx&&ctx.leicht), form=leicht?'ganz':pick(['ganz','x_halb','y_halb','beide_halb']), halb=form!=='ganz';
     const halbZahl = () => (Math.random()<.5?-1:1)*(rnd(0,7)+0.5);
     const [x,y]=versuche(()=>{ let x=nz(-8,8), y=nz(-8,8);
-      if(halb){ const w=rnd(0,2); if(w!==1) x=halbZahl(); if(w!==0) y=halbZahl(); }
+      if(form==='x_halb'||form==='beide_halb') x=halbZahl(); if(form==='y_halb'||form==='beide_halb') y=halbZahl();
       return [x,y]; });
     const n=pick(NAMEN), s=halb?0.5:1;
     const loesungBildVon=f=>{ const ihr=String(f&&f.shown||'').match(/^\(([^|]+)\|([^)]+)\)$/);
       const zahl=t=>Number(t.replace(M,'-').replace(',','.')), punkte=[{x,y,name:n,farbe:'var(--g)'}];
       if(ihr&&!f.ok) punkte.push({x:zahl(ihr[1]), y:zahl(ihr[2]), name:'dein Punkt', farbe:'var(--cop)'});
       return ksSVG({punkte, wege:[{x,y}], halb}); };
-    return aufg({kind:'fragen', q:`Trage den Punkt ${pkt(n,x,y)} in das Koordinatensystem ein!`, qh:`Trage den Punkt <b>${pkt(n,x,y)}</b> in das Koordinatensystem ein!`,
+    return aufg({kind:'fragen', form, q:`Trage den Punkt ${pkt(n,x,y)} in das Koordinatensystem ein!`, qh:`Trage den Punkt <b>${pkt(n,x,y)}</b> in das Koordinatensystem ein!`,
       lead: leicht ? merk(`${ZUERST} Der erste Teil des Wegs ist schon eingezeichnet.`) : '', x, y, name:n, halb,
       bild:ksSetzen([{g:'q0', name:n}], s, {wege:leicht?[{x,y:0}]:[]}), loesungBildVon, loesungBild:loesungBildVon({ok:true}),
       gruppen:[{imBild:true, optionen:ksOptionen(0.5), ans:ksKey(x,y), ansHTML:pkt(n,x,y)}],
@@ -7468,7 +7743,7 @@ const typen = {
   },
   // G3-A05 Koordinatensystem zeichnen und Punkte eintragen (Papier, Selbstkontrolle)
   zeichnen_ks(){
-    const art=pick(FIGUREN);
+    const art=pick(['Parallelogramm','Rechteck','Quadrat','Drachen','Trapez','Dreieck']);   // Formen = Figur
     const pk=versuche(()=>{ const p=figurPunkte(art); if(!p) return null;
       if(p.some(([x,y])=>Math.abs(x)>7||Math.abs(y)>7)) return null;
       if(p.every(([x,y])=>x>=0&&y>=0)||p.every(([x,y])=>x<=0&&y<=0)) return null;     // Punkte in mehreren Quadranten
@@ -7478,7 +7753,7 @@ const typen = {
     const P=pk.map(([x,y])=>[x+dx,y+dy]);
     const namen='ABCD'.slice(0,P.length).split(''), liste=P.map(([x,y],i)=>pkt(namen[i],x,y)), nw=liste.map(x=>`<span class="nw">${x}</span>`).join(', ');
     const viereck=P.length===4;
-    return aufg({kind:'zeichnen', text:true, zeug:'Du brauchst kariertes Papier, Bleistift und Geodreieck.', art, punkte:P, papierPlatz:4, papierLead:'Zeichne!',
+    return aufg({kind:'zeichnen', form:art, text:true, zeug:'Du brauchst kariertes Papier, Bleistift und Geodreieck.', art, punkte:P, papierPlatz:4, papierLead:'Zeichne!',
       qh:`Zeichne ein Koordinatensystem (1${UR.raza.NB}EH ≙ 1${UR.raza.NB}cm) und beschrifte es. Trage die Punkte ${nw} ein und verbinde sie der Reihe nach${viereck?` zum Viereck ${namen.join('')}`:''}. Welche Figur entsteht?`,
       q:`Zeichne ein Koordinatensystem (1${UR.raza.NB}EH ≙ 1${UR.raza.NB}cm) und beschrifte es. Trage die Punkte ${liste.join(', ')} ein und verbinde sie der Reihe nach${viereck?` zum Viereck ${namen.join('')}`:''}. Welche Figur entsteht?`,
       loesungBild:`<div class="ks-loes">${ksSVG({punkte:P.map(([x,y],i)=>({x,y,name:namen[i]})), figur:P, halb:dx!==0||dy!==0})}<p class="small muted">${nw}<br>1 EH ≙ 1 cm (2 Kästchen) · Es entsteht ${FIGUR_TEXT[art]}.</p></div>`,
@@ -7487,6 +7762,7 @@ const typen = {
       why:`${ZUERST} Kontrolliere mit dem Lösungsbild: Es entsteht ${FIGUR_TEXT[art]}.`});
   },
   /* ---------- Plus ---------- */
+  // eineForm: Lösungswort-Rätsel, es wechseln nur Wort und Punkte
   // G3-A06 Lösungswort: vier Punkte, einer je Quadrant; Buchstaben in der Reihenfolge I, II, III, IV
   loesungswort(){
     const wort=pick(WOERTER), Qs=[[1,1],[-1,1],[-1,-1],[1,-1]];
@@ -7577,7 +7853,12 @@ const erklaerung = {
 
 const lzk = {merkmal:{begriffe:'ks_begriffe', ablesen:'ks_ablesen', quadrant:'ks_quadrant', einzeichnen:'ks_einzeichnen', zeichnen_ks:'ks_zeichnen'},
   aufwand:{begriffe:2, einzeichnen:2, ablesen:2}};
-UR.kompetenzAnmelden({id:'M-RaZa-G3', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk});
+const formVon = (name, f) => { const alt=typen[name]; typen[name]=function(...a){ const t=alt.apply(this,a); t.form=f(t); return t; }; };   // Form nachträglich aus der Aufgabe lesen (Plus-Typen)
+formVon('spiegeln', t=>t.art);   // x, y, beide
+formVon('eckpunkt', t=>'fehlt_'+'ABCD'[t.fehlt]);
+formVon('achse', t=>t.x===0&&t.y===0?'nullpunkt':t.y===0?'x_achse':'y_achse');
+
+UR.kompetenzAnmelden({id:'M-RaZa-G3', mitFormen:true, eineForm:['loesungswort'], typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -7648,11 +7929,12 @@ function bruch(o={}){ return versuche(()=>{ const n=o.n||pick(o.nenner||NENNER),
 const typen = {
   // V1-A02 Mehrere Glieder vereinfachen: Zwischenschritt (Klammern aufgelöst), dann Ergebnis
   glieder(ctx){
-    const einstieg=!!(ctx&&ctx.einstieg), dez=!einstieg&&Math.random()<.5;
+    // Formen: ganze Zahlen klein, ganze Zahlen groß, Dezimalzahlen, erste Zahl ohne Klammer
+    const einstieg=!!(ctx&&ctx.einstieg), form=einstieg?'ganz_klein':pick(['ganz_klein','ganz_gross','dezimal','ohne_klammer']), dez=form==='dezimal';
     return versuche(()=>{
       // Beträge in Hundertsteln (exakt): Dezimalzahlen mit einer oder zwei Stellen, sonst ganze Zahlen bis 999
-      const betrag = () => dez ? (Math.random()<.4 ? rnd(1,999)*10 : rnd(1,9999)) : (einstieg||Math.random()<.5 ? rnd(1,30) : rnd(31,999))*100;
-      const g=[0,1,2].map(i=>({s:pick([1,-1]), h:betrag(), op:i?pick([1,-1]):1, kl:i>0||Math.random()<.6}));
+      const betrag = () => dez ? (Math.random()<.4 ? rnd(1,999)*10 : rnd(1,9999)) : (form==='ganz_gross' ? rnd(31,999) : rnd(1,30))*100;
+      const g=[0,1,2].map(i=>({s:pick([1,-1]), h:betrag(), op:i?pick([1,-1]):1, kl:i>0||form!=='ohne_klammer'}));
       if(new Set(g.map(x=>x.h)).size<3) return null;
       if(dez&&g.every(x=>x.h%100===0)) return null;
       if(g.slice(1).every(x=>x.s>0&&x.op>0)) return null;                 // es soll etwas aufzulösen sein
@@ -7672,7 +7954,7 @@ const typen = {
       const zw = v(gl[0]+gl[1]);
       const sprung = z => `${z<0?M:'+'}${NB}${Z(Math.abs(z))}`;
       const loesungBild = punkteSVG([{v:glieder[0]},{v:zw},{v:res, farbe:'var(--ink)'}], {spruenge:[glieder[0], zw, res], sprungText:[sprung(glieder[1]), sprung(glieder[2])]});
-      return aufg({kind:'zweischritt', q, qh:`${qh} =`, lead:'Löse zuerst die Klammern auf und berechne dann!', schritt:'Zwischenschritt', glieder, ergebnis:res, loesungBild,
+      return aufg({kind:'zweischritt', form, q, qh:`${qh} =`, lead:'Löse zuerst die Klammern auf und berechne dann!', schritt:'Zwischenschritt', glieder, ergebnis:res, loesungBild,
         s1:{label:'Schritt 1: Klammern auflösen (noch nicht zusammenfassen)', kurz:'Zwischenschritt', felder:[gliederFeld('Zwischenschritt ohne Klammern', glieder)], ansText:mid},
         s2:{label:'Schritt 2: Ergebnis', felder:[vzFeld('Ergebnis', res)], ansText:Z(res)},
         pre, alleinText:'Ab der nächsten Aufgabe schreibst du den Zwischenschritt selbst.',
@@ -7684,14 +7966,16 @@ const typen = {
   // V1-A03 Brüche addieren und subtrahieren, Schritt für Schritt (Lehrkraft 21.11.2026): gemischte Zahlen umwandeln,
   // Klammern auflösen, gleicher Nenner, ausrechnen, kürzen. Später zusammengelegt: gleicher Nenner, Ergebnis.
   plusMinus(ctx){
+    // Formen: ein Nenner ist Vielfaches des anderen, teilerfremde Nenner, Nenner mit kgV, eine gemischte Zahl
     const fs=fassung(ctx);
     return versuche(()=>{
-      const art = fs==='einzeln' ? pick(['vielfach','vielfach','teilerfremd']) : pick(['vielfach','teilerfremd','kgv']);
+      const form = fs==='einzeln' ? pick(['vielfach','teilerfremd']) : pick(['vielfach','teilerfremd','kgv','gemischt']);
+      const art = form==='gemischt' ? pick(['vielfach','teilerfremd','kgv']) : form;
       const na=rnd(2,12), nb=rnd(2,12); if(na===nb) return null;
       const vielfach=na%nb===0||nb%na===0, fremd=ggT(na,nb)===1;
       if(art==='vielfach'&&!vielfach || art==='teilerfremd'&&!fremd || art==='kgv'&&(vielfach||fremd)) return null;
       const k=kgV(na,nb); if(k>60) return null;
-      const wo=pick(['','','','a','a','b']);                   // gemischte Zahl: keine, erste oder zweite
+      const wo=form==='gemischt' ? pick(['a','b']) : '';       // gemischte Zahl: erste oder zweite
       const a0=bruch({n:na, unecht:wo==='a'}), b0=bruch({n:nb, unecht:wo==='b'});
       const a=[pick([1,-1])*a0[0], na], bv=[pick([1,-1])*b0[0], nb], op=pick(['+',M]);
       const b = op==='+' ? bv : [-bv[0], nb];                 // zweiter Summand nach dem Auflösen der Klammer
@@ -7720,7 +8004,7 @@ const typen = {
         : [wo?S.U:null, S.K, S.N, S.R, kuerzen?S.E:null].filter(Boolean);
       const ende = kuerzen ? ` = ${gemHTML(res)}` : '';
       const unecht = wo ? `${gemHTML(wo==='a'?a:bv,true)} = ${bHTML(wo==='a'?a:bv,true)}. ` : '';
-      return aufg({kind:'mehrschritt', q, qh:`${qh} =`, lead:`Berechne Schritt für Schritt! ${LEAD_BRUCH}`, papierLead:`Berechne! ${LEAD_BRUCH}`,
+      return aufg({kind:'mehrschritt', form, q, qh:`${qh} =`, lead:`Berechne Schritt für Schritt! ${LEAD_BRUCH}`, papierLead:`Berechne! ${LEAD_BRUCH}`,
         schritte, einzeln:fs==='einzeln', fassung:fs, a, b, nenner:k, ergebnis:res, gemischt:wo,
         why:`${unecht}Klammern auflösen: <span class="nw">${op}&#8239;(${sg(bv[0])}…)</span> <span class="nw">wird zu ${chip(sg(b[0]),'y')}.</span> ${REGEL} Gemeinsamer Nenner ist ${k}, weil ${na}${NB}·${NB}${k/na} = ${k} und ${nb}${NB}·${NB}${k/nb} = ${k}. Dann die Zähler zusammenrechnen: ${z1<0?M:''}${Math.abs(z1)} ${sg(z2)} ${Math.abs(z2)} = ${zs<0?M:''}${Math.abs(zs)}.${kuerzen?` ${KUERZEN}`:''}`,
         stepsh:`${qh} = ${wo?`${kl(a)} ${op} ${kl(bv)} = `:''}${zeileHTMLaus([a,b],['±'])} = ${zweiBruchHTML(z1,z2,k)} = ${roh(zs,k)}${ende}`});
@@ -7731,10 +8015,11 @@ const typen = {
   mal(ctx){
     const fs=fassung(ctx);
     return versuche(()=>{
-      const misch=fs!=='einzeln'&&Math.random()<.3;           // erster Faktor als gemischte Zahl
+      // Formen: Kürzen über Kreuz, ohne Kürzen vor dem Multiplizieren, erster Faktor als gemischte Zahl
+      const form=fs==='einzeln'?pick(['kreuz','ohne_kuerzen']):pick(['kreuz','ohne_kuerzen','gemischt']), misch=form==='gemischt';
       const a0=bruch({unecht:misch, nenner:[2,3,4,5,6,8,9,10,12]}), b0=bruch({zmax:15});
       const kreuz=ggT(a0[0],b0[1])>1||ggT(b0[0],a0[1])>1;
-      if(!kreuz&&Math.random()<.7) return null;
+      if(form==='kreuz'&&!kreuz||form==='ohne_kuerzen'&&kreuz) return null;
       const a=[pick([1,-1])*a0[0],a0[1]], b=[pick([1,-1])*b0[0],b0[1]], res=qmul(a,b);
       if(Math.abs(res[0])>200||qwert(a0)===qwert(b0)) return null;
       const g1=ggT(a0[0],b0[1]), g2=ggT(b0[0],a0[1]), neg=res[0]<0;
@@ -7748,7 +8033,7 @@ const typen = {
         hinweis:()=>'Ganze mal Nenner plus Zähler, der Nenner bleibt. Das Vorzeichen bleibt.'};
       const schritte = fs==='kurz' ? [P,E] : [misch?U:null,P,E].filter(Boolean);
       const unecht = misch ? `${gemHTML(a0)} = ${br(a0[0],a0[1])}. ` : '';
-      return aufg({kind:'mehrschritt', q, qh:`${qh} =`, lead:`Multipliziere Schritt für Schritt! ${LEAD_BRUCH}`, papierLead:`Multipliziere! ${LEAD_BRUCH}`,
+      return aufg({kind:'mehrschritt', form, q, qh:`${qh} =`, lead:`Multipliziere Schritt für Schritt! ${LEAD_BRUCH}`, papierLead:`Multipliziere! ${LEAD_BRUCH}`,
         schritte, einzeln:fs==='einzeln', fassung:fs, faktoren:[a,b], ergebnis:res, gemischt:misch,
         why:`${VZ_REGEL} ${unecht}Zähler mal Zähler, Nenner mal Nenner, alles auf einem Bruchstrich. ${paare.length?`Kürze über Kreuz: ${paare.join(', ')}. `:''}Das Ergebnis ist ${gemHTML(res)}.`,
         stepsh:`${qh} = ${produktHTML(neg,[a0[0],b0[0]],[a0[1],b0[1]])}${g1>1||g2>1?` = ${produktHTML(neg,[a0[0]/g1,b0[0]/g2],[a0[1]/g2,b0[1]/g1])}`:''} = ${gemHTML(res)}`});
@@ -7759,11 +8044,12 @@ const typen = {
   durch(ctx){
     const fs=fassung(ctx);
     return versuche(()=>{
-      const misch=fs!=='einzeln'&&Math.random()<.25;
+      // Formen: Kürzen über Kreuz, ohne Kürzen, erster Bruch als gemischte Zahl
+      const form=fs==='einzeln'?pick(['kreuz','ohne_kuerzen']):pick(['kreuz','ohne_kuerzen','gemischt']), misch=form==='gemischt';
       const a0=bruch({unecht:misch, nenner:[2,3,4,5,6,8,9,10,12,16]}), b0=bruch({zmax:15});
       const kehr0=[b0[1],b0[0]];
       const kreuz=ggT(a0[0],kehr0[1])>1||ggT(kehr0[0],a0[1])>1;
-      if(!kreuz&&Math.random()<.7) return null;
+      if(form==='kreuz'&&!kreuz||form==='ohne_kuerzen'&&kreuz) return null;
       if(qwert(a0)===qwert(b0)||qwert(a0)===qwert(kehr0)) return null;
       const a=[pick([1,-1])*a0[0],a0[1]], b=[pick([1,-1])*b0[0],b0[1]], res=qdiv(a,b), neg=res[0]<0;
       if(Math.abs(res[0])>200) return null;
@@ -7785,7 +8071,7 @@ const typen = {
       const schritte = fs==='kurz' ? [Object.assign({}, Mz), Object.assign({}, E, {label:'Ergebnis mit Vorzeichen, vollständig gekürzt'})] : [misch?U:null,Mz,P,E].filter(Boolean);
       const unecht = misch ? `${gemHTML(a0)} = ${br(a0[0],a0[1])}. ` : '';
       const g1=ggT(a0[0],kehr0[1]), g2=ggT(kehr0[0],a0[1]);
-      return aufg({kind:'mehrschritt', q, qh:`${qh} =`, lead:`Dividiere Schritt für Schritt! ${LEAD_BRUCH}`, papierLead:`Dividiere! ${LEAD_BRUCH}`,
+      return aufg({kind:'mehrschritt', form, q, qh:`${qh} =`, lead:`Dividiere Schritt für Schritt! ${LEAD_BRUCH}`, papierLead:`Dividiere! ${LEAD_BRUCH}`,
         schritte, einzeln:fs==='einzeln', fassung:fs, faktoren:[a,b], ergebnis:res, kehr, gemischt:misch,
         why:`Durch einen Bruch dividieren heißt mit dem Kehrbruch multiplizieren: Nur der zweite Bruch wird umgedreht, die Vorzeichen bleiben. ${unecht}${VZ_REGEL} ${g1>1||g2>1?'Kürze dann über Kreuz. ':''}Das Ergebnis ist ${gemHTML(res)}.`,
         stepsh:`${qh} = ${mulHTML} = ${produktHTML(neg,[a0[0],kehr0[0]],[a0[1],kehr0[1]])} = ${gemHTML(res)}`});
@@ -7919,7 +8205,13 @@ const erklaerung = {
 };
 
 const lzk = {merkmal:{glieder:'klammern', plusMinus:'bruchplusminus', mal:'bruchmal', durch:'bruchdurch'}};
-UR.kompetenzAnmelden({id:'M-RaZa-V1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk});
+const formVon = (name, f) => { const alt=typen[name]; typen[name]=function(...a){ const t=alt.apply(this,a); t.form=f(t); return t; }; };   // Form nachträglich aus der Aufgabe lesen (Plus-Typen)
+formVon('umwandeln', t=>t.richtung+(t.ergebnis[0]<0?'_negativ':'_positiv'));
+formVon('umMehr', t=>(t.mehr?'groesser':'kleiner')+(t.start<0?'_negativ':'_positiv'));
+formVon('pruefen', t=>t.art);   // richtig, klammer, rechnen
+formVon('vorzeichen', t=>t.art);   // mal, durch, mal3, strich
+
+UR.kompetenzAnmelden({id:'M-RaZa-V1', mitFormen:true, typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -7962,9 +8254,12 @@ function passt(c, o={}){
 }
 
 /* ---------- Terme (Vorlagen) ---------- */
+// Form der zuletzt gebauten Vorlage (t.form, Formen bestätigt 05.12.2026): Die Vorlage nennt sie, die Aufgabe übernimmt sie.
+let _form = null;
 // V2-A01: drei Zahlen, eine Punkt- und eine Strichrechnung
 function termA01(){
   const p=P(), s=S(), vorn=Math.random()<.5;
+  _form = (p==='·'?'mal':'geteilt')+(vorn?'_vorne':'_hinten');   // Formen: Punkt vorne oder hinten, mal oder geteilt
   const pk = () => { if(p==='·') return [g(),'·',g()]; const d=g(), quot=g(); return [teilbar(d,quot),':',d]; };
   const [a,o,b]=pk();
   return vgTerm(vorn ? [a,o,b,s,g()] : [g(),s,a,o,b]);
@@ -7977,7 +8272,7 @@ const A02 = {
   sds(){ const d=g(), q=g(); return vgTerm([g(), S(), teilbar(d,q), ':', d, S(), g()]); },
   pps(){ return vgTerm([g(9), '·', g(9), ':', g(9), S(), g()]); }
 };
-function termA02(){ return A02[pick(Object.keys(A02))](); }
+function termA02(){ const k=pick(Object.keys(A02)), t=A02[k](); _form=k; return t; }   // Formen: pp, kette, sps, sds, pps
 // V2-A04: Klammern (runde für die Vorzeichen, eckige zum Zusammenfassen)
 const A04 = {
   klMal(){ const kl=[g(),S(),g()]; return vgTerm(Math.random()<.5 ? [kl,P(),g()] : [g(),'·',kl]); },
@@ -7985,7 +8280,7 @@ const A04 = {
   klPunkt(){ return vgTerm([[g(),S(),g(9),'·',g(9)], P(), g()]); },
   strichKl(){ return vgTerm([g(), S(), [g(),S(),g()], '·', g(9)]); }
 };
-function termA04(art){ return A04[art||pick(Object.keys(A04))](); }
+function termA04(art){ const k=art||pick(Object.keys(A04)), t=A04[k](); _form=k; return t; }   // Formen: klMal, klKl, klPunkt, strichKl
 
 /* ---------- Brüche und Dezimalzahlen (V2-A05) ---------- */
 const NENNER = [2,3,4,5,6,7,8,9,10,12];
@@ -7999,7 +8294,7 @@ const A05 = {
   pp(){ return vgTerm([bz(), '·', bz(), S(), bz(), '·', bz()]); },
   sps(){ return vgTerm([dz(), S(), bz(), '·', bz({unecht:Math.random()<.5}), S(), bz()]); }
 };
-function termA05(){ return A05[pick(Object.keys(A05))](); }
+function termA05(){ const k=pick(Object.keys(A05)), t=A05[k](); _form=k; return t; }   // Formen: ps, sp, pp, sps (mit Brüchen, Dezimalzahlen, gemischten Zahlen)
 const passtBruch = c => { const w=passt(c,{bruch:true, max:40, nenner:72, null:.7}); if(!w) return null;
   if(w.ergebnis[1]>72||groesse(w.ergebnis)>20) return null; return w; };
 
@@ -8008,8 +8303,8 @@ function rechenweg(baue, ctx, o={}){
   const pfeile=!!(ctx&&ctx.leicht);
   return versuche(()=>{
     const c=baue(); if(!(o.bruch?passtBruch(c):passt(c,o))) return null;
-    const t=vgAufgabe(c, {pfeile, bruch:o.bruch});
-    t.lead = o.lead; t.papierLead = o.lead;
+    const form=_form, t=vgAufgabe(c, {pfeile, bruch:o.bruch});
+    t.form = form; t.lead = o.lead; t.papierLead = o.lead;
     return t;
   });
 }
@@ -8018,7 +8313,9 @@ function rechenweg(baue, ctx, o={}){
 function ersteRechnung(ctx){
   const leicht=!!(ctx&&ctx.leicht);
   return versuche(()=>{
-    const c = leicht ? (Math.random()<.6 ? termA01() : termA04('klMal')) : pick([termA01, termA02, ()=>termA04(pick(['klMal','klPunkt','strichKl']))])();
+    // Formen: drei Punkt-/Strichrechnungen, mehrere Rechenzeichen, mit Klammer
+    const form = leicht ? pick(['punkt_strich','punkt_strich','klammer']) : pick(['punkt_strich','mehrere','klammer']);
+    const c = form==='punkt_strich' ? termA01() : form==='mehrere' ? termA02() : termA04(pick(leicht?['klMal']:['klMal','klPunkt','strichKl']));
     if(!passt(c,{null:0})) return null;
     const erst=vgErlaubt(c); if(erst.length!==1) return null;
     const w=vgWeg(c), s=w.reihe.find(x=>x.id===erst[0]);
@@ -8029,7 +8326,7 @@ function ersteRechnung(ctx){
       const [a,o,b]=such(c), n = x => istKl(x) ? `[${vgHTML(x.c)}]` : vgZahlH(x); return `${n(a)} ${o.op} ${n(b)}`; };
     const erstH = zeig(erst[0]);
     const grund = s.grund==='klammer' ? 'Die Klammer kommt zuerst.' : s.grund==='punkt' ? `Punkt vor Strich: ${WORT[s.o.op]} kommt vor + und ${M}.` : 'Es gibt nur Punktrechnungen: von links nach rechts.';
-    return {kind:'fragen', q:vgText(c), qh:vgHTML(c,{tipp:'q0'}), lead:`Tippe das Rechenzeichen der Rechnung an, die du zuerst ausführst!${leicht?MERK:''}`,
+    return {kind:'fragen', form, q:vgText(c), qh:vgHTML(c,{tipp:'q0'}), lead:`Tippe das Rechenzeichen der Rechnung an, die du zuerst ausführst!${leicht?MERK:''}`,
       papierLead:'Kreise das Rechenzeichen der Rechnung ein, die du zuerst ausführst!', kette:c,
       gruppen:[{imBild:true, optionen:ops.map(o=>[String(o.id), zeig(o.id)]), ans:String(erst[0]), ansHTML:erstH}],
       why:`${grund} Zuerst rechnest du <span class="nw">${erstH}.</span> ${REGEL}`,
@@ -8042,7 +8339,8 @@ function ersteRechnung(ctx){
 function ordnen(ctx){
   const leicht=!!(ctx&&ctx.leicht);
   return versuche(()=>{
-    const c = pick([A02.pp, A02.sps, A02.sds, A02.pps, ()=>termA04('klPunkt'), ()=>termA04('strichKl'), ()=>termA04('klKl')])();
+    const c = pick([()=>(_form='pp',A02.pp()), ()=>(_form='sps',A02.sps()), ()=>(_form='sds',A02.sds()), ()=>(_form='pps',A02.pps()), ()=>termA04('klPunkt'), ()=>termA04('strichKl'), ()=>termA04('klKl')])();
+    const form=_form;
     if(!passt(c,{null:.5})) return null;
     const ordnungen=vgOrdnungen(c), schritte={};
     // Karten: jede Rechnung mit ihren Zahlen (Teilergebnisse aus der ersten richtigen Reihenfolge)
@@ -8054,7 +8352,7 @@ function ordnen(ctx){
     const w=vgWeg(c);
     const grund = id => { const s=w.reihe.find(x=>x.id===id); return GRUND[s.grund]; };
     const karten=mischen(ids.map(id=>({id:'k'+id, text:txt(id), kurz:txt(id).replace(/<[^>]+>/g,'')})));
-    return {kind:'reihenfolge', q:vgText(c), qh:vgHTML(c), lead:`Bringe die Rechenschritte in die richtige Reihenfolge!${leicht?MERK:''}`, kette:c,
+    return {kind:'reihenfolge', form, q:vgText(c), qh:vgHTML(c), lead:`Bringe die Rechenschritte in die richtige Reihenfolge!${leicht?MERK:''}`, kette:c,
       papierLead:'Nummeriere die Rechenschritte in der richtigen Reihenfolge!',
       karten, loesungen:ordnungen.map(o=>o.map(id=>'k'+id)), fest:leicht?1:0,
       why:`Richtige Reihenfolge: ${ids.map((id,i)=>`<span class="nw">${KREIS[i+1]} ${txt(id)}</span> (${grund(id)})`).join(', ')}.${ordnungen.length>1?' Rechnungen, die nicht voneinander abhängen, dürfen auch in anderer Reihenfolge stehen.':''}`,
@@ -8244,7 +8542,11 @@ const erklaerung = {
 
 const lzk = {merkmal:{punktStrich:'vorrangpunkt', mehrere:'vorrangmehr', zuerst:'ersterechnung', klammern:'vorrangklammer', brueche:'vorrangbruch', ordnen:'rechenreihenfolge'},
   aufwand:{zuerst:1, ordnen:2, brueche:3}};
-UR.kompetenzAnmelden({id:'M-RaZa-V2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk});
+const formVon = (name, f) => { const alt=typen[name]; typen[name]=function(...a){ const t=alt.apply(this,a); t.form=f(t); return t; }; };   // Form nachträglich aus der Aufgabe lesen (Plus-Typen)
+formVon('klammernSetzen', t=>t.ziel[1]!==1?'bruch':t.ops.includes(':')?'mit_geteilt':'mit_mal');
+formVon('fehlerFinden', t=>t.art);   // strich, vorzeichen, glieder, rechnen, klammer, richtig
+
+UR.kompetenzAnmelden({id:'M-RaZa-V2', mitFormen:true, typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk});
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -8592,7 +8894,7 @@ function mittelwert(){
     const optionen=mischen(opt.map((x,i)=>[String(i), C(x)]));
     const s2label = ganz ? 'Schritt 2: Mittelwert, auf Hundertstel gerundet' : 'Schritt 2: Mittelwert';
     const sollMw = ganz ? UR.runde(mw,2) : mw;
-    const t={kind:'zweischritt', text:true, q:ohneTags(qh), qh, lead:'Berechne zuerst die Summe, dann den Mittelwert! Gib auch die Einheit an.', schritt:'Schritt 1', werte:l, rund:ganz,
+    const t={kind:'zweischritt', form:art, text:true, q:ohneTags(qh), qh, lead:'Berechne zuerst die Summe, dann den Mittelwert! Gib auch die Einheit an.', schritt:'Schritt 1', werte:l, rund:ganz,
       s1:{label:'Schritt 1: Summe aller Werte', kurz:'Summe', felder:[ergFeld('', sw, '°C')], ansText:`${Z(sw)} °C`, ansHTML:C(sw)},
       s2:{label:s2label, felder:[ergFeld('', mw, '°C', {stellen:ganz||undefined, text:ganz?Z(sollMw):undefined})], ansText:`${Z(sollMw)} °C`, ansHTML:C(sollMw)},
       pre:{ans:'0', optionen},
@@ -9015,21 +9317,23 @@ const SPIELARTEN = {A08:[A08,A08zufall], A09:[A09,A09zufall], A10:[A10,A10zufall
 function textTyp(typ, ctx){
   const [S,Zf]=SPIELARTEN[typ], arten=Object.keys(S);
   const art = pick(arten);
-  return versuche(()=>{ const d=Zf[art](); if(!d) return null; const o=S[art](d); return o ? textAufgabe(o, ctx) : null; });
+  return versuche(()=>{ const d=Zf[art](); if(!d) return null; const o=S[art](d); return o ? Object.assign(textAufgabe(o, ctx), {form:art}) : null; });   // Form = Sachlage (Spielart)
 }
 
 /* ---------- Aufgabentypen ---------- */
+// Formen = Sachlage und Fragerichtung (bestätigt 05.12.2026): Der Generator nennt sie schon (art), t.form übernimmt sie.
+const mitForm = (t, form) => Object.assign(t, {form});
 const typen = {
   // V3-A01 Schulden und Raten
-  schulden: () => schulden(pick(['rest','rest','rate','restRate','konto'])),
+  schulden: () => { const art=pick(['rest','rest','rate','restRate','konto']); return mitForm(schulden(art), art); },
   // V3-A02 Temperatur steigt und fällt
-  temperatur: ctx => temperatur(pick(['steigt','faellt','beides','unterschied']), ctx),
+  temperatur: ctx => { const art=pick(['steigt','faellt','beides','unterschied']); return mitForm(temperatur(art, ctx), art); },
   // V3-A03 Aufzug und Stockwerke
-  aufzug: ctx => aufzug(Math.random()<.65?'ende':'etagen', ctx),
+  aufzug: ctx => { const t=aufzug(Math.random()<.65?'ende':'etagen', ctx); return mitForm(t, t.art==='ende' ? 'ende' : t.daten.a>t.daten.b ? 'etagen_hinunter' : 'etagen_hinauf'); },
   // V3-A05 Bruchteil und Absenken (Pegel)
-  pegel: ctx => pegel(ctx),
+  pegel: ctx => { const t=pegel(ctx); return mitForm(t, t.art); },
   // V3-N02 Wie weit ist es zwischen …?
-  abstand: ctx => abstand(ctx),
+  abstand: ctx => { const t=abstand(ctx); return mitForm(t, t.art); },
   // V3-A08 Abfüllen, Verpacken, Pumpen (Bruchteile und Liter)
   abfuellen: ctx => textTyp('A08', ctx),
   // V3-A09 Unterwegs: Zeit in Bruchteilen, Uhrzeit, Sekunden
@@ -9109,7 +9413,12 @@ const erklaerung = {
 const lzk = {merkmal:{schulden:'sachschulden', temperatur:'sachtemperatur', aufzug:'sachstockwerk', pegel:'sachpegel', abstand:'sachabstand',
     abfuellen:'textabfuellen', unterwegs:'textzeit', aufAb:'textaufab', gewicht:'textgewicht', geld:'textgeld', tempo:'texttempo'},
   aufwand:{schulden:2, temperatur:2, aufzug:2, pegel:3, abstand:1, abfuellen:3, unterwegs:3, aufAb:3, gewicht:3, geld:3, tempo:3}};
-UR.kompetenzAnmelden({id:'M-RaZa-V3', typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, spielarten:SPIELARTEN, textAufgabe});
+const formVon = (name, f) => { const alt=typen[name]; typen[name]=function(...a){ const t=alt.apply(this,a); t.form=f(t); return t; }; };   // Form nachträglich aus der Aufgabe lesen (Plus-Typen)
+formVon('konto', t=>t.art);   // abheben, gemischt, cent
+formVon('gehalt', t=>t.art);   // netto, monat, miete, mittel
+formVon('geschichte', t=>'zuordnen');   // eineForm: Zuordnung Geschichte und Rechnung (Geschichten wechseln)
+
+UR.kompetenzAnmelden({id:'M-RaZa-V3', mitFormen:true, eineForm:['geschichte'], typen, stationen, kern, leicht, plus, plusHint, erklaerung, lzk, spielarten:SPIELARTEN, textAufgabe});
 })(window.UR = window.UR || {});
 </script>
 <script>
