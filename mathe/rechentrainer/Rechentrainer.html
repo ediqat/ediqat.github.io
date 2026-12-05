@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rechentrainer – Plus, Minus und Einmaleins</title>
+<title>Rechenfit – Plus, Minus und Einmaleins bis 1000</title>
 <style>
 :root {
   /* Warmes Papier, ein ruhiges Blau als Akzent, Gold nur für Sterne. Sicherheitsfarben: grau neu, orange übt, hellgrün richtig, grün sicher. */
@@ -975,7 +975,7 @@ if (typeof module !== 'undefined') module.exports = { ENGINE };
 const KEY = 'volksschultrainer-v1';
 // Fassung und Offline-Datei: bauen.js setzt FASSUNG ({nummer, datum}). Als heruntergeladene Datei (file:) fragt der Trainer bei
 // Internet nur die Versionsdatei der Webseite ab, ob es eine neuere Fassung gibt. Es werden keine Daten gesendet.
-const FASSUNG = {"nummer":"2026-12-05.3","datum":"2026-12-05"};
+const FASSUNG = {"nummer":"2026-12-05.4","datum":"2026-12-05"};
 const WEBSEITE = 'https://ediqat.github.io/mathe/rechentrainer/';
 const OFFLINE = typeof location !== 'undefined' && location.protocol === 'file:';
 let neueFassung = null;
@@ -1106,7 +1106,7 @@ function vWeg() {
   const aktTxt = akt ? `Heute übst du vor allem: <b>${esc(station(akt).titel)}</b>` : 'Alle Stationen geschafft! Die Runde wiederholt, was du kannst.';
   const fertigHeute = heute.r > 0;
   return `<div class="wrap">
-    <header class="kopf">${OFFLINE ? '' : '<a class="rueck" href="index.html">← Rechentrainer: Download und Anleitung</a>'}<h1>Rechentrainer</h1><p class="lead">Plus, Minus und Einmaleins: schnell und sicher rechnen.</p></header>
+    <header class="kopf">${OFFLINE ? '' : '<a class="rueck" href="index.html">← Rechenfit: Download und Anleitung</a>'}<h1>Rechenfit</h1><p class="lead">Plus, Minus und Einmaleins: schnell und sicher rechnen.</p></header>
     ${neueFassung ? `<p class="msg neu" role="status"><b>Neue Fassung vom ${datumAT(neueFassung.datum)}:</b> Auf <a href="${WEBSEITE}" target="_blank" rel="noopener">ediqat.github.io/mathe/rechentrainer</a> herunterladen und die alte Datei damit ersetzen. Dein Lernstand bleibt erhalten.</p>` : ''}
     ${storageOk ? '' : '<p class="msg">Dein Browser speichert hier nichts. Was du übst, ist nach dem Schließen weg.</p>'}
     <section class="heute">
@@ -1335,7 +1335,7 @@ function vErw() {
   const u = ENGINE.uebersicht(K, S), heute = T.heute();
   const klasse = S.einstufung && S.einstufung.klasse ? KLASSEN.find(x => x.k === S.einstufung.klasse) : null;
   return `<div class="wrap"><button class="btn ghost klein" data-act="weg">← Zum Weg</button>
-    <header class="kopf"><h1>Für Erwachsene</h1><p class="lead">Der Rechentrainer übt Grundrechenfertigkeiten, bis sie sicher und schnell sitzen.
+    <header class="kopf"><h1>Für Erwachsene</h1><p class="lead">Rechenfit übt Grundrechenfertigkeiten, bis sie sicher und schnell sitzen.
       Falsch oder langsam gelöste Aufgaben kommen öfter wieder, sichere seltener. Gespeichert wird nur in diesem Browser, ohne Namen.</p></header>
     ${erwMsg ? `<p class="msg neu" role="status">${esc(erwMsg)}</p>` : ''}
     <section class="karte"><h2>Überblick</h2><ul class="verlauf">
@@ -1367,7 +1367,7 @@ const FSA = typeof window !== 'undefined' && typeof window.showSaveFilePicker ==
 const FOPEN = typeof window !== 'undefined' && typeof window.showOpenFilePicker === 'function';
 const SICHER_DATEI = 'volksschultrainer-lernstand.json';
 const META = 'volksschultrainer-sicherung';
-const DATEITYP = [{ description: 'Lernstand Rechentrainer', accept: { 'application/json': ['.json'] } }];
+const DATEITYP = [{ description: 'Lernstand Rechenfit', accept: { 'application/json': ['.json'] } }];
 let fHandle = null, fErlaubt = false, fMeldung = '', fWartet = null;
 const fMeta = () => { try { return JSON.parse(localStorage.getItem(META)) || {}; } catch (e) { return {}; } };
 const fMetaSetzen = m => { try { localStorage.setItem(META, JSON.stringify(m)); } catch (e) { } };
@@ -1426,7 +1426,7 @@ function dateiSpeichern() {                                // Download (alle Bro
 // Laden: erst prüfen, dann (wenn schon etwas geübt wurde) Rückfrage, nie stillschweigend überschreiben
 function ladenAusText(text, handle, erlaubt) {
   const r = ENGINE.pruefen(text);
-  if (!r.ok) { erwMsg = 'Das ist kein Lernstand vom Rechentrainer (' + r.grund + '). Es wurde nichts verändert.'; ladeVor = null; return nach('erw'); }
+  if (!r.ok) { erwMsg = 'Das ist kein Lernstand von Rechenfit (' + r.grund + '). Es wurde nichts verändert.'; ladeVor = null; return nach('erw'); }
   if (ENGINE.uebersicht(K, S).leer) return ladenAnwenden({ s: r.s, handle, erlaubt });
   ladeVor = { s: r.s, handle: handle || null, erlaubt: !!erlaubt }; nach('laden');
 }
