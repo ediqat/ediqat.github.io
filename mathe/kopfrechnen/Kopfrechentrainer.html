@@ -220,6 +220,22 @@ textarea { width: 100%; font: .85rem/1.35 ui-monospace, Menlo, Consolas, monospa
 .area.ready { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
 .btn.up { background: var(--gold); color: #261a00; border-color: var(--gold); font-weight: 700; }
 .upbox { background: var(--card); border: 2px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+/* Passung (Paket 2): Start, Brücken, Themen */
+.bridge { background: var(--card); border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.bridge p { margin: 0; flex: 1 1 260px; }
+.bridge .btn { text-decoration: none; color: var(--ink); }
+.rows .sc b { white-space: nowrap; }
+.stufen { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+.stufen .btn { display: flex; flex-direction: column; align-items: center; padding: 14px 10px; font-weight: 700; }
+.stufen .btn small { font-weight: 400; color: var(--muted); }
+.bart.zu { color: var(--muted); font-size: .85rem; }
+.soon li { align-items: center; }
+.soon small { display: block; }
+details.themen { margin: 18px 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+details.themen summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+.thl { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 12px; }
+.thl label { display: flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer; }
+.thl input { width: 18px; height: 18px; accent-color: var(--accent); }
 .stats small { font-size: .9rem; color: var(--muted); font-weight: 400; }
 .stats { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
 /* Link zurück zur Downloadseite: liegt im oberen Innenabstand, verschiebt nichts; im Training ausgeblendet. */
@@ -247,6 +263,7 @@ svg.ks-svg { width: 100%; max-width: 380px; height: auto; display: block; margin
 .ks-punkt.gut .ks-x { stroke: var(--good); stroke-width: 3.4; } .ks-punkt.gut .ks-name { fill: var(--good); }
 .ks-punkt.falsch .ks-x { stroke: var(--bad); stroke-width: 3.4; } .ks-punkt.falsch .ks-name { fill: var(--bad); }
 .ks-flaeche { fill: transparent; cursor: crosshair; }
+.zeit { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; color: var(--muted); font-size: .92rem; }
 svg.sd-svg { width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto; }
 .sd-gl { stroke: var(--line); stroke-width: 1; } .sd-gl.b { stroke: var(--muted); stroke-opacity: .55; }
 .sd-t { font: 12px var(--body); fill: var(--ink); } .sd-n { font: 13px var(--body); fill: var(--ink); }
@@ -1778,6 +1795,183 @@ add('begr', 4, 'tv.gruppen', () => { const n = P([24, 28, 30, 32, 36, 27, 42]), 
   return MC(`${n} Kinder sollen gleich große Gruppen bilden, ohne dass jemand übrig bleibt. Welche Gruppengröße geht?`, String(P(t)), shuf(no).slice(0, 3).map(String)); });
 add('begr', 4, 'tv.naechst', () => { const a = R(6, 13), g = R(30, 90); return { ...W(`Welches ist das kleinste Vielfache von ${a}, das größer als ${g} ist?`, (Math.floor(g / a) + 1) * a, ''), why: `${Math.floor(g / a)} · ${a} = ${Math.floor(g / a) * a}, also ist das nächste ${(Math.floor(g / a) + 1) * a}.` }; });
 
+// ===== Paket 3 (07.12.2026): Hilfe nach dem Fehler, „Stimmt das?“, Zahlenstrahl antippen =====
+// 1) Hilfe nach dem Fehler (t.why): Für die häufigsten Aufgabenarten ohne eigene Erklärung. Die Tabelle HILFEN hängt nach dem Aufbau
+//    aller Einheiten an make() eine Kurzhilfe an (Schlüssel-Muster → Text; Zahlen werden aus der Frage gelesen). Eigene why bleiben.
+const zahlen = q => (String(q).match(/\d+(?:,\d+)?/g) || []).map(s => parseFloat(s.replace(',', '.')));
+const HILFEN = [
+  [/^mal:/, t => { const [a, b] = zahlen(t.q); const k = Math.min(a, b), g = Math.max(a, b); return k <= 1 ? '' : `Zerlege: ${g} · ${k} = ${g} · ${k - 1} + ${g} = ${fmt(g * (k - 1))} + ${g}.`; }],
+  [/^durch:/, t => { const [n, d] = zahlen(t.q); return `Frage umgekehrt: ${d} mal was gibt ${n}? Es ist ${fmt(n / d)}, denn ${d} · ${fmt(n / d)} = ${n}.`; }],
+  [/^luecke:/, t => { const z = zahlen(t.q), g = Math.max(...z), k = Math.min(...z); return `Umkehraufgabe: ${g} : ${k} = ${fmt(g / k)}.`; }],
+  [/^(zue10|plus\.|minus\.)/, t => { const m = /^(\d+) ([+−]) (\d+)/.exec(t.q); if (!m) return ''; const a = +m[1], b = +m[3], z = b - b % 10;
+    return z && b % 10 ? `In Schritten: erst ${z} ${m[2]}, dann ${b % 10} ${m[2]}.` : 'Rechne über den Zehner: erst bis zum Zehner, dann den Rest.'; }],
+  [/^doppelt/, t => { const [n] = zahlen(t.q); return `Verdopple Zehner und Einer getrennt: ${n - n % 10} → ${2 * (n - n % 10)}, ${n % 10} → ${2 * (n % 10)}.`; }],
+  [/^halb/, t => { const [n] = zahlen(t.q); return `Halbiere Zehner und Einer getrennt: ${n - n % 10} → ${(n - n % 10) / 2}, ${n % 10} → ${fmt((n % 10) / 2)}.`; }],
+  [/^ergaenze(100|1000)|^erg100z/, () => 'Ergänze in Schritten bis zum nächsten Zehner, dann Hunderter, dann bis zum Ziel.'],
+  [/^mal(10|100|1000)$|^dez\.mal(10|100|100b)$|^stell\.luecke/, () => 'Mal 10, 100, 1000: Jede Ziffer rückt um 1, 2, 3 Stellen nach links (bei Kommazahlen wandert das Komma nach rechts).'],
+  [/^durch(10|100)$|^dez\.durch10$|^stell\.durch1000|^stell\.durchluecke/, () => 'Durch 10, 100, 1000: Jede Ziffer rückt nach rechts (bei Kommazahlen wandert das Komma nach links).'],
+  [/^dez\.(plus|minus)/, () => 'Stell dir Euro und Cent vor: Komma unter Komma, erst die Zehntel, dann die Ganzen.'],
+  [/^dez\.mal/, () => 'Rechne ohne Komma (z. B. 8 · 5) und setze das Komma so, dass es so viele Nachkommastellen gibt wie in beiden Zahlen zusammen.'],
+  [/^durch0,5|^dez\.mal0,5/, () => 'Durch 0,5 heißt: Wie oft passt ein Halbes hinein? Doppelt so oft wie Ganze. Mal 0,5 heißt: die Hälfte.'],
+  [/^durch0,1|^durch0,25/, () => 'Wie oft passt der kleine Teil hinein? Durch 0,1 ist mal 10, durch 0,25 ist mal 4.'],
+  [/^rund\.(z|h|t|z3|t5|halb|ganz|zehntel|hundertstel)/, () => 'Schau nur auf die Ziffer rechts von der Rundungsstelle: 0 bis 4 abrunden, 5 bis 9 aufrunden (5 wird aufgerundet).'],
+  [/^ueb\./, () => 'Runde zuerst jede Zahl, dann rechne mit den runden Zahlen. Das Ergebnis ist ein guter Näherungswert.'],
+  [/^proz\.(50|25|10|10b|75|5|20|15)$/, t => { const m = /^(\d+) % von (\d+)/.exec(t.q); if (!m) return ''; const p = +m[1], n = +m[2];
+    return p === 50 ? `50 % ist die Hälfte: ${n} : 2.` : p === 25 ? `25 % ist ein Viertel: ${n} : 4.` : p === 75 ? `75 % sind drei Viertel: ${n} : 4, dann mal 3.` : p % 10 === 0 ? `Erst 10 %: ${fmt(n / 10)}. Dann mal ${p / 10}.` : p === 5 ? `Erst 10 % (${fmt(n / 10)}), davon die Hälfte.` : p === 15 ? `10 % (${fmt(n / 10)}) plus 5 % (die Hälfte davon).` : `Erst 1 % (${fmt(n / 100)}), dann mal ${p}.`; }],
+  [/^proz\.anteil|^bruch\.proz/, () => 'Anteil als Bruch schreiben, dann auf Hundertstel erweitern (oder kürzen): so viele Hundertstel, so viel Prozent.'],
+  [/^bruch\.(halb|viertel|drittel|von)$/, () => 'Teile durch den Nenner (so viele gleiche Teile), dann nimm so viele Teile, wie der Zähler sagt.'],
+  [/^bruch\.(dez|dez2)$/, () => 'Zähler : Nenner, oder auf Zehntel/Hundertstel erweitern, z. B. {2/5} = {4/10} = 0,4.'],
+  [/^bruch\.(erw|kuerz)$/, () => 'Zähler und Nenner mit der gleichen Zahl malnehmen (erweitern) oder durch sie teilen (kürzen).'],
+  [/^preis\.rabatt/, () => 'Erst den Abzug in Euro ausrechnen (Prozent von der Zahl), dann vom Preis abziehen.'],
+  [/^geo\.(quadU|rectU)$/, () => 'Umfang = alle Seiten zusammen. Quadrat: 4 · a. Rechteck: 2 · (a + b).'],
+  [/^geo\.(quadA|rectA|rectA2)$/, () => 'Fläche eines Quadrats oder Rechtecks: Länge mal Breite.'],
+  [/^geo\.(dreieckA|dreieckA2)$/, () => 'Dreieck: Grundseite mal Höhe, dann durch 2.'],
+  [/^geo\.parallelo/, () => 'Parallelogramm: Grundseite mal Höhe.'],
+  [/^geo\.(dreieckW|viereckW)$/, () => 'Winkelsumme: Dreieck 180°, Viereck 360°. Zähle zusammen und ziehe ab.'],
+  [/^geo\.w90|^geo\.w180/, () => 'Rechter Winkel = 90°, gerade Linie = 180°. Ziehe den bekannten Winkel ab.'],
+  [/^geo\.(r2d|d2r)/, () => 'Durchmesser = 2 · Radius, Radius = Durchmesser : 2.'],
+  [/^geo\.(quader|wuerfel)$/, () => 'Volumen = Länge · Breite · Höhe (Würfel: Kante · Kante · Kante).'],
+  [/^geo\.wuerfelO/, () => 'Ein Würfel hat 6 gleiche Quadrate: Oberfläche = 6 · Kante · Kante.'],
+  [/^rf\./, () => 'Reihenfolge: Klammer zuerst, dann Punkt vor Strich (· und : vor + und −).'],
+  [/^gl\.(add|sub|mul|div|2schritt|2schritt-|neg|bruch)$/, () => 'Mache jede Rechnung mit dem Gegenteil rückgängig: + ↔ −, · ↔ :. Zuerst das Plus oder Minus weg, dann den Faktor.'],
+  [/^gl\.klammer|^gl\.beide/, () => 'Bringe x auf eine Seite und die Zahlen auf die andere, dann durch die Zahl vor x teilen.'],
+  [/^term\./, () => 'Setze die Zahl für x ein und rechne nach der Reihenfolge: Hochzahl, dann Punkt vor Strich. Negative Zahlen in Klammern denken.'],
+  [/^ganz\.(minusminus|plusneg)/, () => 'Minus minus ergibt Plus: 7 − (−8) = 7 + 8. Plus (−2) heißt: 2 abziehen.'],
+  [/^ganz\.(plus|minus)/, () => 'Zahlenstrahl: Plus geht nach rechts, Minus nach links. Starte bei der ersten Zahl.'],
+  [/^ganz\.(mal|durch|drei|quad|kubik)/, () => 'Gleiche Vorzeichen ergeben Plus, verschiedene ergeben Minus. Rechne zuerst die Beträge.'],
+  [/^ganz\.(gegen|betrag|abstand)/, () => 'Gegenzahl: Vorzeichen wechseln. Betrag: Abstand von 0, also ohne Minus.'],
+  [/^ganz\.(temp|tauch|konto|unterschied|schritte)/, () => 'Zeichne einen Zahlenstrahl: kälter, tiefer, ausgeben = nach links; wärmer, höher, einzahlen = nach rechts.'],
+  [/^begr\.(quadrat|wurzel)$/, () => 'Quadrat: Zahl mal sich selbst. Wurzel: Welche Zahl mal sich selbst ergibt es?'],
+  [/^pot\./, t => /√/.test(t.q) ? 'Wurzel: Welche Zahl mal sich selbst ergibt die Zahl unter dem Wurzelzeichen?' : 'Die Hochzahl sagt, wie oft die Basis mit sich selbst malgenommen wird: 2³ = 2 · 2 · 2.'],
+  [/^br\.(plus|minus)$|^br\.eins/, () => 'Gleicher Nenner: Nenner bleibt, nur die Zähler zählen. Ganze Zahl als Bruch schreiben: 1 = {10/10}.'],
+  [/^br\.(ungl|dez)/, () => 'Erst auf gleichen Nenner erweitern, dann Zähler rechnen. Dezimalzahl in einen Bruch verwandeln, wenn nötig.'],
+  [/^br\.(mal|von|ganz\.mal|gem)/, () => 'Bruch mal Bruch: Zähler mal Zähler, Nenner mal Nenner. Bei „von“ rechne mal.'],
+  [/^br\.(durch|ganz\.durch)/, () => 'Durch einen Bruch teilen heißt mit dem Kehrwert malnehmen. Durch eine Zahl teilen: Nenner mal die Zahl.'],
+  [/^br\.(unecht|ganze)/, () => 'Zähler durch Nenner teilen: so viele Ganze.'],
+  [/^wg\./, () => 'Wechselgeld: vom Schein bis zum Preis ergänzen (erst bis zum Zehner oder Euro, dann weiter), nicht lange abziehen.'],
+  [/^(ds|rz)\./, () => 'Rechne zuerst auf EINE Packung bzw. EINE Person, dann mal die gewünschte Anzahl. Bei halb oder doppelt reicht halbieren und verdoppeln.'],
+  [/^dreisatz/, () => 'Dreisatz: erst auf 1 Stück (oder 1 kg) umrechnen, dann mal die gewünschte Menge.'],
+  [/^tf\./, () => 'Gesamtpreis = Grundgebühr + Preis pro Einheit mal Anzahl der Einheiten.'],
+  [/^uz\./, () => 'Stunden und Minuten getrennt rechnen. 60 Minuten sind 1 Stunde: Wenn die Minuten über 60 gehen, eine Stunde dazu.'],
+  [/^wd\./, () => 'Weg = Geschwindigkeit · Zeit. Zeit = Weg : Geschwindigkeit. Geschwindigkeit = Weg : Zeit.'],
+  [/^dm\./, () => 'Durchschnitt: alle Werte zusammenzählen, dann durch die Anzahl der Werte teilen.'],
+  [/^st\.mittel/, () => 'Mittelwert: alle Werte addieren, durch die Anzahl teilen.'],
+  [/^rh\./, () => 'Relative Häufigkeit = Treffer : Versuche, als Bruch oder in Prozent (auf 100 erweitern).'],
+  [/^wk\./, () => 'Wahrscheinlichkeit = günstige Fälle : alle möglichen Fälle.'],
+  [/^(sd|kd)\./, () => 'Lies genau ab: bei Säulen die Höhe an der Achse, beim Kreisdiagramm den Anteil des Stücks (ein Viertel = 25 %).'],
+];
+for (const u of UNITS) {
+  const h = HILFEN.find(([re]) => re.test(u.key));
+  if (!h || u.hilfe) continue;
+  u.hilfe = true;
+  const orig = u.make;
+  u.make = () => { const t = orig(); if (!t.why && !t.tap) { let w = ''; try { w = h[1](t) || ''; } catch (e) { } if (w) t.why = w; } return t; };
+}
+
+// 2) „Stimmt das?“: eine fertige Rechnung mit einem typischen Fehler oder richtig; Antwort „Stimmt“ / „Stimmt nicht“.
+//    Bei falscher Rechnung nennt die Hilfe den typischen Fehler und das richtige Ergebnis.
+const STIMMT = (calc, correct, fehler, richtig) => {
+  return { q: `Stimmt das?  ${calc}`, opts: ['Stimmt', 'Stimmt nicht'], ok: correct ? 0 : 1,
+    why: correct ? 'Rechne zur Probe nach: Es stimmt.' : `${fehler} Richtig ist ${richtig}.` };
+};
+const wahl = (a, b) => Math.random() < .5 ? a : b;
+const stimmtEinheit = (area, lvl, key, make) => add(area, lvl, 'stimmt.' + key, () => { const [calc, richtigErg, falschErg, fehler] = make(), ok = Math.random() < .5;
+  return STIMMT(`${calc} ${ok ? richtigErg : falschErg}`, ok, fehler, richtigErg); });
+stimmtEinheit('gleich', 1, 'punkt', () => { const a = R(2, 9), b = R(2, 9), c = R(2, 9); return [`${a} + ${b} · ${c} =`, fmt(a + b * c), fmt((a + b) * c), 'Punkt vor Strich: zuerst die Malrechnung.']; });
+stimmtEinheit('gleich', 2, 'klammer', () => { const a = R(2, 9), b = R(2, 9), c = R(2, 5); return [`(${a} + ${b}) · ${c} =`, fmt((a + b) * c), fmt(a + b * c), 'Klammer zuerst.']; });
+stimmtEinheit('ganz', 2, 'minusminus', () => { const a = R(2, 9), b = R(2, 9); return [`${a} − (−${b}) =`, fmt(a + b), fmt(a - b), 'Minus minus ergibt Plus: 7 − (−3) = 7 + 3.']; });
+stimmtEinheit('ganz', 2, 'malneg', () => { const a = R(2, 9), b = R(2, 9); return [`(−${a}) · (−${b}) =`, fmt(a * b), MINUS + fmt(a * b), 'Minus mal Minus ergibt Plus.']; });
+stimmtEinheit('ganz', 1, 'subneg', () => { const a = R(2, 9), b = R(a + 1, a + 9); return [`${a} − ${b} =`, MINUS + fmt(b - a), fmt(b - a), 'Du gehst unter null: das Ergebnis ist negativ.']; });
+stimmtEinheit('stell', 1, 'mal10', () => { const a = R(11, 99) / 10; return [`${fmt(a)} · 10 =`, fmt(a * 10), fmt(a * 10) + '0', 'Mal 10 verschiebt das Komma nach rechts, es hängt keine Null an.']; });
+stimmtEinheit('stell', 2, 'dezmal', () => { const a = R(2, 9), b = R(2, 9); return [`0,${a} · 0,${b} =`, fmt(a * b / 100), fmt(a * b / 10), 'Beide Faktoren haben eine Nachkommastelle, das Ergebnis also zwei.']; });
+stimmtEinheit('stell', 3, 'dezplus', () => { const a = R(11, 59) / 10, b = R(1, 9) / 100; return [`${fmt(a)} + ${fmt(b)} =`, fmt(Math.round((a + b) * 100) / 100), fmt(Math.round((a + b * 10) * 100) / 100), 'Hundertstel und Zehntel nicht verwechseln: Komma unter Komma.']; });
+stimmtEinheit('mass', 2, 'm-cm', () => { const a = R(11, 99) / 10; return [`${fmt(a)} m =`, fmt(a * 100) + ' cm', fmt(a * 10) + ' cm', '1 m sind 100 cm, nicht 10 cm.']; });
+stimmtEinheit('mass', 2, 'h-min', () => { const a = R(1, 3) + 0.5; return [`${fmt(a)} h =`, fmt(a * 60) + ' min', fmt(Math.floor(a) * 100 + 50) + ' min', 'Eine Stunde hat 60 Minuten, nicht 100.']; });
+stimmtEinheit('bruch', 1, 'proz10', () => { const n = R(2, 19) * 10; return [`10 % von ${n} =`, fmt(n / 10), fmt(n * 10), '10 % ist ein Zehntel (durch 10), nicht mal 10.']; });
+stimmtEinheit('bruch', 2, 'proz50', () => { const n = R(3, 30) * 4; return [`50 % von ${n} =`, fmt(n / 2), fmt(n / 4), '50 % ist die Hälfte, nicht ein Viertel.']; });
+stimmtEinheit('bruchr', 1, 'plus', () => { const a = R(1, 3), b = R(1, 3), c = P([2, 3, 4, 5].filter(x => a < x && b < x)); return [`{${a}/${c}} + {${b}/${c}} =`, `{${a + b}/${c}}`, `{${a + b}/${c + c}}`, 'Bei gleichem Nenner bleibt der Nenner, nur die Zähler werden addiert.']; });
+stimmtEinheit('bruchr', 2, 'plus2', () => { const a = P([2, 3, 4]), b = P([2, 3, 5].filter(x => x !== a)); return [`{1/${a}} + {1/${b}} =`, `{${a + b}/${a * b}}`, `{2/${a + b}}`, 'Nenner nie addieren: erst auf den gemeinsamen Nenner erweitern.']; });
+stimmtEinheit('pot', 1, 'hoch', () => { const a = R(2, 9), n = P([2, 3]); return [`${a}${n === 2 ? '²' : '³'} =`, fmt(a ** n), fmt(a * n), 'Hochzahl heißt wiederholt malnehmen, nicht mal die Hochzahl.']; });
+stimmtEinheit('gleich', 2, 'gl', () => { const x = R(2, 9), a = R(2, 9); return [`x + ${a} = ${x + a}, daher x =`, fmt(x), fmt(x + 2 * a), 'Das Gegenteil von + ist −: x = Ergebnis − Zahl.']; });
+stimmtEinheit('geo', 2, 'umfang', () => { const a = R(3, 12), b = R(2, 9); return [`Rechteck ${a} cm × ${b} cm: Umfang`, fmt(2 * (a + b)) + ' cm', fmt(a * b) + ' cm', 'Umfang ist die Länge rund herum (2 · (a + b)), a · b ist die Fläche.']; });
+stimmtEinheit('daten', 1, 'durchschnitt', () => { const a = R(2, 9), b = a + 2 * R(1, 4); return [`Durchschnitt von ${a} und ${b} =`, fmt((a + b) / 2), fmt(a + b), 'Durch die Anzahl der Werte teilen.']; });
+stimmtEinheit('rund', 1, 'z', () => { const a = R(11, 99) * 10 + P([1, 2, 3, 6, 7, 8]); const r = Math.round(a / 10) * 10; return [`${a} auf Zehner gerundet:`, fmt(r), fmt(a < r ? r - 10 : r + 10), 'Die Einerziffer entscheidet: 0 bis 4 ab, 5 bis 9 auf.']; });
+
+// 3) Zahlenstrahl antippen: Antwortform t.tap wie beim Koordinatensystem; der Strich i liegt bei Wert i · schritt.
+//    ks = { nl: 1, min: erster Strich, max: letzter Strich, lab: {i: Text} }, richtige Eingabe „i|0“.
+const NU = 28, NR = 26;
+function nlGeo(o) { const W = 2 * NR + (o.max - o.min) * NU; return { W, H: 74, px: i => NR + (i - o.min) * NU, y0: 38 }; }
+function nlSVG(o) {
+  const g = nlGeo(o), { W, H, px, y0 } = g;
+  let s = `<defs><marker id="ksax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ks-pf"/></marker></defs>`
+    + `<line class="ks-achse" x1="6" x2="${W - 6}" y1="${y0}" y2="${y0}" marker-start="url(#ksax)" marker-end="url(#ksax)"/>`;
+  for (let i = o.min; i <= o.max; i++) { const lab = o.lab[i];
+    s += `<line class="ks-strich" x1="${px(i)}" x2="${px(i)}" y1="${y0 - (lab ? 8 : 5)}" y2="${y0 + (lab ? 8 : 5)}"/>` + (lab ? `<text class="ks-zahl" style="font-size:14px" x="${px(i)}" y="${y0 + 26}" text-anchor="middle">${lab}</text>` : ''); }
+  for (const p of o.punkte || []) { const X = px(p.i);
+    s += `<g class="ks-punkt ${p.cls || ''}"><path class="ks-x" d="M${X - 7} ${y0 - 7 - 12}L${X + 7} ${y0 + 7 - 12}M${X + 7} ${y0 - 7 - 12}L${X - 7} ${y0 + 7 - 12}"/><line class="ks-strich" x1="${X}" x2="${X}" y1="${y0 - 10}" y2="${y0 - 2}"/></g>`; }
+  if (o.tipp) s += `<rect class="ks-flaeche" data-act="tap" x="0" y="0" width="${W}" height="${H}"/>`;
+  return `<svg class="ks-svg${o.tipp ? ' tipp' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Zahlenstrahl">${s}</svg>`;
+}
+function nlPunkt(o, bx) { return { x: Math.min(o.max, Math.max(o.min, Math.round((bx - NR) / NU) + o.min)), y: 0 }; }
+// Beschriftung: lab(i) liefert Text oder ''; Wert w des Strichs i dient für die Frage
+const nlTask = (frage, i, ks, ansText, why) => ({ q: frage, tap: { x: i, y: 0 }, ks, a: 0, ansText, why });
+const nlLab = (min, max, f) => { const l = {}; for (let i = min; i <= max; i++) { const t = f(i); if (t) l[i] = t; } return l; };
+add('ganz', 1, 'nl.ganz', () => { const i = P([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]); return nlTask(`Tippe die Zahl ${fmt(i)} am Zahlenstrahl an.`, i, { nl: 1, min: -5, max: 5, lab: nlLab(-5, 5, k => k === 0 ? '0' : zk(k)) }, fmt(i), 'Links von 0 liegen die negativen Zahlen: −1 ist direkt links neben 0.'); });
+add('ganz', 3, 'nl.halbe', () => { const i = P([-5, -3, -1, 1, 3, 5]) , w = i / 2;
+  return nlTask(`Tippe die Zahl ${fmt(w)} am Zahlenstrahl an.`, i, { nl: 1, min: -6, max: 6, lab: nlLab(-6, 6, k => k % 2 ? '' : k === 0 ? '0' : zk(k / 2)) }, fmt(w), `Die Hälfte liegt genau in der Mitte zwischen zwei ganzen Zahlen: ${fmt(w)} liegt zwischen ${fmt(Math.floor(w))} und ${fmt(Math.floor(w) + 1)}.`); });
+add('stell', 1, 'nl.zehntel', () => { const i = R(1, 9); return nlTask(`Tippe die Zahl ${fmt(i / 10)} am Zahlenstrahl an.`, i, { nl: 1, min: 0, max: 10, lab: nlLab(0, 10, k => k % 5 ? '' : fmt(k / 10)) }, fmt(i / 10), 'Zehn Teile zwischen 0 und 1: jeder Strich ist ein Zehntel (0,1).'); });
+add('stell', 3, 'nl.hundertstel', () => { const i = P([1, 2, 3, 4, 6, 7, 8, 9]), w = i * 5 / 100;
+  return nlTask(`Tippe die Zahl ${fmt(w)} am Zahlenstrahl an.`, i, { nl: 1, min: 0, max: 10, lab: nlLab(0, 10, k => k % 5 ? '' : fmt(k / 20)) }, fmt(w), 'Zwischen 0 und 0,5 liegen zehn Schritte: jeder Strich ist 0,05.'); });
+add('bruch', 2, 'nl.viertel', () => { const i = P([1, 2, 3, 5, 6, 7]), g = Math.floor(i / 4), r = i % 4, bz = (g ? String(g) : '') + '{' + (r === 2 ? '1/2' : r + '/4') + '}';
+  return nlTask(`Tippe die Zahl ${bz} am Zahlenstrahl an.`, i, { nl: 1, min: 0, max: 8, lab: nlLab(0, 8, k => k % 4 ? '' : String(k / 4)) }, bz, 'Zwischen zwei ganzen Zahlen sind vier gleiche Teile: ein Teil ist ein Viertel, zwei Teile sind ein halbes.'); });
+
+// ---------- Themen von Mathe 7/8: Freischalten und Lernraum-Brücken (Paket 2, 07.12.2026) ----------
+// Fachliches, getrennt von app.js: welche Aufgabenarten zu einem Thema der Lehrer-App gehören (Kürzel wie dort), in welchem Jahr
+// es drankommt (I = g, II = u, Zweijahreszyklus) und in welchem Abschnitt des Schuljahrs (GKÜ 1 bis 4).
+// gate: true = Aufgaben kommen erst, wenn das Thema „schon dran war“; false = immer offen, nur für den Link „Im Lernraum erklärt“.
+// lr: true = Thema hat einen Lernraum. Aufgaben ohne Thema (Grundwissen der 5./6. Schulstufe, Alltag) sind immer offen.
+// ab: erst ab diesem Niveau gehören die Aufgaben zum Thema (darunter Grundwissen).
+// keys: Anfänge von Aufgabenschlüsseln (zuerst geprüft); areas: ganze Bereiche (danach geprüft).
+const THEMEN = [
+  { id: 'RaZa', titel: 'Rationale Zahlen', years: ['I', 'II'], gkue: 1, gate: true, lr: true, areas: ['ganz', 'zmeng'],
+    keys: ['begr.vorzeichen', 'begr.gegenzahl', 'begr.betrag', 'begr.nullpunkt'] },
+  { id: 'Pyth', titel: 'Satz des Pythagoras', years: ['I', 'II'], gkue: 1, gate: true, lr: true,
+    keys: ['pyth.', 'geo.pyth', 'pot.pyth', 'begr.pythagoras', 'begr.hypotenuse', 'begr.kathete'] },
+  { id: 'PoWu', titel: 'Potenzen und Wurzeln', years: ['I', 'II'], gkue: 1, gate: true, lr: true, areas: ['pot'],
+    keys: ['begr.potenz.', 'begr.wurzel'] },
+  { id: 'Term', titel: 'Terme', years: ['I', 'II'], gkue: 2, gate: true, lr: true,
+    keys: ['term.', 'begr.term', 'begr.variable', 'begr.koeffizient'] },
+  { id: 'Drei', titel: 'Dreiecke', years: ['I'], gkue: 2, gate: false, lr: true,
+    keys: ['geo.dreieck', 'geo.rechtwDreieck', 'geo.gleichseitig', 'geo.winkelDreieck', 'geo.basis', 'wk.gleichschenklig', 'begr.dreieck'] },
+  { id: 'Krei', titel: 'Kreis und Kreisteile', years: ['II'], gkue: 2, gate: true, lr: false,
+    keys: ['kreis.flaeche', 'kreis.rueck', 'kreis.formel', 'kreis.kontext', 'geo.kreisU', 'begr.sekante', 'begr.tangente', 'begr.passante'] },
+  { id: 'Proz', titel: 'Prozentrechnung', years: ['I', 'II'], gkue: 2, gate: false, lr: true,
+    keys: ['proz.', 'preis.rabatt', 'dez.proz', 'bruch.proz', 'begr.prozent', 'begr.grundwert'] },
+  { id: 'Glei', titel: 'Gleichungen', years: ['I', 'II'], gkue: 3, gate: true, lr: true, ab: 2,   // Niveau 1 (x + 5 = 12) bleibt offen
+    keys: ['gl.', 'umst.', 'zahlenraten', 'begr.gleichung', 'begr.umformen'] },
+  { id: 'Vier', titel: 'Vierecke', years: ['I'], gkue: 3, gate: false, lr: true,
+    keys: ['geo.viereckW', 'wk.viereck', 'geo.parallelo', 'begr.diagonale'] },
+  { id: 'PrPy', titel: 'Prisma und Pyramide', years: ['II'], gkue: 3, gate: true, lr: false,
+    keys: ['geo.prismaV', 'begr.prisma', 'begr.pyramide', 'begr.mantel'] },
+  { id: 'Prop', titel: 'Proportionalitäten', years: ['I'], gkue: 3, gate: true, lr: true,
+    keys: ['begr.propo', 'begr.antiproporional', 'begr.proportional'] },
+  { id: 'SymA', titel: 'Symmetrie und Ähnlichkeit', years: ['II'], gkue: 3, gate: true, lr: false,
+    keys: ['begr.kongruent', 'begr.aehnlich'] },
+  { id: 'Funk', titel: 'Funktionen', years: ['I', 'II'], gkue: 4, gate: true, lr: false,
+    keys: ['begr.linear'] },
+  { id: 'Stat', titel: 'Statistik (Median, Spannweite)', years: ['I', 'II'], gkue: 4, gate: true, lr: false,
+    keys: ['st.median', 'st.spann', 'begr.median'] },
+  { id: 'Wahr', titel: 'Wahrscheinlichkeiten', years: ['I'], gkue: 4, gate: true, lr: false,
+    keys: ['wk.muenze', 'wk.sicher', 'wk.wuerfel', 'wk.kugeln', 'wk.prozent', 'wk.regen', 'wk.gedaechtnis', 'wk.erwart', 'wk.gegen', 'wk.lotto'] },
+  { id: 'DDK', titel: 'Drehzylinder, Drehkegel und Kugel', years: ['II'], gkue: 4, gate: true, lr: false,
+    keys: ['begr.drehzylinder', 'begr.drehkegel'] },
+];
+const THEMA = {}; for (const t of THEMEN) THEMA[t.id] = t;
+for (const u of UNITS) {
+  const t = THEMEN.find(x => x.keys.some(p => u.key.startsWith(p))) || THEMEN.find(x => (x.areas || []).includes(u.area));
+  if (t && !(t.ab && u.lvl < t.ab)) u.th = t.id;
+}
+
 // ---------- Zwei Lernstände zusammenführen (05.12.2026, gemeinsamer Speicherbaustein) ----------
 // Laden ersetzt nie, sondern führt zusammen, damit ein Kind mit einer älteren Datei nichts verliert. hier = Stand im Browser,
 // dort = Stand aus der Datei; das Ergebnis ist ein neuer Lernstand. Regeln:
@@ -1785,7 +1979,8 @@ add('begr', 4, 'tv.naechst', () => { const a = R(6, 13), g = R(30, 90); return {
 // - areas: je Bereich das höhere Niveau (ein Aufstieg geht nie verloren), bei Gleichstand der mit mehr Aufgaben.
 // - days: je Tag der Eintrag mit mehr Aufgaben; hist: je Tag der Eintrag von hier, sonst von dort.
 // - checkups: beide, doppelte (gleiche Zeit) nur einmal, die letzten 40.
-// - Einstellungen (len) und Wiederholungslisten (rq, rk) von hier; Gesamtzahl cnt das Größere.
+// - Einstellungen (len, Schulstufe stufe, abgehakte Themen frei, Stand der Lehrkraft lk) und Wiederholungslisten (rq, rk) von hier,
+//   fehlen sie hier, von dort; Gesamtzahl cnt das Größere.
 function zusammenfuehren(hier, dort) {
   const a = hier || {}, b = dort || {}, kopie = x => x == null ? x : JSON.parse(JSON.stringify(x));
   const je = (x, y, wahl) => { const r = {}; for (const k of new Set([...Object.keys(x || {}), ...Object.keys(y || {})])) {
@@ -1830,7 +2025,7 @@ function answerText(t) {
   if (t.ansText) return t.ansText + (t.unit ? ' ' + t.unit : '');
   return (t.tol ? 'ca. ' : '') + fmt(t.tol ? Number(t.a.toPrecision(4)) : t.a) + (t.unit ? ' ' + t.unit : '');
 }
-if (typeof module !== 'undefined') module.exports = { ksSVG, ksPunkt, ksGeo, UNITS, AREAS, fmt, checkAnswer, parseNum, answerText, zusammenfuehren };
+if (typeof module !== 'undefined') module.exports = { THEMEN, THEMA, ksSVG, ksPunkt, ksGeo, nlSVG, nlPunkt, nlGeo, UNITS, AREAS, fmt, checkAnswer, parseNum, answerText, zusammenfuehren };
 
 
 </script>
@@ -2168,10 +2363,12 @@ const INT = [0, 1, 2, 4, 8, 16];            // Tage bis zur nächsten Wiederholu
 const MAST = [0, 0.34, 0.6, 0.8, 0.92, 1];  // Beitrag eines Fachs zur Beherrschung
 const DAY = 864e5;
 const PER_AREA_CHECK = 2;
+const STARTN = 3;                            // Start-Check: Aufgaben je Bereich, Treppe ab Niveau 2 (richtig: eins höher, falsch: eins tiefer)
+const RECHENFIT = 'https://ediqat.github.io/mathe/rechentrainer/', LERNRAUM = 'https://ediqat.github.io/mathe/lernraum/';
 let storageOk = true;
 // Fassung und Offline-Datei: bauen.js setzt FASSUNG ({nummer, datum}). Als heruntergeladene Datei (file:) fragt der
 // Trainer bei Internet nur die Versionsdatei der Webseite ab, ob es eine neuere Fassung gibt. Es werden keine Daten gesendet.
-const FASSUNG = {"nummer":"2026-12-07.2","datum":"2026-12-07"};
+const FASSUNG = {"nummer":"2026-12-07.8","datum":"2026-12-07"};
 const WEBSEITE = 'https://ediqat.github.io/mathe/kopfrechnen/';
 const OFFLINE = typeof location !== 'undefined' && location.protocol === 'file:';
 let neueFassung = null;
@@ -2194,12 +2391,13 @@ const SP = SPEICHERN.erstellen({
   lesen: text => { try { const o = JSON.parse(text); return o && o.v === 1 && o.units && typeof o.units === 'object' ? o : null; } catch (e) { return null; } },
   zusammenfuehren: o => { S = Object.assign(blank(), zusammenfuehren(S, o)); save(); },
   hatDaten: () => Object.keys(S.units).length > 0 || S.checkups.length > 0,
-  neuZeichnen: () => { if (screen === 'home' || screen === 'data') keep(); },   // nie mitten in einer Aufgabe
+  neuZeichnen: () => { if (screen === 'start' && S.stufe && startStep === 1) screen = 'home'; if (screen === 'home' || screen === 'data') keep(); },   // nie mitten in einer Aufgabe
 });
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const areaOf = id => AREAS.find(a => a.id === id);
 const aState = id => S.areas[id] || (S.areas[id] = { lvl: 1, win: [], rec: [] });
 const unitsOf = id => UNITS.filter(u => u.area === id);
+const UNIT = {}; for (const u of UNITS) UNIT[u.key] = u;
 const pctTxt = x => (x < 10 && x > 0 ? x.toFixed(1) : String(Math.round(x))).replace('.', ',');
 
 function streak() {
@@ -2230,12 +2428,54 @@ function snapshot() {
   const ks = Object.keys(S.hist).sort(); if (ks.length > 200) for (const k of ks.slice(0, ks.length - 200)) delete S.hist[k];
 }
 
-const measure = m => m === 'check' || m === 'up';      // Messungen: verändern den Übungsstand nicht
+const measure = m => m === 'check' || m === 'up' || m === 'start';   // Messungen: verändern den Übungsstand nicht
 const checksFor = id => S.checkups.filter(c => id === 'g' ? !c.part : c.res && c.res[id]);
 const UPW = 2, UPN = 6, UPOK = 5;                                  // Niveau-Check: 2 Aufwärmaufgaben (aktuelles Niveau, zählen nicht) + 6 Aufgaben auf dem nächsten Niveau, ab 5 richtig steigt man auf
 function weakAreas() {                                    // Bereiche mit Übungsbedarf: zuletzt unter 85 % richtig
-  return AREAS.map(a => { const r = aState(a.id).rec; return { id: a.id, n: r.length, acc: r.length ? r.reduce((x, y) => x + y, 0) / r.length : null }; })
+  return openAreas().map(a => { const r = aState(a.id).rec; return { id: a.id, n: r.length, acc: r.length ? r.reduce((x, y) => x + y, 0) / r.length : null }; })
     .filter(x => x.n >= 5 && x.acc < 0.85).sort((p, q) => p.acc - q.acc).slice(0, 5).map(x => x.id);
+}
+
+// ---------- Passung: Schulstufe, Themen freischalten, Brücken (Paket 2, 07.12.2026) ----------
+// S.stufe = {n, sj}: Schulstufe 5–8 im Schuljahr sj (0 = weiß nicht: alles offen); sie zählt jedes Schuljahr von selbst weiter.
+// S.frei[Thema] = {on, sj}: vom Kind gesetzt; „aus“ gilt nur im selben Schuljahr. S.lk = {gkue, sj}: Stand laut Link der Lehrkraft (#gkue=2).
+// Sonst gilt: 7. Stufe hat die Themen dieses Jahres bis zur laufenden GKÜ, 8. Stufe zusätzlich alle des Vorjahres, 5./6. noch keine.
+const schuljahr = (d = new Date()) => d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;   // September bis August
+const jahrVon = sj => sj % 2 === 0 ? 'I' : 'II';
+function gkueJetzt() {
+  if (S.lk && S.lk.sj === schuljahr() && S.lk.gkue) return S.lk.gkue;
+  const m = new Date().getMonth(); return m >= 8 && m <= 10 ? 1 : m === 11 || m <= 1 ? 2 : m <= 3 ? 3 : 4;   // Sep–Nov, Dez–Feb, Mär–Apr, ab Mai
+}
+function stufe() { const s = S.stufe; if (!s || !s.n) return 0; return Math.min(9, s.n + schuljahr() - (s.sj || schuljahr())); }
+function themaAuto(th) {
+  const st = stufe(); if (!st || st >= 9) return true; if (st <= 6) return false;
+  const sj = schuljahr(), jetzt = th.years.includes(jahrVon(sj)) && gkueJetzt() >= th.gkue;
+  return st === 7 ? jetzt : jetzt || th.years.includes(jahrVon(sj - 1));
+}
+function themaOffen(th) {
+  if (!th.gate) return true;
+  const f = S.frei && S.frei[th.id];
+  if (f && (f.on || f.sj === schuljahr())) return !!f.on;
+  return themaAuto(th);
+}
+const unitOffen = u => !u.th || themaOffen(THEMA[u.th]);
+const openUnits = id => unitsOf(id).filter(unitOffen);
+const openAreas = () => AREAS.filter(a => openUnits(a.id).length);
+const zuThemen = id => [...new Set(unitsOf(id).filter(u => u.th && THEMA[u.th].gate && !themaOffen(THEMA[u.th])).map(u => u.th))];   // gesperrte Themen im Bereich
+function setFrei(id, on) { (S.frei || (S.frei = {}))[id] = { on: !!on, sj: schuljahr() }; }
+const STUFEN = [[5, '1. Klasse'], [6, '2. Klasse'], [7, '3. Klasse'], [8, '4. Klasse']];
+const stufeTxt = n => n ? `${n}. Schulstufe (${STUFEN.find(x => x[0] === n) ? STUFEN.find(x => x[0] === n)[1] : 'fertig'})` : 'nicht angegeben';
+function brauchtRechenfit() {                             // Brücke: Einmaleins oder Plus & Minus im Training zuletzt unter 70 % richtig
+  return ['mal', 'plus'].filter(id => {
+    const a = aState(id), r = a.rec;
+    if (r.length >= 5) return r.reduce((x, y) => x + y, 0) / r.length < 0.7;
+    return !!(a.ein && a.ein[1] && a.ein[0] / a.ein[1] < 0.5);              // Start-Check (3 Aufgaben): höchstens 1 richtig
+  });
+}
+function vRechenfit(ids) {
+  if (!ids.length) return '';
+  return `<div class="bridge"><p><b>Grundrechnen festigen:</b> ${ids.map(id => esc(areaOf(id).titel)).join(' und ')} ${ids.length > 1 ? 'sitzen' : 'sitzt'} noch nicht sicher. In <b>Rechenfit</b> übst du das Schritt für Schritt, bis es ganz ohne Nachdenken geht.</p>
+    <a class="btn" href="${RECHENFIT}" target="_blank" rel="noopener">Rechenfit öffnen</a></div>`;
 }
 
 // ---------- Auswahl ----------
@@ -2259,43 +2499,60 @@ function wpick(items, wf) {
   return items[items.length - 1];
 }
 function pickUnit(aid, exact, lvlOver) {
-  const lvl = lvlOver || aState(aid).lvl;
-  let c = unitsOf(aid).filter(u => exact ? u.lvl === lvl : u.lvl <= Math.min(MAXL, lvl + 1));
-  if (!c.length) c = unitsOf(aid);
+  const lvl = lvlOver || aState(aid).lvl, offen = openUnits(aid);
+  let c = offen.filter(u => exact ? u.lvl === lvl : u.lvl <= Math.min(MAXL, lvl + 1));
+  if (!c.length) c = offen.filter(u => u.lvl <= lvl);     // Niveau gesperrt (Thema noch nicht dran): darunter, sonst irgendein offenes
+  if (!c.length) c = offen.length ? offen : unitsOf(aid);
   return wpick(c, u => unitWeight(u, lvl));
 }
 function pickAreaMixed() {
-  return wpick(AREAS, a => {
+  return wpick(openAreas(), a => {
     const r = aState(a.id).rec, acc = r.length ? r.reduce((x, y) => x + y, 0) / r.length : 0.6;
     return (1 + 2 * (1 - acc)) * (a.id === sess.lastArea ? 0.2 : 1);
   }).id;
 }
 
 // ---------- Training ----------
+let startStep = 1, themenAuf = false;
 let screen = 'home', sess = null, dataMsg = '', confirmReset = false, histSel = 'g', chkKind = 'all', chkSel = [];
 
 function startSession(mode, areaId, opt) {
   opt = opt || {};
-  let areas = AREAS.map(x => x.id), per = PER_AREA_CHECK, total = S.len || 25, plan = null;
-  if (mode === 'check') {
-    if (opt.areas && opt.areas.length) { areas = opt.areas; per = 3; }
+  let areas = openAreas().map(x => x.id), per = PER_AREA_CHECK, total = S.len || 25, plan = null, stair = null;
+  if (mode === 'check' || mode === 'start') {
+    if (mode === 'start') { per = STARTN; stair = {}; for (const a of areas) stair[a] = { lvl: 2, best: 0, ok: 0, n: 0 }; }
+    else if (opt.areas && opt.areas.length) { areas = opt.areas; per = 3; }
     total = areas.length * per;
     for (let t = 0; t < 60; t++) { plan = shuf(areas.flatMap(a => Array(per).fill(a))); if (areas.length < 2 || !plan.some((x, i) => i && x === plan[i - 1])) break; }
   } else if (mode === 'up') { total = UPW + UPN; plan = Array(UPW + UPN).fill(areaId); }
-  sess = { mode, areaId: areaId || null, total, done: 0, queue: [], results: [], recent: [], used: new Set(), seenQ: new Set(), lastArea: null, lvlUps: [], readyNow: [], plan, part: mode === 'check' && areas.length < AREAS.length, cur: null, t0: Date.now() };
+  sess = { mode, areaId: areaId || null, total, done: 0, queue: [], results: [], recent: [], used: new Set(), seenQ: new Set(), lastArea: null, lvlUps: [], readyNow: [], plan, stair, part: mode === 'check' && !!(opt.areas && opt.areas.length), cur: null, t0: Date.now() };
   screen = 'train'; nextTask();
+}
+// Leichtere Form nach zwei Fehlern (Paket 3): Zahlenaufgabe → Auswahl aus vier Antworten (typische Fehlgriffe), sonst eine Stufe leichter.
+function leichter(unit, task) {
+  if (!task.opts && !task.tap && !task.frac && !task.tol && Number.isFinite(task.a)) {
+    const a = task.a, c = new Set();
+    for (const w of [a + 1, a - 1, a + 10, a - 10, a * 10, a / 10, -a, a + 2, a - 2]) if (Number.isFinite(w) && Math.abs(w - a) > 1e-9 && (a < 0 || w >= 0) && (w === -a ? a !== 0 && Number.isInteger(a) : true) && (Number.isInteger(a) ? Number.isInteger(w) : true)) c.add(clean(w));
+    const wr = shuf([...c]).slice(0, 3); if (wr.length >= 2) {
+      const all = shuf([a, ...wr]), u = task.unit ? ' ' + task.unit : '';
+      return { q: task.pre && !task.inline ? task.q + ' → ' + task.pre : task.q, opts: all.map(v => fmt(v) + u), ok: all.indexOf(a), why: task.why || '', fig: task.fig, sig: task.sig, easy: true };
+    }
+  }
+  const lv = unit.lvl > 1 ? pickUnit(unit.area, false, unit.lvl - 1) : null;
+  if (lv && lv.lvl < unit.lvl) { const t = lv.make(); t.easy = true; return t; }
+  return null;
 }
 function nextTask() {
   if (sess.done >= sess.total) return finish();
   let unit, task, retry = false;
   const qi = sess.queue.findIndex(q => q.at <= sess.done);
-  if (qi >= 0) { unit = sess.queue.splice(qi, 1)[0].unit; task = unit.make(); retry = true; }
+  if (qi >= 0) { const qe = sess.queue.splice(qi, 1)[0]; unit = qe.unit; task = unit.make(); retry = true; if (qe.easy) { const lt = leichter(unit, task); if (lt) task = lt; } }
   else {
     const aid = measure(sess.mode) ? sess.plan[sess.done] : sess.areaId || pickAreaMixed();
     let tries = 0;
     const hist = S.rq || (S.rq = []), rk = S.rk || (S.rk = []);
     const weak = u => { const s = S.units[u.key]; return !measure(sess.mode) && s && s.n && s.box <= 1; };   // Fehlerkandidaten dürfen wiederkehren
-    do { unit = pickUnit(aid, measure(sess.mode), sess.mode === 'up' ? Math.min(MAXL, aState(aid).lvl + (sess.done >= UPW ? 1 : 0)) : 0); task = unit.make(); tries++; }
+    do { unit = pickUnit(aid, measure(sess.mode), sess.mode === 'up' ? Math.min(MAXL, aState(aid).lvl + (sess.done >= UPW ? 1 : 0)) : sess.mode === 'start' ? sess.stair[aid].lvl : 0); task = unit.make(); tries++; }
     while (tries < 30 && (sess.seenQ.has(qk(task.q, task.sig)) || (hist.includes(qk(task.q, task.sig)) && !weak(unit))));
     sess.seenQ.add(qk(task.q, task.sig)); sess.used.add(unit.key);
     hist.push(qk(task.q, task.sig)); if (hist.length > 500) hist.splice(0, hist.length - 500);
@@ -2305,7 +2562,7 @@ function nextTask() {
   sess.cur = { warm: sess.mode === 'up' && sess.done < UPW, unit, task, retry, t0: performance.now(), input: '', inp2: '', field: 0, answered: false, ok: null, adv: false };
   render();
 }
-function limitFor(u, task) { return areaOf(u.area).t * (1 + 0.25 * (u.lvl - 1)) * (task.opts ? 1.5 : 1) * 1000; }
+function limitFor(u, task) { return areaOf(u.area).t * (1 + 0.25 * (u.lvl - 1)) * (task.opts ? 1.5 : 1) * (S.zeit ? 1.5 : 1) * 1000; }   // „mehr Zeit“: Schnell-Grenze × 1,5
 
 // Bruch-Aufgaben haben zwei Felder (Zähler über Nenner): c.input = Zähler, c.inp2 = Nenner, c.field = aktives Feld
 const fld = c => (c.task.frac && c.field === 1 ? 'inp2' : 'input');
@@ -2370,9 +2627,11 @@ function record(c, ok, ms) {
   const u = c.unit, t = c.task, lim = limitFor(u, t);
   if (measure(sess.mode)) {   // Check-up und Niveau-Check messen nur: Übungsstand bleibt unverändert, gezählt wird er trotzdem
     countTask(u.area, ok, ms);
+    if (sess.mode === 'start') { const st = sess.stair[u.area]; st.n++; if (ok) { st.ok++; st.best = Math.max(st.best, u.lvl); st.lvl = Math.min(MAXL, u.lvl + 1); } else st.lvl = Math.max(1, u.lvl - 1); }
     sess.results.push({ key: u.key, area: u.area, q: t.q, ans: answerText(t), ok, retry: false, ms, fast: ok && ms <= lim, warm: !!c.warm });
     sess.done++; save(); return;
   }
+  if (t.easy) { countTask(u.area, ok, ms); sess.results.push({ key: u.key, area: u.area, q: t.q, ans: answerText(t), ok, retry: true, ms }); sess.done++; save(); return; }   // leichtere Form (nach zwei Fehlern): Hilfe, ändert den Lernstand der Aufgabenart nicht
   const s = S.units[u.key] || (S.units[u.key] = { n: 0, ok: 0, box: 0, last: 0, ms: 0 });
   s.n++; s.last = Date.now(); s.ms = s.ms ? 0.7 * s.ms + 0.3 * ms : ms;
   if (ok) { s.ok++; s.box = ms <= lim ? Math.min(5, s.box + 1) : Math.max(s.box, 1); } else s.box = Math.max(0, s.box - 2);
@@ -2392,6 +2651,7 @@ function record(c, ok, ms) {
   sess.results.push({ key: u.key, area: u.area, q: t.q, ans, ok, retry: c.retry, ms });
   sess.done++;
   if (!ok && !c.retry && !measure(sess.mode) && sess.queue.length < 3) sess.queue.push({ unit: u, at: sess.done + 3 + R(0, 2) });
+  else if (!ok && c.retry && !measure(sess.mode) && sess.queue.length < 3) sess.queue.push({ unit: u, at: sess.done + 2 + R(0, 1), easy: true });   // zweiter Fehler: leichtere Form
   save();
 }
 function advance() {
@@ -2414,6 +2674,16 @@ function finish() {
     sess.up = { ok, pass: ok >= UPOK, from: a.lvl, to: a.lvl + 1 };
     if (sess.up.pass) { a.lvl++; a.win = []; a.ready = false; }
   }
+  if (sess.mode === 'start') {                            // Einstufung: fertige Bereiche starten auf dem höchsten richtig gelösten Niveau; nie senken
+    sess.einst = [];
+    for (const id in sess.stair) {
+      const st = sess.stair[id]; if (st.n < STARTN) continue;
+      const a = aState(id), to = Math.max(1, st.best); a.ein = [st.ok, st.n];
+      if (to > a.lvl) { a.start = (a.start || 1) + to - a.lvl; sess.einst.push({ area: id, from: a.lvl, to }); a.lvl = to; a.win = []; a.ready = false; }
+      else sess.einst.push({ area: id, from: a.lvl, to: a.lvl });
+    }
+    S.startDone = dayKey();
+  }
   snapshot();                                              // Verlauf je Bereich (S.hist), am Ende jeder Runde
   save();
   screen = 'summary'; render();
@@ -2430,7 +2700,7 @@ const $app = document.getElementById('app');
 function keep() { const y = window.scrollY; render(); window.scrollTo(0, y); }   // gleiche Ansicht neu zeichnen, ohne nach oben zu springen
 function render() {
   window.scrollTo(0, 0);
-  $app.innerHTML = screen === 'home' ? vHome() : screen === 'train' ? vTrain() : screen === 'summary' ? vSummary() : vData();
+  $app.innerHTML = screen === 'home' ? vHome() : screen === 'start' ? vStart() : screen === 'train' ? vTrain() : screen === 'summary' ? vSummary() : vData();
   SP.zeigen(screen !== 'train');
   if (screen === 'train') { const b = document.getElementById('goOn'); if (b) b.focus({ preventScroll: true }); }
 }
@@ -2478,11 +2748,12 @@ function vNeu() {
 }
 function vHome() {
   const dk = S.days[dayKey()] || { n: 0, ok: 0 }, st = streak();
-  const total = totalCount(), stars = AREAS.reduce((x, a) => x + aState(a.id).lvl - 1, 0);   // Sterne erst für Aufstiege: Start 0 (Wunsch der Lehrkraft 21.11.2026)
+  const total = totalCount(), stars = AREAS.reduce((x, a) => x + Math.max(0, aState(a.id).lvl - (aState(a.id).start || 1)), 0);   // Sterne erst für Aufstiege: Start 0 (Wunsch der Lehrkraft 21.11.2026)
   const mine = checksFor(histSel), lastC = mine.length ? mine[mine.length - 1] : null, prevC = mine.length > 1 ? mine[mine.length - 2] : null;
   const first = mine.length ? mine[0] : null, cs = mine;
-  const ckAreas = chkKind === 'weak' ? weakAreas() : chkKind === 'custom' ? chkSel : AREAS.map(x => x.id);
-  const ckN = chkKind === 'all' ? AREAS.length * PER_AREA_CHECK : ckAreas.length * 3;
+  const offen = openAreas(), zuA = AREAS.filter(a => !offen.includes(a)), nAll = offen.length * PER_AREA_CHECK;
+  const ckAreas = chkKind === 'weak' ? weakAreas() : chkKind === 'custom' ? chkSel.filter(id => offen.some(a => a.id === id)) : offen.map(x => x.id);
+  const ckN = chkKind === 'all' ? nAll : ckAreas.length * 3;
   const full = checksFor('g'), lastF = full.length ? full[full.length - 1] : null;
   const since = lastF ? Math.floor((Date.now() - lastF.t) / DAY) : null;
   const due = !lastF || since >= 7;
@@ -2491,7 +2762,7 @@ function vHome() {
   let delta = '';
   if (lv != null && pv != null) { const d = Math.round(lv) - Math.round(pv); delta = `<span class="cmp ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲ +' + d : d < 0 ? '▼ ' + d : '='} gegenüber dem Check-up davor</span>`; }
   const startTxt = fv != null && cs.length > 1 ? `Dein erster Check-up: ${Math.round(fv)} %.` : '';
-  const cards = AREAS.map(a => {
+  const cards = offen.map(a => {
     const lvl = aState(a.id).lvl, g = areaStats(a.id), tot = areaTot(a.id), rec = aState(a.id).rec;
     const acc = rec.length ? Math.round(100 * rec.reduce((x, y) => x + y, 0) / rec.length) : tot[1] ? Math.round(100 * tot[0] / tot[1]) : null;
     const dots = [1, 2, 3, 4].map(i => `<span class="dot${i <= lvl ? ' on' : ''}"></span>`).join('');
@@ -2503,11 +2774,20 @@ function vHome() {
       <div class="bar" role="img" aria-label="${acc == null ? 'noch nicht geübt' : 'zuletzt ' + acc + ' Prozent richtig'}"><i class="b-safe" style="width:${acc == null ? 0 : acc}%"></i></div>
       <p class="bart">${tot[1] ? `<b>${tot[1]}</b> Aufgaben geübt · zuletzt <b>${acc} %</b> richtig` : 'Noch nicht geübt'}</p>
       <p class="bart">${g.safe ? `<b>${g.safe}</b> Aufgabenarten sitzen sicher` : 'Noch nichts gefestigt'}</p>
+      ${zuThemen(a.id).length ? `<p class="bart zu">Kommt später dazu: ${zuThemen(a.id).map(t => esc(THEMA[t].titel)).join(', ')}</p>` : ''}
       ${ready ? `<button class="btn up" data-act="up" data-id="${a.id}">⭐ Bereit für Niveau ${lvl + 1}? Teste dich</button>` : ''}
       <button class="btn ghost" data-act="area" data-id="${a.id}">Nur das üben</button>
     </article>`;
   }).join('');
   const opts = `<option value="g"${histSel === 'g' ? ' selected' : ''}>Alle Bereiche</option>` + AREAS.map(a => `<option value="${a.id}"${histSel === a.id ? ' selected' : ''}>${esc(a.titel)}</option>`).join('');
+  const lk = S.lk && S.lk.sj === schuljahr() ? ` Laut deiner Lehrkraft seid ihr bei der <b>${S.lk.gkue}. Schularbeit</b>.` : '';
+  const soon = zuA.length ? `<h3 class="ch">Bald dran</h3><p class="hint">Diese Bereiche kommen dazu, sobald ihr die Themen im Unterricht hattet.</p>
+    <ul class="rows plain soon">${zuA.map(a => `<li><span>${esc(a.titel)} <small class="muted">${zuThemen(a.id).map(t => esc(THEMA[t].titel)).join(', ')}</small></span><button class="btn ghost small" data-act="freiarea" data-id="${a.id}">Hatten wir schon</button></li>`).join('')}</ul>` : '';
+  const themen = `<details class="themen"${themenAuf ? ' open' : ''}><summary>Welche Themen hattet ihr schon?</summary>
+    <p class="hint">Deine Schulstufe: <b>${stufeTxt(stufe())}</b> <button class="btn ghost small" data-act="stufeneu">ändern</button></p>
+    <p class="hint">Abgehakte Themen kommen im Training und im Check-up vor.${lk} Grundwissen wie Einmaleins, Brüche, Maße und Alltag ist immer dabei.</p>
+    <ul class="thl">${THEMEN.filter(t => t.gate).map(t => `<li><label><input type="checkbox" data-act="frei" data-id="${t.id}"${themaOffen(t) ? ' checked' : ''}> ${esc(t.titel)}</label></li>`).join('')}</ul>
+    ${S.frei && Object.keys(S.frei).length ? '<button class="btn ghost small" data-act="freiauto">Wieder automatisch nach Schulstufe</button>' : ''}</details>`;
   return `<main class="wrap">${vNeu()}
     <header class="top"><h1>Kopfrechentrainer</h1><p class="lead">Jeden Tag ein paar Minuten. Was noch wackelt, kommt öfter. Was sitzt, kommt nur noch selten.</p></header>
     <section class="today" aria-label="Heute">
@@ -2523,11 +2803,12 @@ function vHome() {
       <div class="go">
         <div class="mode train"><button class="btn primary big" data-act="mixed">Training starten</button>
           <div class="len" role="group" aria-label="Länge des Trainings"><span>Länge:</span>${[[15, 'kurz'], [25, 'normal'], [50, 'lang']].map(([n, l]) => `<button class="chip${(S.len || 25) === n ? ' on' : ''}" data-act="len" data-n="${n}">${l} (${n})</button>`).join('')}</div>
+          <label class="zeit"><input type="checkbox" data-act="zeit"${S.zeit ? ' checked' : ''}> Mehr Zeit (Schnell-Grenze × 1,5)</label>
           <p class="hint"><b>Täglich 5 bis 10 Minuten.</b> Die Aufgaben passen sich an dich an. Was oft falsch war, kommt öfter, was sitzt, nur noch selten.</p></div>
         <div class="mode chk"><div class="ckopt" role="group" aria-label="Art des Check-ups">${[['all', 'Alles gemischt'], ['weak', 'Wo ich üben muss'], ['custom', 'Selbst wählen']].map(([k, l]) => `<button class="chip${chkKind === k ? ' on' : ''}" data-act="ck" data-k="${k}">${l}</button>`).join('')}</div>
-          ${chkKind === 'custom' ? `<div class="cksel">${AREAS.map(x => `<label><input type="checkbox" data-act="cksel" data-id="${x.id}"${chkSel.includes(x.id) ? ' checked' : ''}> ${esc(x.titel)}</label>`).join('')}</div>` : ''}
+          ${chkKind === 'custom' ? `<div class="cksel">${offen.map(x => `<label><input type="checkbox" data-act="cksel" data-id="${x.id}"${chkSel.includes(x.id) ? ' checked' : ''}> ${esc(x.titel)}</label>`).join('')}</div>` : ''}
           <button class="btn checkbtn big" data-act="check"${ckN === 0 ? ' disabled' : ''}>Check-up starten${ckN ? ` (${ckN} Aufgaben)` : ''}${due && chkKind === 'all' ? ' · fällig' : ''}</button>
-          <p class="hint">${chkKind === 'all' ? `<b>Standortbestimmung, einmal pro Woche ist ideal.</b> ${AREAS.length * PER_AREA_CHECK} Aufgaben, ${PER_AREA_CHECK} aus jedem Bereich. Nur dieser Check-up zählt im Gesamtverlauf. ` : chkKind === 'weak' ? (ckAreas.length ? `Prüft die Bereiche, in denen du zuletzt unter 85 % hattest: <b>${ckAreas.map(id => esc(areaOf(id).titel)).join(', ')}</b>. 3 Aufgaben je Bereich. ` : 'Zurzeit gibt es keinen Bereich mit Übungsbedarf. Übe zuerst im Training, dann erscheinen hier die Bereiche. ') : 'Wähle die Bereiche, die du prüfen willst. 3 Aufgaben je Bereich. '}Der Check-up misst nur und verändert deinen Übungsstand nicht. ${dueTxt}</p>
+          <p class="hint">${chkKind === 'all' ? `<b>Standortbestimmung, einmal pro Woche ist ideal.</b> ${nAll} Aufgaben, ${PER_AREA_CHECK} aus jedem Bereich. Nur dieser Check-up zählt im Gesamtverlauf. ` : chkKind === 'weak' ? (ckAreas.length ? `Prüft die Bereiche, in denen du zuletzt unter 85 % hattest: <b>${ckAreas.map(id => esc(areaOf(id).titel)).join(', ')}</b>. 3 Aufgaben je Bereich. ` : 'Zurzeit gibt es keinen Bereich mit Übungsbedarf. Übe zuerst im Training, dann erscheinen hier die Bereiche. ') : 'Wähle die Bereiche, die du prüfen willst. 3 Aufgaben je Bereich. '}Der Check-up misst nur und verändert deinen Übungsstand nicht. ${dueTxt}</p>
         </div>
       </div>
     </section>
@@ -2539,13 +2820,32 @@ function vHome() {
       ${delta || startTxt ? `<p class="hint">${delta} ${startTxt}</p>` : ''}
       ${chart()}
     </section>
+    ${!S.stufe ? `<div class="bridge"><p><b>Neu:</b> Sag, in welche Schulstufe du gehst. Dann kommen nur Themen, die ihr schon hattet, und ein kurzer Start-Check stuft dich ein.</p><button class="btn" data-act="stufeneu">Schulstufe wählen</button></div>` : ''}
+    ${vRechenfit(brauchtRechenfit())}
     <h2 class="sec">Bereiche</h2>
     <p class="hint">Der Balken zeigt, wie viel du zuletzt in diesem Bereich richtig hattest (letzte 20 Aufgaben). Das <b>Niveau</b> (1 bis 4) bestimmt, wie schwer die Aufgaben sind. Bist du in einem Bereich sicher, erscheint dort „Bereit für das nächste Niveau“. Ein kurzer Niveau-Check (2 Aufwärmaufgaben, dann 6 Aufgaben auf dem nächsten Niveau, ab 5 richtig) bringt dich hinauf. Mit − und + kannst du das Niveau auch selbst ändern. „Sitzt sicher“ heißt: mehrmals schnell richtig gelöst. Das Kürzel (z. B. G4) nennt das passende Lernziel.</p>
     <div class="areas">${cards}</div>
+    ${soon}${themen}
     <section class="foot"><p>${storageOk ? 'Dein Lernstand liegt in diesem Browser und in deiner Speicherdatei.' : 'Der Browser speichert hier nichts. Bitte den Lernstand am Ende speichern.'} Auf einem anderen Gerät: dort die Speicherdatei laden.</p>
       <button class="btn" data-act="data">Speichern und laden</button></section>
     ${vOffline()}
   </main>`;
+}
+
+function vStart() {                                       // erster Start (oder „Schulstufe wählen“): Schulstufe, dann Start-Check anbieten
+  const alt = Object.keys(S.units).length > 0 || S.checkups.length > 0;
+  if (startStep === 1) return `<main class="wrap narrow start">
+    <h1>${alt ? 'Deine Schulstufe' : 'Willkommen beim Kopfrechentrainer'}</h1>
+    <p class="lead">In welche Schulstufe gehst du?</p>
+    <div class="stufen">${STUFEN.map(([n, k]) => `<button class="btn" data-act="stufe" data-n="${n}">${n}. Schulstufe<small>${k}</small></button>`).join('')}
+      <button class="btn ghost" data-act="stufe" data-n="0">Weiß ich nicht</button></div>
+    <p class="hint">Dann kommen nur Themen, die ihr im Unterricht schon hattet, zum Beispiel Gleichungen erst, wenn sie dran waren. Ändern kannst du das später auf der Übersicht unter „Welche Themen hattet ihr schon?“.</p>
+    ${alt ? '<div class="go"><button class="btn ghost" data-act="home">← Zurück</button></div>' : ''}</main>`;
+  const n = openAreas().length * STARTN;
+  return `<main class="wrap narrow start"><h1>Kurzer Start-Check</h1>
+    <p class="lead">${n} Aufgaben, ${STARTN} aus jedem Bereich. Danach startest du in jedem Bereich auf dem Niveau, das zu dir passt.</p>
+    <p class="hint">Ist eine Aufgabe richtig, wird die nächste im selben Bereich schwerer, sonst leichter. Du kannst jederzeit aufhören: Bereiche mit ${STARTN} Aufgaben werden trotzdem eingestuft.${alt ? ' Dein Niveau wird dabei nur erhöht, nie gesenkt.' : ''} Der Start-Check misst nur und verändert deinen Übungsstand nicht.</p>
+    <div class="go"><button class="btn primary big" data-act="startcheck">Start-Check machen</button><button class="btn" data-act="startskip">${alt ? 'Nicht jetzt' : 'Überspringen, auf Niveau 1 beginnen'}</button></div></main>`;
 }
 
 function vTrain() {
@@ -2553,7 +2853,7 @@ function vTrain() {
   const head = `<div class="thead"><button class="btn ghost small" data-act="quit">Beenden</button>
     <div class="prog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${sess.total}" aria-valuenow="${sess.done}"><i style="width:${pct}%"></i></div>
     <span class="cnt">${Math.min(sess.done + (c.answered ? 0 : 1), sess.total)} / ${sess.total}</span></div>
-    <p class="tag">${esc(area.titel)}${sess.mode === 'check' ? ' · Check-up' : sess.mode === 'up' ? ' · Niveau-Check' : ''}${c.retry ? ' · noch einmal' : ''}</p>`;
+    <p class="tag">${esc(area.titel)}${sess.mode === 'check' ? ' · Check-up' : sess.mode === 'up' ? ' · Niveau-Check' : sess.mode === 'start' ? ' · Start-Check' : ''}${c.retry ? ' · noch einmal' : ''}</p>`;
   let body;
   const fig = t.fig ? `<div class="bild">${t.fig}</div>` : '';
   if (t.tap) body = vTipp(c, t);
@@ -2580,26 +2880,26 @@ function vTrain() {
     fb = c.ok ? `<div class="fb good" role="status">Richtig</div>`
       : `<div class="fb bad" role="status"><p><b>Das stimmt nicht.</b> Richtig ist: <span class="rt">${rich(ans)}</span></p>${t.why ? `<p class="why">${rich(t.why)}</p>` : ''}<button id="goOn" class="btn primary" data-act="next">Weiter</button></div>`;
   }
-  if (sess.confirmQuit) return `<main class="wrap narrow">${head}<div class="warn" role="alertdialog" aria-labelledby="wt"><h2 id="wt">${sess.mode === 'up' ? 'Niveau-Check' : 'Check-up'} wirklich abbrechen?</h2>
-    <p>${sess.mode === 'up' ? 'Bei einem abgebrochenen Niveau-Check steigst du <b>nicht</b> auf.' : 'Ein abgebrochener Check-up wird <b>nicht</b> in deinen Verlauf aufgenommen.'} Du hast ${sess.done} von ${sess.total} Aufgaben geschafft. Die bereits gerechneten Aufgaben zählen trotzdem in deine Gesamtzahl.</p>
+  if (sess.confirmQuit) return `<main class="wrap narrow">${head}<div class="warn" role="alertdialog" aria-labelledby="wt"><h2 id="wt">${sess.mode === 'up' ? 'Niveau-Check' : sess.mode === 'start' ? 'Start-Check' : 'Check-up'} wirklich ${sess.mode === 'start' ? 'beenden' : 'abbrechen'}?</h2>
+    <p>${sess.mode === 'start' ? `Bereiche mit ${STARTN} Aufgaben werden eingestuft, die anderen bleiben auf ihrem Niveau.` : sess.mode === 'up' ? 'Bei einem abgebrochenen Niveau-Check steigst du <b>nicht</b> auf.' : 'Ein abgebrochener Check-up wird <b>nicht</b> in deinen Verlauf aufgenommen.'} Du hast ${sess.done} von ${sess.total} Aufgaben geschafft. Die bereits gerechneten Aufgaben zählen trotzdem in deine Gesamtzahl.</p>
     <div class="go"><button class="btn primary" data-act="quitno">Weitermachen</button><button class="btn danger" data-act="quit">Ja, abbrechen</button></div></div></main>`;
   return `<main class="wrap narrow">${head}${body}${fb}</main>`;
 }
 // Antwortform „Punkt antippen“ (Paket 1, 07.12.2026): Tippen setzt den Punkt auf den nächsten Gitterpunkt, nochmal tippen versetzt
 // ihn, Pfeiltasten schieben ihn um 1; erst „Prüfen“ wertet. Danach: richtiger Punkt grün, falscher rot.
 function vTipp(c, t) {
-  const pk = [];
-  if (c.answered && !c.ok) pk.push({ ...t.tap, name: 'P', cls: 'gut' });
-  if (c.tp) pk.push({ ...c.tp, name: c.answered && !c.ok ? '' : 'P', cls: c.answered ? (c.ok ? 'gut' : 'falsch') : '' });
-  return `<h2 class="q small">${rich(t.q)}</h2><div class="bild">${ksSVG({ ...t.ks, punkte: pk, tipp: !c.answered })}</div>
-    ${c.answered ? '' : `<p class="hint">${c.tp ? `Dein Punkt: <b>${KP(c.tp.x, c.tp.y)}</b>. Nochmal tippen versetzt ihn, die Pfeiltasten schieben ihn.` : 'Tippe ins Koordinatensystem. Der Punkt springt auf den nächsten Gitterpunkt.'}</p>
+  const pk = [], nl = !!t.ks.nl;                                  // nl: Zahlenstrahl (Paket 3), sonst Koordinatensystem
+  if (c.answered && !c.ok) pk.push({ ...t.tap, i: t.tap.x, name: 'P', cls: 'gut' });
+  if (c.tp) pk.push({ ...c.tp, i: c.tp.x, name: c.answered && !c.ok ? '' : 'P', cls: c.answered ? (c.ok ? 'gut' : 'falsch') : '' });
+  return `<h2 class="q small">${rich(t.q)}</h2><div class="bild">${nl ? nlSVG({ ...t.ks, punkte: pk, tipp: !c.answered }) : ksSVG({ ...t.ks, punkte: pk, tipp: !c.answered })}</div>
+    ${c.answered ? '' : `<p class="hint">${nl ? (c.tp ? 'Dein Kreuz sitzt auf einem Strich. Nochmal tippen versetzt es, die Pfeiltasten schieben es.' : 'Tippe auf den Zahlenstrahl. Das Kreuz springt auf den nächsten Strich.') : c.tp ? `Dein Punkt: <b>${KP(c.tp.x, c.tp.y)}</b>. Nochmal tippen versetzt ihn, die Pfeiltasten schieben ihn.` : 'Tippe ins Koordinatensystem. Der Punkt springt auf den nächsten Gitterpunkt.'}</p>
     <div class="go"><button class="btn primary" data-act="submit"${c.tp ? '' : ' disabled'}>Prüfen</button></div>`}`;
 }
 function tapAt(e, el) {
   const c = sess && sess.cur; if (!c || c.answered || !c.task.tap) return;
   const svg = el.ownerSVGElement, m = svg.getScreenCTM(); if (!m) return;
   const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-  c.tp = ksPunkt(c.task.ks, p.x, p.y); keep();
+  c.tp = c.task.ks.nl ? nlPunkt(c.task.ks, p.x) : ksPunkt(c.task.ks, p.x, p.y); keep();
 }
 function keypad(t) {
   const k = ['7', '8', '9', '4', '5', '6', '1', '2', '3', t.frac ? '/' : ',', '0', '−'];
@@ -2624,6 +2924,16 @@ function vSummary() {
   let chk = '';
   if (sess.mode === 'check') { const g = Math.round(100 * share), pg = sess.prev ? Math.round(sess.prev.g != null ? sess.prev.g : 0) : null; const fz = Math.round(100 * first.filter(r => r.fast).length / (first.length || 1)); chk = `<p class="lead">Gesamt: ${g} % richtig, davon ${fz} % zügig${pg != null ? ' (letzter Check-up: ' + pg + ' %)' : ''}.</p>`; }
   const ready = sess.readyNow.length ? `<div class="upbox">⭐ <b>Bereit für das nächste Niveau!</b> Teste dich gleich mit einem Niveau-Check (2 Aufwärmaufgaben, dann 6 auf dem nächsten Niveau, ab 5 richtig steigst du auf):<div class="go">${sess.readyNow.map(id => `<button class="btn up" data-act="up" data-id="${id}">${esc(areaOf(id).titel)}: Niveau ${aState(id).lvl + 1} testen</button>`).join('')}</div></div>` : '';
+  if (sess.mode === 'start') {
+    const e = (sess.einst || []).map(x => `<li><span>${esc(areaOf(x.area).titel)}</span><span class="sc"><b>Niveau ${x.to}</b>${x.to > x.from && x.from > 1 ? `<span class="cmp up">vorher ${x.from}</span>` : ''}</span></li>`).join('');
+    return `<main class="wrap narrow"><h1>Start-Check geschafft</h1><p class="big">${ok} von ${first.length} richtig</p>
+    <p class="lead">${e ? 'So startest du in den Bereichen. Im Training passt sich das Niveau weiter an dich an.' : 'Noch kein Bereich fertig eingestuft. Du startest auf Niveau 1, das Training passt sich an dich an.'}</p>
+    ${vRechenfit(brauchtRechenfit())}${e ? `<ul class="rows">${e}</ul>` : ''}
+    <div class="go"><button class="btn primary" data-act="mixed">Training starten</button><button class="btn" data-act="home">Zur Übersicht</button></div></main>`;
+  }
+  const lrT = [...new Set(wob.map(r => UNIT[r.key]).filter(u => u && u.th && THEMA[u.th].lr).map(u => u.th))].slice(0, 2);
+  const bridges = vRechenfit(wob.some(r => r.area === 'mal' || r.area === 'plus') ? brauchtRechenfit() : []) + (lrT.length ? `<div class="bridge"><p><b>Im Lernraum erklärt:</b> ${lrT.map(id => esc(THEMA[id].titel)).join(' und ')}. Dort gibt es Erklärungen und Übungen Schritt für Schritt.</p>
+    <a class="btn" href="${LERNRAUM}" target="_blank" rel="noopener">Lernraum öffnen</a></div>` : '');
   if (sess.mode === 'up') {
     const u = sess.up, ar = areaOf(sess.areaId);
     return `<main class="wrap narrow"><h1>${u && u.pass ? 'Niveau ' + u.to + ' geschafft! 🎉' : 'Noch nicht ganz'}</h1>
@@ -2639,6 +2949,7 @@ function vSummary() {
     <h2 class="sec">Nach Bereich</h2><ul class="rows">${rows}</ul>
     ${lv ? `<h2 class="sec">Niveau</h2><ul class="rows plain">${lv}</ul>` : ''}
     ${wob.length ? `<h2 class="sec">Das wackelt noch</h2><ul class="rows plain">${wob.slice(0, 8).map(r => `<li><span>${rich(r.q)}</span><span class="rt">${rich(r.ans)}</span></li>`).join('')}</ul>` : ''}
+    ${bridges}
     <div class="go"><button class="btn primary" data-act="again">${sess.mode === 'check' ? 'Noch ein Check-up' : 'Noch eine Runde'}</button><button class="btn" data-act="home">Zur Übersicht</button></div></main>`;
 }
 
@@ -2676,6 +2987,12 @@ document.addEventListener('click', e => {
   else if (a === 'area') startSession('area', b.dataset.id);
   else if (a === 'len') { S.len = +b.dataset.n; save(); keep(); }
   else if (a === 'lvl') { const s = aState(b.dataset.id); s.lvl = Math.max(1, Math.min(MAXL, s.lvl + +b.dataset.d)); s.win = []; s.ready = false; save(); keep(); }
+  else if (a === 'stufe') { S.stufe = { n: +b.dataset.n, sj: schuljahr() }; save(); startStep = 2; render(); }
+  else if (a === 'stufeneu') { startStep = 1; screen = 'start'; render(); }
+  else if (a === 'startcheck') startSession('start');
+  else if (a === 'startskip') { screen = 'home'; render(); }
+  else if (a === 'freiarea') { for (const t of zuThemen(b.dataset.id)) setFrei(t, true); save(); keep(); }
+  else if (a === 'freiauto') { S.frei = {}; themenAuf = true; save(); keep(); }
   else if (a === 'fld') setField(+b.dataset.i);
   else if (a === 'key') typeKey(b.dataset.k);
   else if (a === 'back') backKey();
@@ -2685,7 +3002,7 @@ document.addEventListener('click', e => {
   else if (a === 'next') advance();
   else if (a === 'quit' && measure(sess.mode) && !sess.confirmQuit) { clearTimeout(sess.cur && sess.cur.timer); sess.confirmQuit = true; render(); }
   else if (a === 'quitno') { sess.confirmQuit = false; const c = sess.cur; if (c && c.answered && c.ok) advance(); else render(); }
-  else if (a === 'quit') { clearTimeout(sess && sess.cur && sess.cur.timer); if (measure(sess.mode)) { screen = 'home'; render(); } else if (sess.results.length) { sess.total = sess.done; finish(); } else { screen = 'home'; render(); } }
+  else if (a === 'quit') { clearTimeout(sess && sess.cur && sess.cur.timer); if (sess.mode === 'start' && sess.done) { sess.total = sess.done; finish(); } else if (measure(sess.mode)) { screen = 'home'; render(); } else if (sess.results.length) { sess.total = sess.done; finish(); } else { screen = 'home'; render(); } }
   else if (a === 'again') startSession(sess.mode, sess.areaId);
   else if (a === 'home') { screen = 'home'; dataMsg = ''; confirmReset = false; render(); }
   else if (a === 'data') { screen = 'data'; dataMsg = ''; render(); }
@@ -2697,6 +3014,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.act === 'cksel') { const id = e.target.dataset.id; chkSel = e.target.checked ? [...chkSel, id] : chkSel.filter(x => x !== id); keep(); return; }
+  if (e.target.dataset && e.target.dataset.act === 'frei') { setFrei(e.target.dataset.id, e.target.checked); themenAuf = true; save(); keep(); return; }
+  if (e.target.dataset && e.target.dataset.act === 'zeit') { S.zeit = e.target.checked ? 1 : 0; save(); keep(); return; }
   if (e.target.id === 'histSel') { histSel = e.target.value; keep(); }
 });
 document.addEventListener('keydown', e => {
@@ -2705,7 +3024,7 @@ document.addEventListener('keydown', e => {
   if (c.answered) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advance(); } return; }
   if (c.task.opts) { const n = Number(e.key); if (n >= 1 && n <= c.task.opts.length) submit(n - 1); return; }
   if (c.task.tap) { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
-    if (d) { e.preventDefault(); const k = c.task.ks, p = c.tp || { x: 0, y: 0 }, r = v => Math.min(k.max, Math.max(k.min, v)); c.tp = { x: r(p.x + d[0]), y: r(p.y + d[1]) }; keep(); }
+    if (d) { e.preventDefault(); const k = c.task.ks, p = c.tp || { x: 0, y: 0 }, r = v => Math.min(k.max, Math.max(k.min, v)); c.tp = k.nl ? { x: r(p.x + d[0]), y: 0 } : { x: r(p.x + d[0]), y: r(p.y + d[1]) }; keep(); }
     else if (e.key === 'Enter') { e.preventDefault(); submit(); }
     return; }
   if (/^[0-9]$/.test(e.key)) typeKey(e.key);
@@ -2723,6 +3042,9 @@ if (OFFLINE && FASSUNG && navigator.onLine !== false && typeof fetch === 'functi
       .then(v => { if (v && v.nummer && istNeuer(v.nummer, FASSUNG.nummer)) { neueFassung = v; if (screen === 'home') render(); } }).catch(() => { });
   } catch (e) { }
 }
+const lkLink = typeof location !== 'undefined' && /[#&?]gkue=([1-4])\b/.exec(location.hash + location.search);   // Link der Lehrkraft: …/kopfrechnen/#gkue=2
+if (lkLink) { S.lk = { gkue: +lkLink[1], sj: schuljahr() }; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+if (!S.stufe && !Object.keys(S.units).length && !S.checkups.length) screen = 'start';   // erster Start: Schulstufe und Start-Check
 render();
 SP.start();
 
