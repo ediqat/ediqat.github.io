@@ -146,6 +146,13 @@ textarea { width: 100%; font: .85rem/1.35 ui-monospace, Menlo, Consolas, monospa
 .pnum span { color: var(--muted); }
 .psel { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
 .psel select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 40px; max-width: 100%; }
+.wlist { display: grid; gap: 6px; margin: 12px 0 4px; }
+.wrow { display: grid; grid-template-columns: minmax(90px, 1.3fr) 2fr 38px; gap: 8px; align-items: center; font-size: 13px; }
+.wrow .wn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wrow .wbar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.wrow .wbar i { display: block; height: 100%; background: var(--accent); }
+.wrow .wd { text-align: right; color: var(--muted); font-weight: 700; }
+.wrow .wd.up { color: var(--ink); }
 .chart { width: 100%; height: auto; display: block; }
 .chart .gl { stroke: var(--line); stroke-width: 1; }
 .chart .gt { fill: var(--muted); font-size: 11px; font-family: var(--body); }
@@ -225,9 +232,6 @@ textarea { width: 100%; font: .85rem/1.35 ui-monospace, Menlo, Consolas, monospa
 .bridge p { margin: 0; flex: 1 1 260px; }
 .bridge .btn { text-decoration: none; color: var(--ink); }
 .rows .sc b { white-space: nowrap; }
-.stufen { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
-.stufen .btn { display: flex; flex-direction: column; align-items: center; padding: 14px 10px; font-weight: 700; }
-.stufen .btn small { font-weight: 400; color: var(--muted); }
 .bart.zu { color: var(--muted); font-size: .85rem; }
 .soon li { align-items: center; }
 .soon small { display: block; }
@@ -1925,10 +1929,10 @@ add('stell', 3, 'nl.hundertstel', () => { const i = P([1, 2, 3, 4, 6, 7, 8, 9]),
 add('bruch', 2, 'nl.viertel', () => { const i = P([1, 2, 3, 5, 6, 7]), g = Math.floor(i / 4), r = i % 4, bz = (g ? String(g) : '') + '{' + (r === 2 ? '1/2' : r + '/4') + '}';
   return nlTask(`Tippe die Zahl ${bz} am Zahlenstrahl an.`, i, { nl: 1, min: 0, max: 8, lab: nlLab(0, 8, k => k % 4 ? '' : String(k / 4)) }, bz, 'Zwischen zwei ganzen Zahlen sind vier gleiche Teile: ein Teil ist ein Viertel, zwei Teile sind ein halbes.'); });
 
-// ---------- Themen von Mathe 7/8: Freischalten und Lernraum-Brücken (Paket 2, 07.12.2026) ----------
+// ---------- Themen von Mathe 7/8: Abwählen und Lernraum-Brücken (Paket 2, 07.12.2026) ----------
 // Fachliches, getrennt von app.js: welche Aufgabenarten zu einem Thema der Lehrer-App gehören (Kürzel wie dort), in welchem Jahr
 // es drankommt (I = g, II = u, Zweijahreszyklus) und in welchem Abschnitt des Schuljahrs (GKÜ 1 bis 4).
-// gate: true = Aufgaben kommen erst, wenn das Thema „schon dran war“; false = immer offen, nur für den Link „Im Lernraum erklärt“.
+// gate: true = Thema kann abgewählt werden (offen ist es immer, years/gkue sperren nichts); false = nicht abwählbar, nur für den Link „Im Lernraum erklärt“.
 // lr: true = Thema hat einen Lernraum. Aufgaben ohne Thema (Grundwissen der 5./6. Schulstufe, Alltag) sind immer offen.
 // ab: erst ab diesem Niveau gehören die Aufgaben zum Thema (darunter Grundwissen).
 // keys: Anfänge von Aufgabenschlüsseln (zuerst geprüft); areas: ganze Bereiche (danach geprüft).
@@ -1979,7 +1983,7 @@ for (const u of UNITS) {
 // - areas: je Bereich das höhere Niveau (ein Aufstieg geht nie verloren), bei Gleichstand der mit mehr Aufgaben.
 // - days: je Tag der Eintrag mit mehr Aufgaben; hist: je Tag der Eintrag von hier, sonst von dort.
 // - checkups: beide, doppelte (gleiche Zeit) nur einmal, die letzten 40.
-// - Einstellungen (len, Schulstufe stufe, abgehakte Themen frei, Stand der Lehrkraft lk) und Wiederholungslisten (rq, rk) von hier,
+// - Einstellungen (len, abgewählte Themen frei) und Wiederholungslisten (rq, rk) von hier,
 //   fehlen sie hier, von dort; Gesamtzahl cnt das Größere.
 function zusammenfuehren(hier, dort) {
   const a = hier || {}, b = dort || {}, kopie = x => x == null ? x : JSON.parse(JSON.stringify(x));
@@ -2368,7 +2372,7 @@ const RECHENFIT = 'https://ediqat.github.io/mathe/rechentrainer/', LERNRAUM = 'h
 let storageOk = true;
 // Fassung und Offline-Datei: bauen.js setzt FASSUNG ({nummer, datum}). Als heruntergeladene Datei (file:) fragt der
 // Trainer bei Internet nur die Versionsdatei der Webseite ab, ob es eine neuere Fassung gibt. Es werden keine Daten gesendet.
-const FASSUNG = {"nummer":"2026-12-07.8","datum":"2026-12-07"};
+const FASSUNG = {"nummer":"2026-12-07.10","datum":"2026-12-07"};
 const WEBSEITE = 'https://ediqat.github.io/mathe/kopfrechnen/';
 const OFFLINE = typeof location !== 'undefined' && location.protocol === 'file:';
 let neueFassung = null;
@@ -2391,7 +2395,7 @@ const SP = SPEICHERN.erstellen({
   lesen: text => { try { const o = JSON.parse(text); return o && o.v === 1 && o.units && typeof o.units === 'object' ? o : null; } catch (e) { return null; } },
   zusammenfuehren: o => { S = Object.assign(blank(), zusammenfuehren(S, o)); save(); },
   hatDaten: () => Object.keys(S.units).length > 0 || S.checkups.length > 0,
-  neuZeichnen: () => { if (screen === 'start' && S.stufe && startStep === 1) screen = 'home'; if (screen === 'home' || screen === 'data') keep(); },   // nie mitten in einer Aufgabe
+  neuZeichnen: () => { if (screen === 'start' && startErst && !istNeu()) screen = 'home'; if (screen === 'home' || screen === 'data') keep(); },   // nie mitten in einer Aufgabe
 });
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const areaOf = id => AREAS.find(a => a.id === id);
@@ -2436,35 +2440,16 @@ function weakAreas() {                                    // Bereiche mit Übung
     .filter(x => x.n >= 5 && x.acc < 0.85).sort((p, q) => p.acc - q.acc).slice(0, 5).map(x => x.id);
 }
 
-// ---------- Passung: Schulstufe, Themen freischalten, Brücken (Paket 2, 07.12.2026) ----------
-// S.stufe = {n, sj}: Schulstufe 5–8 im Schuljahr sj (0 = weiß nicht: alles offen); sie zählt jedes Schuljahr von selbst weiter.
-// S.frei[Thema] = {on, sj}: vom Kind gesetzt; „aus“ gilt nur im selben Schuljahr. S.lk = {gkue, sj}: Stand laut Link der Lehrkraft (#gkue=2).
-// Sonst gilt: 7. Stufe hat die Themen dieses Jahres bis zur laufenden GKÜ, 8. Stufe zusätzlich alle des Vorjahres, 5./6. noch keine.
-const schuljahr = (d = new Date()) => d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;   // September bis August
-const jahrVon = sj => sj % 2 === 0 ? 'I' : 'II';
-function gkueJetzt() {
-  if (S.lk && S.lk.sj === schuljahr() && S.lk.gkue) return S.lk.gkue;
-  const m = new Date().getMonth(); return m >= 8 && m <= 10 ? 1 : m === 11 || m <= 1 ? 2 : m <= 3 ? 3 : 4;   // Sep–Nov, Dez–Feb, Mär–Apr, ab Mai
-}
-function stufe() { const s = S.stufe; if (!s || !s.n) return 0; return Math.min(9, s.n + schuljahr() - (s.sj || schuljahr())); }
-function themaAuto(th) {
-  const st = stufe(); if (!st || st >= 9) return true; if (st <= 6) return false;
-  const sj = schuljahr(), jetzt = th.years.includes(jahrVon(sj)) && gkueJetzt() >= th.gkue;
-  return st === 7 ? jetzt : jetzt || th.years.includes(jahrVon(sj - 1));
-}
-function themaOffen(th) {
-  if (!th.gate) return true;
-  const f = S.frei && S.frei[th.id];
-  if (f && (f.on || f.sj === schuljahr())) return !!f.on;
-  return themaAuto(th);
-}
+// ---------- Passung: Themen abwählen, Brücken (Paket 2, 07.12.2026) ----------
+// Alle Themen sind immer offen (Grundwissen, Wunsch der Lehrkraft 07.12.2026: keine Sperre nach Schulstufe oder Zeitpunkt).
+// S.frei[Thema] = {on: false}: vom Kind abgewählt, gilt bis es wieder angehakt wird.
+function themaOffen(th) { const f = S.frei && S.frei[th.id]; return !th.gate || !f || f.on !== false; }
 const unitOffen = u => !u.th || themaOffen(THEMA[u.th]);
 const openUnits = id => unitsOf(id).filter(unitOffen);
 const openAreas = () => AREAS.filter(a => openUnits(a.id).length);
-const zuThemen = id => [...new Set(unitsOf(id).filter(u => u.th && THEMA[u.th].gate && !themaOffen(THEMA[u.th])).map(u => u.th))];   // gesperrte Themen im Bereich
-function setFrei(id, on) { (S.frei || (S.frei = {}))[id] = { on: !!on, sj: schuljahr() }; }
-const STUFEN = [[5, '1. Klasse'], [6, '2. Klasse'], [7, '3. Klasse'], [8, '4. Klasse']];
-const stufeTxt = n => n ? `${n}. Schulstufe (${STUFEN.find(x => x[0] === n) ? STUFEN.find(x => x[0] === n)[1] : 'fertig'})` : 'nicht angegeben';
+const zuThemen = id => [...new Set(unitsOf(id).filter(u => u.th && THEMA[u.th].gate && !themaOffen(THEMA[u.th])).map(u => u.th))];   // abgewählte Themen im Bereich
+function setFrei(id, on) { (S.frei || (S.frei = {}))[id] = { on: !!on }; }
+const istNeu = () => !S.stufe && !S.startSeen && !S.checkups.length && !Object.keys(S.units).length;   // erster Start (stufe: Feld der Fassung 2026-12-07.8)
 function brauchtRechenfit() {                             // Brücke: Einmaleins oder Plus & Minus im Training zuletzt unter 70 % richtig
   return ['mal', 'plus'].filter(id => {
     const a = aState(id), r = a.rec;
@@ -2513,8 +2498,8 @@ function pickAreaMixed() {
 }
 
 // ---------- Training ----------
-let startStep = 1, themenAuf = false;
-let screen = 'home', sess = null, dataMsg = '', confirmReset = false, histSel = 'g', chkKind = 'all', chkSel = [];
+let startErst = false, themenAuf = false;
+let screen = 'home', sess = null, dataMsg = '', confirmReset = false, histSel = 'g', wachsSel = 'g', chkKind = 'all', chkSel = [];
 
 function startSession(mode, areaId, opt) {
   opt = opt || {};
@@ -2723,6 +2708,39 @@ function chart() {
   const dots = cs.map((p, i) => `<circle class="dm" cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="5"><title>${fd(p.c.t)} ${Math.round(p.v)} % richtig</title></circle><text class="gv" x="${x(i).toFixed(1)}" y="${(y(p.v) - 10).toFixed(1)}" text-anchor="middle">${Math.round(p.v)} %</text><text class="gt" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${fd(p.c.t)}</text>`).join('');
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ergebnisse der Check-ups im Verlauf">${grid}${cs.length > 1 ? `<path class="lm" d="${path}"/>` : ''}${fs.length > 1 ? `<path class="lf" d="${fpath}"/>` : ''}${fdots}${dots}</svg>${fs.length ? '<p class="legend"><span><i class="sw sw-m"></i>richtig</span><span><i class="sw sw-f"></i>richtig und zügig</span></p>' : ''}`;
 }
+// Wachstum: Übungsstand je Tag aus S.hist (gesamt oder je Bereich), plus Veränderung je Bereich seit dem ersten Eintrag
+function wachsVal(e, id) { return id === 'g' ? e.g : (e.a && e.a[id] != null ? e.a[id] : null); }
+function wachstum() {
+  const ks = Object.keys(S.hist).sort(), id = wachsSel;
+  const pts = ks.map(k => ({ k, v: wachsVal(S.hist[k], id) })).filter(p => p.v != null).slice(-30);
+  const opts = `<option value="g"${id === 'g' ? ' selected' : ''}>Alle Bereiche</option>` + AREAS.map(a => `<option value="${a.id}"${id === a.id ? ' selected' : ''}>${esc(a.titel)}</option>`).join('');
+  const W = 640, H = 170, L = 40, Rr = 16, T = 14, B = 28, iw = W - L - Rr, ih = H - T - B;
+  const x = i => L + (pts.length <= 1 ? iw / 2 : iw * i / (pts.length - 1)), y = v => T + ih * (1 - v / 100);
+  const fd = k => { const p = k.split('-'); return +p[2] + '.' + +p[1] + '.'; };
+  const grid = [0, 50, 100].map(v => `<line class="gl" x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}"/><text class="gt" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v} %</text>`).join('');
+  let svg;
+  if (pts.length < 2) svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Noch kein Verlauf">${grid}<text class="gt" x="${W / 2}" y="${H / 2 + 4}" text-anchor="middle">Der Verlauf erscheint, sobald du an zwei Tagen geübt hast.</text></svg>`;
+  else {
+    const path = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+    const area = path + ` L${x(pts.length - 1).toFixed(1)} ${y(0)} L${x(0).toFixed(1)} ${y(0)} Z`;
+    const step = Math.ceil(pts.length / 6);
+    const dots = pts.map((p, i) => `<circle class="dm" cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="${pts.length > 15 ? 3 : 4.5}"><title>${fd(p.k)} ${Math.round(p.v)} %</title></circle>` + ((pts.length - 1 - i) % step === 0 ? `<text class="gt" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${fd(p.k)}</text>` : '')).join('');
+    svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Übungsstand im Verlauf"><path class="ar" d="${area}"/>${grid}<path class="lm" d="${path}"/>${dots}</svg>`;
+  }
+  const first = pts[0], last = pts[pts.length - 1];
+  const d = pts.length > 1 ? Math.round(last.v - first.v) : null;
+  const txt = d == null ? '' : `<p class="hint">Seit dem ${fd(first.k)}: <b>${d > 0 ? '+' : ''}${d} Prozentpunkte</b> (${Math.round(first.v)} % → ${Math.round(last.v)} %).</p>`;
+  let rows = '';
+  if (id === 'g' && ks.length > 1) {
+    const f = S.hist[ks[0]], l = S.hist[ks[ks.length - 1]];
+    rows = '<div class="wlist">' + AREAS.map(a => { const v0 = f.a && f.a[a.id] != null ? f.a[a.id] : 0, v1 = l.a && l.a[a.id] != null ? l.a[a.id] : 0, dd = Math.round(v1 - v0);
+      return `<div class="wrow"><span class="wn">${esc(a.titel)}</span><span class="wbar"><i style="width:${Math.round(v1)}%"></i></span><span class="wd${dd > 0 ? ' up' : ''}">${dd > 0 ? '+' : ''}${dd}</span></div>`; }).join('') + '</div><p class="hint">Balken: Übungsstand heute. Zahl: Veränderung in Prozentpunkten seit dem ersten Eintrag.</p>';
+  }
+  return `<section class="prog" aria-label="Wachstum"><h3 class="ch">Wachstum: so viel hast du schon geübt</h3>
+      <div class="ptop"><div class="pnum"><b>${last ? Math.round(last.v) + ' %' : '–'}</b><span>Übungsstand</span></div>
+        <div class="psel"><label for="wachsSel">Verlauf für</label><select id="wachsSel">${opts}</select></div></div>
+      ${txt}${svg}${rows}</section>`;
+}
 function week() {
   const out = []; const d = new Date(); d.setDate(d.getDate() - 13);
   const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -2774,20 +2792,18 @@ function vHome() {
       <div class="bar" role="img" aria-label="${acc == null ? 'noch nicht geübt' : 'zuletzt ' + acc + ' Prozent richtig'}"><i class="b-safe" style="width:${acc == null ? 0 : acc}%"></i></div>
       <p class="bart">${tot[1] ? `<b>${tot[1]}</b> Aufgaben geübt · zuletzt <b>${acc} %</b> richtig` : 'Noch nicht geübt'}</p>
       <p class="bart">${g.safe ? `<b>${g.safe}</b> Aufgabenarten sitzen sicher` : 'Noch nichts gefestigt'}</p>
-      ${zuThemen(a.id).length ? `<p class="bart zu">Kommt später dazu: ${zuThemen(a.id).map(t => esc(THEMA[t].titel)).join(', ')}</p>` : ''}
+      ${zuThemen(a.id).length ? `<p class="bart zu">Abgewählt: ${zuThemen(a.id).map(t => esc(THEMA[t].titel)).join(', ')}</p>` : ''}
       ${ready ? `<button class="btn up" data-act="up" data-id="${a.id}">⭐ Bereit für Niveau ${lvl + 1}? Teste dich</button>` : ''}
       <button class="btn ghost" data-act="area" data-id="${a.id}">Nur das üben</button>
     </article>`;
   }).join('');
   const opts = `<option value="g"${histSel === 'g' ? ' selected' : ''}>Alle Bereiche</option>` + AREAS.map(a => `<option value="${a.id}"${histSel === a.id ? ' selected' : ''}>${esc(a.titel)}</option>`).join('');
-  const lk = S.lk && S.lk.sj === schuljahr() ? ` Laut deiner Lehrkraft seid ihr bei der <b>${S.lk.gkue}. Schularbeit</b>.` : '';
-  const soon = zuA.length ? `<h3 class="ch">Bald dran</h3><p class="hint">Diese Bereiche kommen dazu, sobald ihr die Themen im Unterricht hattet.</p>
-    <ul class="rows plain soon">${zuA.map(a => `<li><span>${esc(a.titel)} <small class="muted">${zuThemen(a.id).map(t => esc(THEMA[t].titel)).join(', ')}</small></span><button class="btn ghost small" data-act="freiarea" data-id="${a.id}">Hatten wir schon</button></li>`).join('')}</ul>` : '';
-  const themen = `<details class="themen"${themenAuf ? ' open' : ''}><summary>Welche Themen hattet ihr schon?</summary>
-    <p class="hint">Deine Schulstufe: <b>${stufeTxt(stufe())}</b> <button class="btn ghost small" data-act="stufeneu">ändern</button></p>
-    <p class="hint">Abgehakte Themen kommen im Training und im Check-up vor.${lk} Grundwissen wie Einmaleins, Brüche, Maße und Alltag ist immer dabei.</p>
+  const soon = zuA.length ? `<h3 class="ch">Abgewählt</h3><p class="hint">Diese Bereiche hast du abgewählt.</p>
+    <ul class="rows plain soon">${zuA.map(a => `<li><span>${esc(a.titel)} <small class="muted">${zuThemen(a.id).map(t => esc(THEMA[t].titel)).join(', ')}</small></span><button class="btn ghost small" data-act="freiarea" data-id="${a.id}">Wieder dazu</button></li>`).join('')}</ul>` : '';
+  const themen = `<details class="themen"${themenAuf ? ' open' : ''}><summary>Themen auswählen</summary>
+    <p class="hint">Angehakte Themen kommen im Training und im Check-up vor. Nimm den Haken weg, wenn du ein Thema gerade nicht üben willst. Grundwissen wie Einmaleins, Brüche, Maße und Alltag ist immer dabei.</p>
     <ul class="thl">${THEMEN.filter(t => t.gate).map(t => `<li><label><input type="checkbox" data-act="frei" data-id="${t.id}"${themaOffen(t) ? ' checked' : ''}> ${esc(t.titel)}</label></li>`).join('')}</ul>
-    ${S.frei && Object.keys(S.frei).length ? '<button class="btn ghost small" data-act="freiauto">Wieder automatisch nach Schulstufe</button>' : ''}</details>`;
+    ${THEMEN.some(t => !themaOffen(t)) ? '<button class="btn ghost small" data-act="freialle">Alle wieder auswählen</button>' : ''}</details>`;
   return `<main class="wrap">${vNeu()}
     <header class="top"><h1>Kopfrechentrainer</h1><p class="lead">Jeden Tag ein paar Minuten. Was noch wackelt, kommt öfter. Was sitzt, kommt nur noch selten.</p></header>
     <section class="today" aria-label="Heute">
@@ -2820,7 +2836,8 @@ function vHome() {
       ${delta || startTxt ? `<p class="hint">${delta} ${startTxt}</p>` : ''}
       ${chart()}
     </section>
-    ${!S.stufe ? `<div class="bridge"><p><b>Neu:</b> Sag, in welche Schulstufe du gehst. Dann kommen nur Themen, die ihr schon hattet, und ein kurzer Start-Check stuft dich ein.</p><button class="btn" data-act="stufeneu">Schulstufe wählen</button></div>` : ''}
+    ${wachstum()}
+    ${!S.stufe && !S.startSeen && !S.startDone ? `<div class="bridge"><p><b>Neu:</b> Ein kurzer Start-Check sucht für jeden Bereich das Niveau, das zu dir passt.</p><button class="btn" data-act="startneu">Zum Start-Check</button></div>` : ''}
     ${vRechenfit(brauchtRechenfit())}
     <h2 class="sec">Bereiche</h2>
     <p class="hint">Der Balken zeigt, wie viel du zuletzt in diesem Bereich richtig hattest (letzte 20 Aufgaben). Das <b>Niveau</b> (1 bis 4) bestimmt, wie schwer die Aufgaben sind. Bist du in einem Bereich sicher, erscheint dort „Bereit für das nächste Niveau“. Ein kurzer Niveau-Check (2 Aufwärmaufgaben, dann 6 Aufgaben auf dem nächsten Niveau, ab 5 richtig) bringt dich hinauf. Mit − und + kannst du das Niveau auch selbst ändern. „Sitzt sicher“ heißt: mehrmals schnell richtig gelöst. Das Kürzel (z. B. G4) nennt das passende Lernziel.</p>
@@ -2832,18 +2849,11 @@ function vHome() {
   </main>`;
 }
 
-function vStart() {                                       // erster Start (oder „Schulstufe wählen“): Schulstufe, dann Start-Check anbieten
+function vStart() {                                       // erster Start (oder Knopf „Zum Start-Check“): Start-Check anbieten
   const alt = Object.keys(S.units).length > 0 || S.checkups.length > 0;
-  if (startStep === 1) return `<main class="wrap narrow start">
-    <h1>${alt ? 'Deine Schulstufe' : 'Willkommen beim Kopfrechentrainer'}</h1>
-    <p class="lead">In welche Schulstufe gehst du?</p>
-    <div class="stufen">${STUFEN.map(([n, k]) => `<button class="btn" data-act="stufe" data-n="${n}">${n}. Schulstufe<small>${k}</small></button>`).join('')}
-      <button class="btn ghost" data-act="stufe" data-n="0">Weiß ich nicht</button></div>
-    <p class="hint">Dann kommen nur Themen, die ihr im Unterricht schon hattet, zum Beispiel Gleichungen erst, wenn sie dran waren. Ändern kannst du das später auf der Übersicht unter „Welche Themen hattet ihr schon?“.</p>
-    ${alt ? '<div class="go"><button class="btn ghost" data-act="home">← Zurück</button></div>' : ''}</main>`;
   const n = openAreas().length * STARTN;
-  return `<main class="wrap narrow start"><h1>Kurzer Start-Check</h1>
-    <p class="lead">${n} Aufgaben, ${STARTN} aus jedem Bereich. Danach startest du in jedem Bereich auf dem Niveau, das zu dir passt.</p>
+  return `<main class="wrap narrow start"><h1>${alt ? 'Kurzer Start-Check' : 'Willkommen beim Kopfrechentrainer'}</h1>
+    <p class="lead">${alt ? '' : 'Zum Start ein kurzer Start-Check: '}${n} Aufgaben, ${STARTN} aus jedem Bereich. Danach startest du in jedem Bereich auf dem Niveau, das zu dir passt.</p>
     <p class="hint">Ist eine Aufgabe richtig, wird die nächste im selben Bereich schwerer, sonst leichter. Du kannst jederzeit aufhören: Bereiche mit ${STARTN} Aufgaben werden trotzdem eingestuft.${alt ? ' Dein Niveau wird dabei nur erhöht, nie gesenkt.' : ''} Der Start-Check misst nur und verändert deinen Übungsstand nicht.</p>
     <div class="go"><button class="btn primary big" data-act="startcheck">Start-Check machen</button><button class="btn" data-act="startskip">${alt ? 'Nicht jetzt' : 'Überspringen, auf Niveau 1 beginnen'}</button></div></main>`;
 }
@@ -2987,12 +2997,11 @@ document.addEventListener('click', e => {
   else if (a === 'area') startSession('area', b.dataset.id);
   else if (a === 'len') { S.len = +b.dataset.n; save(); keep(); }
   else if (a === 'lvl') { const s = aState(b.dataset.id); s.lvl = Math.max(1, Math.min(MAXL, s.lvl + +b.dataset.d)); s.win = []; s.ready = false; save(); keep(); }
-  else if (a === 'stufe') { S.stufe = { n: +b.dataset.n, sj: schuljahr() }; save(); startStep = 2; render(); }
-  else if (a === 'stufeneu') { startStep = 1; screen = 'start'; render(); }
-  else if (a === 'startcheck') startSession('start');
-  else if (a === 'startskip') { screen = 'home'; render(); }
+  else if (a === 'startneu') { startErst = false; screen = 'start'; render(); }
+  else if (a === 'startcheck') { S.startSeen = 1; save(); startSession('start'); }
+  else if (a === 'startskip') { S.startSeen = 1; save(); screen = 'home'; render(); }
   else if (a === 'freiarea') { for (const t of zuThemen(b.dataset.id)) setFrei(t, true); save(); keep(); }
-  else if (a === 'freiauto') { S.frei = {}; themenAuf = true; save(); keep(); }
+  else if (a === 'freialle') { S.frei = {}; themenAuf = true; save(); keep(); }
   else if (a === 'fld') setField(+b.dataset.i);
   else if (a === 'key') typeKey(b.dataset.k);
   else if (a === 'back') backKey();
@@ -3016,6 +3025,7 @@ document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.act === 'cksel') { const id = e.target.dataset.id; chkSel = e.target.checked ? [...chkSel, id] : chkSel.filter(x => x !== id); keep(); return; }
   if (e.target.dataset && e.target.dataset.act === 'frei') { setFrei(e.target.dataset.id, e.target.checked); themenAuf = true; save(); keep(); return; }
   if (e.target.dataset && e.target.dataset.act === 'zeit') { S.zeit = e.target.checked ? 1 : 0; save(); keep(); return; }
+  if (e.target.id === 'wachsSel') { wachsSel = e.target.value; keep(); }
   if (e.target.id === 'histSel') { histSel = e.target.value; keep(); }
 });
 document.addEventListener('keydown', e => {
@@ -3042,9 +3052,7 @@ if (OFFLINE && FASSUNG && navigator.onLine !== false && typeof fetch === 'functi
       .then(v => { if (v && v.nummer && istNeuer(v.nummer, FASSUNG.nummer)) { neueFassung = v; if (screen === 'home') render(); } }).catch(() => { });
   } catch (e) { }
 }
-const lkLink = typeof location !== 'undefined' && /[#&?]gkue=([1-4])\b/.exec(location.hash + location.search);   // Link der Lehrkraft: …/kopfrechnen/#gkue=2
-if (lkLink) { S.lk = { gkue: +lkLink[1], sj: schuljahr() }; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
-if (!S.stufe && !Object.keys(S.units).length && !S.checkups.length) screen = 'start';   // erster Start: Schulstufe und Start-Check
+if (istNeu()) { screen = 'start'; startErst = true; }   // erster Start: Start-Check anbieten
 render();
 SP.start();
 
