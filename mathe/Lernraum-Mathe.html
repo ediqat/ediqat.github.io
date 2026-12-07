@@ -760,6 +760,34 @@ svg.pr-bild,svg.pr-tabelle,svg.pr-graph{width:100%;height:auto;display:block;mar
 .pr-gname{display:block;font-weight:800;color:var(--ink)}
 .pr-zwei{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}.pr-zwei>svg{flex:1 1 200px;max-width:260px}
 .pr-luecke{display:inline-block;min-width:3em;border-bottom:2px solid var(--ink);text-align:center}
+/* Proportionalitäten V1/V2 (05.12.2026): Verhältnisgleichung, Tabelle mit Feldern, Hilfslinien, Produktgleichung farbig */
+.pr-vg{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}
+.pr-vg .pr-vgt{width:4.8em;font-size:16px;text-align:center}
+.pr-vgz{font-weight:800;padding:0 2px}
+.pr-tfeld{position:relative;margin:0 auto;width:100%}
+.pr-tfeld>svg{width:100%;height:auto;display:block}
+.pr-tin{position:absolute;box-sizing:border-box;margin:0;padding:0 4px;font-size:16px;text-align:center;min-width:0;border-radius:6px}
+.pr-tleer{fill:none;stroke:none}
+.pr-hilfe{fill:none;stroke:var(--c2);stroke-width:2;stroke-dasharray:5 4}
+.pr-linie{stroke:var(--c2)}
+.pr-aussen{color:var(--c1);font-weight:800}.pr-innen{color:var(--c2);font-weight:800}
+.pr-vgbox .pr-vg input.pr-vgt{width:64px!important;max-width:64px!important;min-width:0!important;flex:none!important;padding-left:2px;padding-right:2px}
+.pr-vg{flex-wrap:nowrap}.pr-vgbox .tasten{display:flex;justify-content:center;margin-top:6px}
+/* Strahlensatz-Figuren (M-Prop-X1) */
+svg.sf-bild{width:100%;height:auto;display:block;margin:0 auto}
+.sf-strahl,.sf-par{stroke:var(--text);stroke-width:1.8;stroke-linecap:round}
+.sf-pm{fill:none;stroke:var(--text);stroke-width:1.6;stroke-linejoin:round}
+.sf-f{stroke-width:5.5;stroke-linecap:round;opacity:.85}.sf-f.c1{stroke:var(--c1)}.sf-f.c2{stroke:var(--c2)}.sf-f.cop{stroke:var(--cop)}
+.sf-ml{stroke:var(--text);stroke-width:1.2}.sf-ml.c1{stroke:var(--c1)}.sf-ml.c2{stroke:var(--c2)}.sf-ml.cop{stroke:var(--cop)}
+.sf-mass{font-size:13px;font-weight:700;fill:var(--text)}.sf-mass.c1{fill:var(--c1)}.sf-mass.c2{fill:var(--c2)}.sf-mass.cop{fill:var(--cop)}
+.sf-name{font-size:15px;font-weight:800;font-style:italic;fill:var(--text)}
+.sf-p{fill:var(--text)}
+.sf-fluss{fill:var(--c1);fill-opacity:.14;stroke:none}
+.sf-deko{stroke:var(--text);stroke-width:1.4;stroke-dasharray:5 4;opacity:.7}.sf-boden{stroke:var(--text);stroke-width:2.2}
+.sf-dtext{font-size:12px;font-weight:700;fill:var(--text);opacity:.8}
+.sf-zwei{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-start}.sf-zwei>div{flex:1 1 160px;max-width:260px;text-align:center}
+.sf-teil{stroke:var(--text);stroke-width:2.6;stroke-linecap:round}.sf-hilf{stroke:var(--c1);stroke-width:1.6}.sf-verb{stroke:var(--cop);stroke-width:2}.sf-verb.par{stroke-dasharray:6 4}
+.sf-tp{fill:var(--cop)}
 </style>
 </head>
 <body>
@@ -1362,12 +1390,14 @@ UR.einheitFehltHinweis = (felder,erg) => { const l=[...new Set(erg.map((x,i)=>x.
   return l.length ? T.einheitDazu(l.join(', ')) : ''; };
 // t.zeile {vor, zwischen, nach} (fachneutral, 21.11.2026): alle Felder in einer Zeile mit Text davor, dazwischen und danach,
 // z. B. Mathe „P( … | … )“; die Beschriftung der Felder wird dann nur vorgelesen (aria-label)
+// t.felderHTML(t) (fachneutral, 05.12.2026): eigene Anordnung aller Felder, z. B. Felder in einer Tabelle (M-Prop-V2);
+// muss für jedes Feld genau ein [data-feld] in der Reihenfolge von t.felder liefern (Einheiten-Tasten danach wie üblich)
 // t.nachFeldern (fachneutral, 21.11.2026): HTML nach den Feldern, z. B. eine gemeinsame Taste; bei t.zeile rechts in der Zeile
 const zeileHTML = t => `<div class="answer zeile"><span class="zt">${t.zeile.vor||''}</span>${t.felder.map((f,i)=>`${i?`<span class="zt">${t.zeile.zwischen||''}</span>`:''}<span class="zf" role="group" aria-label="${esc(ohneTags(f.label))}">${
   f.feldHTML?f.feldHTML('z'+i):`<input id="z${i}" class="zahl" data-feld inputmode="decimal" placeholder="?">`}</span>`).join('')}<span class="zt">${t.zeile.nach||''}</span>${t.nachFeldern||''}</div>`;
 UR.formAnmelden('zahlen', {
   html: t => { const platz=t.felder.some(f=>f.einheit);
-    return `${UR.aufgabeKopf(t)}<form class="selfform" id="multiForm" autocomplete="off">${t.zeile?zeileHTML(t)
+    return `${UR.aufgabeKopf(t)}<form class="selfform" id="multiForm" autocomplete="off">${t.felderHTML?t.felderHTML(t):t.zeile?zeileHTML(t)
       :t.felder.map((f,i)=>UR.zahlFeldHTML(f,i,platz)).join('')+(t.nachFeldern?`<div class="answer">${t.nachFeldern}</div>`:'')}${okKnopf}</form>`; },
   bewerten(t,pre,raw){
     const erg=UR.zahlFelderBewerten(t.felder, Array.isArray(raw)?[...raw]:[raw], t);
@@ -2342,7 +2372,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-05.35","datum":"05.12.2026","pruefsumme":"96d446d86bdaa5a2"};
+UR.version = {"nummer":"2026-12-07.7","datum":"07.12.2026","pruefsumme":"0c48272219ed87a0"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -7250,8 +7280,10 @@ function tabelleBild(o){
   const W=PL*2+SB*2, H=KH+o.xs.length*RH+4, x0=PL;
   let s=`<rect class="pr-tkopf" x="${x0}" y="2" width="${2*SB}" height="${KH-2}"/>`;
   s+=`<text class="pr-tk" x="${x0+SB/2}" y="${KH/2+6}" text-anchor="middle">${o.kopf[0]}</text><text class="pr-tk" x="${x0+SB*1.5}" y="${KH/2+6}" text-anchor="middle">${o.kopf[1]}</text>`;
-  o.xs.forEach((xv,i)=>{ const y=KH+i*RH;
-    s+=`<text class="pr-tz" data-s="0" data-z="${i}" x="${x0+SB/2}" y="${y+RH/2+5}" text-anchor="middle">${Z(xv)}</text><text class="pr-tz" data-s="1" data-z="${i}" x="${x0+SB*1.5}" y="${y+RH/2+5}" text-anchor="middle">${Z(o.ys[i])}</text>`;
+  o.xs.forEach((xv,i)=>{ const y=KH+i*RH, leer=o.ys[i]===null||o.ys[i]===undefined;
+    s+=`<text class="pr-tz" data-s="0" data-z="${i}" x="${x0+SB/2}" y="${y+RH/2+5}" text-anchor="middle">${Z(xv)}</text>`;
+    s+= leer ? `<rect class="pr-tleer" data-z="${i}" x="${x0+SB+5}" y="${y+4}" width="${SB-10}" height="${RH-8}" rx="4"/>`
+      : `<text class="pr-tz" data-s="1" data-z="${i}" x="${x0+SB*1.5}" y="${y+RH/2+5}" text-anchor="middle">${Z(o.ys[i])}</text>`;
     s+=`<line class="pr-tlinie" x1="${x0}" x2="${x0+2*SB}" y1="${y+RH}" y2="${y+RH}"/>`; });
   s+=`<rect class="pr-trahmen" x="${x0}" y="2" width="${2*SB}" height="${H-6}"/><line class="pr-tlinie" x1="${x0+SB}" x2="${x0+SB}" y1="2" y2="${H-4}"/><line class="pr-tlinie dick" x1="${x0}" x2="${x0+2*SB}" y1="${KH}" y2="${KH}"/>`;
   (o.pfeile||[]).forEach((p,k)=>{ const ya=KH+p.von*RH+RH/2, yb=KH+p.bis*RH+RH/2, b=26+k*4, xl=x0-4, xr=x0+2*SB+4, cls=`pr-pfeil f${k%2}`;
@@ -7260,8 +7292,14 @@ function tabelleBild(o){
     s+=`<path class="${cls}" d="M${xr} ${ya} C${xr+b} ${ya}, ${xr+b} ${yb}, ${xr} ${yb}" marker-end="url(#prpf)"/>`;
     s+=`<text class="pr-ptext f${k%2}" x="${xr+b-2}" y="${(ya+yb)/2+5}" text-anchor="start">${p.rechts}</text>`; });
   const defs=mitP?`<defs><marker id="prpf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`:'';
-  return `<svg class="pr-tabelle" viewBox="0 0 ${W} ${H}" style="max-width:${W*1.25}px" role="img" aria-label="Wertetabelle">${defs}${s}</svg>`;
+  const svg=`<svg class="pr-tabelle" viewBox="0 0 ${W} ${H}" style="max-width:${W*1.25}px" role="img" aria-label="Wertetabelle">${defs}${s}</svg>`;
+  if(!o.felder) return svg;
+  // Tabelle mit Feldern (V2): über jeder leeren Zelle ein Zahlfeld, in der Reihenfolge der Zeilen (Kern liest [data-feld] der Reihe nach)
+  const pz=(v,g)=>`${(v/g*100).toFixed(2)}%`;
+  const inp=o.xs.map((x,i)=>o.ys[i]===null||o.ys[i]===undefined ? `<input class="zahl pr-tin" data-feld inputmode="decimal" placeholder="?" aria-label="${esc(o.kopf[1])} bei ${Z(x)}" style="left:${pz(x0+SB+5,W)};top:${pz(KH+i*RH+4,H)};width:${pz(SB-10,W)};height:${pz(RH-8,H)}">` : '').join('');
+  return `<div class="pr-tfeld" style="max-width:${W*1.25}px">${svg}${inp}</div>`;
 }
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 // Rechnung von a nach b als Text am Pfeil: '· 2', ': 3' oder '· 1,5'
 function pfeilText(a, b){
   if(b>=a){ const f=b/a; return Number.isInteger(Math.round(f*1e9)/1e9) ? `· ${Z(Math.round(f))}` : `· ${Z(Number(f.toPrecision(10)))}`; }
@@ -7305,7 +7343,13 @@ function graphBild(o){
   if(o.kurve!==undefined){ const c=o.kurve, xa=Math.max(c/ymax, xmax/200), l=[];
     for(let i=0;i<=80;i++){ const x=xa*Math.pow(xmax/xa, i/80); l.push(`${px(x).toFixed(1)},${py(c/x).toFixed(1)}`); }
     s+=`<polyline class="pr-kurve" data-c="${c}" points="${l.join(' ')}"/>`; }
+  if(o.linie){ const {k, d}=o.linie, xe=Math.min(xmax, (ymax-d)/k), xa=Math.max(0, -d/k);
+    s+=`<line class="pr-gerade pr-linie" data-k="${k}" data-d="${d}" x1="${px(xa).toFixed(1)}" y1="${py(k*xa+d).toFixed(1)}" x2="${px(xe).toFixed(1)}" y2="${py(k*xe+d).toFixed(1)}"/>`; }
+  for(const [x,y] of o.hilfe||[]) s+=`<polyline class="pr-hilfe" data-x="${x}" data-y="${y}" points="${px(x).toFixed(1)},${py(0)} ${px(x).toFixed(1)},${py(y).toFixed(1)} ${px(0)},${py(y).toFixed(1)}"/>`;
   for(const [x,y] of o.punkte||[]) s+=`<circle class="pr-pkt" data-x="${x}" data-y="${y}" cx="${px(x).toFixed(1)}" cy="${py(y).toFixed(1)}" r="4.2"/>`;
+  // Antippen (V2-A06): versteckte Kreuze für die gesetzten Punkte und eine Tipp-Fläche über dem Gitter
+  for(const m of o.setzen||[]) s+=`<g class="ks-gesetzt" data-pr-marke="${m.g}" style="display:none"><path d="M-7 -7 L7 7 M7 -7 L-7 7"/></g>`;
+  if(o.setzen) s+=`<rect class="ks-flaeche pr-flaeche" data-x0="${X0}" data-y0="${Y0}" data-u="${U}" data-nx="${nx}" data-ny="${ny}" data-sx="${o.sx}" data-sy="${o.sy}" x="0" y="0" width="${W}" height="${H}"/>`;
   return `<svg class="pr-graph" viewBox="0 0 ${W} ${H}" style="max-width:${o.breite||Math.min(420, W*1.25)}px" role="img" aria-label="Graph">${s}</svg>`;
 }
 // Achsen passend zu den Punkten: Schritt und Anzahl der Schritte
@@ -7334,7 +7378,172 @@ function wertepaare(art, n, o={}){
   });
 }
 
-UR.prop = {ggT, ggTListe, kgV, kuerzen, mischen, versuche, merk, Z, br, vText, vHTML, verhaeltnis, wahlFeld, streckenBild, kaestchenBild, figurBreite,
+/* ---------- Punkte setzen im ersten Quadranten (V2-A06, Form 'fragen' mit imBild) ----------
+   Wie ksSetzen (RaZa G3): Tippen setzt den Punkt auf den nächsten Gitterpunkt (Achsenschritt sx, sy), nochmal tippen versetzt ihn,
+   Pfeile schieben ihn um ein Kästchen. Wert im versteckten Feld „x;y“ (pkKey); punkte [{g:'q0', name:'x = 1'}], A = achsenFuer(…). */
+const pkKey = (x,y) => `${RUND(x)};${RUND(y)}`;
+function pkOptionen(A){ const l=[]; for(let i=0;i<=A.nx;i++) for(let j=0;j<=A.ny;j++) l.push([pkKey(i*A.sx, j*A.sy), `(${Z(RUND(i*A.sx))}|${Z(RUND(j*A.sy))})`]); return l; }
+function graphSetzen(punkte, A, o={}){
+  const wahl = punkte.length>1 ? `<div class="ks-knoepfe ks-wahl">${punkte.map((p,i)=>`<button type="button" class="${i?'':'an'}" data-pr-wahl="${i}">${p.name}</button>`).join('')}</div>` : '';
+  const pfeile = `<div class="ks-knoepfe ks-pfeile" aria-label="Punkt verschieben">${[['l','←','nach links'],['o','↑','nach oben'],['u','↓','nach unten'],['r','→','nach rechts']]
+    .map(([k,z,a])=>`<button type="button" data-pr-pfeil="${k}" aria-label="${a}">${z}</button>`).join('')}</div>`;
+  const svg=graphBild(Object.assign({}, A, o, {setzen:punkte}));
+  return `<div class="pr-setzen" data-pr-gruppen="${punkte.map(p=>p.g).join(',')}">${wahl}${svg}<p class="small muted ks-hinweis">Tippe ins Gitter. Nochmal tippen versetzt den Punkt, die Pfeile schieben ihn um ein Kästchen.</p>${pfeile}</div>`;
+}
+
+/* ---------- Verhältnisgleichung „[ ] : [ ] = [ ] : [ ]“ (V1, Form 'zahlen') ----------
+   o.zahlen: die drei gegebenen Zahlen (in der gemeinsamen Einheit), o.x: Lösung. Richtig ist jede Anordnung, die genau diese drei
+   Zahlen und ein x enthält und die Lösung o.x liefert (1 : 50 = x : 5 ebenso wie 50 : 1 = 5 : x). Rohwert „a;b;c;d“. */
+const VG_GRUND = {x:'Schreib genau ein x für die gesuchte Größe (Taste x).', zahlen:'Nimm die drei Zahlen aus der Angabe, alle in derselben Einheit.',
+  anordnung:'Gleiche Größen an dieselbe Stelle, z. B. Plan : Wirklichkeit = Plan : Wirklichkeit.'};
+const vgZahl = s => { s=String(s).replace(/[\s  ]/g,'').replace(',','.').replace(/[−–]/g,'-'); return s===''||!/^-?\d*\.?\d+$/.test(s) ? NaN : Number(s); };
+const gleichZ = (a,b) => Math.abs(a-b) <= 1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function vgLoesen(teile){   // teile: 4 Einträge, genau einer 'x' → x oder null
+  const ix=teile.indexOf('x'), v=teile.map(t=>t==='x'?1:t);
+  const [n, z] = ix===0 ? [v[3], v[1]*v[2]] : ix===3 ? [v[0], v[1]*v[2]] : ix===1 ? [v[2], v[0]*v[3]] : [v[1], v[0]*v[3]];
+  return n ? z/n : null;
+}
+function vgFeld(o){
+  const f={label:o.label||'Verhältnisgleichung', ans:1, ohneEinheit:true, eingabe:o.eingabe.map(x=>x==='x'?'x':String(x).replace('.',',')).join(';'),
+    ansText:o.ansText, ansHTML:`<span class="nw">${o.ansText}</span>`,
+    feldHTML: id => `<div class="pr-vgbox" data-prvg="${id}"><div class="pr-vg">${[0,1,2,3].map(i=>`${i===1||i===3?'<span class="pr-vgz">:</span>':i===2?'<span class="pr-vgz">=</span>':''}<input class="term pr-vgt" inputmode="decimal" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="?" aria-label="${i+1}. Glied">`).join('')}</div>
+      <div class="tasten" role="group" aria-label="x einfügen"><button type="button" class="taste" data-tk="x">x</button></div><input type="hidden" id="${id}" data-feld value=""></div>`,
+    lesen: roh => { f.grund=''; const s=String(roh??'').trim(); if(!s||/^;*$/.test(s)) return null;
+      const teile=s.split(';').map(t=>t.trim()); if(teile.length!==4||teile.some(t=>t==='')){ f.grund='x'; return NaN; }
+      const T=teile.map(t=>/^x$/i.test(t)?'x':vgZahl(t));
+      if(T.filter(t=>t==='x').length!==1){ f.grund='x'; return NaN; }
+      if(T.some(t=>t!=='x'&&Number.isNaN(t))) return NaN;
+      const zahlen=T.filter(t=>t!=='x').sort((a,b)=>a-b), soll=[...o.zahlen].sort((a,b)=>a-b);
+      if(!zahlen.every((z,i)=>gleichZ(z,soll[i]))){ f.grund='zahlen'; return 0; }
+      const x=vgLoesen(T); if(x===null||!gleichZ(x,o.x)){ f.grund='anordnung'; return 0; }
+      return 1; },
+    rohHTML: roh => esc(String(roh??'').split(';').map((t,i)=>(i===1||i===3?' : ':i===2?' = ':'')+t.trim()).join(''))};
+  return f;
+}
+const vgHinweis = (t, extra) => erg => { if(extra){ const h=extra(erg); if(h) return h; }
+  for(let i=0;i<t.felder.length;i++){ const f=t.felder[i]; if(!erg[i].zahlOk&&f.grund&&VG_GRUND[f.grund]) return VG_GRUND[f.grund]; } return ''; };
+
+/* ---------- Produktgleichung mit farbigen Gliedern ---------- */
+// glieder: 4 Texte (a : b = c : d); Außenglieder a, d rot, Innenglieder b, c blau
+const vgFarbig = g => `<span class="nw"><span class="pr-aussen">${g[0]}</span> : <span class="pr-innen">${g[1]}</span> = <span class="pr-innen">${g[2]}</span> : <span class="pr-aussen">${g[3]}</span></span>`;
+const produktFarbig = g => `<span class="nw"><span class="pr-aussen">${g[0]}</span> · <span class="pr-aussen">${g[3]}</span> = <span class="pr-innen">${g[1]}</span> · <span class="pr-innen">${g[2]}</span></span>`;
+
+/* ---------- Einheiten für die Bewertung: Rauminhalt in l, Fläche mit ha und a ---------- */
+const GR = [{hl:100000, l:1000, dl:100, cl:10, ml:1}, {'km²':1e6, ha:1e4, a:100, 'm²':1, 'dm²':1e-2, 'cm²':1e-4, 'mm²':1e-6}];
+const umAlt = UR.umrechner;
+UR.umrechner = (v,von,nach) => { for(const g of GR) if(g[von]&&g[nach]) return v===null||v===undefined||Number.isNaN(v) ? null : v*g[von]/g[nach];
+  return umAlt ? umAlt(v,von,nach) : null; };
+
+/* ---------- Strahlensatz-Figuren (X1, seit 07.12.2026) ----------
+   Rollen der Punkte: S (Scheitel), A und A2 (= A') auf Strahl 1, B und B2 (= B') auf Strahl 2, AB ∥ A2B2. V-Figur: A2 hinter A,
+   X-Figur: S zwischen den Parallelen. Strecken heißen nach den Rollen (SA, SA2, AA2, SB, SB2, BB2, AB, A2B2). Farben nach der Rolle
+   (gleiche Farbe = gleiche Rolle): Strahl 1 c1 (blau), Strahl 2 c2 (grün), Parallelenstücke cop (orange). */
+const SF_ROLLE = {SA:['S','A'], SB:['S','B'], SA2:['S','A2'], SB2:['S','B2'], AA2:['A','A2'], BB2:['B','B2'], AB:['A','B'], A2B2:['A2','B2']};
+const sfStrahl = k => k==='AB'||k==='A2B2' ? 0 : k.includes('A') ? 1 : 2;
+const SF_FARBE = ['cop','c1','c2'];
+const sfGanz = (art,k) => art==='V' ? (k==='SA2'||k==='SB2') : (k==='AA2'||k==='BB2');   // Strecke, die eine andere enthält: als Maßlinie daneben
+// Punkte in Weltkoordinaten (y nach oben): sa = SA, l = SA' : SA, sb = SB, th = Winkel zwischen den Strahlen in Grad
+function strahlenPunkte(art, sa, l, sb, th){
+  const t=th*Math.PI/180, u2=[Math.cos(t), Math.sin(t)], k=art==='V'?l:-l;
+  return {S:[0,0], A:[sa,0], B:[sb*u2[0], sb*u2[1]], A2:[k*sa,0], B2:[k*sb*u2[0], k*sb*u2[1]]};
+}
+// SB so, dass AB die Länge ab hat (Kosinussatz); null, wenn es mit diesem Winkel nicht geht
+function sbAusAb(sa, ab, th){ const t=th*Math.PI/180, d=ab*ab-sa*sa*Math.sin(t)**2; if(d<0) return null; const sb=sa*Math.cos(t)+Math.sqrt(d); return sb>0.3*sa&&sb<3*sa ? sb : null; }
+/* F = {art:'V'|'X', P:{S, A, B, A2, B2} (Welt, y nach oben), n:{S:'S', A:'A', …} (Namen)}
+   o: texte {SA:'6 cm', A2B2:'x'}, farbe [Strecken], drehung (Grad), spiegeln, parallel (false: ohne Parallel-Zeichen), skizze (ohne
+   Verlängerung der Parallelen, ohne Zeichen), ohneNamen, deko [{art:'band'|'linie'|'text', pk:[…], cls, text}], breite, hoehe.
+   Für den Prüfer: <circle class="sf-p" data-p="A2">, <text class="sf-name" data-p="A2">A'</text>, <text class="sf-mass" data-s="SA">. */
+function strahlenBild(F, o={}){
+  const art=F.art, N=F.n||{S:'S',A:'A',B:'B',A2:"A'",B2:"B'"}, dr=(o.drehung||0)*Math.PI/180, sg=o.spiegeln?-1:1;
+  const tr=([x,y])=>{ y*=sg; return [x*Math.cos(dr)-y*Math.sin(dr), -(x*Math.sin(dr)+y*Math.cos(dr))]; };
+  const W={}; for(const r of ['S','A','B','A2','B2']) W[r]=tr(F.P[r]);
+  const deko=(o.deko||[]).map(d=>Object.assign({}, d, {pk:d.pk.map(tr)}));
+  const alle=[...Object.values(W), ...deko.filter(d=>d.art!=='text').flatMap(d=>d.pk)], xs=alle.map(p=>p[0]), ys=alle.map(p=>p[1]);
+  const x0=Math.min(...xs), y0=Math.min(...ys), sk=Math.min((o.breite||270)/(Math.max(...xs)-x0||1), (o.hoehe||190)/(Math.max(...ys)-y0||1));
+  const B=p=>[(p[0]-x0)*sk, (p[1]-y0)*sk], P={}; for(const r in W) P[r]=B(W[r]);
+  deko.forEach(d=>{ d.pk=d.pk.map(B); });
+  const v=(a,b)=>[b[0]-a[0], b[1]-a[1]], pl=(a,b,k=1)=>[a[0]+k*b[0], a[1]+k*b[1]], nrm=a=>{ const l=Math.hypot(a[0],a[1])||1; return [a[0]/l, a[1]/l]; }, senk=a=>[-a[1], a[0]];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1], f=x=>x.toFixed(1), box=[];
+  const L=(p,q,cls,extra='')=>{ box.push(p,q); return `<line class="${cls}" x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"${extra}/>`; };
+  const T=(p,text,cls,extra='')=>{ const b=String(text).replace(/<[^>]+>/g,'').length*4.6+3; box.push([p[0]-b,p[1]-11],[p[0]+b,p[1]+9]);
+    return `<text class="${cls}" x="${f(p[0])}" y="${f(p[1]+5)}" text-anchor="middle"${extra}>${text}</text>`; };
+  let s='';
+  // Deko (Boden, Fluss, Beschriftung der Sachskizze) zuerst
+  for(const d of deko){
+    if(d.art==='band') s+=`<polygon class="${d.cls||'sf-fluss'}" points="${d.pk.map(p=>`${f(p[0])},${f(p[1])}`).join(' ')}"/>`;
+    else if(d.art==='linie') s+=L(d.pk[0], d.pk[1], d.cls||'sf-deko');
+    else s+=T(d.pk[0], d.text, d.cls||'sf-dtext');
+  }
+  // Strahlen (Geraden durch S) und Parallelen
+  const ext=(a,b,k)=>pl(b, v(a,b), k);
+  if(art==='V'){ s+=L(P.S, ext(P.S,P.A2,o.skizze?0.08:0.14), 'sf-strahl'); s+=L(P.S, ext(P.S,P.B2,o.skizze?0.08:0.14), 'sf-strahl'); }
+  else { s+=L(ext(P.S,P.A,0.2), ext(P.S,P.A2,0.2), 'sf-strahl'); s+=L(ext(P.S,P.B,0.2), ext(P.S,P.B2,0.2), 'sf-strahl'); }
+  for(const [a,b] of [['A','B'],['A2','B2']]){
+    const d=v(P[a],P[b]);
+    s+= o.skizze ? L(P[a], P[b], 'sf-par') : L(pl(P[a],d,-0.16), pl(P[b],d,0.16), 'sf-par');
+    if(o.parallel!==false&&!o.skizze){ const m=pl(P[a],d,0.5), e=nrm(d), n=senk(e), k=5;
+      s+=`<path class="sf-pm" d="M${f(m[0]-k*e[0]+k*n[0])} ${f(m[1]-k*e[1]+k*n[1])} L${f(m[0]+k*e[0])} ${f(m[1]+k*e[1])} L${f(m[0]-k*e[0]-k*n[0])} ${f(m[1]-k*e[1]-k*n[1])}"/>`; }
+  }
+  // Seite einer Strecke, auf der die andere Gerade liegt (innen)
+  const partner={S:null, A:'B', A2:'B2', B:'A', B2:'A2'};
+  const innen=k=>{ const [p,q]=SF_ROLLE[k], m=pl(P[p],v(P[p],P[q]),0.5), n=senk(nrm(v(P[p],P[q])));
+    let ziel; if(sfStrahl(k)===0) return dot(n, v(P.S,m))>=0 ? n : [-n[0],-n[1]];   // Parallele: vom Scheitel weg
+    ziel=P[partner[q]]; return dot(n, v(m,ziel))>=0 ? n : [-n[0],-n[1]]; };
+  // farbige Strecken
+  for(const k of o.farbe||[]){ const [p,q]=SF_ROLLE[k], c=SF_FARBE[sfStrahl(k)];
+    if(sfGanz(art,k)){ const n=innen(k), a=pl(P[p],n,-21), b=pl(P[q],n,-21); s+=L(a,b,`sf-f ${c}`); }
+    else s+=L(P[p],P[q],`sf-f ${c}`); }
+  // Längen: Teilstücke innen, ganze Strecken als Maßlinie außen
+  for(const [k,text] of Object.entries(o.texte||{})){ if(text===undefined||text===null||text==='') continue;
+    const [p,q]=SF_ROLLE[k], c=(o.farbe||[]).includes(k)?` ${SF_FARBE[sfStrahl(k)]}`:'', n=innen(k), m=pl(P[p],v(P[p],P[q]),0.5);
+    if(sfGanz(art,k)){ const a=pl(P[p],n,-21), b=pl(P[q],n,-21);
+      s+=L(a,b,`sf-ml${c}`)+L(pl(a,n,5),pl(a,n,-5),`sf-ml${c}`)+L(pl(b,n,5),pl(b,n,-5),`sf-ml${c}`);
+      const bb=String(text).length*3.6; s+=T(pl(pl(a,v(a,b),0.5),n,-(9+Math.abs(n[0])*bb+Math.abs(n[1])*5)), text, `sf-mass${c}`, ` data-s="${k}"`); }
+    else { const b=String(text).length*3.6; s+=T(pl(m,n,9+Math.abs(n[0])*b+Math.abs(n[1])*5), text, `sf-mass${c}`, ` data-s="${k}"`); }
+  }
+  // Punkte und Namen
+  const u1=nrm(v(P.S, art==='V'?P.A:P.A)), u2=nrm(v(P.S,P.B));
+  for(const r of ['S','A','B','A2','B2']){
+    let d;
+    if(r==='S') d = art==='V' ? nrm([-(u1[0]+u2[0]), -(u1[1]+u2[1])]) : nrm([u1[0]-u2[0], u1[1]-u2[1]]);
+    else { const weg=nrm(v(P.S,P[r])), quer=nrm(v(P[partner[r]],P[r])), mitte=art==='V'&&(r==='A'||r==='B');
+      d = nrm(mitte ? [quer[0]-weg[0], quer[1]-weg[1]] : [quer[0]+weg[0], quer[1]+weg[1]]); }
+    s+=`<circle class="sf-p" data-p="${r}" cx="${f(P[r][0])}" cy="${f(P[r][1])}" r="2.8"/>`; box.push(P[r]);
+    if(!o.ohneNamen) s+=T(pl(P[r],d,15), N[r], 'sf-name', ` data-p="${r}"`);
+  }
+  const bx=box.map(p=>p[0]), by=box.map(p=>p[1]), X0=Math.min(...bx)-4, Y0=Math.min(...by)-4, BW=Math.max(...bx)-X0+4, BH=Math.max(...by)-Y0+4;
+  return `<svg class="sf-bild" viewBox="${f(X0)} ${f(Y0)} ${f(BW)} ${f(BH)}" style="max-width:${Math.round(Math.min(o.max||400, BW*1.3))}px" role="img" aria-label="Strahlensatz-Figur">${s}</svg>`;
+}
+
+UR.bindungen.push(app=>{ if(!app.querySelectorAll) return;   // Testumgebung ohne DOM
+  // Verhältnisgleichung: vier Felder → verstecktes Feld „a;b;c;d“ (Taste x fügt ohne input-Ereignis ein)
+  app.querySelectorAll('[data-prvg]').forEach(box=>{
+    const h=box.querySelector('input[type=hidden]'), ins=[...box.querySelectorAll('.pr-vgt')];
+    const sync=()=>{ const w=ins.map(i=>i.value.trim()); h.value=w.some(Boolean)?w.join(';'):''; };
+    ins.forEach(i=>i.addEventListener('input',sync));
+    box.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));
+    if(h.form) h.form.addEventListener('submit',sync,true);
+  });
+  // Punkte setzen im ersten Quadranten
+  app.querySelectorAll('.pr-setzen').forEach(box=>{
+    const svg=box.querySelector('svg'), fl=box.querySelector('.pr-flaeche'); if(!svg||!fl) return;
+    const d=fl.dataset, X0=+d.x0, Y0=+d.y0, U0=+d.u, nx=+d.nx, ny=+d.ny, sx=+d.sx, sy=+d.sy;
+    const gruppen=box.dataset.prGruppen.split(','), pos={}; let akt=0;
+    const aktiv=i=>{ akt=i; box.querySelectorAll('[data-pr-wahl]').forEach(b=>b.classList.toggle('an', +b.dataset.prWahl===i)); };
+    function setze(k,i,j){ i=Math.min(nx,Math.max(0,i)); j=Math.min(ny,Math.max(0,j)); pos[k]={i,j};
+      const f=app.querySelector(`[data-wfeld="${gruppen[k]}"]`); if(f) f.value=pkKey(i*sx, j*sy);
+      const m=box.querySelector(`[data-pr-marke="${gruppen[k]}"]`); if(m){ m.style.display=''; m.setAttribute('transform', `translate(${X0+i*U0} ${Y0-j*U0})`); }
+      const b=box.querySelector(`[data-pr-wahl="${k}"]`); if(b) b.classList.add('gesetzt'); }
+    fl.onclick=e=>{ const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; const q=p.matrixTransform(svg.getScreenCTM().inverse());
+      const neu=pos[akt]===undefined; setze(akt, Math.round((q.x-X0)/U0), Math.round((Y0-q.y)/U0));
+      if(neu&&gruppen.length>1){ const n=gruppen.findIndex((_,i)=>pos[i]===undefined); if(n>=0) aktiv(n); } };
+    box.querySelectorAll('[data-pr-wahl]').forEach(b=>b.onclick=()=>aktiv(+b.dataset.prWahl));
+    box.querySelectorAll('[data-pr-pfeil]').forEach(b=>b.onclick=()=>{ const p=pos[akt]||{i:0,j:0}, k=b.dataset.prPfeil;
+      setze(akt, p.i+(k==='r'?1:k==='l'?-1:0), p.j+(k==='o'?1:k==='u'?-1:0)); });
+  });
+});
+
+UR.prop = {SF_ROLLE, sfStrahl, SF_FARBE, sfGanz, strahlenPunkte, sbAusAb, strahlenBild, pkKey, pkOptionen, graphSetzen, vgFeld, vgHinweis, vgLoesen, VG_GRUND, vgFarbig, produktFarbig, esc, ggT, ggTListe, kgV, kuerzen, mischen, versuche, merk, Z, br, vText, vHTML, verhaeltnis, wahlFeld, streckenBild, kaestchenBild, figurBreite,
   tabelleBild, pfeilText, pfeileFuer, achsenSchritt, graphBild, achsenFuer, graphWahl, wertepaare, RUND, aufg:t=>UR.dreiecke.aufg(t)};
 })(window.UR = window.UR || {});
 </script>
@@ -23156,6 +23365,1004 @@ const erklaerung = {
 };
 
 UR.kompetenzAnmelden({id:'M-Prop-G2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true, festeAuswahl:['luecken','weder','zuordnen']});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/3.3g Proportionalitäten/M-Prop-V1.js */
+/* Baustein M-Prop-V1: „Ich kann Verhältnisgleichungen lösen.“
+   Steckbrief: M-Prop-V1.md, Auswahl der Lehrkraft: AUSWAHL.md (05.12.2026). Verhältnisgleichung a : b = c : d, Produktgleichung
+   a · d = b · c (Außenglieder rot, Innenglieder blau), aufstellen mit gleichen Größen an derselben Stelle; Teilungsrechnung wie im
+   LZK-Lösungsblatt (Teile zusammenzählen, 1 Teil, mal die Teile). Neues Feld: Verhältnisgleichung „[ ] : [ ] = [ ] : [ ]“
+   (UR.prop.vgFeld, jede richtige Anordnung zählt). x exakt mit Bruch-Taste wie bei Gleichungen (UR.glei.xBruchFeld). */
+(function(UR){
+const {rnd, pick} = UR;
+const P = UR.prop, G = UR.glei;
+const {Z, ggT, mischen, versuche, merk, aufg, RUND, vgFeld, vgHinweis, vgFarbig, produktFarbig, wahlFeld} = P;
+const NB = ' ';
+const dezOk = (x, k=3) => Math.abs(Math.round(x*10**k) - x*10**k) < 1e-6;
+const Zr = q => G.H(G.qt(q));                              // Bruch oder Zahl als HTML
+const qZahl = x => { for(let k=0;k<=4;k++) if(dezOk(x,k)) return G.dez(Math.round(x*10**k), k); return null; };
+const teilerfremd = (a,b) => ggT(a,b)===1;
+const paar = (max, min=1) => versuche(()=>{ const a=rnd(min,max), b=rnd(min,max); return a!==b&&teilerfremd(a,b) ? [a,b] : null; });
+const NAMEN = ['Anna','Ben','Clara','David','Emma','Felix','Hanna','Jonas','Lea','Max','Mia','Paul','Sara','Tim'];
+const zweiNamen = () => mischen(NAMEN).slice(0,2);
+const euro = c => Z(RUND(c/100));                          // Cent → Euro-Text
+const GLEICH_MERK = merk('Gleiche Größen an dieselbe Stelle: Plan : Wirklichkeit = Plan : Wirklichkeit.');
+const PROD_MERK = merk('Produktgleichung: Außenglieder mal Außenglieder = Innenglieder mal Innenglieder.');
+// x aus a : b = c : d (genau ein Glied 'x', die anderen als Bruch [z, n])
+function xVon(g){
+  const i=g.indexOf('x'), v=g.map(x=>x==='x'?[1,1]:x);
+  const [n, a, b] = i===0 ? [v[3],v[1],v[2]] : i===3 ? [v[0],v[1],v[2]] : i===1 ? [v[2],v[0],v[3]] : [v[1],v[0],v[3]];
+  return G.qd(G.qm(a,b), n);
+}
+const gText = g => g.map(x=>x==='x'?'x':G.qt(x));
+const vgText = g => { const t=gText(g); return `${t[0]} : ${t[1]} = ${t[2]} : ${t[3]}`; };
+// Rechenweg: Produktgleichung, dann | : Zahl
+function produktWeg(g){
+  const t=gText(g), i=g.indexOf('x'), aussen=i===0||i===3, partner=g[[3,2,1,0][i]], paar2=aussen?[g[1],g[2]]:[g[0],g[3]];
+  const K=G.qm(paar2[0],paar2[1]), X=xVon(g);
+  return `${produktFarbig(t.map(x=>G.H(x)))} → ${Zr(K)} = ${Zr(partner)}${NB}·${NB}x <span class="nw">| : ${Zr(partner)}</span> → <b>x = ${Zr(X)}</b>`;
+}
+
+/* ---------- V1-A01: Glieder erzeugen ---------- */
+function gleichungA01(form){
+  return versuche(()=>{
+    let g;
+    if(form==='bruch'){ g=[0,1,2,3].map(()=>[rnd(1,20),1]); }
+    else if(form==='dezimal'){ g=[0,1,2,3].map(()=>[rnd(2,12),1]); g[rnd(0,3)]=[pick([...Array(89)].map((_,j)=>j+11).filter(z=>z%10)),10]; }
+    else { const [p,q]=paar(12), m=rnd(1,12), n=rnd(1,12); if(m===n) return null; g=[[p*m,1],[q*m,1],[p*n,1],[q*n,1]]; if(Math.random()<.5) g=[g[0],g[2],g[1],g[3]]; }
+    const i = {x1:0, x2:1, x3:2, x4:3}[form] ?? rnd(0,3);
+    if(form==='dezimal'&&g[i][1]===10) return null;
+    g[i]='x';
+    if(g.some(x=>x!=='x'&&(G.qz(x)>100||G.qz(x)<=0))) return null;
+    const X=xVon(g); if(X[0]<=0) return null;
+    if(form==='bruch'){ if(G.abbrechend(X,6)||X[1]>12||X[0]>40) return null; }
+    else if(form==='dezimal'){ if(!G.abbrechend(X,3)) return null; }
+    else if(X[1]!==1||X[0]>100) return null;
+    // falsche Produktgleichungen: a · b = c · d und a · c = b · d müssen ein anderes x liefern
+    const t=gText(g), w1=[t[0],t[2],t[1],t[3]], w2=[t[0],t[1],t[2],t[3]];
+    const xW = (l,r) => { const li=l.indexOf('x'), ri=r.indexOf('x'), L=l.map(s=>s==='x'?null:G.zahlQ(s)), R=r.map(s=>s==='x'?null:G.zahlQ(s));
+      if(li>=0){ const o=L[1-li], pr=G.qm(R[0],R[1]); return G.qd(pr,o); } const o=R[1-ri], pl=G.qm(L[0],L[1]); return G.qd(pl,o); };
+    const xa=xW([t[0],t[1]],[t[2],t[3]]), xb=xW([t[0],t[2]],[t[1],t[3]]);
+    if(G.qg(xa,X)||G.qg(xb,X)) return null;
+    if(new Set(t).size<4) return null;
+    return {g, X, t, falsch:[w2, w1]};
+  });
+}
+
+/* ---------- V1-A02 / A04: Sachlagen ---------- */
+const MISCH = [['Öl','Benzin','Gemisch'], ['Sirup','Wasser','Getränk'], ['Saftkonzentrat','Wasser','Saft'], ['Dünger','Wasser','Düngerlösung'],
+  ['Reiniger','Wasser','Putzwasser'], ['weiße Farbe','gelbe Farbe','Mischfarbe']];
+const VERH_MISCH = [[1,4],[1,5],[1,7],[1,8],[1,10],[1,20],[1,25],[1,40],[1,50],[1,100],[5,2],[3,2],[2,3],[3,4]];
+const PLAENE = ['Plan einer Wohnung','Bauplan','Stadtplan','Wanderkarte','Landkarte','Plan des Schulhauses','Gartenplan'];
+const MASSE = [100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000,200000,250000,500000,800000,1000000];
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // V1-A08 Fehlende Zahl im Verhältnis
+  fehlend(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['zweite','erste','links','gross']);
+    const [a,b]=paar(12), k=form==='gross'?rnd(25,125):rnd(2, leicht?5:12);
+    let g, i;
+    if(form==='zweite'){ g=[a,b,k*a,k*b]; i=3; }
+    else if(form==='erste'){ g=[a,b,k*a,k*b]; i=2; }
+    else if(form==='links'){ g=[k*a,k*b,a,b]; i=0; }
+    else { g=[a,b,k*a,k*b]; i=3; }
+    const ans=g[i], txt=g.map((x,j)=>j===i?'___':Z(x)), html=g.map((x,j)=>j===i?'<span class="pr-luecke">___</span>':Z(x));
+    const klein=form==='links'?[a,b]:[a,b], gross=[k*a,k*b];
+    return aufg({kind:'zahlen', form, q:`Wie lautet die fehlende Zahl? ${txt[0]} : ${txt[1]} = ${txt[2]} : ${txt[3]}`,
+      qh:`Wie lautet die fehlende Zahl?<br><span class="nw">${html[0]} : ${html[1]} = ${html[2]} : ${html[3]}</span>`,
+      lead:leicht?merk('Mit welcher Zahl wurde erweitert? Rechne die andere Zahl mal dieselbe Zahl.'):'',
+      felder:[{label:'fehlende Zahl', ans, exakt:true, ansText:Z(ans)}],
+      why:`<span class="nw">${Z(klein[0])} : ${Z(klein[1])}</span> <span class="nw">| · ${Z(k)}</span> → <span class="nw">${Z(gross[0])} : ${Z(gross[1])}</span>. Beide Zahlen werden mit ${Z(k)} erweitert, die fehlende Zahl ist ${Z(ans)}.`});
+  },
+  // V1-A01 Verhältnisgleichung lösen
+  loesen(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['x1','x2','x3','x4','dezimal','bruch']);
+    const {g, X, t, falsch}=gleichungA01(form);
+    const vt=vgText(g), H=s=>G.H(s);
+    const prod = l => `${H(l[0])} · ${H(l[3])} = ${H(l[1])} · ${H(l[2])}`;
+    const opt=mischen([['r', prod(t)], ['f1', `${H(falsch[0][0])} · ${H(falsch[0][1])} = ${H(falsch[0][2])} · ${H(falsch[0][3])}`],
+      ['f2', `${H(falsch[1][0])} · ${H(falsch[1][1])} = ${H(falsch[1][2])} · ${H(falsch[1][3])}`]]);
+    const T={kind:'zahlen', form, q:`Löse die Verhältnisgleichung ${vt}!`, qh:`Löse die Verhältnisgleichung <span class="nw">${H(vt)}</span>!`, glieder:t,
+      lead:leicht?`${PROD_MERK}<div class="ex">${produktFarbig(t.map(H))}</div>`:'',
+      felder:[...(leicht?[]:[wahlFeld('Produktgleichung', opt, 'r', 'pv1')]), Object.assign(G.xBruchFeld('x', X), {ansText:`x = ${G.abbrechend(X,6)?G.qt(X):`${X[0]} durch ${X[1]}`}`})],
+      why:`${vgFarbig(t.map(H))}: ${produktWeg(g)}${G.abbrechend(X,6)?'':'. Ein Ergebnis, das nicht abbricht, schreibst du als gekürzten Bruch.'}`};
+    T.hinweisNach=G.hinweisAus(T);
+    return aufg(T);
+  },
+  // V1-A02 Passende Verhältnisgleichung wählen
+  waehlen(){
+    const form=pick(['mischung','massstab','erbschaft','seiten']);
+    return versuche(()=>{
+      let q, a, b, m, e, richtig, w1, w2, x, groessen;
+      if(form==='mischung'){ const [A,B]=pick(MISCH.slice(1,5)); [a,b]=pick(VERH_MISCH.slice(0,10)); m=rnd(2,30)/2; e='l'; x=m*b/a;
+        q=`${A} wird im Verhältnis ${a} : ${b} mit ${B} verdünnt (${A} : ${B}). Man nimmt ${Z(m)} l ${A}. Wie viel ${B} braucht man?`; groessen=`${A} : ${B} = ${A} : ${B}`; }
+      else if(form==='massstab'){ a=1; b=pick(MASSE.slice(0,10)); m=rnd(2,40)/2; e='cm'; x=m*b;
+        q=`${pick(PLAENE.slice(0,3))} im Maßstab 1 : ${Z(b)}. Im Plan ist eine Mauer ${Z(m)} cm lang. Wie lang ist sie in Wirklichkeit (in cm)?`; groessen='Plan : Wirklichkeit = Plan : Wirklichkeit'; }
+      else if(form==='erbschaft'){ const [N1,N2]=zweiNamen(); [a,b]=paar(9); m=a*rnd(2,40)*pick([50,100,250]); e='€'; x=m*b/a;
+        q=`${N1} und ${N2} teilen ein Erbe im Verhältnis ${a} : ${b} (${N1} : ${N2}). ${N1} bekommt ${Z(m)} €. Wie viel bekommt ${N2}?`; groessen=`${N1} : ${N2} = ${N1} : ${N2}`; }
+      else { [a,b]=pick([[4,3],[16,9],[3,2],[2,1]]); m=a*rnd(2,30)/pick([1,2]); e='cm'; x=m*b/a;
+        q=`Ein Bildschirm hat das Seitenverhältnis ${a} : ${b} (Breite : Höhe). Er ist ${Z(m)} cm breit. Wie hoch ist er?`; groessen='Breite : Höhe = Breite : Höhe'; }
+      if(!dezOk(x,2)||!dezOk(m,2)) return null;
+      richtig=`${Z(a)} : ${Z(b)} = ${Z(m)} : x`; w1=`${Z(a)} : ${Z(b)} = x : ${Z(m)}`; w2=`x : ${Z(a)} = ${Z(b)} : ${Z(m)}`;
+      const x1=a*m/b, x2=a*b/m;
+      if(Math.abs(x1-x)<1e-9||Math.abs(x2-x)<1e-9) return null;
+      const opt=mischen([['r',richtig],['f1',w1],['f2',w2]]), X=RUND(x);
+      return aufg({kind:'schritte', form, q, text:true, papierLead:'Finde die passende Verhältnisgleichung und berechne x!',
+        lead:'Finde die passende Verhältnisgleichung zur Textaufgabe und berechne x!', groessen,
+        s1:{label:'Schritt 1: Welche Verhältnisgleichung passt?', kurz:'Verhältnisgleichung', art:'wahl', wahl:opt, ans:'r', ansText:richtig, klasse:'lang'},
+        s2:{label:'Schritt 2: Berechne x.', ans:X, offen:true, einheit:e, ansText:`x = ${Z(X)} ${e}`,
+          fehler:[[RUND(x1),'Achte auf die Reihenfolge: gleiche Größen an dieselbe Stelle.'],[RUND(x2),'Achte auf die Reihenfolge: gleiche Größen an dieselbe Stelle.']]},
+        pre:{ans:'r', optionen:opt, klasse:'lang'}, schritt:'Verhältnisgleichung wählen', alleinText:'Ab der nächsten Aufgabe wählst du die Gleichung und rechnest gleich weiter.',
+        why:`Die Größen untereinander: ${groessen}. Also ${richtig}. Produktgleichung: ${Z(a)} · x = ${Z(b)} · ${Z(m)} → x = ${Z(X)} ${e}.`,
+        stepsh:`${richtig} → ${Z(a)}${NB}·${NB}x = ${Z(b)}${NB}·${NB}${Z(m)} → x = ${Z(X)} ${e}`});
+    });
+  },
+  // V1-A03 Maßstab rechnen
+  massstab(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['wirklichkeit','plan','massstab','vergroesserung']);
+    const E=['mm','cm','m','km'];
+    return versuche(()=>{
+      let q, vg, erg, why;
+      if(form==='wirklichkeit'){ const n=pick(MASSE), p=rnd(5,300)/10, xcm=RUND(p*n), e=n>=50000?'km':'m', w=RUND(xcm/(e==='km'?100000:100));
+        if(!dezOk(w,3)) return null;
+        q=`${pick(n>=50000?PLAENE.slice(3,5):PLAENE.slice(0,3).concat(PLAENE.slice(5)))} im Maßstab 1 : ${Z(n)}. Eine Strecke ist im Plan ${Z(p)} cm lang. Wie lang ist sie in Wirklichkeit (in ${e})?`;
+        vg=vgFeld({label:'Verhältnisgleichung (alle Längen in cm)', zahlen:[1,n,p], x:xcm, eingabe:[1,n,p,'x'], ansText:`1 : ${Z(n)} = ${Z(p)} : x`});
+        erg={label:'Wirklichkeit', ans:w, offen:true, einheiten:E, einheitAns:e, ansText:`${Z(w)} ${e}`};
+        why=`1 : ${Z(n)} = ${Z(p)} : x → x = ${Z(p)} · ${Z(n)} = ${Z(xcm)} cm = ${Z(w)} ${e}`; }
+      else if(form==='plan'){ const n=pick(MASSE), p=rnd(2,60)/2, xcm=RUND(p*n), e=xcm>=100000?'km':'m', w=RUND(xcm/(e==='km'?100000:100));
+        if(!dezOk(w,2)) return null;
+        q=`Eine Karte hat den Maßstab 1 : ${Z(n)}. In Wirklichkeit ist ein Weg ${Z(w)} ${e} lang. Wie lang ist er im Plan (in cm)?`;
+        vg=vgFeld({label:'Verhältnisgleichung (alle Längen in cm)', zahlen:[1,n,xcm], x:p, eingabe:[1,n,'x',xcm], ansText:`1 : ${Z(n)} = x : ${Z(xcm)}`});
+        erg={label:'im Plan', ans:p, offen:true, einheiten:E, einheitAns:'cm', ansText:`${Z(p)} cm`};
+        why=`${Z(w)} ${e} = ${Z(xcm)} cm. 1 : ${Z(n)} = x : ${Z(xcm)} → ${Z(n)} · x = ${Z(xcm)} → x = ${Z(p)} cm`; }
+      else if(form==='massstab'){ const n=pick(MASSE.slice(2)), p=rnd(2,30), xcm=p*n, e=xcm>=100000?'km':'m', w=RUND(xcm/(e==='km'?100000:100));
+        if(!dezOk(w,2)) return null;
+        q=`Auf einer Karte ist eine Strecke ${Z(p)} cm lang, in Wirklichkeit sind es ${Z(w)} ${e}. Welchen Maßstab hat die Karte?`;
+        vg=vgFeld({label:'Verhältnisgleichung (alle Längen in cm)', zahlen:[p,xcm,1], x:n, eingabe:[p,xcm,1,'x'], ansText:`${Z(p)} : ${Z(xcm)} = 1 : x`});
+        erg={label:'Maßstab 1 :', ans:n, exakt:true, ansText:`1 : ${Z(n)}`};
+        why=`${Z(w)} ${e} = ${Z(xcm)} cm. ${Z(p)} : ${Z(xcm)} = 1 : x → ${Z(p)} · x = ${Z(xcm)} → x = ${Z(n)}, also 1 : ${Z(n)}`; }
+      else { const k=rnd(2,10), wmm=rnd(4,120)/2, pmm=RUND(k*wmm), aufPlan=Math.random()<.6;
+        const ding=pick(['Käfer','Blatt','Schraube','Briefmarke','Zahnrad','Ameise']);
+        if(aufPlan){ q=`Ein Bild zeigt eine ${ding} im Maßstab ${k} : 1 (Vergrößerung). In Wirklichkeit ist sie ${Z(wmm)} mm lang. Wie lang ist sie im Bild (in mm)?`;
+          vg=vgFeld({label:'Verhältnisgleichung (alle Längen in mm)', zahlen:[k,1,wmm], x:pmm, eingabe:[k,1,'x',wmm], ansText:`${k} : 1 = x : ${Z(wmm)}`});
+          erg={label:'im Bild', ans:pmm, offen:true, einheiten:E, einheitAns:'mm', ansText:`${Z(pmm)} mm`};
+          why=`${k} : 1 = x : ${Z(wmm)} → x = ${k} · ${Z(wmm)} = ${Z(pmm)} mm`; }
+        else { q=`Ein Bild zeigt eine ${ding} im Maßstab ${k} : 1 (Vergrößerung). Im Bild ist sie ${Z(pmm)} mm lang. Wie lang ist sie in Wirklichkeit (in mm)?`;
+          vg=vgFeld({label:'Verhältnisgleichung (alle Längen in mm)', zahlen:[k,1,pmm], x:wmm, eingabe:[k,1,pmm,'x'], ansText:`${k} : 1 = ${Z(pmm)} : x`});
+          erg={label:'Wirklichkeit', ans:wmm, offen:true, einheiten:E, einheitAns:'mm', ansText:`${Z(wmm)} mm`};
+          why=`${k} : 1 = ${Z(pmm)} : x → ${k} · x = ${Z(pmm)} → x = ${Z(wmm)} mm`; } }
+      const T={kind:'zahlen', form, q, text:true, papierPlatz:2,
+        lead:leicht?merk(`Maßstab = Plan : Wirklichkeit. Rechne zuerst alles in dieselbe Einheit um (1 m = 100 cm, 1 km = 100${NB}000 cm). Die Taste x setzt die gesuchte Größe.`):'Berechne die fehlende Größe! Beachte die Einheiten!',
+        felder:[vg, erg], why:`Plan : Wirklichkeit = Plan : Wirklichkeit. ${why}.`};
+      T.hinweisNach=vgHinweis(T);
+      return aufg(T);
+    });
+  },
+  // V1-A04 Mischungsverhältnis
+  mischung(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['klein','gross','gesamt','anteil_gesamt']);
+    return versuche(()=>{
+      const [A,B,M]=pick(MISCH), [a,b]=form==='klein'?pick(VERH_MISCH.slice(0,10)):pick(VERH_MISCH);
+      let q, x, gl, frage;
+      if(form==='klein'){ const m=rnd(1,40)/2; x=m*a/b; q=`Man nimmt ${Z(m)} l ${B}.`; frage=`Wie viel ${A} braucht man?`; gl=`${a} : ${b} = x : ${Z(m)}`; }
+      else if(form==='gross'){ const m=rnd(1,40)/(a===1?10:2); x=m*b/a; q=`Man nimmt ${Z(m)} l ${A}.`; frage=`Wie viel ${B} braucht man?`; gl=`${a} : ${b} = ${Z(m)} : x`; }
+      else if(form==='gesamt'){ const m=rnd(1,40)/(a===1?10:2); x=m*(a+b)/a; q=`Man nimmt ${Z(m)} l ${A}.`; frage=`Wie viel ${M} entsteht?`; gl=`${a} : ${a+b} = ${Z(m)} : x`; }
+      else { const T=rnd(1,60)/2, erst=Math.random()<.5; x=T*(erst?a:b)/(a+b); q=`Es sollen ${Z(T)} l ${M} entstehen.`; frage=`Wie viel ${erst?A:B} braucht man?`;
+        gl=`${erst?a:b} : ${a+b} = x : ${Z(T)}`; }
+      if(!dezOk(x,3)||x<=0||x>200) return null;
+      const X=RUND(x), satz=`${A[0].toUpperCase()+A.slice(1)} und ${B} werden im Verhältnis ${a} : ${b} gemischt. ${q} ${frage}`;
+      return aufg({kind:'zahlen', form, q:satz, text:true,
+        lead:leicht?merk(`${form==='gesamt'||form==='anteil_gesamt'?`${a} + ${b} = ${a+b} Teile ergeben die ganze Mischung. `:''}Gleiche Größen an dieselbe Stelle, z. B. ${A} : ${B} = ${A} : ${B}.`):'Stelle eine Verhältnisgleichung auf und löse sie!',
+        felder:[{label:'Ergebnis', ans:X, offen:true, einheit:'l', ansText:`${Z(X)} l`}],
+        why:`${form==='gesamt'||form==='anteil_gesamt'?`${a} + ${b} = ${a+b} Teile. `:''}${gl} → x = ${Z(X)} l${X<1?` = ${Z(RUND(X*1000))} ml`:''}.`});
+    });
+  },
+  // V1-A05 Teilungsrechnung (zwei Teile)
+  teilen2(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['geld','stunden','strecke','teil_gegeben']);
+    return versuche(()=>{
+      const [N1,N2]=zweiNamen();
+      if(form==='teil_gegeben'){ const [a,b]=paar(9), t=pick([500,1000,1500,2000,2500,3000,5000,7500]), m=a*t, y=b*t;
+        if(m<1000||y>50000) return null;
+        return aufg({kind:'zahlen', form, text:true, q:`${N1} und ${N2} teilen einen Gewinn im Verhältnis ${a} : ${b} (${N1} : ${N2}). ${N1} erhält ${Z(m)} €. Wie viel erhält ${N2}? Wie groß ist der Gewinn?`,
+          lead:leicht?merk('Berechne zuerst 1 Teil.'):'Teile im angegebenen Verhältnis auf!',
+          felder:[...(leicht?[{label:'1 Teil', ans:t, offen:true, einheit:'€', ansText:`${Z(t)} €`}]:[]), {label:N2, ans:y, offen:true, einheit:'€', ansText:`${Z(y)} €`}, {label:'Gewinn', ans:m+y, offen:true, einheit:'€', ansText:`${Z(m+y)} €`}],
+          why:`${N1} hat ${a} Teile: 1 Teil = ${Z(m)} € : ${a} = ${Z(t)} €. ${N2}: ${b} · ${Z(t)} € = ${Z(y)} €. Gewinn: ${Z(m)} € + ${Z(y)} € = ${Z(m+y)} €.`}); }
+      let a, b, C, satz, einheit='€', l1=N1, l2=N2;
+      if(form==='geld'){ [a,b]=paar(12); const glatt=Math.random()<.65; C=(glatt?(a+b)*rnd(Math.ceil(1000/(a+b)),Math.floor(50000/(a+b))):rnd(1000,50000))*100;
+        satz=`${Z(C/100)} € werden im Verhältnis ${a} : ${b} auf ${N1} und ${N2} aufgeteilt. Wie viel bekommt ${N1}, wie viel ${N2}?`; }
+      else if(form==='stunden'){ a=rnd(2,12); b=rnd(2,12); if(a===b) return null; C=rnd(100,1200)*pick([100,50,10]);
+        satz=`${N1} arbeitet ${a} Stunden, ${N2} ${b} Stunden. Sie teilen ${euro(C)} € Lohn im Verhältnis der Arbeitsstunden. Wie viel bekommt ${N1}, wie viel ${N2}?`; }
+      else { [a,b]=paar(9); einheit='cm'; const L=(a+b)*rnd(1,20)*pick([1,0.5,0.2]); if(L<6||L>100||!dezOk(L,1)) return null; C=Math.round(L*100);
+        satz=`Eine Strecke von ${Z(RUND(L))} cm wird im Verhältnis ${a} : ${b} geteilt. Wie lang sind die beiden Teile?`; l1='erster Teil'; l2='zweiter Teil'; }
+      const n=a+b, glatt=(C*a)%n===0&&(C*b)%n===0, rund=c=>Math.floor((2*c+n)/(2*n));
+      if(einheit==='cm'&&!glatt) return null;
+      const t1=rund(C*a)/100, t2=rund(C*b)/100, teil=C/n/100, f=glatt?{offen:true}:{stellen:2};
+      const runde=glatt?'':' Runde auf Cent.';
+      const tT = glatt&&dezOk(teil,2) ? Z(RUND(teil)) : `${euro(C)} : ${n}`;
+      return aufg({kind:'zahlen', form, text:true, q:satz+runde, lead:leicht?merk('Zähle zuerst die Teile zusammen.'):'Teile im angegebenen Verhältnis auf!',
+        felder:[...(leicht?[{label:'Teile zusammen', ans:n, exakt:true, ansText:String(n)}]:[]),
+          Object.assign({label:l1, ans:RUND(t1), einheit, ansText:`${Z(RUND(t1))} ${einheit}`}, f), Object.assign({label:l2, ans:RUND(t2), einheit, ansText:`${Z(RUND(t2))} ${einheit}`}, f)],
+        why:`${a} + ${b} = ${n} Teile. 1 Teil = ${Z(RUND(C/100))} ${einheit} : ${n}${glatt&&dezOk(teil,2)?` = ${tT} ${einheit}`:''}. ${l1}: ${a} Teile = ${Z(RUND(t1))} ${einheit}${glatt?'':' (gerundet)'}; ${l2}: ${b} Teile = ${Z(RUND(t2))} ${einheit}.`});
+    });
+  },
+  // V1-A06 Teilungsrechnung (drei und mehr Teile)
+  teilen3(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['geld3','dreieck','viereck','umfang']);
+    return versuche(()=>{
+      let teile, S, namen, einheit, satz;
+      if(form==='geld3'){ teile=[rnd(1,9),rnd(1,9),rnd(1,9)]; const n=teile.reduce((s,x)=>s+x,0); if(new Set(teile).size<3||teile.reduce((g,x)=>ggT(g,x),0)!==1) return null;
+        S=n*rnd(1,40)*pick([50,100,250]); if(S<1000||S>50000) return null; namen=mischen(NAMEN).slice(0,3); einheit='€';
+        satz=`${Z(S)} € werden im Verhältnis ${teile.join(' : ')} auf ${namen[0]}, ${namen[1]} und ${namen[2]} aufgeteilt. Wie viel bekommt jedes Kind?`; }
+      else if(form==='dreieck'||form==='viereck'){ const k=form==='dreieck'?3:4; teile=[...Array(k)].map(()=>rnd(1,12)); S=k===3?180:360; einheit='°';
+        const n=teile.reduce((s,x)=>s+x,0); if(teile.reduce((g,x)=>ggT(g,x),0)!==1||(S*10)%n!==0) return null;
+        if(teile.some(x=>S*x/n>=180)) return null;
+        namen=k===3?['α','β','γ']:['α','β','γ','δ'];
+        satz=`Die Winkel ${k===3?'eines Dreiecks':'eines Vierecks'} stehen im Verhältnis ${namen.join(' : ')} = ${teile.join(' : ')}. Berechne die Winkel!`; }
+      else { const [a,b]=paar(9); if(2*b<=a) return null; teile=[a,b]; const t=rnd(2,40)/2; S=RUND((a+2*b)*t); if(S>200) return null;
+        namen=['Basis','Schenkel']; einheit='cm';
+        satz=`In einem gleichschenkeligen Dreieck gilt Basis : Schenkel = ${a} : ${b}. Der Umfang ist ${Z(S)} cm. Wie lang sind Basis und Schenkel?`; }
+      const n = form==='umfang' ? teile[0]+2*teile[1] : teile.reduce((s,x)=>s+x,0), eins=RUND(S/n), werte=teile.map(x=>RUND(x*S/n));
+      if(!werte.every(w=>dezOk(w,2))) return null;
+      const merkT = form==='umfang' ? `Umfang = Basis + 2 Schenkel: ${teile[0]} + 2 · ${teile[1]} Teile.` : form==='geld3' ? 'Zähle zuerst die Teile zusammen.' : `Die Winkelsumme ${form==='dreieck'?'im Dreieck ist 180°':'im Viereck ist 360°'}. Zähle zuerst die Teile zusammen.`;
+      return aufg({kind:'zahlen', form, text:true, q:satz, lead:leicht?merk(merkT):'Teile im angegebenen Verhältnis auf!',
+        felder:[...(leicht?[{label:'Teile zusammen', ans:n, exakt:true, ansText:String(n)}]:[]), ...namen.map((nm,i)=>({label:nm, ans:werte[i], offen:true, einheit, ansText:`${Z(werte[i])} ${einheit}`}))],
+        why:`${form==='umfang'?`${teile[0]} + 2 · ${teile[1]}`:teile.join(' + ')} = ${n} Teile. 1 Teil = ${Z(S)} ${einheit} : ${n} = ${Z(eins)} ${einheit}. ${namen.map((nm,i)=>`${nm}: ${teile[i]} · ${Z(eins)} ${einheit} = ${Z(werte[i])} ${einheit}`).join('; ')}.`});
+    });
+  },
+  /* ---------- Plus ---------- */
+  // V1-A07 (Plus) Produktgleichung anschreiben
+  produkt(){
+    const form=pick(['links','rechts','gemischt']), [u,v]=pick([['x','y'],['a','b'],['m','n']]);
+    const [a,b]=paar(12,2), gl=(c,w)=>c===1?w:`${c}${w}`;
+    let vg, r, f1, f2;
+    if(form==='links'){ vg=`${u} : ${v} = ${a} : ${b}`; r=`${gl(b,u)} = ${gl(a,v)}`; f1=`${gl(a,u)} = ${gl(b,v)}`; }
+    else if(form==='rechts'){ vg=`${a} : ${b} = ${u} : ${v}`; r=`${gl(a,v)} = ${gl(b,u)}`; f1=`${gl(a,u)} = ${gl(b,v)}`; }
+    else { vg=`${a} : ${u} = ${b} : ${v}`; r=`${gl(a,v)} = ${gl(b,u)}`; f1=`${gl(a,u)} = ${gl(b,v)}`; }
+    f2=`${u}${v} = ${a*b}`;
+    return aufg({kind:'fragen', form, text:true, vg, q:`Schreibe ${vg} als Produktgleichung an!`, qh:`Schreibe <span class="nw">${vg}</span> als Produktgleichung an!`,
+      gruppen:[{optionen:mischen([[r,r],[f1,f1],[f2,f2]]), ans:r, klasse:'lang'}],
+      why:`Außenglieder mal Außenglieder = Innenglieder mal Innenglieder: ${vgFarbig(vg.split(/ [:=] /))} → ${produktFarbig(vg.split(/ [:=] /))}, also ${r}.`});
+  },
+  // V1-N01 (Plus) Seitenverhältnis
+  format(){
+    const form=pick(['hoehe','breite','vergleich']), F=[[4,3],[16,9],[3,2],[2,1]], ding=pick(['Bildschirm','Foto','Fernseher','Bilderrahmen','Beamer-Bild']);
+    return versuche(()=>{
+      let q, x, why;
+      if(form==='vergleich'){ const [f1,f2]=mischen(F).slice(0,2), W=rnd(10,120); const h1=W*f1[1]/f1[0], h2=W*f2[1]/f2[0]; if(h1<=h2) return null;
+        x=h1-h2; q=`Zwei Bilder sind beide ${W} cm breit, eines im Format ${f1[0]} : ${f1[1]}, das andere im Format ${f2[0]} : ${f2[1]} (Breite : Höhe). Um wie viel cm ist das Bild im Format ${f1[0]} : ${f1[1]} höher?`;
+        if(!dezOk(h1,2)||!dezOk(h2,2)) return null;
+        why=`${f1[0]} : ${f1[1]} = ${W} : x → x = ${Z(RUND(h1))} cm; ${f2[0]} : ${f2[1]} = ${W} : y → y = ${Z(RUND(h2))} cm; Unterschied ${Z(RUND(x))} cm`; }
+      else { const [b,h]=pick(F), g=rnd(10,150), hoch=form==='hoehe'; x=hoch?g*h/b:g*b/h;
+        q=hoch?`Ein ${ding} hat das Seitenverhältnis ${b} : ${h} (Breite : Höhe). Er ist ${g} cm breit. Wie hoch ist er?`
+          :`Ein ${ding} hat das Seitenverhältnis ${b} : ${h} (Breite : Höhe). Er ist ${g} cm hoch. Wie breit ist er?`;
+        why=hoch?`${b} : ${h} = ${g} : x → ${b} · x = ${h} · ${g} → x = ${Z(RUND(x))} cm`:`${b} : ${h} = x : ${g} → ${h} · x = ${b} · ${g} → x = ${Z(RUND(x))} cm`; }
+      if(!dezOk(x,2)) return null;
+      const X=RUND(x);
+      return aufg({kind:'zahlen', form, text:true, q, felder:[{label:'Ergebnis', ans:X, offen:true, einheit:'cm', ansText:`${Z(X)} cm`}], why:`Breite : Höhe = Breite : Höhe. ${why}.`});
+    });
+  },
+  // V1-N02 (Plus) Fehler finden
+  fehler(){
+    const form=pick(['vertauscht','produkt','umrechnung']), kontext=pick(['karte','mischung']);
+    return versuche(()=>{
+      let q, z, f;
+      if(kontext==='karte'){ const n=pick(MASSE.slice(10)), p=rnd(5,200)/10, xcm=RUND(p*n), km=RUND(xcm/100000);
+        if(!dezOk(km,3)) return null;
+        q=`Landkarte 1 : ${Z(n)}, im Plan ${Z(p)} cm. Wie weit ist es in Wirklichkeit (in km)?`;
+        z=[`${Z(p)} : x = 1 : ${Z(n)}`, `1 · x = ${Z(p)} · ${Z(n)}`, `x = ${Z(xcm)} cm = ${Z(km)} km`];
+        f=[`${Z(p)} : x = ${Z(n)} : 1`, `${Z(p)} · x = 1 · ${Z(n)}`, `x = ${Z(xcm)} cm = ${Z(RUND(km*10))} km`]; }
+      else { const [a,b]=pick(VERH_MISCH.slice(0,10)), m=rnd(1,20)/2, x=m*a/b, ml=RUND(x*1000);
+        if(!dezOk(x,3)||ml<1) return null;
+        q=`Öl und Benzin werden im Verhältnis ${a} : ${b} gemischt. Man nimmt ${Z(m)} l Benzin. Wie viel Öl braucht man (in ml)?`;
+        z=[`${a} : ${b} = x : ${Z(m)}`, `${b} · x = ${a} · ${Z(m)}`, `x = ${Z(RUND(x))} l = ${Z(ml)} ml`];
+        f=[`${a} : ${b} = ${Z(m)} : x`, `${a} · x = ${b} · ${Z(m)}`, `x = ${Z(RUND(x))} l = ${Z(RUND(ml/10))} ml`]; }
+      const i={vertauscht:0, produkt:1, umrechnung:2}[form], zeilen=z.map((s,j)=>j===i?f[j]:s);
+      if(f[i]===z[i]) return null;
+      return aufg({kind:'fragen', form, text:true, kontext, zeilen, q:`${q} Rechnung: ① ${zeilen[0]} ② ${zeilen[1]} ③ ${zeilen[2]}. In welcher Zeile steckt der Fehler?`,
+        qh:`${q}<div class="ex">① ${zeilen[0]}<br>② ${zeilen[1]}<br>③ ${zeilen[2]}</div>In welcher Zeile steckt der Fehler?`,
+        gruppen:[{optionen:[['1','Zeile ①'],['2','Zeile ②'],['3','Zeile ③']], ans:String(i+1), klasse:'drei'}],
+        why:`Zeile ${'①②③'[i]} ist falsch, richtig wäre: ${z[i]}.`});
+    });
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Verhältnisgleichung lösen', hint:'36 : x = 4 : 2 → 36 · 2 = 4 · x → x = 18', types:['fehlend','loesen']},
+  {id:'S2', name:'Aufstellen', hint:'Saft 1 : 7 → 1 : 7 = 2,5 : x', types:['waehlen','mischung']},
+  {id:'S3', name:'Maßstab', hint:'1 : 800 000, 13,5 cm → 108 km', types:['massstab']},
+  {id:'S4', name:'Teilungsrechnung', hint:'227,50 € im Verhältnis 3 : 4', types:['teilen2','teilen3']}
+];
+const kern = ['loesen','waehlen','massstab','mischung','teilen2','teilen3','fehlend'];
+const leicht = ['loesen','massstab','mischung','teilen2','teilen3','fehlend'];
+const plus = ['produkt','format','fehler'];
+const plusHint = 'Produktgleichung anschreiben · Seitenverhältnis · Fehler finden';
+
+/* ---------- Erklärung ---------- */
+const beispiel = () => gleichungA01(pick(['x1','x2','x3','x4']));
+const erklaerung = {
+  beispiele: ()=>({g:beispiel()}),
+  neu(kind,E){ if(kind==='gleichung') E.g=beispiel(); },
+  html(E){
+    const H=s=>G.H(s);
+    return `<section class="sheet"><h2>Verhältnisgleichungen</h2>
+    <div class="rule"><h3>Verhältnisgleichung und Produktgleichung</h3><p>Zwei gleiche Verhältnisse, gleichgesetzt, ergeben eine <b>Verhältnisgleichung</b> a : b = c : d.
+      Die <span class="pr-aussen">Außenglieder</span> stehen außen, die <span class="pr-innen">Innenglieder</span> innen. Es gilt: <b>Außenglieder mal Außenglieder = Innenglieder mal Innenglieder</b> (Produktgleichung).</p>
+      <div class="ex">${vgFarbig(E.g.t.map(H))}<br>${produktWeg(E.g.g)}</div><button class="newex" data-newex="gleichung">Neues Beispiel</button></div>
+    <div class="rule"><h3>Aufstellen</h3><p>Gleiche Größen kommen an dieselbe Stelle: Saft : Wasser = Saft : Wasser, Plan : Wirklichkeit = Plan : Wirklichkeit.
+      Jede richtige Anordnung zählt: 1 : 50 = x : 5 und 50 : 1 = 5 : x geben dasselbe x.</p>
+      <div class="ex">2,5 l Saft werden im Verhältnis 1 : 7 mit Wasser verdünnt: 1 : 7 = 2,5 : x → 1 · x = 7 · 2,5 → x = 17,5 l Wasser</div></div>
+    <div class="rule"><h3>Maßstab</h3><p>Maßstab = Plan : Wirklichkeit. Vorher alles in dieselbe Einheit umrechnen (1 m = 100 cm, 1 km = 100${NB}000 cm).</p>
+      <div class="ex">1 : 800${NB}000, im Plan 13,5 cm: 1 : 800${NB}000 = 13,5 : x → x = 10${NB}800${NB}000 cm = 108 km</div></div>
+    <div class="rule"><h3>Teilungsrechnung</h3><p>Teile zusammenzählen, 1 Teil berechnen, mal die Teile.</p>
+      <div class="ex">227,50 € im Verhältnis 3 : 4: 3 + 4 = 7 Teile, 1 Teil = 227,50 € : 7 = 32,50 €; 3 · 32,50 € = 97,50 €, 4 · 32,50 € = 130 €</div></div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Proportionalitäten.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Prop-V1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/3.3g Proportionalitäten/M-Prop-V2.js */
+/* Baustein M-Prop-V2: „Ich kann direkte und indirekte Proportionalitäten graphisch darstellen und lösen.“
+   Steckbrief: M-Prop-V2.md, Auswahl der Lehrkraft: AUSWAHL.md (05.12.2026). Tabelle mit Pfeilen wie im MKH-Lösungsblatt V2:
+   direkt links und rechts dieselbe Rechnung, indirekt rechts die umgekehrte. Neu: Tabelle mit Feldern zum Ergänzen
+   (tabelleBild mit felder:true, Form 'zahlen' mit t.felderHTML) und Punkte setzen im ersten Quadranten (UR.prop.graphSetzen,
+   Koordinatensystem wie RaZa G3, Größe und Einheit an der Achse). Direkt: Gerade durch 0, indirekt: Kurve. */
+(function(UR){
+const {rnd, pick} = UR;
+const P = UR.prop;
+const {Z, mischen, versuche, merk, aufg, RUND, tabelleBild, pfeilText, graphBild, graphSetzen, achsenFuer, achsenSchritt, pkKey, pkOptionen, graphWahl, wahlFeld} = P;
+const dezOk = (x, k=3) => Math.abs(Math.round(x*10**k) - x*10**k) < 1e-6;
+const DI = [['d','direktes Verhältnis'],['i','indirektes Verhältnis']];
+const MERK_D = merk('Direkt: links und rechts dieselbe Rechnung (: 3 und : 3).');
+const MERK_I = merk('Indirekt: rechts die umgekehrte Rechnung (: 3 links, · 3 rechts).');
+const umkehr = s => s.startsWith('· ') ? ': '+s.slice(2) : '· '+s.slice(2);
+
+/* ---------- Sachlagen für Tabellen ---------- */
+const DIREKT = [
+  {kopf:['Tafeln','Preis (€)'], satz:(a,y)=>a===1?`1 Tafel Schokolade kostet ${Z(y)} €.`:`${Z(a)} Tafeln Schokolade kosten ${Z(y)} €.`, k:[0.45,0.6,0.75,0.8,0.9,1.2,1.25,1.5]},
+  {kopf:['Menge (kg)','Preis (€)'], satz:(a,y)=>`${Z(a)} kg Kartoffeln kost${a===1?'et':'en'} ${Z(y)} €.`, k:[0.6,0.8,0.9,1.2,1.5,2.4], dez:true},
+  {kopf:['Saft (l)','Preis (€)'], satz:(a,y)=>`${Z(a)} l Saft kost${a===1?'et':'en'} ${Z(y)} €.`, k:[1.2,1.5,1.8,2.4,3], dez:true},
+  {kopf:['Zeit (min)','Wasser (l)'], satz:(a,y)=>`In ${Z(a)} Minute${a===1?'':'n'} fließen ${Z(y)} l Wasser.`, k:[6,8,12,15,18,25]},
+  {kopf:['Hefte','Preis (€)'], satz:(a,y)=>a===1?`1 Heft kostet ${Z(y)} €.`:`${Z(a)} Hefte kosten ${Z(y)} €.`, k:[0.7,0.8,1.1,1.3,1.5,2.2]},
+  {kopf:['Strecke (km)','Benzin (l)'], satz:(a,y)=>`Ein Auto braucht für ${Z(a)} km ${Z(y)} l Benzin.`, k:[0.05,0.06,0.07,0.08], gross:true}];
+const INDIREKT = [
+  {kopf:['Bagger','Tage'], satz:(a,y)=>`${Z(a)} Bagger brauch${a===1?'t':'en'} für einen Aushub ${Z(y)} Tage.`, weniger:'Je weniger Bagger, desto länger dauert der Aushub.'},
+  {kopf:['Pferde','Tage'], satz:(a,y)=>`Ein Futtervorrat reicht für ${Z(a)} Pferd${a===1?'':'e'} ${Z(y)} Tage.`, weniger:'Je weniger Pferde, desto länger reicht das Futter.'},
+  {kopf:['Pumpen','Zeit (h)'], satz:(a,y)=>a===1?`1 Pumpe leert ein Becken in ${Z(y)} Stunden.`:`${Z(a)} Pumpen leeren ein Becken in ${Z(y)} Stunden.`, weniger:'Je weniger Pumpen, desto länger dauert es.'},
+  {kopf:['Kinder','Betrag (€)'], satz:(a,y)=>a===1?`Kauft 1 Kind ein Geschenk allein, zahlt es ${Z(y)} €.`:`Teilen sich ${Z(a)} Kinder ein Geschenk, zahlt jedes ${Z(y)} €.`, weniger:'Je weniger Kinder, desto mehr zahlt jedes.'},
+  {kopf:['Tempo (km pro h)','Zeit (h)'], satz:(a,y)=>`Mit ${Z(a)} km pro Stunde dauert eine Fahrt ${Z(y)} h.`, tempo:true, weniger:'Je weniger km pro Stunde, desto länger dauert die Fahrt.'}];
+const WENIGER_D = {'Tafeln':'Je weniger Tafeln, desto weniger zahlt man.', 'Menge (kg)':'Je weniger Kartoffeln, desto weniger zahlt man.', 'Saft (l)':'Je weniger Saft, desto weniger zahlt man.',
+  'Zeit (min)':'Je weniger Minuten, desto weniger Wasser fließt.', 'Hefte':'Je weniger Hefte, desto weniger zahlt man.', 'Strecke (km)':'Je weniger Kilometer, desto weniger Benzin braucht man.'};
+
+// Pfeile: jede Zeile bekommt einen Pfeil von einer Zeile davor mit ganzem Faktor (bevorzugt die Zeile direkt davor)
+function kette(xs, art){
+  const l=[];
+  for(let i=1;i<xs.length;i++){
+    const j=[i-1, ...[...Array(i-1).keys()].reverse()].find(j=>ganzF(xs[i],xs[j]));
+    if(j===undefined) return null;
+    const lt=pfeilText(xs[j], xs[i]); l.push({von:j, bis:i, links:lt, rechts:art==='d'?lt:umkehr(lt)});
+  }
+  return l;
+}
+// Zeilen nach den festen ersten (fest) so ordnen, dass jede Zeile aus der Zeile davor mit ganzem Faktor entsteht (Pfeile wie im MKH)
+const ganzF = (a,b) => { const f=a>b?a/b:b/a; return Math.abs(f-Math.round(f))<1e-9; };
+function ordne(xs, fest){
+  const kopf=xs.slice(0,fest), rest=xs.slice(fest), perm=l=>l.length<2?[l]:l.flatMap((x,i)=>perm([...l.slice(0,i),...l.slice(i+1)]).map(p=>[x,...p]));
+  for(const p of perm(rest)){ const l=[...kopf,...p]; if(l.every((x,i)=>!i||ganzF(l[i-1],x))) return l; }
+  return null;
+}
+// Tabelle: Zeile 0 gegeben, die anderen leer (Felder). art 'd' | 'i', form wie im Steckbrief
+function tabelle(art, form){
+  return versuche(()=>{
+    const S=art==='d' ? pick(DIREKT) : pick(INDIREKT.slice(0,4));
+    let a, c, xs;
+    if(art==='d'){ const k=pick(S.k);
+      if(form==='einheitswert'){ a=1; xs=[1, ...mischen([2,3,4,5,6,8,10]).slice(0,3)]; }
+      else if(form==='vielfache'){ a=pick(S.gross?[50,100]:[2,3,4,5]); xs=[a, 2*a, 4*a, ...(Math.random()<.5?[3*a]:[])]; xs=[xs[0], ...mischen(xs.slice(1))]; }
+      else if(form==='bruch_links'){ a=pick([2,3,4]); xs=[a, 1, pick([0.25,0.5]), pick([1.5,2.5,5])]; }
+      else { a=S.gross?pick([200,300]):rnd(2,8); xs=[a, 1, ...mischen([2,3,4,5,6,8,9,10,12].filter(x=>x!==a)).slice(0,2)]; if(S.gross) xs=[a,100,...mischen([50,150,250,400]).slice(0,2)]; }
+      xs=ordne(xs, form==='ueber_eins'||form==='bruch_links'?2:1); if(!xs) return null;
+      const ys=xs.map(x=>RUND(k*x));
+      if(!ys.every(y=>dezOk(y,3))) return null;
+      return {S, art, xs, ys, k};
+    }
+    c=pick(form==='tempo'||S.tempo ? [60,120,180,240] : form==='dezimal' ? [90,135,270] : [12,24,30,36,48,60,72]);
+    const T=form==='tempo' ? INDIREKT[4] : S;
+    if(form==='von_eins'){ xs=[1, ...mischen([2,3,4,5,6,8,10].filter(x=>c%x===0||dezOk(c/x,2))).slice(0,3)]; }
+    else if(form==='tempo'){ a=pick([30,40,60]); xs=[a, ...mischen([10,20,40,60,80,90,120].filter(x=>x!==a&&dezOk(c/x,2))).slice(0,3)]; }
+    else { a=pick([2,3,4,5,6].filter(x=>c%x===0)); xs=[a, 1, ...mischen([2,3,4,5,6,8,10,12].filter(x=>x!==a&&dezOk(c/x,2))).slice(0,2)]; }
+    if(xs.length<4) return null;
+    xs=ordne(xs, form==='von_eins'||form==='tempo'?1:2); if(!xs) return null;
+    const ys=xs.map(x=>RUND(c/x));
+    if(!ys.every(y=>dezOk(y,2))) return null;
+    if(form==='dezimal'&&ys.every(y=>Number.isInteger(y))) return null;
+    if(form!=='dezimal'&&form!=='tempo'&&ys.filter(y=>!Number.isInteger(y)).length>1) return null;
+    return {S:T, art, xs, ys, c};
+  });
+}
+// Aufgabe „Tabelle ergänzen“ (A01, A02, A03): Zeile 0 gegeben, Felder rechts
+function tabAufgabe(D, o){
+  const {S, art, xs, ys}=D, pf=kette(xs, art); if(!pf) return null;
+  const leer=xs.map((_,i)=>i===0?ys[0]:null);
+  const pfeile=o.leicht ? pf.map(p=>({...p, rechts:'?'})) : [];
+  const felder=xs.slice(1).map((x,i)=>({label:`${S.kopf[1]} bei ${Z(x)}`, ans:ys[i+1], exakt:true, ansText:Z(ys[i+1])}));
+  const tab=tabelleBild({kopf:S.kopf, xs, ys:leer, pfeile, felder:true});
+  const why=`${tabelleBild({kopf:S.kopf, xs, ys, pfeile:pf})}<p>${art==='d'?'Direkt: links und rechts dieselbe Rechnung.':'Indirekt: rechts die umgekehrte Rechnung (mehr → weniger).'}</p>`;
+  return {felder, tab, why, satz:S.satz(xs[0], ys[0])};
+}
+const tabFeldHTML = (t, vorher='') => `${vorher}<div class="answer pr-tabwrap">${t.tab}</div>`;
+
+/* ---------- Sachaufgaben (A04, A05): Satz mit x1, y1, x2; Ergebnis y2 ---------- */
+const SACH_D = {
+  preis:[[ (a,y,b)=>`${Z(a)} m² Parkett kosten ${Z(y)} €. Wie viel kosten ${Z(b)} m²?`, '€', [5,40], [20,60], 1],
+         [ (a,y,b)=>`${Z(a)} kg Äpfel kosten ${Z(y)} €. Wie viel kosten ${Z(b)} kg?`, '€', [2,10], [1.2,2.4], 1],
+         [ (a,y,b)=>`${Z(a)} Hefte kosten ${Z(y)} €. Wie viel kosten ${Z(b)} Hefte?`, '€', [2,12], [0.6,2.5], 1]],
+  durchfluss:[[ (a,y,b)=>`In ${Z(a)} Minuten fließen ${Z(y)} l Wasser in ein Becken. Wie viel Wasser fließt in ${Z(b)} Minuten?`, 'l', [2,10], [10,30], 1],
+         [ (a,y,b)=>`Aus ${Z(a)} kg Äpfeln presst man ${Z(y)} l Saft. Wie viel Saft gibt ${Z(b)} kg Äpfel?`, 'l', [10,60], [0.5,0.8], 1],
+         [ (a,y,b)=>`Eine Maschine füllt in ${Z(a)} Minuten ${Z(y)} Flaschen. Wie viele Flaschen füllt sie in ${Z(b)} Minuten?`, 'Flaschen', [2,10], [20,60], 1]],
+  einheiten:[[ (a,y,b)=>`Auf ${Z(a)} ha wachsen ${Z(y)} Salatköpfe. Wie viele Salatköpfe wachsen auf ${Z(b)} m²?`, 'Salatköpfe', [0.5,3], [0.5,1.2], 10000],
+         [ (a,y,b)=>`${Z(a)} kg Käse kosten ${Z(y)} €. Wie viel kosten ${Z(b)} dag Käse?`, '€', [1,3], [12,24], 100],
+         [ (a,y,b)=>`${Z(a)} l Saft kosten ${Z(y)} €. Wie viel kosten ${Z(b)} ml Saft?`, '€', [1,2], [1.2,3.6], 1000]]
+};
+const PFERDE = ['LKWs','Bagger','Pumpen','Mähdrescher'];
+
+/* ---------- Graphen (A06, A07, A08, N01) ---------- */
+const GKOPF = {d:[['kg','€','Menge','Preis'],['h','km','Zeit','Weg'],['l','€','Menge','Preis'],['min','l','Zeit','Wasser']], i:[['Pferde','Tage'],['Pumpen','h'],['Bagger','Tage']]};
+const achsName = (a, e) => `${a} (${e})`;
+// Wertepaare, die auf dem Gitter liegen
+function gitterDaten(form){
+  return versuche(()=>{
+    if(form==='indirekt'){ const c=pick([12,24,36,48]), xs=mischen([1,2,3,4,6,8,12].filter(x=>c%x===0&&x<=12)).slice(0,rnd(3,4)).sort((a,b)=>a-b), ys=xs.map(x=>c/x);
+      const A=achsenFuer(xs.map((x,i)=>[x,ys[i]]), {n:9}); if(!ys.every(y=>Math.abs(y/A.sy-Math.round(y/A.sy))<1e-9)||!xs.every(x=>Math.abs(x/A.sx-Math.round(x/A.sx))<1e-9)) return null;
+      return {art:'i', xs, ys, c, A}; }
+    let xs, k;
+    if(form==='direkt_eins'){ k=pick([1,2,3]); xs=mischen([1,2,3,4,5,6]).slice(0,rnd(3,4)).sort((a,b)=>a-b); }
+    else if(form==='direkt_skala'){ if(Math.random()<.5){ k=pick([2,4]); xs=mischen([0.5,1,1.5,2,2.5,3]).slice(0,3).sort((a,b)=>a-b); }
+      else { k=pick([0.5,2,3,5]); xs=mischen([10,20,30,40,50]).slice(0,3).sort((a,b)=>a-b); } }
+    else { k=pick([0.5,1.5,2.5,4,5]); xs=mischen([1,2,3,4,5,6]).slice(0,3).sort((a,b)=>a-b); }
+    const ys=xs.map(x=>RUND(k*x)), pk=xs.map((x,i)=>[x,ys[i]]);
+    const A=achsenFuer(pk, {n:9, sx:form==='direkt_skala'&&xs[0]<10?0.5:undefined, sy:form==='direkt_skala'&&k===2&&xs[0]<10?1:undefined});
+    if(form==='direkt_skala'&&A.sx===1&&A.sy===1) return null;
+    const auf=(v,s)=>Math.abs(v/s-Math.round(v/s))<1e-9;
+    if(!xs.every(x=>auf(x,A.sx))||!ys.every(y=>auf(y,A.sy))) return null;
+    if(A.nx>10||A.ny>10) return null;
+    return {art:'d', xs, ys, k, A};
+  });
+}
+const linie = D => D.art==='d' ? {gerade:D.k} : {kurve:D.c};
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // V2-A01 Direkte Tabelle ergänzen
+  direkt(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['ueber_eins','einheitswert','vielfache','bruch_links']);
+    return versuche(()=>{ const D=tabelle('d', form), T=tabAufgabe(D, {leicht}); if(!T) return null;
+      return aufg({kind:'zahlen', form, art:'d', text:true, xs:D.xs, ys:D.ys, kopf:D.S.kopf, tab:T.tab,
+        q:`${T.satz} Vervollständige die Tabelle für ${D.xs.slice(1).map(Z).join(', ')}!`, qh:`${T.satz} Vervollständige die Tabelle!`,
+        lead:leicht?MERK_D:'', felder:T.felder, felderHTML:t=>tabFeldHTML(t), papierPlatz:2, why:T.why}); });
+  },
+  // V2-A02 Indirekte Tabelle ergänzen
+  indirekt(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['ueber_eins','von_eins','dezimal','tempo']);
+    return versuche(()=>{ const D=tabelle('i', form), T=tabAufgabe(D, {leicht}); if(!T) return null;
+      const t=aufg({kind:'zahlen', form, art:'i', text:true, xs:D.xs, ys:D.ys, kopf:D.S.kopf, tab:T.tab,
+        q:`${T.satz} Vervollständige die Tabelle für ${D.xs.slice(1).map(Z).join(', ')}!`, qh:`${T.satz} Vervollständige die Tabelle!`,
+        lead:leicht?MERK_I:'', felder:T.felder, felderHTML:t=>tabFeldHTML(t), papierPlatz:2, why:T.why});
+      t.hinweisNach = erg => erg.some((e,i)=>!e.zahlOk&&e.v!==null&&Math.abs(e.v-RUND(D.ys[0]/D.xs[0]*D.xs[i+1]))<1e-9) ? 'Du hast wie bei einem direkten Verhältnis gerechnet. Hier gilt: mehr → weniger, rechts die umgekehrte Rechnung.' : '';
+      return t; });
+  },
+  // V2-A03 Art bestimmen und ergänzen
+  bestimmen(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['direkt','indirekt','je_weniger']), art=form==='je_weniger'?pick(['d','i']):form[0];
+    return versuche(()=>{ const D=tabelle(art, art==='d'?pick(['ueber_eins','einheitswert']):pick(['ueber_eins','von_eins'])), T=tabAufgabe(D, {leicht}); if(!T) return null;
+      const zusatz=form==='je_weniger' ? ' '+(art==='d'?WENIGER_D[D.S.kopf[0]]:D.S.weniger) : '';
+      const wf=wahlFeld('Welches Verhältnis?', DI, art, 'pv2');
+      return aufg({kind:'zahlen', form, art, text:true, xs:D.xs, ys:D.ys, kopf:D.S.kopf, tab:T.tab,
+        q:`${T.satz}${zusatz} Direkt oder indirekt? Vervollständige die Tabelle für ${D.xs.slice(1).map(Z).join(', ')}!`, qh:`${T.satz}${zusatz}`,
+        lead:leicht?merk('Doppelt → doppelt: direkt. Doppelt → halb: indirekt.'):'Gib an, um was für ein Verhältnis es sich handelt! Vervollständige dann die Tabelle!',
+        felder:[wf, ...T.felder], felderHTML:t=>tabFeldHTML(t, UR.zahlFeldHTML(wf, 0)), papierPlatz:2,
+        why:`${art==='d'?'Mehr → mehr (doppelt → doppelt): direkt.':'Mehr → weniger (doppelt → halb): indirekt.'} ${T.why}`}); });
+  },
+  // V2-A04 Sachaufgabe direkt
+  sachdirekt(){
+    const form=pick(['preis','durchfluss','einheiten','nicht_glatt']);
+    return versuche(()=>{
+      const [satz, e, [a0,a1], [k0,k1], f] = pick(SACH_D[form==='nicht_glatt'?'preis':form]);
+      const a = form==='einheiten' ? rnd(a0*2,a1*2)/2 : rnd(a0,a1), k = form==='einheiten' ? RUND(rnd(k0*100,k1*100)/100) : RUND(rnd(k0*10,k1*10)/10);
+      let b = form==='einheiten' ? pick(f===10000?[50,100,150,200,250,400,500]:f===100?[15,20,25,30,40,50]:[125,200,250,330,500,750]) : rnd(a0,a1+5);
+      if(b===a) return null;
+      const y=form==='nicht_glatt' ? RUND(rnd(Math.round(a*k0*100), Math.round(a*k1*100))/100) : RUND(a*k), x=RUND(y*b/(a*f));
+      if(!dezOk(y,2)) return null;
+      if(e==='Salatköpfe'||e==='Flaschen'){ if(!Number.isInteger(x)||!Number.isInteger(y)) return null; }
+      const glatt=dezOk(x,2);
+      if(form==='nicht_glatt' ? glatt : !glatt) return null;
+      const soll = glatt ? x : Math.floor(y*b*100/(a*f)+0.5+1e-9)/100;
+      const q=satz(a,y,b)+(glatt?'':' Runde auf Cent.');
+      const um = f===1 ? '' : ` ${Z(a)} ${f===10000?'ha':f===100?'kg':'l'} = ${Z(RUND(a*f))} ${f===10000?'m²':f===100?'dag':'ml'}.`;
+      return aufg({kind:'zahlen', form, text:true, q, lead:'Stelle eine Verhältnisgleichung auf und berechne!',
+        felder:[Object.assign({label:'Ergebnis', ans:RUND(soll), einheit:e, ansText:`${Z(RUND(soll))} ${e}`}, glatt?{offen:true}:{stellen:2})],
+        why:`Direkt: doppelt so viel → doppelt so viel.${um} ${Z(RUND(a*f))} : ${Z(y)} = ${Z(b)} : x → x = ${Z(y)} · ${Z(b)} : ${Z(RUND(a*f))} ${glatt?'=':'≈'} ${Z(RUND(soll))} ${e}`});
+    });
+  },
+  // V2-A05 Sachaufgabe indirekt
+  sachindirekt(){
+    const form=pick(['arbeit','vorrat','gefaesse','tempo']);
+    return versuche(()=>{
+      let q, x, e, rech;
+      if(form==='arbeit'){ const m=pick(PFERDE), n1=rnd(2,10), t1=rnd(2,12), n2=rnd(2,10); if(n1===n2) return null; x=n1*t1/n2; e='h';
+        q=`Mit ${n1} ${m} dauert eine Arbeit ${t1} Stunden. Wie lange dauert sie mit ${n2} ${m}?`; rech=`${n1} · ${t1} = ${n2} · x`; }
+      else if(form==='vorrat'){ const n1=rnd(10,40), t1=rnd(5,30), d=rnd(2,10), dazu=Math.random()<.6, n2=dazu?n1+d:n1-d; if(n2<2) return null; x=n1*t1/n2; e='Tage';
+        q=`Ein Vorrat reicht für ${n1} Kinder ${t1} Tage. Es ${dazu?'kommen':'gehen'} ${d} Kinder ${dazu?'dazu':'weg'}. Wie lange reicht der Vorrat jetzt?`; rech=`${n1} · ${t1} = ${n2} · x`; }
+      else if(form==='gefaesse'){ const n1=rnd(10,60), v1=pick([0.2,0.25,0.3,0.4,0.5]), v2=pick([0.2,0.25,0.3,0.4,0.5]); if(v1===v2) return null; x=RUND(n1*v1/v2); e='Becher';
+        if(!Number.isInteger(x)) return null;
+        q=`Eine Bowle reicht für ${n1} Becher zu je ${Z(v1)} l. Wie viele Becher zu je ${Z(v2)} l kann man damit füllen?`; rech=`${n1} · ${Z(v1)} = x · ${Z(v2)}`; }
+      else { const v1=pick([40,50,60,80,90,100,120]), t1=pick([1,1.5,2,2.5,3,4]), v2=pick([40,50,60,75,80,100,120]); if(v1===v2) return null; x=v1*t1/v2; e='h';
+        q=`Mit ${v1} km pro Stunde dauert eine Fahrt ${Z(t1)} Stunden. Wie lange dauert sie mit ${v2} km pro Stunde?`; rech=`${v1} · ${Z(t1)} = ${v2} · x`; }
+      if(!dezOk(x,2)) return null;
+      const X=RUND(x);
+      return aufg({kind:'zahlen', form, text:true, q, lead:'Stelle eine Verhältnisgleichung auf und berechne!',
+        felder:[{label:'Ergebnis', ans:X, offen:true, einheit:e, ansText:`${Z(X)} ${e}`}],
+        why:`Mehr → weniger: indirekt. Das Produkt bleibt gleich: ${rech} → x = ${Z(X)} ${e}.`});
+    });
+  },
+  // V2-A06 Graph zeichnen
+  zeichnen(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['direkt_eins','direkt_skala','indirekt','sache']);
+    const D=gitterDaten(form), {A}=D, [ex, ey]=form==='sache'?['kg','€']:D.art==='d'?pick(GKOPF.d):pick(GKOPF.i);
+    const xname=achsName('x', ex), yname=achsName('y', ey);
+    const start=leicht?1:0, offen=D.xs.map((x,i)=>i).slice(start);
+    const punkte=offen.map((i,j)=>({g:'q'+j, name:`x = ${Z(D.xs[i])}`}));
+    const bild=graphSetzen(punkte, A, {xname, yname, punkte:leicht?[[D.xs[0],D.ys[0]]]:[]});
+    let qh, q;
+    if(form==='sache'){ const a=pick([2,4,10]), b=RUND(D.k*a);
+      qh=`${Z(a)} kg Äpfel kosten ${Z(b)} € (direktes Verhältnis). Berechne die Preise für ${D.xs.map(Z).join(', ')} kg und zeichne die Wertepaare als Punkte ein!`; q=qh; }
+    else { qh=`Zeichne die Wertepaare der Tabelle als Punkte ein!${tabelleBild({kopf:[xname, yname], xs:D.xs, ys:D.ys})}`;
+      q=`Zeichne die Wertepaare ${D.xs.map((x,i)=>`(${Z(x)}|${Z(D.ys[i])})`).join(', ')} als Punkte ein! (Achsen: ${xname}, ${yname})`; }
+    const gruppen=[...offen.map(i=>({imBild:true, optionen:pkOptionen(A), ans:pkKey(D.xs[i],D.ys[i]), ansHTML:`(${Z(D.xs[i])}|${Z(D.ys[i])})`})),
+      {frage:'Wie sieht der Graph aus?', optionen:[['g','Gerade durch den Nullpunkt'],['k','Kurve (Punkte nicht mit Strecken verbinden)']], ans:D.art==='d'?'g':'k', klasse:'lang'}];
+    const loesungBild=graphBild(Object.assign({}, A, {xname, yname, punkte:D.xs.map((x,i)=>[x,D.ys[i]])}, linie(D)));
+    return aufg({kind:'fragen', form, text:true, art:D.art, xs:D.xs, ys:D.ys, q, qh, bild, gruppen, loesungBild,
+      lead:leicht?merk('Der erste Punkt ist schon gesetzt. Gehe auf der x-Achse zum Wert, dann hinauf bis zum y-Wert.'):'',
+      why:`${loesungBild}<p>${D.art==='d'?'Die Punkte liegen auf einer Geraden durch den Nullpunkt: direktes Verhältnis.':'Die Punkte liegen auf einer Kurve: indirektes Verhältnis. Die Punkte nicht mit Strecken verbinden.'}</p>`});
+  },
+  // V2-A07 Werte aus dem Graphen ablesen
+  ablesen(){
+    const form=pick(['y_direkt','x_direkt','y_indirekt','wert_eins']);
+    return versuche(()=>{
+      const art=form==='y_indirekt'?'i':'d', [ex, ey]=pick(GKOPF[art]), xname=achsName('x',ex), yname=achsName('y',ey);
+      let A, x0, y0, lin;
+      if(art==='d'){ const sx=pick([1,2,5]), sy=pick([0.5,1,2,5,10]), nx=rnd(6,9), ny=rnd(6,9), a=rnd(2,nx), b=rnd(1,ny);
+        const k=RUND(b*sy/(a*sx)); if(!dezOk(k,4)) return null; A={sx, sy, nx, ny}; lin={gerade:k};
+        const kand=[...Array(nx+1).keys()].filter(i=>i>0&&(b*i)%a===0&&b*i/a<=ny);
+        const i = form==='wert_eins' ? (sx===1&&b%a===0 ? 1 : null) : pick(kand.filter(i=>i!==a));
+        if(i===null||i===undefined) return null;
+        x0=RUND(i*sx); y0=RUND(b*i/a*sy); if(y0<=0||(form==='wert_eins'&&x0!==1)) return null; }
+      else { const c=pick([12,24,36,48,60]), sx=1, sy=pick([1,2]), nx=rnd(8,12), ny=Math.ceil(c/sy)+0; if(ny>13) return null;
+        A={sx, sy, nx, ny:Math.min(ny,12)}; lin={kurve:c};
+        const kand=[...Array(nx+1).keys()].filter(i=>i>=1&&c%i===0&&(c/i)%sy===0&&c/i<=A.ny*sy);
+        if(kand.length<2) return null; x0=pick(kand.filter(i=>i>1)); y0=c/x0; }
+      const fragX=form==='x_direkt';
+      const q = fragX ? `Lies aus dem Graphen ab: Welcher x-Wert gehört zu y = ${Z(y0)} ${ey}?` : `Lies aus dem Graphen ab: Welcher y-Wert gehört zu x = ${Z(x0)} ${ex}?`;
+      const bild=graphBild(Object.assign({}, A, {xname, yname}, lin));
+      const hilfe=graphBild(Object.assign({}, A, {xname, yname, hilfe:[[x0,y0]], punkte:[[x0,y0]]}, lin));
+      return aufg({kind:'zahlen', form, text:true, art, q, bild, lead:'Lies aus dem Graphen ab!',
+        felder:[fragX ? {label:'x =', ans:x0, exakt:true, einheit:ex, ansText:`${Z(x0)} ${ex}`} : {label:'y =', ans:y0, exakt:true, einheit:ey, ansText:`${Z(y0)} ${ey}`}],
+        why:`${hilfe}<p>${fragX?`Von y = ${Z(y0)} waagrecht zum Graphen, dann hinunter zur x-Achse: x = ${Z(x0)} ${ex}.`:`Von x = ${Z(x0)} hinauf zum Graphen, dann waagrecht zur y-Achse: y = ${Z(y0)} ${ey}.`}</p>`});
+    });
+  },
+  /* ---------- Plus ---------- */
+  // V2-A08 (Plus) Tabelle und Graph auf Papier
+  papier(){
+    const form=pick(['direkt','indirekt','art_selbst']), art=form==='art_selbst'?pick(['d','i']):form[0];
+    const D=tabelle(art, art==='d'?'ueber_eins':'ueber_eins'), pf=kette(D.xs, art) || [];
+    const pk=D.xs.map((x,i)=>[x,D.ys[i]]), A=achsenFuer(pk, {n:9});
+    const xname=`x (${D.S.kopf[0].replace(/ \(.*/,'')})`, yname=`y (${(D.S.kopf[1].match(/\((.+)\)/)||[,D.S.kopf[1]])[1]})`;
+    const satz=D.S.satz(D.xs[0], D.ys[0]), frage=D.xs.slice(1).map(Z).join(', ');
+    const loesungBild=`<div class="pr-zwei">${tabelleBild({kopf:D.S.kopf, xs:D.xs, ys:D.ys, pfeile:pf})}${graphBild(Object.assign({}, A, {xname, yname, punkte:pk}, art==='d'?{gerade:D.k}:{kurve:D.c}))}</div>`;
+    const was = form==='art_selbst' ? 'Bestimme zuerst, ob das Verhältnis direkt oder indirekt ist. ' : '';
+    return aufg({kind:'zeichnen', form, text:true, art, zeug:'Du brauchst kariertes Papier, Bleistift und Lineal.', papierPlatz:6, papierLead:'Löse mit einer Tabelle und zeichne den Graphen!',
+      qh:`${satz} ${was}Löse die Aufgabe mit einer Tabelle für ${frage} und zeichne den Graphen!`, q:`${satz} ${was}Löse die Aufgabe mit einer Tabelle für ${frage} und zeichne den Graphen!`,
+      loesungBild, pruefliste:[`${art==='d'?'Direkt':'Indirekt'}: Tabelle mit Pfeilen, ${art==='d'?'links und rechts dieselbe Rechnung':'rechts die umgekehrte Rechnung'}`,
+        `Werte: ${D.xs.map((x,i)=>`${Z(x)} → ${Z(D.ys[i])}`).join(', ')}`, 'Achsen mit Pfeilen, x und y mit Größe und Einheit beschriftet, passend eingeteilt',
+        art==='d'?'Punkte auf einer Geraden durch den Nullpunkt, Gerade gezeichnet':'Punkte auf einer Kurve, als Kurve verbunden (nicht mit Strecken)'],
+      why:`Kontrolliere mit dem Lösungsbild: ${art==='d'?'direkt, Gerade durch den Nullpunkt':'indirekt, Kurve'}.`});
+  },
+  // V2-N01 (Plus) Passenden Graphen wählen
+  waehlen(){
+    const form=pick(['tabelle','sachlage','nicht_null']), art=form==='nicht_null'?'d':pick(['d','i']);
+    return versuche(()=>{
+      const D=gitterDaten(art==='d'?'direkt_eins':'indirekt'), A=D.A, pk=D.xs.map((x,i)=>[x,D.ys[i]]);
+      let falsch;
+      if(art==='d'){ const k2=pick([D.k+1, D.k*2, D.k/2].filter(k=>k!==D.k&&k>0)); falsch=[{gerade:k2}, form==='nicht_null'?{linie:{k:D.k, d:A.sy*pick([1,2])}}:{kurve:D.xs[0]*D.ys[0]}]; }
+      else { const c2=pick([D.c/2, D.c*2].filter(c=>c<=A.ny*A.sy*A.nx*A.sx)); falsch=[{kurve:c2}, {gerade:D.ys[0]/D.xs[0]}]; }
+      const r=linie(D), reihe=mischen([r, ...falsch]), nr=String(reihe.indexOf(r)+1);
+      const bilder=reihe.map((l,i)=>[String(i+1), graphBild(Object.assign({}, A, l, {breite:200})), `Graph ${i+1}`]);
+      const tabelle=D.xs.map((x,i)=>`${Z(x)} → ${Z(D.ys[i])}`).join(', ');
+      const sach=art==='d'?`${Z(D.xs[0])} kg kosten ${Z(D.ys[0])} € (direktes Verhältnis).`:`${Z(D.xs[0])} Pumpen brauchen ${Z(D.ys[0])} Stunden (indirektes Verhältnis).`;
+      const frage = form==='sachlage' ? `${sach} Welcher Graph passt?` : 'Welcher Graph passt zur Tabelle?';
+      return aufg({kind:'fragen', form, text:true, art, q:`${frage}${form==='sachlage'?'':` (${tabelle})`} Tippe ihn an.`,
+        qh:`${frage}${form==='sachlage'?'':tabelleBild({kopf:['x','y'], xs:D.xs, ys:D.ys})}`, bild:graphWahl(bilder),
+        gruppen:[{imBild:true, optionen:bilder.map(b=>[b[0], b[2]]), ans:nr}],
+        why:`${graphBild(Object.assign({}, A, linie(D), {punkte:pk, breite:240}))}<p>Graph ${nr}: ${art==='d'?'die Gerade durch den Nullpunkt, auf der alle Punkte liegen.':'die Kurve, auf der alle Punkte liegen.'}${form==='nicht_null'?' Eine Gerade, die nicht durch den Nullpunkt geht, gehört zu keinem direkten Verhältnis.':''}</p>`});
+    });
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Direkte Tabellen', hint:'3 Tafeln 2,70 € → 1 Tafel 0,90 €', types:['direkt']},
+  {id:'S2', name:'Indirekte Tabellen', hint:'4 Bagger 3 Tage → 1 Bagger 12 Tage', types:['indirekt','bestimmen']},
+  {id:'S3', name:'Sachaufgaben', hint:'5 LKWs 4 h → 2 LKWs 10 h', types:['sachdirekt','sachindirekt']},
+  {id:'S4', name:'Graphen', hint:'Punkte einzeichnen, Werte ablesen', types:['zeichnen','ablesen']}
+];
+const kern = ['direkt','indirekt','bestimmen','sachdirekt','sachindirekt','zeichnen','ablesen'];
+const leicht = ['direkt','indirekt','bestimmen','zeichnen'];
+const plus = ['papier','waehlen'];
+const plusHint = 'Tabelle und Graph auf Papier · Passenden Graphen wählen';
+
+/* ---------- Erklärung ---------- */
+const erklaerung = {
+  beispiele: ()=>({d:tabelle('d','ueber_eins'), i:tabelle('i','ueber_eins')}),
+  neu(kind,E){ if(kind==='tabellen'){ E.d=tabelle('d','ueber_eins'); E.i=tabelle('i','ueber_eins'); } },
+  html(E){
+    const g = D => { const pk=D.xs.map((x,i)=>[x,D.ys[i]]); return graphBild(Object.assign({}, achsenFuer(pk,{n:7}), {punkte:pk, breite:230}, D.art==='d'?{gerade:D.k}:{kurve:D.c})); };
+    return `<section class="sheet"><h2>Tabellen und Graphen</h2>
+    <div class="rule"><h3>Direktes Verhältnis</h3><p>${E.d.S.satz(E.d.xs[0], E.d.ys[0])} In der Tabelle rechnet man <b>links und rechts gleich</b>: zuerst auf 1, dann auf die gesuchte Menge.</p>
+      <div class="pr-zwei">${tabelleBild({kopf:E.d.S.kopf, xs:E.d.xs, ys:E.d.ys, pfeile:kette(E.d.xs,'d')||[]})}${g(E.d)}</div><p>Der Graph ist eine <b>Gerade durch den Nullpunkt</b>.</p></div>
+    <div class="rule"><h3>Indirektes Verhältnis</h3><p>${E.i.S.satz(E.i.xs[0], E.i.ys[0])} Rechts steht die <b>umgekehrte Rechnung</b> (: 3 links, · 3 rechts).</p>
+      <div class="pr-zwei">${tabelleBild({kopf:E.i.S.kopf, xs:E.i.xs, ys:E.i.ys, pfeile:kette(E.i.xs,'i')||[]})}${g(E.i)}</div><p>Der Graph ist eine <b>Kurve</b>. Die Punkte nicht mit Strecken verbinden.</p>
+      <button class="newex" data-newex="tabellen">Neues Beispiel</button></div>
+    <div class="rule"><h3>Sachaufgaben</h3><p>Erst entscheiden: direkt (mehr → mehr) oder indirekt (mehr → weniger)? Dann mit der Tabelle oder einer Verhältnisgleichung rechnen.
+      Indirekt bleibt das Produkt gleich: 5 LKWs 4 Stunden → 5 · 4 = 2 · x → 2 LKWs 10 Stunden.</p></div>
+    <div class="rule"><h3>Punkte einzeichnen</h3><p>x-Wert auf der waagrechten Achse suchen, dann hinauf bis zum y-Wert. An den Achsen stehen Größe und Einheit, z. B. x (kg) und y (€).</p></div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Proportionalitäten.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Prop-V2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/3.3g Proportionalitäten/M-Prop-X1.js */
+/* Baustein M-Prop-X1: „Ich kenne die Strahlensätze und kann sie anwenden.“
+   Steckbrief: M-Prop-X1.md, Auswahl der Lehrkraft: AUSWAHL.md (05.12.2026). Strahlensatz-Figuren (V- und X-Figur) aus
+   UR.prop.strahlenBild, gleiche Farbe = gleiche Rolle (Strahl 1 blau, Strahl 2 grün, Parallelenstücke orange). Längen wie die LZK als
+   gekürzter Bruch (UR.glei.xBruchFeld), Sachaufgaben Fall B. Rollen der Punkte: S, A, B, A2 (= A'), B2 (= B'), Namen wechseln. */
+(function(UR){
+const {rnd, pick} = UR;
+const P = UR.prop, G = UR.glei, Q = UR.terme.Q;
+const {Z, mischen, versuche, merk, aufg, RUND, wahlFeld, strahlenBild, strahlenPunkte, sbAusAb, SF_ROLLE, sfStrahl, SF_FARBE} = P;
+const H = s => G.H(s);
+const NB = ' ';
+const dezOk = (x, k=3) => Math.abs(Math.round(x*10**k) - x*10**k) < 1e-6;
+const qn = x => { for(let k=0;k<=3;k++) if(dezOk(x,k)) return Q(Math.round(x*10**k), 10**k); throw new Error('Zahl ' + x); };
+
+/* ---------- Namen und Lage ---------- */
+const ROLLEN = ['S','A','B','A2','B2'];
+const NAMEN = [['S','A','B',"A'","B'"], ['Z','A','B',"A'","B'"], ['S','A','C','B','D'], ['S','P','Q',"P'","Q'"], ['Z','A','D','B','C'], ['T','E','F',"E'","F'"]];
+const namen = std => { const l = std==='anders' ? pick(NAMEN.slice(1)) : std ? NAMEN[0] : pick(NAMEN); return Object.fromEntries(ROLLEN.map((r,i)=>[r,l[i]])); };
+const sn = (N,k) => SF_ROLLE[k].map(r=>N[r]).join('');
+const lage = () => ({drehung:rnd(0,23)*15, spiegeln:Math.random()<.5});
+const glText = (N,g) => `${sn(N,g[0])} : ${sn(N,g[1])} = ${sn(N,g[2])} : ${sn(N,g[3])}`;
+const farbig = (N,k) => `<span class="${SF_FARBE[sfStrahl(k)]}">${sn(N,k)}</span>`;
+const glFarbig = (N,g) => `<span class="nw">${farbig(N,g[0])} : ${farbig(N,g[1])} = ${farbig(N,g[2])} : ${farbig(N,g[3])}</span>`;
+// Figur zeichnen: sa, l (SA' : SA), und sb oder ab (Länge von AB); ohne passenden Winkel schematisch
+function figurAus(art, N, m){
+  let th=rnd(28,55), sb=m.sb;
+  if(sb===undefined){ for(let i=0;i<30&&sb===undefined;i++){ const s=sbAusAb(m.sa, m.ab, th); if(s) sb=s; else th=rnd(22,60); }
+    if(sb===undefined) sb=m.sa*(0.8+Math.random()*0.5); }
+  const l=Math.min(Math.max(m.l, art==='V'?1.35:0.45), art==='V'?4:2.5);   // zu flache oder zu lange Figuren lesbar halten
+  return {art, n:N, P:strahlenPunkte(art, m.sa, l, sb, th)};
+}
+const MERK = N => merk(`1. Strahlensatz: Abschnitte auf den Strahlen, z. B. ${sn(N,'SA')} : ${sn(N,'AA2')} = ${sn(N,'SB')} : ${sn(N,'BB2')}. `
+  + `2. Strahlensatz: Parallelenstücke und Abschnitte <b>vom Scheitel aus</b>: ${sn(N,'AB')} : ${sn(N,'A2B2')} = ${sn(N,'SA')} : ${sn(N,'SA2')}.`);
+
+/* ---------- x aus a : b = c : d ---------- */
+function xVon(g){
+  const i=g.indexOf('x'), v=g.map(x=>x==='x'?Q(1,1):x);
+  const [n, a, b] = i===0 ? [v[3],v[1],v[2]] : i===3 ? [v[0],v[1],v[2]] : i===1 ? [v[2],v[0],v[3]] : [v[1],v[0],v[3]];
+  return G.qd(G.qm(a,b), n);
+}
+const gZahl = g => g.map(x=>x==='x'?'x':G.qt(x));
+const gText = g => { const t=gZahl(g); return `${t[0]} : ${t[1]} = ${t[2]} : ${t[3]}`; };
+function weg(g, X, e='cm'){
+  const i=g.indexOf('x'), partner=g[[3,2,1,0][i]], pa=(i===0||i===3)?[g[1],g[2]]:[g[0],g[3]], K=G.qm(pa[0],pa[1]);
+  const t=gZahl(g), ex=(i===0||i===3)?[t[1],t[2]]:[t[0],t[3]];
+  return `<span class="nw">${H(gText(g))}</span> → <span class="nw">${H(G.qt(partner))}${NB}·${NB}x = ${H(ex[0])}${NB}·${NB}${H(ex[1])}</span> → <span class="nw">x = ${H(G.qt(K))} : ${H(G.qt(partner))}</span> → <b class="nw">x = ${H(G.qt(X))} ${e}</b>`;
+}
+
+/* ---------- X1-A01: Längen und Ansätze ---------- */
+// liefert {art, werte {Strecke: Zahl}, gesucht, keys (Ansatz mit Strecken), g (Ansatz mit Zahlen), falsch [[g, Grund]], X, m}
+const PARTNER = {AB:'A2B2', A2B2:'AB', SB:'SB2', SB2:'SB'};
+function laengeDaten(form){
+  return versuche(()=>{
+    const art = form==='x_figur' ? 'X' : 'V';
+    let w={}, gesucht, keys, falsch, l, m;
+    if(form==='v_parallel'){
+      const SA=rnd(2,12), AA2=rnd(2,12), SA2=SA+AA2; l=SA2/SA; w={SA, AA2};
+      if(Math.random()<.6){ w.AB=rnd(2,15); gesucht='A2B2'; keys=['SA','SA2','AB','A2B2']; m={sa:SA, l, ab:w.AB}; }
+      else { w.A2B2=rnd(2,15); gesucht='AB'; keys=['SA','SA2','AB','A2B2']; m={sa:SA, l, ab:w.A2B2/l}; }
+      const v=gesucht==='A2B2'?[w.AB,'x']:['x',w.A2B2];
+      falsch=[[[SA,AA2,...v],'teil'], [gesucht==='A2B2'?[SA2,SA,w.AB,'x']:[SA,SA2,w.A2B2,'x'],'um']];
+      var g=[SA,SA2,...v];
+    } else if(form==='v_strahl'){
+      const SA=rnd(2,12), AA2=rnd(2,12), SA2=SA+AA2; l=SA2/SA; w={SA, AA2};
+      if(Math.random()<.6){ w.SB=rnd(2,15); gesucht='BB2'; keys=['SA','AA2','SB','BB2']; m={sa:SA, l, sb:w.SB};
+        g=[SA,AA2,w.SB,'x']; falsch=[[[SA,SA2,w.SB,'x'],'ganz'], [[AA2,SA,w.SB,'x'],'um']]; }
+      else { w.BB2=rnd(2,15); gesucht='SB'; keys=['SA','AA2','SB','BB2']; m={sa:SA, l, sb:w.BB2*SA/AA2};
+        g=[SA,AA2,'x',w.BB2]; falsch=[[[SA,SA2,'x',w.BB2],'ganz'], [[SA,AA2,w.BB2,'x'],'um']]; }
+    } else {   // x_figur, ganz: SA und SA' gegeben, dazu ein Partner
+      const SA = form==='ganz' ? rnd(2,10) : rnd(2,12), SA2 = form==='ganz' ? rnd(SA+2, 15) : rnd(2,12);
+      if(SA===SA2) return null;
+      l=SA2/SA; w={SA, SA2};
+      const geg=pick(['AB','A2B2','SB','SB2']), z=rnd(2,15); gesucht=PARTNER[geg]; w[geg]=z;
+      const klein = geg==='AB'||geg==='SB', fam = geg==='AB'||geg==='A2B2' ? ['AB','A2B2'] : ['SB','SB2'];
+      keys=['SA','SA2',...fam];
+      const v = klein ? [z,'x'] : ['x',z], vu = klein ? [SA2,SA,z,'x'] : [SA,SA2,z,'x'];
+      g=[SA,SA2,...v];
+      falsch=[[vu,'um'], form==='ganz' ? [[SA,SA2-SA,...v],'teil'] : [[SA,SA+SA2,...v],'xganz']];
+      const base = klein ? z : z/l;
+      m = fam[0]==='AB' ? {sa:SA, l, ab:base} : {sa:SA, l, sb:base};
+    }
+    const gq=g.map(x=>x==='x'?'x':Q(x,1)), X=xVon(gq);
+    if(X[1]>12||G.qz(X)<1||G.qz(X)>40) return null;
+    const fq=falsch.map(([f,grund])=>[f.map(x=>x==='x'?'x':Q(x,1)), grund]), xs=[X, ...fq.map(([f])=>xVon(f))];
+    if(xs.some((a,i)=>xs.some((b,j)=>i<j&&G.qg(a,b)))) return null;
+    if(new Set([gText(gq), ...fq.map(([f])=>gText(f))]).size<3) return null;
+    return {art, w, gesucht, keys, g:gq, falsch:fq, X, m};
+  });
+}
+const GRUND = {teil:'Beim 2. Strahlensatz gehören zu den Parallelenstücken die ganzen Strecken vom Scheitel aus, nicht das Teilstück.',
+  ganz:'Beim 1. Strahlensatz vergleichst du entsprechende Abschnitte: Teilstück zu Teilstück auf beiden Strahlen.',
+  um:'Achte auf die Reihenfolge: links und rechts dieselben Rollen an derselben Stelle (klein : groß = klein : groß).',
+  xganz:'In der X-Figur misst man beide Abschnitte vom Scheitel aus, nicht die ganze Strecke durch den Scheitel.'};
+
+/* ---------- X1-N01: Ansätze in Buchstaben ---------- */
+const POOL = {
+  V: {s1:[['SA','SA2','SB','SB2'],['SA','AA2','SB','BB2'],['AA2','SA','BB2','SB'],['SA2','SA','SB2','SB']],
+      s2:[['SA','SA2','AB','A2B2'],['SB','SB2','AB','A2B2'],['SA2','SA','A2B2','AB'],['SB2','SB','A2B2','AB']],
+      f:[['SA','AA2','AB','A2B2'],['SB','BB2','AB','A2B2'],['SA','SA2','A2B2','AB'],['SA','SA2','SB2','SB'],['AA2','SA2','AB','A2B2'],['SA','AA2','SB2','SB'],['SA','SB','AB','A2B2']]},
+  X: {s1:[['SA','SA2','SB','SB2'],['SA2','SA','SB2','SB']],
+      s2:[['SA','SA2','AB','A2B2'],['SB','SB2','AB','A2B2'],['SA2','SA','A2B2','AB']],
+      f:[['SA','AA2','AB','A2B2'],['SA','SA2','A2B2','AB'],['SA','SA2','SB2','SB'],['SB','BB2','AB','A2B2'],['SA','SB','AB','A2B2']]}
+};
+// stimmt die Gleichung in jeder Figur dieser Art? (allgemeine Längen)
+function stimmt(art, g){
+  const a=1.37, b=2.11, c=1.73, l=2.29, V={SA:a, SB:b, AB:c, SA2:l*a, SB2:l*b, A2B2:l*c, AA2:art==='V'?(l-1)*a:(l+1)*a, BB2:art==='V'?(l-1)*b:(l+1)*b};
+  return Math.abs(V[g[0]]*V[g[3]]-V[g[1]]*V[g[2]]) < 1e-9;
+}
+for(const art of ['V','X']) for(const [k,l] of Object.entries(POOL[art])) for(const g of l) if(stimmt(art,g)!==(k!=='f')) throw new Error(`Strahlensatz-Pool ${art} ${g}`);
+function warum(g){
+  const teil=g.some(k=>k==='AA2'||k==='BB2'), par=g.some(k=>sfStrahl(k)===0);
+  if(teil&&par) return GRUND.teil;
+  if(g.some(k=>k==='AA2')&&g.some(k=>k==='SA2'||k==='SB2'||k==='SB')) return 'Entsprechende Abschnitte vergleichen: SA zu AA′ gehört zu SB zu BB′.';
+  if(sfStrahl(g[0])!==sfStrahl(g[2])&&sfStrahl(g[0])!==0&&sfStrahl(g[2])!==0&&g[0]!=='SA') return GRUND.um;
+  return GRUND.um;
+}
+
+/* ---------- X1-N02: Sachlagen ---------- */
+const z1 = (a,b) => rnd(a*10,b*10)/10;                       // höchstens eine Nachkommastelle
+const ze = (a,b) => rnd(a*2,b*2)/2;
+const lvis = l => Math.min(Math.max(l,1.8),3.2);
+function sachDaten(form){
+  return versuche(()=>{
+    let q, x, e='m', D={}, g, ansatz;
+    if(form==='schatten'){
+      const h=z1(1,2), s1=z1(0.5,3), s2=pick([ze(4,30), rnd(4,30)]); if(s2<=s1*1.5) return null;
+      x=h*s2/s1; if(x<3||x>40) return null;
+      const ding=pick(['Baum','Fahnenmast','Kirchturm','Strommast','Turm']);
+      q=`Ein ${Z(h)} m langer Stab steht senkrecht so, dass das Ende seines Schattens genau mit dem Ende des Schattens eines ${ding==='Baum'?'Baums':ding==='Turm'?'Turms':ding==='Kirchturm'?'Kirchturms':ding+'s'} zusammenfällt. Der Stab steht ${Z(s1)} m vom Schattenende entfernt, der ${ding} ${Z(s2)} m. Wie hoch ist der ${ding}?`;
+      g=[h,'x',s1,s2]; ansatz=`Stab : ${ding} = Abstand Stab : Abstand ${ding}`;
+      const lv=lvis(s2/s1);
+      D={P:{S:[0,0], A:[3,0], B:[3,2.2], A2:[3*lv,0], B2:[3*lv,2.2*lv]}, texte:{SA:`${Z(s1)} m`, SA2:`${Z(s2)} m`, AB:`${Z(h)} m`, A2B2:'x'},
+        deko:[{art:'linie', cls:'sf-boden', pk:[[-0.6,0],[3*lv+1,0]]}, {art:'text', pk:[[3,-0.9]], text:'Stab'}, {art:'text', pk:[[3*lv,-0.9]], text:ding}],
+        farbe:['SA','SA2','AB','A2B2']};
+    } else if(form==='fluss'){
+      const SA=ze(3,12), SA2=rnd(15,60), AB=z1(2,10); x=AB*SA2/SA; if(x<5||x>150||SA2<2*SA) return null;
+      q=`Um die Breite eines Flusses zu bestimmen, werden Punkte wie in der Skizze abgesteckt (AB ∥ A'B', A' und B' liegen einander am Ufer gegenüber). Gemessen: SA = ${Z(SA)} m, SA' = ${Z(SA2)} m, AB = ${Z(AB)} m. Wie breit ist der Fluss?`;
+      g=[SA,SA2,AB,'x']; ansatz=`SA : SA' = AB : A'B'`;
+      const lv=1.8;
+      D={art:'X', P:{S:[0,-1], A:[-3/lv,-1-1/lv], B:[-3/lv,-1-5/lv], A2:[3,0], B2:[3,4]}, texte:{SA:`${Z(SA)} m`, SA2:`${Z(SA2)} m`, AB:`${Z(AB)} m`, A2B2:'x'},
+        deko:[{art:'band', pk:[[-2.4,0],[4.6,0],[4.6,4],[-2.4,4]]}, {art:'text', pk:[[0.2,2.6]], text:'Fluss'}], farbe:['SA','SA2','AB','A2B2'], namen:true};
+    } else if(form==='peilen'){
+      const d1=z1(0.5,3), h1=z1(0.3,2), Dd=pick([rnd(20,200), ze(20,120)]); if(Dd<10*d1) return null;
+      x=h1*Dd/d1; if(x<5||x>120) return null;
+      const aug=z1(1.4,1.8), gesamt=Math.random()<.4, ding=pick(['Turm','Kirchturm','Baum','Sendemast']);
+      q=`Lena peilt über einen Stab zur Spitze eines ${ding==='Baum'?'Baums':ding+'s'}. Der Stab steht ${Z(d1)} m vor ihrem Auge und ragt ${Z(h1)} m über ihre Augenhöhe; die Spitze liegt genau dahinter. Der ${ding} ist ${Z(Dd)} m von ihrem Auge entfernt.${gesamt?` Ihre Augenhöhe ist ${Z(aug)} m. Wie hoch ist der ${ding}?`:` Wie hoch ragt der ${ding} über ihre Augenhöhe?`}`;
+      g=[d1,Dd,h1,'x']; ansatz='Abstand Stab : Abstand Turm = Stab über Augenhöhe : Turm über Augenhöhe';
+      if(gesamt){ D.dazu=aug; x+=aug; }
+      const lv=3.2;
+      D=Object.assign(D, {P:{S:[0,0], A:[2,0], B:[2,1.1], A2:[2*lv,0], B2:[2*lv,1.1*lv]}, texte:{SA:`${Z(d1)} m`, SA2:`${Z(Dd)} m`, AB:`${Z(h1)} m`, A2B2:gesamt?'?':'x'},
+        deko:[{art:'linie', cls:'sf-boden', pk:[[-0.3,-1.4],[2*lv+0.8,-1.4]]}, {art:'linie', pk:[[2,0],[2,-1.4]]}, {art:'linie', pk:[[2*lv,0],[2*lv,-1.4]]},
+          {art:'linie', pk:[[0,0],[0,-1.4]]}, {art:'text', pk:[[-0.2,0.6]], text:'Auge'}, {art:'text', pk:[[2*lv+0.2,-0.8]], text:ding}], farbe:['SA','SA2','AB','A2B2']});
+    } else {   // teilstueck: Rampe, Rutsche, Förderband
+      const d1=ze(1,5), h1=z1(0.2,1.5), d=ze(1,12); x=h1*(d1+d)/d1; if(x>8) return null;
+      const ding=pick(['Rampe','Rutsche','Auffahrt','Förderband']);
+      q=`Ein${ding==='Förderband'?'':'e'} ${ding} steigt gleichmäßig an. ${Z(d1)} m vom Anfang entfernt ist ${ding==='Förderband'?'es':'sie'} durch eine Stütze ${Z(h1)} m hoch. Eine zweite Stütze steht ${Z(d)} m weiter. Wie hoch ist die zweite Stütze?`;
+      g=[d1,RUND(d1+d),h1,'x']; ansatz='Abstand 1. Stütze : Abstand 2. Stütze (vom Anfang) = Höhe 1. Stütze : Höhe 2. Stütze';
+      const lv=lvis((d1+d)/d1);
+      D={P:{S:[0,0], A:[2.5,0], B:[2.5,0.9], A2:[2.5*lv,0], B2:[2.5*lv,0.9*lv]}, texte:{SA:`${Z(d1)} m`, AA2:`${Z(d)} m`, AB:`${Z(h1)} m`, A2B2:'x'},
+        deko:[{art:'linie', cls:'sf-boden', pk:[[-0.4,0],[2.5*lv+0.8,0]]}, {art:'text', pk:[[1.0,1.0]], text:ding}], farbe:['SA','SA2','AB','A2B2']};
+    }
+    const X=RUND(x);
+    if(!dezOk(X,1)&&dezOk(X,3)&&Math.random()<.3) return null;   // nicht zu viele „schiefe“ Dreistellige
+    return {q, x:X, e, D, g:g.map(v=>v==='x'?'x':qn(v)), ansatz};
+  });
+}
+
+/* ---------- X1-N03: Strecke teilen (Lösungsbild) ---------- */
+function teilenBild(L, teile){
+  const U=22, n=teile.reduce((s,x)=>s+x,0), x0=24, y0=150, ab=L*U, sp=Math.min(26, 230/n), wi=-34*Math.PI/180;
+  const P=k=>[x0+k*sp*Math.cos(wi), y0+k*sp*Math.sin(wi)], f=x=>x.toFixed(1);
+  let s=`<line class="sf-teil" x1="${x0}" y1="${y0}" x2="${f(x0+ab)}" y2="${y0}"/>`;
+  const E=P(n+0.8); s+=`<line class="sf-hilf" x1="${x0}" y1="${y0}" x2="${f(E[0])}" y2="${f(E[1])}"/>`;
+  for(let k=1;k<=n;k++){ const p=P(k); s+=`<circle class="sf-p" cx="${f(p[0])}" cy="${f(p[1])}" r="2.6"/>`; }
+  const Pn=P(n); s+=`<line class="sf-verb" x1="${f(Pn[0])}" y1="${f(Pn[1])}" x2="${f(x0+ab)}" y2="${y0}"/>`;
+  let c=0;
+  teile.slice(0,-1).forEach((t,i)=>{ c+=t; const p=P(c), q=x0+ab*c/n;
+    s+=`<line class="sf-verb par" x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q)}" y2="${y0}"/><circle class="sf-tp" cx="${f(q)}" cy="${y0}" r="4"/>`;
+    s+=`<text class="sf-name" x="${f(q)}" y="${y0+20}" text-anchor="middle">T${teile.length>2?`<tspan font-size="10" dy="3">${i+1}</tspan>`:''}</text>`; });
+  s+=`<text class="sf-name" x="${x0-4}" y="${y0+20}" text-anchor="middle">A</text><text class="sf-name" x="${f(x0+ab+4)}" y="${y0+20}" text-anchor="middle">B</text>`;
+  const W=Math.max(x0+ab, E[0])+20, top=Math.min(E[1], 0)-10;
+  return `<svg class="sf-bild" viewBox="0 ${f(top)} ${f(W)} ${f(y0+30-top)}" style="max-width:${Math.round(Math.min(420,W*1.2))}px" role="img" aria-label="Strecke teilen">${s}</svg>`;
+}
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // X1-A01 Länge mit den Strahlensätzen
+  laenge(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['v_parallel','v_strahl','x_figur','ganz']);
+    const D=laengeDaten(form), N=namen(false), Fg=figurAus(D.art, N, D.m), L=lage();
+    const texte={}; for(const [k,v] of Object.entries(D.w)) texte[k]=`${Z(v)} cm`; texte[D.gesucht]='x';
+    const xT=sn(N,D.gesucht), Xa=G.abbrechend(D.X,6);
+    const nw=s=>`<span class="nw">${s}</span>`, opt=mischen([['r', nw(H(gText(D.g)))], ...D.falsch.map(([f,gr])=>[gr, nw(H(gText(f)))])]);
+    const ganzText = form==='v_parallel' ? ` ${sn(N,'SA2')} = ${Z(D.w.SA)} cm + ${Z(D.w.AA2)} cm = ${Z(D.w.SA+D.w.AA2)} cm.` : '';
+    const loesTexte=Object.assign({}, texte); if(form==='v_parallel') loesTexte.SA2=`${Z(D.w.SA+D.w.AA2)} cm`;
+    const T={kind:'zahlen', form, text:true, art:D.art, gesucht:D.gesucht,
+      q:`Berechne die Länge x = ${xT} mit Hilfe der Strahlensätze! Gib die Lösung als gekürzten Bruch an! (${sn(N,'AB')} ∥ ${sn(N,'A2B2')}; ${Object.entries(D.w).map(([k,v])=>`${sn(N,k)} = ${Z(v)} cm`).join(', ')})`,
+      qh:`Berechne die Länge <b>x = ${xT}</b> mit Hilfe der Strahlensätze! Gib die Lösung als gekürzten Bruch an! <span class="nw">(${sn(N,'AB')} ∥ ${sn(N,'A2B2')})</span>`,
+      bild:strahlenBild(Fg, Object.assign({texte, farbe:leicht?D.keys:[]}, L)),
+      lead:leicht?`${MERK(N)}<div class="ex">Ansatz: ${glFarbig(N,D.keys)}${ganzText}<br>${H(gText(D.g))}</div>`:'',
+      felder:[...(leicht?[]:[wahlFeld('Verhältnisgleichung', opt, 'r', 'sx1')]),
+        Object.assign(G.xBruchFeld('x', D.X, {label:'x (in cm)'}), {ansText:`x = ${Xa?G.qt(D.X):`${D.X[0]} durch ${D.X[1]}`} cm`})],
+      loesungBild:strahlenBild(Fg, Object.assign({texte:loesTexte, farbe:D.keys}, L)),
+      why:`${glFarbig(N,D.keys)}.${ganzText} ${weg(D.g, D.X)}${Xa?'':'. Ein Ergebnis, das nicht abbricht, schreibst du als gekürzten Bruch.'}`};
+    const h0=G.hinweisAus(T);
+    T.hinweisNach = erg => { if(!leicht&&erg[0]&&GRUND[String(erg[0].roh)]) return GRUND[String(erg[0].roh)]; return h0(erg); };
+    return aufg(T);
+  },
+  // X1-N01 Welcher Ansatz stimmt?
+  ansatz(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['v1','v2','x','buchstaben']);
+    const art = form==='x' ? 'X' : form==='buchstaben' ? pick(['V','X']) : 'V', N=namen(form==='buchstaben'?'anders':true), Pl=POOL[art];
+    const nR=pick([1,2]);
+    const richtigPool = form==='v1' ? Pl.s1 : form==='v2' ? Pl.s2 : [...Pl.s1, ...Pl.s2];
+    const richtig=mischen(richtigPool).slice(0,nR), falsch=mischen(Pl.f).slice(0,4-nR);
+    const liste=mischen([...richtig.map(g=>[g,true]), ...falsch.map(g=>[g,false])]);
+    const opt=liste.map(([g],i)=>['abcd'[i], glText(N,g)]), ans=liste.map(([,r],i)=>r?'abcd'[i]:null).filter(Boolean).sort().join(',');
+    const Fg=figurAus(art, N, {sa:rnd(3,6), l:art==='V'?1.6+Math.random()*1.2:0.6+Math.random()*0.9, sb:rnd(3,6)}), L=lage();
+    const bilder=richtig.map(g=>`<div>${strahlenBild(Fg, Object.assign({farbe:g, max:240}, L))}<div class="small">${glFarbig(N,g)}</div></div>`).join('');
+    return aufg({kind:'fragen', form, text:true, art,
+      q:`Welche Verhältnisgleichungen passen zur Figur (${sn(N,'AB')} ∥ ${sn(N,'A2B2')})? Wähle alle richtigen.`,
+      qh:`Welche Verhältnisgleichungen passen zur Figur <span class="nw">(${sn(N,'AB')} ∥ ${sn(N,'A2B2')})</span>? Wähle alle richtigen.`,
+      bild:strahlenBild(Fg, L), lead:leicht?MERK(N):'',
+      gruppen:[{frage:'', optionen:opt, ans, mehrfach:true, klasse:'lang'}],
+      loesungBild:`<div class="sf-zwei">${bilder}</div>`,
+      why:`Richtig: ${richtig.map(g=>glFarbig(N,g)).join(' und ')}.${falsch.length?' '+[...new Set(falsch.map(warum))].join(' '):''}`.replace(/SA zu AA′ gehört zu SB zu BB′/, `${sn(N,'SA')} zu ${sn(N,'AA2')} gehört zu ${sn(N,'SB')} zu ${sn(N,'BB2')}`)});
+  },
+  // X1-N02 Sachaufgabe mit Strahlensätzen
+  sache(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['schatten','fluss','peilen','teilstueck']);
+    const S=sachDaten(form), N=namen(true), Dd=S.D;
+    const F={art:Dd.art||'V', n:N, P:Dd.P}, o={texte:Dd.texte, deko:Dd.deko, skizze:true, ohneNamen:!Dd.namen};
+    const Xo=RUND(S.x-(Dd.dazu||0));
+    const ergT = x => dezOk(x,3) ? Z(x) : `${Z(RUND(Math.round(x*100)/100))} (gerundet)`;
+    return aufg({kind:'zahlen', form, text:true, q:S.q,
+      lead:leicht?`${merk('Zeichne die Strahlensatz-Figur und schreibe gleiche Rollen an dieselbe Stelle.')}<div class="ex">Ansatz: ${S.ansatz}<br>${H(gText(S.g))}</div>`:'Berechne mit Hilfe der Strahlensätze!',
+      bild:strahlenBild(F, Object.assign({}, o, {farbe:leicht?Dd.farbe:[]})),
+      felder:[{label:'Ergebnis', ans:S.x, offen:true, einheit:S.e, ansText:`${ergT(S.x)} ${S.e}`}],
+      loesungBild:strahlenBild(F, Object.assign({}, o, {farbe:Dd.farbe})),
+      why:`${S.ansatz}: ${H(gText(S.g))} → x = ${ergT(Xo)} m${Dd.dazu?`; dazu die Augenhöhe: ${ergT(Xo)} m + ${Z(Dd.dazu)} m = ${ergT(S.x)} m`:''}.`});
+  },
+  /* ---------- Plus ---------- */
+  // X1-N03 (Plus) Strecke teilen mit Parallelen
+  teilen(){
+    const form=pick(['zwei','gleich','drei']);
+    const L=pick([ze(5,12), rnd(5,12)]);
+    const teile = form==='zwei' ? pick([[1,2],[2,1],[1,3],[3,1],[2,3],[3,2],[3,4],[4,3],[1,4],[4,1]])
+      : form==='gleich' ? Array(rnd(3,5)).fill(1) : pick([[1,2,3],[3,2,1],[2,1,2],[1,1,2],[2,3,1],[1,2,2],[2,2,1],[3,1,2]]);
+    const n=teile.reduce((s,x)=>s+x,0), pos=[]; let c=0; for(const t of teile.slice(0,-1)){ c+=t; pos.push(L*c/n); }
+    const lt = x => dezOk(x,1) ? `${Z(RUND(x))} cm` : `etwa ${Z(Math.round(x*10)/10)} cm`;
+    const auftrag = form==='gleich' ? `Teile die Strecke AB = ${Z(L)} cm mit Hilfe der Strahlensätze in ${n} gleich lange Teile!`
+      : `Teile die Strecke AB = ${Z(L)} cm im Verhältnis ${teile.join(' : ')} mit Hilfe der Strahlensätze!`;
+    const tn = i => pos.length>1 ? `T${i+1}` : 'T';
+    return aufg({kind:'zeichnen', form, text:true, zeug:'Du brauchst Papier, Bleistift, Geodreieck und Zirkel.', papierPlatz:4, papierLead:'Konstruiere!',
+      L, teile, q:auftrag, loesungBild:`${teilenBild(L, teile)}<p class="small muted">Abbildung verkleinert</p>`,
+      pruefliste:[`Hilfsstrahl von A aus mit ${n} gleich langen Teilen (z. B. je 1 cm)`, `Letzten Teilpunkt mit B verbinden`,
+        `Parallelen dazu durch die anderen Teilpunkte (Geodreieck verschieben)`, `${pos.map((x,i)=>`${tn(i)} liegt ${lt(x)} von A entfernt`).join(', ')}`],
+      why:`${teile.join(' + ')} = ${n} Teile auf dem Hilfsstrahl. Die Parallelen teilen AB im selben Verhältnis (Strahlensatz): ${pos.map((x,i)=>`${tn(i)} bei ${lt(x)}`).join(', ')}.`});
+  },
+  // X1-N04 (Plus) Sind die Geraden parallel?
+  parallel(){
+    const form=pick(['parallel','knapp','ganz']), N=namen(false);
+    const D=versuche(()=>{
+      let w, par;
+      if(form==='parallel'){ const p=rnd(1,5), q=rnd(1,5), k1=rnd(1,4), k2=rnd(1,4); if(k1===k2||p*Math.max(k1,k2)>15||q*Math.max(k1,k2)>15) return null;
+        w={SA:p*k1, AA2:q*k1, SB:p*k2, BB2:q*k2}; par=true; }
+      else if(form==='knapp'){ w={SA:rnd(2,15), AA2:rnd(2,15), SB:rnd(2,15), BB2:rnd(2,15)}; const r1=w.SA/w.AA2, r2=w.SB/w.BB2;
+        if(w.SA*w.BB2===w.SB*w.AA2||Math.abs(r1-r2)/r1>0.2||w.SA===w.SB) return null; par=false; }
+      else { par=Math.random()<.5; const SA=rnd(2,8), SB=rnd(2,8); if(SA===SB) return null;
+        if(par){ const k=pick([[3,2],[2,1],[5,2],[3,1],[5,3],[4,3]]); if(SA*k[0]%k[1]||SB*k[0]%k[1]) return null; w={SA, SA2:SA*k[0]/k[1], SB, SB2:SB*k[0]/k[1]}; }
+        else { w={SA, SA2:rnd(SA+2,15), SB, SB2:rnd(SB+2,15)}; if(w.SA*w.SB2===w.SB*w.SA2||Math.abs(w.SA2/w.SA-w.SB2/w.SB)/(w.SA2/w.SA)>0.25) return null; }
+        if(Math.max(...Object.values(w))>15) return null; }
+      return {w, par};
+    });
+    const w=D.w, k = form==='ganz' ? [['SA','SA2'],['SB','SB2']] : [['SA','AA2'],['SB','BB2']];
+    const sa2=w.SA2||w.SA+w.AA2, sb2=w.SB2||w.SB+w.BB2, th=rnd(30,55)*Math.PI/180, u=[Math.cos(th), Math.sin(th)];
+    const Fg={art:'V', n:N, P:{S:[0,0], A:[w.SA,0], A2:[sa2,0], B:[w.SB*u[0], w.SB*u[1]], B2:[sb2*u[0], sb2*u[1]]}}, L=lage();
+    const texte={}; for(const [kk,v] of Object.entries(w)) texte[kk]=`${Z(v)} cm`;
+    const r=k.map(([a,b])=>`${sn(N,a)} : ${sn(N,b)}`), wert=([a,b])=>H(G.qt(Q(w[a],w[b])));
+    const werte=k.map(([a,b])=>`${r[k.indexOf(k.find(x=>x[0]===a))]} = ${Z(w[a])} : ${Z(w[b])} = ${wert([a,b])}`);
+    return aufg({kind:'fragen', form, text:true, w, par:D.par,
+      q:`Prüfe mit der Umkehrung des 1. Strahlensatzes, ob die Geraden ${sn(N,'AB')} und ${sn(N,'A2B2')} parallel sind! (${Object.entries(w).map(([kk,v])=>`${sn(N,kk)} = ${Z(v)} cm`).join(', ')})`,
+      qh:`Prüfe mit der Umkehrung des 1. Strahlensatzes, ob die Geraden ${sn(N,'AB')} und ${sn(N,'A2B2')} parallel sind!`,
+      bild:strahlenBild(Fg, Object.assign({texte, parallel:false}, L)),
+      gruppen:[{frage:`Sind ${sn(N,'AB')} und ${sn(N,'A2B2')} parallel?`, optionen:[['ja','ja'],['nein','nein']], ans:D.par?'ja':'nein'},
+        {frage:'Warum?', klasse:'lang', ans:D.par?'gleich':'versch', optionen:[['gleich',`Die Verhältnisse ${r[0]} und ${r[1]} sind gleich.`],
+          ['versch',`Die Verhältnisse ${r[0]} und ${r[1]} sind verschieden.`], ['winkel','Ohne die Winkel zu messen, kann man das nicht sagen.']]}],
+      why:`<span class="nw">${werte[0]}</span>, <span class="nw">${werte[1]}</span>: ${D.par?'gleich, also sind die Geraden parallel.':'verschieden, also sind die Geraden nicht parallel.'}`});
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Strahlensätze erkennen', hint:"SA : SA' = AB : A'B'", types:['ansatz']},
+  {id:'S2', name:'Längen berechnen', hint:'6 : 10 = 3 : x → x = 5 cm', types:['laenge']},
+  {id:'S3', name:'Anwenden', hint:'Stab 2 m, Schatten 1,5 m; Baum-Schatten 12 m → 16 m', types:['sache']}
+];
+const kern = ['laenge','ansatz','sache'];
+const leicht = ['laenge','ansatz','sache'];
+const plus = ['teilen','parallel'];
+const plusHint = 'Strecke teilen mit Parallelen · Sind die Geraden parallel?';
+
+/* ---------- Erklärung ---------- */
+const N0 = namen(true);
+const LZK = {art:'V', n:N0, P:strahlenPunkte('V', 6, 10/6, 7.2, 42)};
+const erklaerung = {
+  beispiele: ()=>({d:laengeDaten('v_parallel')}),
+  neu(kind,E){ if(kind==='laenge') E.d=laengeDaten('v_parallel'); },
+  html(E){
+    const d=E.d, X={art:'X', n:N0, P:strahlenPunkte('X', 4, 1.6, 3.2, 40)};
+    const t={}; for(const [k,v] of Object.entries(d.w)) t[k]=`${Z(v)} cm`; t[d.gesucht]='x';
+    const ganz=`${sn(N0,'SA2')} = ${Z(d.w.SA)} cm + ${Z(d.w.AA2)} cm = ${Z(d.w.SA+d.w.AA2)} cm`;
+    return `<section class="sheet"><h2>Strahlensätze</h2>
+    <div class="rule"><h3>Die Figur</h3><p>Zwei Strahlen mit gemeinsamem <b>Scheitel S</b> werden von zwei <b>Parallelen</b> geschnitten.
+      Gleiche Farbe heißt gleiche Rolle: <span class="c1">Abschnitte auf dem einen Strahl</span>, <span class="c2">auf dem anderen Strahl</span>, <span class="cop">Parallelenstücke</span>.</p>
+      <div class="sf-zwei"><div>${strahlenBild(LZK, {farbe:['SA','AA2','SB','BB2'], max:250})}<div class="small">V-Figur</div></div><div>${strahlenBild(X, {farbe:['SA','SA2','AB','A2B2'], max:250})}<div class="small">X-Figur (S zwischen den Parallelen)</div></div></div></div>
+    <div class="rule"><h3>1. Strahlensatz</h3><p>Die Abschnitte auf dem einen Strahl verhalten sich wie die entsprechenden Abschnitte auf dem anderen:</p>
+      <div class="ex">${glFarbig(N0,['SA','AA2','SB','BB2'])} und ${glFarbig(N0,['SA','SA2','SB','SB2'])}</div></div>
+    <div class="rule"><h3>2. Strahlensatz</h3><p>Die Parallelenstücke verhalten sich wie die zugehörigen Abschnitte <b>vom Scheitel aus</b> (ganze Strecken, nicht die Teilstücke):</p>
+      <div class="ex">${glFarbig(N0,['SA','SA2','AB','A2B2'])}</div><p>Beides gilt auch in der X-Figur: ${glFarbig(N0,['SA','SA2','SB','SB2'])}, ${glFarbig(N0,['SA','SA2','AB','A2B2'])}.</p></div>
+    <div class="rule"><h3>Beispiel (wie in der LZK)</h3><p>${sn(N0,'SA')} = 6 cm, ${sn(N0,'AA2')} = 4 cm, ${sn(N0,'AB')} = 5 cm, ${sn(N0,'SB')} = 8 cm.</p>
+      <div class="ex">x = ${sn(N0,'A2B2')}: ${sn(N0,'SA2')} = 6 cm + 4 cm = 10 cm; ${weg([Q(6,1),Q(10,1),Q(5,1),'x'], Q(25,3))}<br>y = ${sn(N0,'BB2')}: ${weg([Q(6,1),Q(4,1),Q(8,1),'x'], Q(16,3)).replace(/x/g,'y')}</div></div>
+    <div class="rule"><h3>Neues Beispiel</h3>${strahlenBild(figurAus('V', N0, d.m), {texte:Object.assign({}, t, {SA2:`${Z(d.w.SA+d.w.AA2)} cm`}), farbe:d.keys, max:280})}
+      <div class="ex">${glFarbig(N0,d.keys)}; ${ganz}<br>${weg(d.g, d.X)}</div><button class="newex" data-newex="laenge">Neues Beispiel</button></div>
+    <p class="small muted">Das steht auch im Lernpaket 3.3 Proportionalitäten.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Prop-X1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true,
+  lzk:{aufwand:{laenge:2, sache:1, ansatz:1}}});   // alle drei Kern-Typen passen in eine LZK (Aufwand 4)
+UR.prop.x1 = {laengeDaten, sachDaten, POOL, stimmt, namen, figurAus, xVon};
 })(window.UR = window.UR || {});
 </script>
 <script>UR.start(document.getElementById('app'));</script>

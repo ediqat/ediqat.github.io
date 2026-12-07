@@ -9,7 +9,7 @@
   /* Layout: schmale Spalte zum Üben, Übersicht als Kartenraster. Farben: kühles Schulblau-Grau, Teal als Akzent, Gold nur für Stufen. */
   --bg: #eef2f4; --card: #ffffff; --ink: #14232e; --muted: #566872; --line: #d5dee3;
   --accent: #0b6e6e; --accent-ink: #ffffff; --gold: #e8a317;
-  --good: #1f8a4c; --good-bg: #e1f4e8; --bad: #c43d3d; --bad-bg: #fbe5e5; --warn: #d9902b;
+  --good: #1f8a4c; --good-bg: #e1f4e8; --bad: #c43d3d; --bad-bg: #fbe5e5; --warn: #d9902b; --cop: #b84f00;
   --display: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --body: system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
@@ -18,14 +18,14 @@
   :root:not([data-theme="light"]) {
     --bg: #0f1a21; --card: #17252e; --ink: #e8f0f3; --muted: #93a8b3; --line: #2a3d48;
     --accent: #3fb8b0; --accent-ink: #06201f; --gold: #f0b840;
-    --good: #4cc27f; --good-bg: #14301f; --bad: #ef7777; --bad-bg: #3a1d1d; --warn: #e8a548;
+    --good: #4cc27f; --good-bg: #14301f; --bad: #ef7777; --bad-bg: #3a1d1d; --warn: #e8a548; --cop: #ff9a52;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0f1a21; --card: #17252e; --ink: #e8f0f3; --muted: #93a8b3; --line: #2a3d48;
   --accent: #3fb8b0; --accent-ink: #06201f; --gold: #f0b840;
-  --good: #4cc27f; --good-bg: #14301f; --bad: #ef7777; --bad-bg: #3a1d1d; --warn: #e8a548;
+  --good: #4cc27f; --good-bg: #14301f; --bad: #ef7777; --bad-bg: #3a1d1d; --warn: #e8a548; --cop: #ff9a52;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -233,6 +233,32 @@ body:has(.thead) .mlink { display: none; }
 .offline-dl code { font-size: .95em; }
 .offline-dl .btn { align-self: flex-start; text-decoration: none; display: inline-flex; align-items: center; }
 .msg.neu a { color: inherit; }
+/* Bilder (Paket 1, 07.12.2026): Koordinatensystem, Säulen- und Kreisdiagramm, Aussehen wie im Lernraum (dort fach.css) */
+.bild { margin: 4px 0 14px; }
+svg.ks-svg { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; touch-action: manipulation; }
+.ks-gitter { stroke: var(--line); stroke-width: 1; }
+.ks-achse { stroke: var(--ink); stroke-width: 2.2; } .ks-pf { fill: var(--ink); }
+.ks-strich { stroke: var(--ink); stroke-width: 1.5; }
+.ks-zahl, .ks-name { paint-order: stroke; stroke: var(--card); stroke-width: 3.5px; stroke-linejoin: round; }
+.ks-zahl { font: 12px var(--body); fill: var(--ink); }
+.ks-aname { font: italic 800 16px var(--body); fill: var(--ink); }
+.ks-x { stroke: var(--cop); stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.ks-name { font: 600 15px var(--body); fill: var(--cop); }
+.ks-punkt.gut .ks-x { stroke: var(--good); stroke-width: 3.4; } .ks-punkt.gut .ks-name { fill: var(--good); }
+.ks-punkt.falsch .ks-x { stroke: var(--bad); stroke-width: 3.4; } .ks-punkt.falsch .ks-name { fill: var(--bad); }
+.ks-flaeche { fill: transparent; cursor: crosshair; }
+svg.sd-svg { width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto; }
+.sd-gl { stroke: var(--line); stroke-width: 1; } .sd-gl.b { stroke: var(--muted); stroke-opacity: .55; }
+.sd-t { font: 12px var(--body); fill: var(--ink); } .sd-n { font: 13px var(--body); fill: var(--ink); }
+.sd-ax { stroke: var(--ink); stroke-width: 1.5; }
+.sd-s, .st-ab { stroke: #1c2533; stroke-width: 1.3; fill-opacity: .85; }
+.ft0 { fill: #0072B2; background: #0072B2; } .ft1 { fill: #E69F00; background: #E69F00; } .ft2 { fill: #009E73; background: #009E73; }
+.ft3 { fill: #F0E442; background: #F0E442; } .ft4 { fill: #CC79A7; background: #CC79A7; } .ft5 { fill: #56B4E9; background: #56B4E9; }
+.figur { display: grid; gap: 8px; }
+svg.kreisdia { width: 100%; max-width: 230px; height: auto; display: block; margin: 0 auto; }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; font-size: .95rem; }
+.legende span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.legende i { width: 14px; height: 14px; border: 1px solid var(--ink); display: inline-block; }
 </style>
 </head>
 <body>
@@ -269,6 +295,8 @@ const AREAS = [
   { id: 'bruchr', titel: 'Bruchrechnen',                 bsp: '½ + ¼,  ⅔ · ¾',              t: 18, gvx: 'G4' },
   { id: 'pot',    titel: 'Potenzen & Wurzeln',           bsp: '2⁵,  √144',                  t: 10, gvx: 'G4' },
   { id: 'geo',    titel: 'Geometrie-Basics',             bsp: 'Umfang, Fläche, Winkel',     t: 20, gvx: 'G3' },
+  { id: 'alltag', titel: 'Alltag & Sachrechnen',         bsp: 'Wechselgeld, Rezept, km/h',  t: 25, gvx: 'G2/G4' },
+  { id: 'daten',  titel: 'Daten & Zufall',               bsp: 'Durchschnitt, Diagramme, Würfel', t: 25, gvx: 'G2' },
   { id: 'gleich', titel: 'Terme & Gleichungen',          bsp: '3x = 12,  2 + 3 · 4',        t: 18, gvx: 'G2' },
   { id: 'begr',   titel: 'Begriffe',                     bsp: 'Quotient, normal, Sekante',  t: 15, gvx: 'G2/G3' },
   { id: 'zmeng',  titel: 'Zahlenmengen & Teilgebiete',   bsp: 'ℕ, ℤ, ℚ, Algebra?',          t: 14, gvx: 'G1/V1' },
@@ -1081,12 +1109,12 @@ add('gleich', 3, 'zahlenraten', () => {
 });
 
 // ===== Statistik und Dreisatz (Extra) =====
-add('extra', 3, 'st.mittel', () => { const n = P([4, 5]), m = R(6, 14); let arr; do { arr = []; for (let i = 0; i < n - 1; i++) arr.push(R(m - 4, m + 4)); arr.push(n * m - arr.reduce((a, b) => a + b, 0)); } while (arr[n - 1] < 1 || arr[n - 1] > 30); return W(`Berechne den Mittelwert: ${shuf(arr).join(', ')}.`, m, ''); });
+add('daten', 3, 'st.mittel', () => { const n = P([4, 5]), m = R(6, 14); let arr; do { arr = []; for (let i = 0; i < n - 1; i++) arr.push(R(m - 4, m + 4)); arr.push(n * m - arr.reduce((a, b) => a + b, 0)); } while (arr[n - 1] < 1 || arr[n - 1] > 30); return W(`Berechne den Mittelwert: ${shuf(arr).join(', ')}.`, m, ''); });
 add('extra', 3, 'st.median', () => { const n = P([5, 7]); const arr = new Set(); while (arr.size < n) arr.add(R(1, 30)); const a = [...arr]; const s = a.slice().sort((x, y) => x - y); return W(`Bestimme den Median: ${a.join(', ')}.`, s[(n - 1) / 2], ''); });
 add('extra', 3, 'st.spann', () => { const a = Array.from({ length: P([4, 5, 6]) }, () => R(1, 40)); return W(`Wie groß ist die Spannweite (größter minus kleinster Wert)? ${a.join(', ')}`, Math.max(...a) - Math.min(...a), ''); });
 add('extra', 4, 'st.median2', () => { const arr = new Set(); while (arr.size < 6) arr.add(R(1, 20)); const a = [...arr], s = a.slice().sort((x, y) => x - y); const m = (s[2] + s[3]) / 2; return W(`Bestimme den Median (bei gerader Anzahl: Mitte der beiden mittleren Werte): ${a.join(', ')}.`, m, ''); });
 const euro = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
-add('extra', 3, 'dreisatz', () => {
+add('alltag', 3, 'dreisatz', () => {
   const n = P([2, 3, 4, 5]), e = P([0.5, 0.8, 1.2, 1.5, 2, 2.5, 4]), m = P([6, 8, 10, 12]);
   return V([
     () => W(`${n} Hefte kosten ${euro(n * e)} €. Wie viel kosten ${m} Hefte?`, m * e, '€'),
@@ -1415,6 +1443,341 @@ add('extra', 3, 'ex.trick', () => {
   return MC(t[0], t[1], t[2], 'Zerlegen oder auf runde Faktoren ausweichen.');
 });
 
+// ===== Alltag & Sachrechnen (Paket 1, 07.12.2026, Auswahl der Lehrkraft 05.12.2026) =====
+// Je Thema über Niveau 1 bis 4 gestaffelt: die Zahlen werden mit dem Niveau schwerer. Kein indirekter Dreisatz, keine Zinsen.
+const ce = c => euro(c / 100);                                   // Cent → „7,40“
+const hm = m => { m = ((m % 1440) + 1440) % 1440; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+const dauerTxt = m => (m >= 60 ? Math.floor(m / 60) + ' h' : '') + (m >= 60 && m % 60 ? ' ' : '') + (m % 60 ? (m % 60) + ' min' : '');
+// Uhrzeit als Auswahl: richtig, ± 10 min, ± 1 h (typische Fehler beim Rechnen über die volle Stunde)
+const MCzeit = (q, ende, extra, why) => { const ex = (extra || []).filter(x => x !== hm(ende)); return MC(q, hm(ende), [...ex, ...shuf([hm(ende + 10), hm(ende - 10), hm(ende + 60), hm(ende - 60)]).slice(0, 3 - ex.length)], why); };
+
+// --- Wechselgeld ---
+add('alltag', 1, 'wg.ganz', () => { const p = R(3, 18), z = p < 10 && Math.random() < .5 ? 10 : 20; return W(`Du kaufst etwas um ${p} € und zahlst mit einem ${z}-€-Schein. Wie viel Wechselgeld bekommst du?`, z - p, '€'); });
+add('alltag', 2, 'wg.rund', () => { const c = R(12, 95) * 10, z = c < 1000 ? P([1000, 2000]) : 2000; return W(`Eine Jause kostet ${ce(c)} €. Du zahlst mit ${z / 100} €. Wie viel bekommst du zurück?`, (z - c) / 100, '€'); });
+add('alltag', 3, 'wg.cent', () => { let c; do c = R(1101, 4899); while (c % 10 === 0); const z = c < 2000 ? 2000 : 5000; return { ...W(`Der Einkauf kostet ${ce(c)} €. Du zahlst mit ${z / 100} €. Wie viel Wechselgeld bekommst du?`, (z - c) / 100, '€'), why: `Ergänze in Schritten: von ${ce(c)} € auf den nächsten vollen Euro, dann bis ${z / 100} €.` }; });
+add('alltag', 4, 'wg.mehr', () => {
+  const art = shuf([['Brot', 189, 349], ['Milch', 99, 169], ['Käse', 229, 459], ['Äpfel', 179, 299], ['Saft', 139, 249], ['Butter', 199, 289], ['Müsli', 249, 429]]).slice(0, P([2, 3]));
+  const ps = art.map(a => R(a[1], a[2])), sum = ps.reduce((a, b) => a + b, 0), z = sum < 2000 ? 2000 : 5000;
+  return W(`Du kaufst ${art.map((a, i) => `${a[0]} um ${ce(ps[i])} €`).map((x, i, l) => (i ? (i === l.length - 1 ? ' und ' : '; ') : '') + x).join('')}. Du zahlst mit ${z / 100} €. Wie viel bekommst du zurück?`, (z - sum) / 100, '€');
+});
+
+// --- Dreisatz (mehr → mehr) ---
+const DS = [['Hefte', 'kosten', '€'], ['Kugeln Eis', 'kosten', '€'], ['Kilogramm Äpfel', 'kosten', '€'], ['Kinokarten', 'kosten', '€'], ['Packungen Nudeln', 'kosten', '€']];
+add('alltag', 1, 'ds.doppelt', () => { const [d, v] = P(DS), t = R(2, 9); if (Math.random() < .5) { const n = R(2, 5); return W(`${n} ${d} ${v} ${t} €. Wie viel ${v} ${2 * n} ${d}?`, 2 * t, '€'); }
+  const n = P([4, 6, 8, 10]), tt = 2 * t; return W(`${n} ${d} ${v} ${tt} €. Wie viel ${v} ${n / 2} ${d}?`, t, '€'); });
+add('alltag', 2, 'ds.vielfach', () => { const [d, v] = P(DS), n = R(2, 4), t = R(2, 12), k = P([3, 4, 5, 10]); return W(`${n} ${d} ${v} ${t} €. Wie viel ${v} ${n * k} ${d}?`, t * k, '€'); });
+add('alltag', 3, 'ds.ueber1', () => {
+  const n = P([2, 3, 4, 5]), e = P([1, 1.5, 2, 2.5, 3, 4]); let m; do m = R(2, 9); while (m === n || m % n === 0);
+  return V([
+    () => W(`${n} kg Kartoffeln kosten ${euro(n * e)} €. Wie viel kosten ${m} kg?`, m * e, '€'),
+    () => W(`Für ${n} Stunden Babysitten bekommt Mia ${euro(n * e * 4)} €. Wie viel bekommt sie für ${m} Stunden?`, m * e * 4, '€'),
+    () => W(`Tim liest ${n * e * 4} Seiten in ${n} Tagen, jeden Tag gleich viel. Wie viele Seiten schafft er in ${m} Tagen?`, m * e * 4, 'Seiten')]);
+});
+add('alltag', 4, 'ds.dezimal', () => {
+  const e = R(105, 395), n = P([3, 4, 6]); let m; do m = P([5, 7, 9, 2]); while (m === n);
+  return { ...V([() => W(`${n} Liter Saft kosten ${ce(n * e)} €. Wie viel kosten ${m} Liter?`, m * e / 100, '€'),
+    () => W(`${n} m Stoff kosten ${ce(n * e)} €. Wie viel kosten ${m} m?`, m * e / 100, '€')]), why: `Zuerst auf 1: ${ce(n * e)} € : ${n} = ${ce(e)} €. Dann mal ${m}.` };
+});
+
+// --- Preisvergleich ---
+const billiger = (q, a, b, ka, kb) => { const opts = [a, b, 'Beide gleich teuer']; const ok = ka < kb ? 0 : kb < ka ? 1 : 2; return MC(q, opts[ok], opts.filter((_, i) => i !== ok)); };
+add('alltag', 2, 'pv.halb', () => { const a = R(9, 30) * 10, b = 2 * a + P([-40, -30, -20, -10, 10, 20, 30, 40, 0]);
+  return billiger('Was ist pro Kilogramm billiger?', `500 g um ${ce(a)} €`, `1 kg um ${ce(b)} €`, 2 * a, b); });
+add('alltag', 2, 'pv.kgpreis', () => { const a = R(6, 30) * 10; return V([() => W(`500 g Käse kosten ${ce(a)} €. Wie viel kostet 1 kg?`, 2 * a / 100, '€'),
+  () => W(`Ein halber Liter Saft kostet ${ce(a / 2 % 10 ? a + 10 : a)} €. Wie viel kostet 1 Liter?`, 2 * (a / 2 % 10 ? a + 10 : a) / 100, '€')]); });
+add('alltag', 3, 'pv.250', () => { let c1, c2; do { c1 = R(10, 40); c2 = R(10, 40); } while (c1 === c2 && Math.random() < .8);
+  return { ...billiger('Was ist pro Kilogramm billiger?', `250 g um ${ce(5 * c1)} €`, `400 g um ${ce(8 * c2)} €`, c1, c2), why: `Rechne beide auf 1 kg um: 250 g · 4 = 1 kg, 400 g · 2,5 = 1 kg (oder beide auf 50 g).` }; });
+add('alltag', 3, 'pv.preis100', () => { const n = P([200, 250, 400, 500]), p = R(10, 60) * 2; return W(`${n} g Wurst kosten ${ce(p * n / 100)} €. Wie viel kosten 100 g?`, p / 100, '€'); });
+add('alltag', 4, 'pv.gross', () => {
+  const [k, kl, gr] = P([[3, '0,5-l-Flasche', '1,5-l-Flasche'], [5, '200-g-Packung', '1-kg-Packung'], [3, '4er-Packung', '12er-Packung'], [4, '250-g-Packung', '1-kg-Packung']]);
+  const s = R(59, 149), b = k * s + P([-60, -40, -25, -15, 15, 25, 40]);
+  return { ...billiger(`Kleine ${kl} um ${ce(s)} € oder große ${gr} um ${ce(b)} €. Was ist billiger?`, `die kleine ${kl}`, `die große ${gr}`, k * s, b), why: `Die große Packung ist ${k}-mal so groß: ${k} · ${ce(s)} € = ${ce(k * s)} €.` };
+});
+add('alltag', 4, 'pv.stueck', () => { const n = P([4, 6, 8, 10]), s = R(35, 95), sp = R(5, 60); return W(`Ein Joghurt kostet einzeln ${ce(s)} €, die ${n}er-Packung ${ce(n * s - sp)} €. Wie viel sparst du mit der Packung?`, sp / 100, '€'); });
+
+// --- Rezept umrechnen ---
+const ZUT = [['Nudeln', 'g'], ['Mehl', 'g'], ['Milch', 'ml'], ['Reis', 'g'], ['Zucker', 'g'], ['Sahne', 'ml'], ['Tomaten', 'g']];
+add('alltag', 1, 'rz.doppelt', () => { const [z, u] = P(ZUT), a = P([100, 125, 150, 200, 250, 300]); return W(`Für 2 Personen braucht man ${a} ${u} ${z}. Wie viel braucht man für 4 Personen?`, 2 * a, u); });
+add('alltag', 1, 'rz.halb', () => { const [z, u] = P(ZUT), a = P([200, 300, 400, 500, 600, 800]), n = P([4, 8]); return W(`Für ${n} Personen braucht man ${a} ${u} ${z}. Wie viel braucht man für ${n / 2} Personen?`, a / 2, u); });
+add('alltag', 2, 'rz.anderthalb', () => { const [z, u] = P(ZUT), a = P([100, 200, 300, 400, 500, 150, 250]), [n, m] = P([[2, 3], [4, 6]]); return { ...W(`Für ${n} Personen braucht man ${a} ${u} ${z}. Wie viel braucht man für ${m} Personen?`, 1.5 * a, u), why: `${m} Personen sind ${n} Personen und noch die Hälfte davon: ${a} + ${a / 2}.` }; });
+add('alltag', 3, 'rz.personen', () => { const [z, u] = P(ZUT), n = P([3, 4, 5]), p = P([20, 25, 30, 40, 50, 60, 75]); let m; do m = R(2, 10); while (m === n || m === 2 * n); return { ...W(`Für ${n} Personen braucht man ${n * p} ${u} ${z}. Wie viel braucht man für ${m} Personen?`, m * p, u), why: `Zuerst für 1 Person: ${n * p} : ${n} = ${p} ${u}. Dann mal ${m}.` }; });
+add('alltag', 4, 'rz.krumm', () => { const [z, u] = P(ZUT), n = P([4, 6, 8]), p = P([12.5, 37.5, 62.5, 15, 45, 35]); let m; do m = R(3, 9); while (m === n); return W(`Für ${n} Personen braucht man ${fmt(n * p)} ${u} ${z}. Wie viel braucht man für ${m} Personen?`, m * p, u); });
+
+// --- Grundgebühr plus pro Stück ---
+const TARIF = [['Ein Taxi kostet', 'Grundgebühr', 'pro km', 'km'], ['Ein Fahrradverleih verlangt', 'Grundgebühr', 'pro Stunde', 'Stunden'], ['Eine Bowlingbahn verlangt', 'für die Schuhe', 'pro Spiel', 'Spiele'], ['Ein Handyvertrag kostet', 'im Monat', 'pro GB Daten', 'GB']];
+add('alltag', 2, 'tf.ganz', () => { const [a, g, s, e] = P(TARIF), G = R(2, 8), k = R(1, 4), n = R(3, 12); return W(`${a} ${G} € ${g} und ${k} € ${s}. Wie viel kosten ${n} ${e} insgesamt?`, G + k * n, '€'); });
+add('alltag', 3, 'tf.dez', () => { const [a, g, s, e] = P(TARIF), G = P([2.5, 3.5, 4.5, 1.5]), k = P([1.2, 1.5, 2.5, 0.8, 1.8]), n = R(2, 8); return { ...W(`${a} ${euro(G)} € ${g} und ${euro(k)} € ${s}. Wie viel kosten ${n} ${e} insgesamt?`, G + k * n, '€'), why: `Zuerst ${n} · ${euro(k)} €, dann die ${euro(G)} € dazu.` }; });
+add('alltag', 4, 'tf.rueck', () => { const [a, g, s, e] = P(TARIF), G = P([3, 4, 2.5, 3.5]), k = P([1.5, 2, 2.5, 0.5]), n = R(3, 12); return { ...W(`${a} ${euro(G)} € ${g} und ${euro(k)} € ${s}. Insgesamt zahlst du ${euro(G + k * n)} €. Wie viele ${e} waren es?`, n, e), why: `Zuerst die ${euro(G)} € abziehen: ${euro(k * n)} €. Dann durch ${euro(k)} €.` }; });
+
+// --- Uhrzeit und Dauer ---
+add('alltag', 1, 'uz.voll', () => { const s = R(8, 19) * 60 + P([0, 30]), d = P([60, 90, 120, 150, 180]); return MCzeit(`Der Film beginnt um ${hm(s)} und dauert ${dauerTxt(d)}. Wann ist er aus?`, s + d); });
+add('alltag', 1, 'uz.dauer1', () => { const s = R(7, 18) * 60 + P([0, 30]), d = P([30, 60, 90, 120, 150]); return W(`Von ${hm(s)} bis ${hm(s + d)}: Wie viele Minuten sind das?`, d, 'min'); });
+add('alltag', 2, 'uz.ueber', () => { const s = R(7, 20) * 60 + P([35, 40, 45, 50, 55]), d = P([15, 20, 25, 30, 35, 40, 45]); return MCzeit(`Es ist ${hm(s)}. Der Bus kommt in ${d} Minuten. Wann kommt er?`, s + d, [Math.floor(s / 60) + ':' + (s % 60 + d)], 'Eine Stunde hat 60 Minuten, nicht 100.'); });
+add('alltag', 2, 'uz.dauer2', () => { const s = R(7, 20) * 60 + P([35, 40, 45, 50, 55]), d = R(2, 11) * 5 + (60 - s % 60); return W(`Von ${hm(s)} bis ${hm(s + d)}: Wie viele Minuten sind das?`, d, 'min'); });
+add('alltag', 3, 'uz.hmin', () => { const s = R(7, 18) * 60 + R(0, 11) * 5, d = R(1, 2) * 60 + R(1, 11) * 5; return MCzeit(`Der Zug fährt um ${hm(s)} ab und ist ${dauerTxt(d)} unterwegs. Wann kommt er an?`, s + d); });
+add('alltag', 3, 'uz.inmin', () => { const h = R(1, 4), m = R(1, 11) * 5; return W(`Wie viele Minuten sind ${h} h ${m} min?`, 60 * h + m, 'min'); });
+add('alltag', 3, 'uz.dauer3', () => { const s = R(7, 17) * 60 + R(0, 11) * 5, dd = R(13, 40) * 5; return W(`Der Film läuft von ${hm(s)} bis ${hm(s + dd)}. Wie viele Minuten dauert er?`, dd, 'min'); });
+add('alltag', 4, 'uz.mitternacht', () => { const s = R(21, 23) * 60 + R(0, 11) * 5, d = R(1, 5) * 60 + R(1, 11) * 5; return MCzeit(`Der Nachtzug fährt um ${hm(s)} ab und ist ${dauerTxt(d)} unterwegs. Wann kommt er an?`, s + d, [], 'Nach 23:59 beginnt der neue Tag bei 0:00.'); });
+add('alltag', 4, 'uz.etappen', () => { const a = R(40, 95), b = P([10, 15, 20, 30]), c = R(40, 130); return W(`Eine Wanderung: ${dauerTxt(a)} gehen, ${b} min Pause, dann ${dauerTxt(c)} gehen. Wie viele Minuten ist man insgesamt unterwegs?`, a + b + c, 'min'); });
+add('alltag', 4, 'uz.dezh', () => { const h = P([0.25, 0.75, 1.5, 1.25, 1.75, 2.5, 0.1, 0.2]); return Math.random() < .5
+  ? { ...W(`Wie viele Minuten sind ${fmt(h)} h?`, h * 60, 'min'), why: '1 h = 60 min, also 0,1 h = 6 min und 0,25 h = 15 min.' } : W(`${h * 60} min sind wie viele Stunden (als Dezimalzahl)?`, h, 'h'); });
+
+// --- Weg, Dauer, Geschwindigkeit ---
+const FZ = [['Ein Auto', [50, 60, 80, 90, 100, 120], 'es'], ['Ein Zug', [80, 100, 120, 150], 'er'], ['Ein Radfahrer', [12, 15, 18, 20], 'er'], ['Ein Bus', [40, 50, 60, 70], 'er']];
+add('alltag', 2, 'wd.weg', () => { const [f, vs, er] = P(FZ), v = P(vs), t = R(2, 4); return W(`${f} fährt ${t} Stunden lang mit ${v} km/h. Wie weit kommt ${er}?`, v * t, 'km'); });
+add('alltag', 3, 'wd.halb', () => { const [f, vs] = P(FZ), v = P(vs.filter(x => x % 2 === 0)), t = P([0.5, 1.5, 2.5]); return W(`${f} fährt ${fmt(t)} Stunden lang mit ${v} km/h. Wie viele Kilometer sind das?`, v * t, 'km'); });
+add('alltag', 3, 'wd.dauer', () => { const [f, vs, er] = P(FZ), v = P(vs.filter(x => x % 2 === 0)), t = P([2, 3, 4, 1.5, 2.5]); return { ...W(`${f} fährt ${fmt(v * t)} km mit ${v} km/h. Wie viele Stunden braucht ${er} dafür?`, t, 'h'), why: 'Dauer = Weg : Geschwindigkeit.' }; });
+add('alltag', 4, 'wd.kmh', () => { const [f, vs] = P(FZ), v = P(vs.filter(x => x % 2 === 0)), t = P([2, 3, 1.5, 2.5, 0.5]); return { ...W(`${f} schafft ${fmt(v * t)} km in ${fmt(t)} Stunden. Wie viele km/h sind das im Durchschnitt?`, v, 'km/h'), why: 'Geschwindigkeit = Weg : Zeit (in Stunden).' }; });
+add('alltag', 4, 'wd.minuten', () => { const t = P([15, 20, 30, 40, 45]), v = P([60, 80, 90, 120].filter(x => x * t % 60 === 0)); return Math.random() < .5
+  ? { ...W(`Ein Auto fährt ${t} Minuten lang mit ${v} km/h. Wie viele Kilometer sind das?`, v * t / 60, 'km'), why: `${t} min sind ${fmt(t / 60)} h.` }
+  : { ...W(`Ein Auto fährt ${v * t / 60} km in ${t} Minuten. Wie viele km/h sind das?`, v, 'km/h'), why: `${t} min sind ${fmt(t / 60)} h. Rechne auf 60 min hoch.` }; });
+
+// --- Große Zahlen ---
+add('alltag', 1, 'gz.stufen', () => V([
+  () => MC('Wie viele Tausender hat eine Million?', '1 000', ['100', '10 000', '1 000 000']),
+  () => MC('Wie schreibt man eine Million?', '1 000 000', ['100 000', '10 000 000', '1 000 000 000']),
+  () => MC('Wie schreibt man eine Milliarde?', '1 000 000 000', ['1 000 000', '100 000 000', '1 000 000 000 000']),
+  () => MC('Was kommt nach der Million?', 'die Milliarde', ['die Billion', 'das Tausend', 'die Zehnmillion'])]));
+add('alltag', 2, 'gz.lesen', () => { const m = P([1.5, 2.5, 3.2, 4.8, 7.5, 1.2]), z = m * 1e6; return V([
+  () => MC(`Wie schreibt man ${fmt(m)} Millionen als Zahl?`, fmt(z), [fmt(z / 10), fmt(z * 10), fmt(m * 1000)]),
+  () => MC(`${fmt(z)} sind …`, `${fmt(m)} Millionen`, [`${fmt(m * 10)} Millionen`, `${fmt(m)} Milliarden`, `${fmt(m * 100)} Tausend`])]); });
+add('alltag', 2, 'gz.nullen', () => { const [w, n] = P([['eine Million', 6], ['eine Milliarde', 9], ['zehntausend', 4], ['hunderttausend', 5]]); return W(`Wie viele Nullen hat ${w} (als Zahl geschrieben)?`, n, ''); });
+add('alltag', 3, 'gz.umrechnen', () => V([
+  () => { const m = P([1.5, 2.5, 3, 4.2, 0.5]); return W(`Wie viele Tausend sind ${fmt(m)} Millionen?`, m * 1000, 'Tausend'); },
+  () => { const m = P([2, 3, 5, 1.5]); return W(`Wie viele Millionen sind ${fmt(m)} Milliarden?`, m * 1000, 'Millionen'); },
+  () => { const t = P([2500, 1200, 800, 4500]); return W(`${fmt(t)} Tausend sind wie viele Millionen?`, t / 1000, 'Millionen'); }]));
+add('alltag', 4, 'gz.vergleich', () => V([
+  () => MC('In Österreich leben etwa 9 Millionen Menschen, auf der Erde etwa 8 Milliarden. Etwa wie viele Male so viele sind das?', 'etwa 900-mal', ['etwa 90-mal', 'etwa 9 000-mal', 'etwa 9-mal'], '8 Milliarden : 9 Millionen ≈ 8 000 : 9 ≈ 900.'),
+  () => MC('Wie lange dauern eine Million Sekunden ungefähr?', 'etwa 12 Tage', ['etwa 12 Stunden', 'etwa 1 Jahr', 'etwa 3 Monate'], '1 Tag hat 86 400 Sekunden, 1 000 000 : 86 400 ≈ 11,6.'),
+  () => MC('Wie lange dauert eine Milliarde Sekunden ungefähr?', 'etwa 32 Jahre', ['etwa 32 Tage', 'etwa 3 Jahre', 'etwa 320 Jahre'], 'Eine Milliarde ist tausendmal eine Million (≈ 11,6 Tage).'),
+  () => MC('Ein Staat gibt 2 Milliarden Euro für 4 Millionen Menschen aus. Wie viel ist das pro Person?', '500 €', ['50 €', '5 000 €', '5 €'], '2 000 Millionen : 4 Millionen = 500.')]));
+
+// --- Größen schätzen (Auswahl) ---
+const SCH = {
+  1: [['Wie lang ist ein Bleistift ungefähr?', '18 cm', ['18 mm', '18 m', '1,8 m']], ['Wie hoch ist eine Zimmertür ungefähr?', '2 m', ['20 cm', '20 m', '5 m']],
+    ['Wie lang ist ein Fußballfeld ungefähr?', '100 m', ['10 m', '1 km', '1 000 m²']], ['Wie breit ist ein Fingernagel ungefähr?', '1 cm', ['1 mm', '10 cm', '1 dm²']],
+    ['Wie groß ist ein 13-jähriges Kind ungefähr?', '1,55 m', ['15,5 cm', '155 m', '0,55 m']]],
+  2: [['Wie schwer ist ein Apfel ungefähr?', '150 g', ['15 g', '1,5 kg', '15 kg']], ['Wie schwer ist ein Auto ungefähr?', '1,5 t', ['150 kg', '15 t', '15 kg']],
+    ['Wie schwer ist ein Blatt Papier ungefähr?', '5 g', ['50 g', '500 g', '0,5 kg']], ['Wie viel passt in ein Wasserglas ungefähr?', '0,25 l', ['2,5 l', '25 ml', '25 l']],
+    ['Wie schwer ist eine Schultasche ungefähr?', '6 kg', ['60 kg', '600 g', '60 g']]],
+  3: [['Wie groß ist ein Klassenzimmer ungefähr?', '60 m²', ['6 m²', '600 m²', '60 cm²']], ['Wie viel Wasser passt in eine Badewanne ungefähr?', '150 l', ['15 l', '1 500 l', '1,5 l']],
+    ['Wie groß ist eine Heftseite (A4) ungefähr?', '6 dm²', ['6 cm²', '6 m²', '60 m²']], ['Wie groß ist ein Fußballfeld ungefähr?', '7 000 m²', ['700 m²', '70 000 m²', '7 km²']],
+    ['Wie lange gehst du für 1 km ungefähr?', '12 min', ['1 min', '1 h', '2 min']]],
+  4: [['Wie oft schlägt dein Herz an einem Tag ungefähr?', '100 000-mal', ['1 000-mal', '10 000 000-mal', '10 000-mal']],
+    ['Wie viele Haare hat ein Mensch auf dem Kopf ungefähr?', '100 000', ['1 000', '10 000 000', '500']], ['Wie viele Sekunden hat ein Tag?', '86 400', ['8 640', '3 600', '864 000']],
+    ['Wie viele Tage lebt ein Mensch mit 80 Jahren ungefähr?', '29 000', ['2 900', '290 000', '800']], ['Wie viel Liter Wasser verbraucht eine Person in Österreich am Tag ungefähr?', '130 l', ['13 l', '1 300 l', '1,3 l']]],
+};
+for (const l of [1, 2, 3, 4]) add('alltag', l, `gs.schaetzen${l}`, () => { const [q, a, w] = P(SCH[l]); return MC(q, a, w); });
+
+// ===== Bilder (Paket 1, 07.12.2026): Koordinatensystem, Säulen- und Kreisdiagramm =====
+// Aussehen wie im Lernraum (Lernraeume/Mathe/bausteine/koordinatensystem.js, prozent.js), hier nachgebaut, nicht eingebunden:
+// Der Kopfrechentrainer bleibt ohne gemeinsamen Code mit dem Lernraum. Bilder sind reine SVG-Texte (t.fig) und laufen auch in node.
+// t.sig unterscheidet Aufgaben mit gleichem Wortlaut, aber anderem Bild (Wiederholungen erkennen).
+const ZV = v => v > 0 ? '+' + v : v < 0 ? MINUS + (-v) : '0';           // Achsen mit Vorzeichen: +1, −1 (wie im Lernraum)
+const zk = v => v < 0 ? MINUS + (-v) : String(v);
+const KP = (x, y) => `(${zk(x)}|${zk(y)})`;                              // Schreibweise (x|y) wie im MKH
+const KU = 22, KR = 38;                                                  // Einheit und Rand im Bild
+function ksGeo(min, max) { const W = 2 * KR + (max - min) * KU, X0 = KR - min * KU, Y0 = KR + max * KU; return { min, max, W, H: W, X0, Y0, px: x => X0 + x * KU, py: y => Y0 - y * KU }; }
+// o: {min, max, punkte:[{x,y,name,cls}], tipp:true}; die Namen stehen rechts oben, Punkte liegen mindestens 2 Kästchen auseinander
+function ksSVG(o) {
+  const g = ksGeo(o.min, o.max), { min, max, W, H, X0, Y0, px, py } = g;
+  let s = `<defs><marker id="ksax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ks-pf"/></marker></defs>`;
+  for (let v = min; v <= max; v++) s += `<line class="ks-gitter" x1="${px(v)}" x2="${px(v)}" y1="${py(max)}" y2="${py(min)}"/><line class="ks-gitter" x1="${px(min)}" x2="${px(max)}" y1="${py(v)}" y2="${py(v)}"/>`;
+  s += `<line class="ks-achse" x1="${px(min) - 28}" x2="${px(max) + 28}" y1="${Y0}" y2="${Y0}" marker-start="url(#ksax)" marker-end="url(#ksax)"/>`
+    + `<line class="ks-achse" x1="${X0}" x2="${X0}" y1="${py(min) + 28}" y2="${py(max) - 28}" marker-start="url(#ksax)" marker-end="url(#ksax)"/>`
+    + `<text class="ks-aname" x="${W - 4}" y="${Y0 + 20}" text-anchor="end">+x</text><text class="ks-aname" x="4" y="${Y0 + 20}">${MINUS}x</text>`
+    + `<text class="ks-aname" x="${X0 + 10}" y="15">+y</text><text class="ks-aname" x="${X0 + 10}" y="${H - 4}">${MINUS}y</text>`;   // alle vier Achsenenden benannt, Ursprung in der Mitte (Lehrkraft 07.12.2026)
+  for (let v = min; v <= max; v++) { if (!v) continue;
+    s += `<line class="ks-strich" x1="${px(v)}" x2="${px(v)}" y1="${Y0 - 4}" y2="${Y0 + 4}"/><line class="ks-strich" x1="${X0 - 4}" x2="${X0 + 4}" y1="${py(v)}" y2="${py(v)}"/>`
+      + `<text class="ks-zahl" x="${px(v)}" y="${Y0 + 15}" text-anchor="middle">${ZV(v)}</text><text class="ks-zahl" x="${X0 - 5}" y="${py(v) + 4}" text-anchor="end">${ZV(v)}</text>`; }
+  s += `<text class="ks-zahl" x="${X0 - 4}" y="${Y0 + 15}" text-anchor="end">0</text>`;
+  for (const p of o.punkte || []) { const X = px(p.x), Y = py(p.y);
+    s += `<g class="ks-punkt ${p.cls || ''}"><path class="ks-x" d="M${X - 6} ${Y - 6}L${X + 6} ${Y + 6}M${X + 6} ${Y - 6}L${X - 6} ${Y + 6}"/>${p.name ? `<text class="ks-name" x="${X + 8}" y="${Y - 8}">${p.name}</text>` : ''}</g>`; }
+  if (o.tipp) s += `<rect class="ks-flaeche" data-act="tap" data-x0="${X0}" data-y0="${Y0}" data-min="${min}" data-max="${max}" x="0" y="0" width="${W}" height="${H}"/>`;
+  return `<svg class="ks-svg${o.tipp ? ' tipp' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Koordinatensystem">${s}</svg>`;
+}
+// angetippte Stelle (Bildkoordinaten) → nächster Gitterpunkt
+function ksPunkt(o, bx, by) { const g = ksGeo(o.min, o.max), r = v => Math.min(g.max, Math.max(g.min, Math.round(v))) + 0; return { x: r((bx - g.X0) / KU), y: r((g.Y0 - by) / KU) }; }
+// Punkte mit Abstand ≥ 2 (Namen überlappen nie), in allen vier Quadranten; lim = größter Betrag, achse: auch Punkte auf den Achsen
+function ksPunkte(n, lim, achse) {
+  const l = [];
+  for (let t = 0; l.length < n && t < 500; t++) { const x = R(-lim, lim), y = R(-lim, lim);
+    if ((achse ? x || y : x && y) && !l.some(p => Math.abs(p.x - x) < 2 && Math.abs(p.y - y) < 2)) l.push({ x, y }); }
+  return l;
+}
+
+// Säulendiagramm: namen, werte; o.von (Beginn der Achse), o.schritt (Gitter), o.beschr (beschriftet jede …), o.bis
+const FT = 6;                                                           // Farben ft0 … ft5 (für Farbsehschwäche geprüft, wie im Lernraum)
+function saeulenSVG(namen, werte, o) {
+  const von = o.von || 0, bis = o.bis, st = o.schritt, be = o.beschr || st;
+  const W = 340, H = 230, L = 42, Rr = 10, T = 14, B = 34, iw = W - L - Rr, ih = H - T - B, y = v => T + ih * (1 - (v - von) / (bis - von));
+  let s = '';
+  for (let v = von; v <= bis + 1e-9; v += st) { const lab = Math.abs(v / be - Math.round(v / be)) < 1e-9;
+    s += `<line class="sd-gl${lab ? ' b' : ''}" x1="${L}" x2="${W - Rr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/>${lab ? `<text class="sd-t" x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${fmt(v)}</text>` : ''}`; }
+  const n = namen.length, bw = iw / n;
+  namen.forEach((nm, i) => { const x = L + i * bw + bw * 0.18, w = bw * 0.64;
+    s += `<rect class="sd-s ft${(o.farbe != null ? o.farbe : 0) % FT}" x="${x.toFixed(1)}" y="${y(werte[i]).toFixed(1)}" width="${w.toFixed(1)}" height="${(y(von) - y(werte[i])).toFixed(1)}"/>`
+      + `<text class="sd-n" x="${(x + w / 2).toFixed(1)}" y="${H - B + 18}" text-anchor="middle">${nm}</text>`; });
+  s += `<line class="sd-ax" x1="${L}" x2="${L}" y1="${T - 4}" y2="${y(von)}"/><line class="sd-ax" x1="${L}" x2="${W - Rr}" y1="${y(von)}" y2="${y(von)}"/>`;
+  return `<svg class="sd-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Säulendiagramm">${o.titel ? `<title>${o.titel}</title>` : ''}${s}</svg>`;
+}
+// Kreisdiagramm: teile [[Name, Anteil 0…1]], Namen in der Legende darunter (nie Überlappung), auf Wunsch mit Prozent
+function kreisSVG(teile, o) {
+  o = o || {}; const R0 = 100, c = 120; let a = -90, s = '';
+  const rad = d => d * Math.PI / 180, Pt = (d, r) => [c + r * Math.cos(rad(d)), c + r * Math.sin(rad(d))];
+  teile.forEach(([, p], i) => { const w = p * 360, [x1, y1] = Pt(a, R0), [x2, y2] = Pt(a + w, R0);
+    s += w >= 359.99 ? `<circle class="st-ab ft${i % FT}" cx="${c}" cy="${c}" r="${R0}"/>` : `<path class="st-ab ft${i % FT}" d="M${c} ${c}L${x1.toFixed(2)} ${y1.toFixed(2)}A${R0} ${R0} 0 ${w > 180 ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}Z"/>`; a += w; });
+  const leg = `<div class="legende">${teile.map(([nm, p], i) => `<span><i class="ft${i % FT}"></i>${nm}${o.prozent ? ' ' + fmt(Math.round(p * 1000) / 10) + ' %' : ''}</span>`).join('')}</div>`;
+  return `<div class="figur"><svg class="kreisdia" viewBox="0 0 240 240" role="img" aria-label="Kreisdiagramm">${s}</svg>${leg}</div>`;
+}
+const BILD = (t, fig, sig) => Object.assign(t, { fig, sig });
+
+// ===== Daten & Zufall =====
+// --- Durchschnitt (st.mittel ist mit gleichem Schlüssel aus „Zahlenwerte & Kopfrechentricks“ hierher umgezogen) ---
+add('daten', 1, 'dm.zwei', () => { let a, b; do { a = R(2, 30); b = R(2, 30); } while (a === b || (a + b) % 2); return V([() => W(`Was ist der Durchschnitt von ${a} und ${b}?`, (a + b) / 2, ''),
+  () => W(`Lena läuft am Montag ${a} Runden, am Dienstag ${b}. Wie viele Runden sind das im Durchschnitt pro Tag?`, (a + b) / 2, 'Runden')]); });
+add('daten', 2, 'dm.rund', () => { const n = P([3, 4]), m = R(3, 9) * 10; let arr; do { arr = []; for (let i = 0; i < n - 1; i++) arr.push(m + R(-3, 3) * 10); arr.push(n * m - arr.reduce((a, b) => a + b, 0)); } while (arr[n - 1] <= 0 || new Set(arr).size < 2);
+  return { ...W(`Berechne den Durchschnitt: ${arr.join(', ')}.`, m, ''), why: `Alle zusammenzählen (${n * m}) und durch die Anzahl (${n}) teilen.` }; });
+add('daten', 3, 'dm.dez', () => { const a = Array.from({ length: 4 }, () => R(1, 5)); const s = a.reduce((x, y) => x + y, 0); return s % 4 ? { ...W(`Die Noten in vier Tests: ${a.join(', ')}. Wie lautet der Notendurchschnitt?`, s / 4, ''), why: `${s} : 4 = ${fmt(s / 4)}` } : W(`Die Noten in vier Tests: ${a.join(', ')}. Wie lautet der Notendurchschnitt?`, s / 4, ''); });
+add('daten', 3, 'dm.minus', () => { const n = P([3, 4, 5]), m = R(-4, 3); let arr; do { arr = []; for (let i = 0; i < n - 1; i++) arr.push(R(m - 5, m + 5)); arr.push(n * m - arr.reduce((a, b) => a + b, 0)); } while (Math.abs(arr[n - 1] - m) > 8 || !arr.some(x => x < 0));
+  return { ...W(`Temperaturen um 7 Uhr an ${n} Tagen: ${arr.map(v => zk(v) + ' °C').join(', ')}. Wie hoch ist die Durchschnittstemperatur?`, m, '°C'), why: 'Plus- und Minusgrade zusammenrechnen, dann durch die Anzahl der Tage teilen.' }; });
+add('daten', 4, 'dm.fehlt', () => { const n = P([3, 4, 5]), m = R(8, 18), arr = []; for (let i = 0; i < n - 1; i++) arr.push(m + R(-4, 4)); const x = n * m - arr.reduce((a, b) => a + b, 0);
+  return { ...W(`Der Durchschnitt von ${n} Werten ist ${m}. ${n - 1} Werte sind ${arr.join(', ')}. Wie groß ist der fehlende Wert?`, x, ''), why: `Zusammen müssen es ${n} · ${m} = ${n * m} sein.` }; });
+
+// --- Säulendiagramm ---
+const SD = [['Lieblingssport', 'Kinder', 'mögen am liebsten', ['Fußball', 'Tennis', 'Schwimmen', 'Radfahren', 'Turnen']],
+  ['Haustiere', 'Kinder', 'haben', ['Hund', 'Katze', 'Fisch', 'Hase', 'Vogel']], ['Schulweg', 'Kinder', 'kommen mit:', ['Bus', 'Rad', 'zu Fuß', 'Auto', 'Zug']],
+  ['Eissorten', 'Kugeln', 'verkauft:', ['Vanille', 'Schoko', 'Erdbeer', 'Zitrone', 'Nuss']]];
+function sdDaten(n, max, minV) { const c = P(SD), nm = shuf(c[3]).slice(0, n); let w; do w = nm.map(() => R(minV || 1, max)); while (new Set(w).size < n); return { c, nm, w }; }
+const sdFrage = (c, nm) => c[0] === 'Schulweg' ? (nm === 'zu Fuß' ? 'Wie viele Kinder kommen zu Fuß?' : `Wie viele Kinder kommen mit dem ${nm}?`)
+  : c[0] === 'Eissorten' ? `Wie viele Kugeln ${nm} wurden verkauft?` : c[0] === 'Haustiere' ? `Wie viele Kinder haben als Haustier: ${nm}?` : `Wie vielen Kindern gefällt ${nm} am besten?`;
+add('daten', 1, 'sd.ablesen', () => { const { c, nm, w } = sdDaten(4, 9), i = R(0, 3); return BILD(W(sdFrage(c, nm[i]), w[i], ''), saeulenSVG(nm, w, { bis: 10, schritt: 1, beschr: 2, titel: c[0] }), w.join()); });
+add('daten', 1, 'sd.meist', () => { const { c, nm, w } = sdDaten(4, 9), mx = Math.max(...w), mn = Math.min(...w), am = Math.random() < .6;
+  return BILD(MC(`${c[0]}: Welche Säule ist ${am ? 'am höchsten' : 'am niedrigsten'}?`, nm[w.indexOf(am ? mx : mn)], nm), saeulenSVG(nm, w, { bis: 10, schritt: 1, beschr: 2, titel: c[0] }), w.join()); });
+add('daten', 2, 'sd.unterschied', () => { const { c, nm, w } = sdDaten(4, 18, 2); let i, j; do { i = R(0, 3); j = R(0, 3); } while (w[i] - w[j] < 2);
+  return BILD(W(`${c[0]}: Wie viele ${c[1]} mehr bei „${nm[i]}“ als bei „${nm[j]}“?`, w[i] - w[j], c[1]), saeulenSVG(nm, w, { bis: 20, schritt: 1, beschr: 5, titel: c[0] }), w.join()); });
+add('daten', 3, 'sd.summe', () => { const { c, nm, w } = sdDaten(4, 18, 2); return BILD(W(`${c[0]}: Wie viele ${c[1]} sind es insgesamt?`, w.reduce((a, b) => a + b, 0), c[1]), saeulenSVG(nm, w, { bis: 20, schritt: 1, beschr: 5, titel: c[0] }), w.join()); });
+add('daten', 3, 'sd.anteil', () => {                                     // Summe 20, 25 oder 50 → ganze Prozent
+  const tot = P([20, 25, 50]), c = P(SD), nm = shuf(c[3]).slice(0, 4); let w; do { w = [R(1, tot / 2), R(1, tot / 2), R(1, tot / 2)]; w.push(tot - w[0] - w[1] - w[2]); } while (w[3] < 1 || new Set(w).size < 4);
+  const i = R(0, 3), mx = Math.max(...w) > 20 ? 30 : 20;
+  return BILD({ ...W(`${c[0]}: Insgesamt sind es ${tot} ${c[1]}. Wie viel Prozent entfallen auf „${nm[i]}“?`, w[i] * 100 / tot, '%'), why: `${w[i]} von ${tot} = ${w[i] * 100 / tot} von 100.` }, saeulenSVG(nm, w, { bis: mx, schritt: 1, beschr: 5, titel: c[0] }), w.join());
+});
+add('daten', 4, 'sd.skala', () => { const c = P(SD), nm = shuf(c[3]).slice(0, 4), st = P([10, 20]), ww = nm.map(() => R(1, 15) * st / 2), i = R(0, 3);
+  return BILD({ ...W(`${c[0]}: Wie viele ${c[1]} zeigt die Säule „${nm[i]}“?`, ww[i], c[1]), why: `Eine Gitterlinie steht für ${st / 2} ${c[1]}.` }, saeulenSVG(nm, ww, { bis: 8 * st, schritt: st / 2, beschr: 2 * st, titel: c[0] }), ww.join()); });
+
+// --- Kreisdiagramm ---
+const KD = [['Schulweg', ['Bus', 'Rad', 'zu Fuß', 'Auto']], ['Freizeit', ['Sport', 'Lesen', 'Musik', 'Spielen']], ['Lieblingsobst', ['Apfel', 'Banane', 'Birne', 'Kiwi']]];
+const ACHTEL = [[[1, 2], [1, 4], [1, 4]], [[1, 2], [1, 4], [1, 8], [1, 8]], [[3, 8], [3, 8], [1, 4]], [[1, 2], [3, 8], [1, 8]], [[1, 4], [1, 4], [3, 8], [1, 8]]];
+const DRITTEL = [[[1, 3], [1, 3], [1, 3]], [[2, 3], [1, 6], [1, 6]], [[1, 3], [1, 6], [1, 2]], [[1, 6], [1, 3], [1, 6], [1, 3]]];
+const brTxt = ([z, n]) => n === 1 ? String(z) : `{${z}/${n}}`;
+function kdDaten(sets) { const [tt, nm0] = P(KD), f = P(sets), nm = shuf(nm0).slice(0, f.length); return { tt, nm, f, teile: nm.map((n, i) => [n, f[i][0] / f[i][1]]) }; }
+add('daten', 1, 'kd.halb', () => { const { tt, nm, f, teile } = kdDaten([ACHTEL[0]]), i = R(0, 2); return BILD(W(`${tt}: Wie viel Prozent entfallen auf „${nm[i]}“?`, 100 * f[i][0] / f[i][1], '%'), kreisSVG(teile), nm.join() + i); });
+add('daten', 2, 'kd.anteil', () => { const { tt, nm, f, teile } = kdDaten([...ACHTEL, ...DRITTEL]), i = R(0, f.length - 1);
+  return BILD(MC(`${tt}: Welcher Anteil entfällt auf „${nm[i]}“?`, brTxt(f[i]), shuf(['{1/2}', '{1/3}', '{1/4}', '{1/6}', '{1/8}', '{3/8}', '{2/3}'].filter(x => x !== brTxt(f[i]))).slice(0, 3)), kreisSVG(teile), nm.join() + f.join()); });
+add('daten', 2, 'kd.prozent8', () => { const { tt, nm, f, teile } = kdDaten(ACHTEL.slice(1)); const i = f.findIndex(x => x[1] === 8);
+  return BILD({ ...W(`${tt}: Wie viel Prozent entfallen auf „${nm[i]}“?`, 100 * f[i][0] / f[i][1], '%'), why: 'Ein Achtel ist die Hälfte von einem Viertel: 12,5 %.' }, kreisSVG(teile), nm.join() + f.join()); });
+add('daten', 3, 'kd.anzahl', () => { const { tt, nm, f, teile } = kdDaten(ACHTEL), N = P([40, 80, 160, 200, 240, 400]), i = R(0, f.length - 1);
+  return BILD(W(`${tt}: ${N} Kinder wurden befragt. Wie viele davon entfallen auf „${nm[i]}“?`, N * f[i][0] / f[i][1], 'Kinder'), kreisSVG(teile), nm.join() + f.join() + N); });
+add('daten', 4, 'kd.drittel', () => { const { tt, nm, f, teile } = kdDaten(DRITTEL), N = P([60, 90, 120, 300, 240]), i = R(0, f.length - 1);
+  return BILD(W(`${tt}: ${N} Kinder wurden befragt. Wie viele davon entfallen auf „${nm[i]}“?`, N * f[i][0] / f[i][1], 'Kinder'), kreisSVG(teile), nm.join() + f.join() + N); });
+add('daten', 4, 'kd.prozAnz', () => { const [tt, nm0] = P(KD), nm = shuf(nm0).slice(0, 3); let p; do { p = [R(2, 12) * 5, R(2, 12) * 5]; p.push(100 - p[0] - p[1]); } while (p[2] < 5);
+  const N = P([200, 300, 400, 500, 1200]), i = R(0, 2);
+  return BILD({ ...W(`${tt}: ${N} Personen wurden befragt. Wie viele davon entfallen auf „${nm[i]}“?`, N * p[i] / 100, 'Personen'), why: `${p[i]} % von ${N} = ${N / 100} · ${p[i]}.` }, kreisSVG(nm.map((n, k) => [n, p[k] / 100]), { prozent: true }), p.join() + N); });
+
+// --- Relative Häufigkeit ---
+const rhQ = (k, n) => V([() => `Lea trifft bei ${n} Würfen ${k}-mal in den Korb. Wie viel Prozent der Würfe sind Treffer?`, () => `Von ${n} Befragten sagen ${k} „Ja“. Wie viel Prozent sind das?`, () => `Ein Torwart hält ${k} von ${n} Elfmetern. Wie viel Prozent sind das?`]);
+add('daten', 1, 'rh.zehn', () => { const n = P([10, 100]), k = R(1, n - 1); return W(rhQ(k, n), 100 * k / n, '%'); });
+add('daten', 2, 'rh.zwanzig', () => { const n = P([20, 25, 50]), k = R(1, n - 1); return { ...W(rhQ(k, n), 100 * k / n, '%'), why: `Auf 100 erweitern: ${k} von ${n} = ${100 * k / n} von 100.` }; });
+add('daten', 2, 'rh.dezimal', () => { const n = P([10, 20, 50, 100]), k = R(1, n - 1); return W(`${k} von ${n} als Dezimalzahl (relative Häufigkeit) =`, k / n, ''); });
+add('daten', 3, 'rh.dreissig', () => { const n = P([30, 40, 60, 80]), st = n / gcd(n, 100), k = R(1, Math.floor((n - 1) / st)) * st; return W(rhQ(k, n), 100 * k / n, '%'); });
+add('daten', 4, 'rh.vergleich', () => { let a, b, A, B; do { A = P([20, 25, 40, 50]); B = P([20, 25, 40, 50]); a = R(5, A - 2); b = R(5, B - 2); } while (A === B || Math.abs(a / A - b / B) < 0.03 || a / A === b / B);
+  return { ...MC(`Mia trifft ${a} von ${A} Würfen, Ben trifft ${b} von ${B} Würfen. Wer hat die bessere Trefferquote?`, a / A > b / B ? 'Mia' : 'Ben', [a / A > b / B ? 'Ben' : 'Mia', 'beide gleich']), why: `Mia: ${fmt(Math.round(1000 * a / A) / 10)} %, Ben: ${fmt(Math.round(1000 * b / B) / 10)} %.` }; });
+
+// --- Irreführende Diagramme ---
+function irDaten() { const von = P([40, 50, 80, 100]), a = von + R(1, 4), k = P([2, 3, 4]), b = von + (a - von) * k, nm = P([['Firma A', 'Firma B'], ['2024', '2025'], ['Klasse 3a', 'Klasse 3b']]); return { von, a, b, k, nm }; }
+const MALW = { 2: 'doppelt', 3: 'dreimal', 4: 'viermal' };
+add('daten', 3, 'ir.achse', () => { const { von, a, b, k, nm } = irDaten();
+  return BILD(MC(`Die Säule „${nm[1]}“ ist ${MALW[k]} so hoch wie „${nm[0]}“. Ist der Wert auch ${MALW[k]} so groß?`, `Nein, die Achse beginnt erst bei ${von}.`, ['Ja, das sieht man an der Höhe.', `Ja, weil „${nm[1]}“ die höchste Säule hat.`], `Die Werte sind ${a} und ${b}. Fängt die Achse nicht bei 0 an, wirken Unterschiede größer.`),
+    saeulenSVG(nm, [a, b], { von, bis: b + 2, schritt: 1, beschr: 2 }), [von, a, b].join()); });
+add('daten', 4, 'ir.wieviel', () => { const { von, a, b, nm } = irDaten();
+  return BILD({ ...W(`Wie viel größer ist der Wert bei „${nm[1]}“ wirklich als bei „${nm[0]}“? (Achtung, wo beginnt die Achse?)`, b - a, ''), why: `Abgelesen: ${a} und ${b}.` }, saeulenSVG(nm, [a, b], { von, bis: b + 2, schritt: 1, beschr: 2 }), [von, a, b].join()); });
+add('daten', 3, 'ir.summe', () => { const p = P([[50, 30, 30], [45, 35, 30], [60, 25, 20], [40, 40, 30]]); return MC(`Ein Kreisdiagramm zeigt die Anteile ${p.join(' %, ')} %. Was stimmt nicht?`, 'Zusammen ergibt das mehr als 100 %.', ['Ein Kreisdiagramm darf nur zwei Teile haben.', 'Die Anteile müssen gleich groß sein.', 'Es fehlt die Überschrift, sonst passt alles.'], `${p.join(' + ')} = ${p[0] + p[1] + p[2]}. Ein ganzer Kreis sind genau 100 %.`); });
+add('daten', 4, 'ir.stichprobe', () => V([
+  () => MC('Werbung: „9 von 10 Befragten finden unser Shampoo super!“ Befragt wurden 10 Personen im eigenen Geschäft. Was ist das Problem?', 'Sehr wenige und nicht zufällig ausgewählte Personen', ['9 von 10 sind zu viel, das kann nicht sein.', 'Man hätte in Prozent rechnen müssen.', 'Es gibt kein Problem.'], 'Eine kleine, ausgesuchte Gruppe sagt wenig über alle aus.'),
+  () => MC('Ein Diagramm zeigt nur die Monate, in denen der Umsatz gestiegen ist. Warum ist das irreführend?', 'Die Monate mit Rückgang fehlen.', ['Monate darf man nicht zeigen.', 'Ein Säulendiagramm wäre falsch.', 'Es ist nicht irreführend.'], 'Wer nur passende Daten auswählt, verzerrt das Bild.'),
+  () => MC('Bei einem Bilddiagramm ist die Münze für 2025 doppelt so breit und doppelt so hoch wie für 2024. Der Wert hat sich verdoppelt. Was stimmt?', 'Die Fläche ist viermal so groß, das übertreibt.', ['Das Bild ist genau richtig.', 'Die Fläche ist doppelt so groß.', 'Die Münze müsste dreimal so groß sein.'], 'Doppelte Breite und doppelte Höhe ergeben die vierfache Fläche.')]));
+
+// --- Wahrscheinlichkeit ---
+add('daten', 1, 'wk.muenze', () => V([
+  () => MC('Du wirfst eine Münze. Wie wahrscheinlich ist „Kopf“?', '{1/2}', ['{1/3}', '{1/4}', '1']),
+  () => MC('Du würfelst mit einem normalen Würfel. Wie wahrscheinlich ist eine 6?', '{1/6}', ['{1/2}', '{6/1}', '{1/5}'], 'Ein Würfel hat 6 gleich wahrscheinliche Seiten, eine davon ist die 6.'),
+  () => MC('Du würfelst. Wie wahrscheinlich ist eine 3?', '{1/6}', ['{1/3}', '{3/6}', '{1/2}'])]));
+add('daten', 1, 'wk.sicher', () => { const [q, a] = P([['Mit einem normalen Würfel würfelst du eine 7.', 'unmöglich'], ['Mit einem normalen Würfel würfelst du eine Zahl kleiner als 7.', 'sicher'],
+  ['Du würfelst eine Zahl größer als 1.', 'wahrscheinlich'], ['Du würfelst eine 6.', 'unwahrscheinlich'], ['Nach dem Montag kommt der Dienstag.', 'sicher'], ['Du ziehst aus 9 roten und 1 blauen Kugel eine rote.', 'wahrscheinlich'], ['Du ziehst aus 9 roten und 1 blauen Kugel eine blaue.', 'unwahrscheinlich'], ['Du ziehst aus lauter roten Kugeln eine grüne.', 'unmöglich']]);
+  return MC(`${q} Das ist …`, a, ['sicher', 'wahrscheinlich', 'unwahrscheinlich', 'unmöglich']); });
+add('daten', 2, 'wk.wuerfel2', () => { const [q, z] = P([['eine gerade Zahl', 3], ['eine Zahl größer als 4', 2], ['eine Zahl kleiner als 3', 2], ['eine ungerade Zahl', 3], ['eine 1 oder eine 6', 2], ['eine Zahl größer als 2', 4]]);
+  const r = [z / gcd(z, 6), 6 / gcd(z, 6)]; return { ...MC(`Du würfelst. Wie wahrscheinlich ist ${q}?`, brTxt(r), shuf(['{1/2}', '{1/3}', '{2/3}', '{1/6}', '{5/6}']).filter(x => x !== brTxt(r)).slice(0, 3)), why: `${z} von 6 Seiten passen: {${z}/6}.` }; });
+add('daten', 2, 'wk.kugeln', () => { let r, b; do { r = R(1, 7); b = R(1, 7); } while (r === b); const n = r + b, g = gcd(r, n);
+  return { ...MC(`In einem Sack sind ${r} rote und ${b} blaue Kugeln. Du ziehst ohne hinzusehen eine. Wie wahrscheinlich ist „rot“?`, brTxt([r / g, n / g]), [`{${r}/${b}}`, brTxt([b / gcd(b, n), n / gcd(b, n)]), `{1/${n}}`]), why: `${r} günstige von ${n} möglichen: {${r}/${n}}.` }; });
+add('daten', 3, 'wk.prozent', () => { const n = P([10, 20, 25, 50]), r = R(1, n - 1); return W(`In einer Schachtel sind ${r} rote und ${n - r} blaue Kugeln. Mit wie viel Prozent Wahrscheinlichkeit ziehst du eine rote?`, 100 * r / n, '%'); });
+add('daten', 3, 'wk.regen', () => MC('Der Wetterbericht sagt: „Regenwahrscheinlichkeit 70 %“. Was heißt das?', 'An 7 von 10 solchen Tagen regnet es.', ['Es regnet 70 % des Tages.', 'Es regnet ganz sicher.', 'In 70 % des Landes regnet es.'], 'Die Wahrscheinlichkeit sagt, wie oft es bei solchem Wetter regnet, nicht wie lange.'));
+add('daten', 3, 'wk.gedaechtnis', () => V([
+  () => MC('Eine Münze zeigt fünfmal hintereinander „Kopf“. Wie wahrscheinlich ist beim nächsten Wurf „Zahl“?', '{1/2}, wie bei jedem Wurf', ['größer als {1/2}, „Zahl“ ist jetzt dran', 'kleiner als {1/2}', 'sicher'], 'Zufall hat kein Gedächtnis: Jeder Wurf ist neu.'),
+  () => MC('Beim Würfeln kam zehnmal hintereinander keine 6. Was stimmt für den nächsten Wurf?', 'Die 6 ist so wahrscheinlich wie immer: {1/6}.', ['Jetzt kommt sicher eine 6.', 'Die 6 ist jetzt wahrscheinlicher.', 'Die 6 kommt jetzt seltener.'], 'Zufall hat kein Gedächtnis: Der Würfel weiß nichts von den Würfen davor.')]));
+add('daten', 3, 'wk.erwart', () => { const n = P([60, 120, 300, 600]), [e, w, p] = P([['eine 6', 6, 'Du würfelst'], ['„Kopf“', 2, 'Du wirfst eine Münze']]); return W(`${p} ${n}-mal. Wie oft erwartest du ungefähr ${e}?`, n / w, 'mal'); });
+add('daten', 4, 'wk.gegen', () => { const [q, z] = P([['keine 6', 5], ['keine 1 und keine 2', 4], ['keine gerade Zahl', 3]]); const r = [z / gcd(z, 6), 6 / gcd(z, 6)];
+  return { ...MC(`Du würfelst. Wie wahrscheinlich ist ${q}?`, brTxt(r), shuf(['{1/6}', '{1/3}', '{2/3}', '{5/6}', '{1/2}']).filter(x => x !== brTxt(r)).slice(0, 3)), why: `${z} von 6 Seiten passen.` }; });
+add('daten', 4, 'wk.lotto', () => MC('Bei einer Verlosung sind 200 Lose, davon 10 Gewinne. Wie groß ist die Gewinnchance mit einem Los?', '5 %', ['10 %', '20 %', '2 %'], '10 von 200 = 5 von 100.'));
+add('daten', 4, 'wk.kugelnP', () => { const n = P([20, 40, 50]), r = R(2, n / 2) ; return { ...W(`In einer Schachtel sind ${r} rote, ${n - r - 1} blaue und 1 grüne Kugel. Mit wie viel Prozent Wahrscheinlichkeit ziehst du keine rote?`, 100 * (n - r) / n, '%'), why: `${n - r} von ${n} Kugeln sind nicht rot.` }; });
+
+// ===== Geometrie: Koordinaten (ablesen und antippen) =====
+// Immer das ganze Koordinatensystem mit vier Quadranten, Ursprung in der Mitte (Lehrkraft 07.12.2026; nur der 1. Quadrant
+// gehört später zu Proportionalitäten). Niveau 1: Punkte bis ±4, nie auf einer Achse; Niveau 2: bis ±5, auch auf den Achsen.
+const KS = { min: -5, max: 5 }, KSL = l => l === 1 ? [4, false] : [5, true];
+const ksMC = l => { const pk = ksPunkte(3, ...KSL(l)), nm = ['A', 'B', 'C'], i = R(0, 2), p = pk[i];
+  const falsch = [KP(p.y, p.x), KP(-p.x, p.y), KP(p.x, -p.y), KP(-p.x, -p.y), KP(p.x + 1, p.y), KP(p.x, p.y - 1)].filter((v, k, a) => v !== KP(p.x, p.y) && a.indexOf(v) === k);
+  return BILD(MC(`Welche Koordinaten hat der Punkt ${nm[i]}?`, KP(p.x, p.y), falsch.slice(0, 3), 'Zuerst x (nach rechts oder links), dann y (nach oben oder unten).'),
+    ksSVG({ ...KS, punkte: pk.map((q2, k) => ({ ...q2, name: nm[k] })) }), JSON.stringify(pk) + i); };
+add('geo', 1, 'ko.ablesen1', () => ksMC(1));
+add('geo', 2, 'ko.ablesen2', () => ksMC(2));
+add('geo', 2, 'ko.welcher', () => { const pk = ksPunkte(4, ...KSL(2)), nm = ['A', 'B', 'C', 'D'], i = R(0, 3);
+  return BILD(MC(`Welcher Punkt liegt bei ${KP(pk[i].x, pk[i].y)}?`, nm[i], nm), ksSVG({ ...KS, punkte: pk.map((q, k) => ({ ...q, name: nm[k] })) }), JSON.stringify(pk) + i); });
+add('geo', 2, 'ko.koord', () => { const [p] = ksPunkte(1, 5, false), x = Math.random() < .5;
+  return BILD(W(`Welche ${x ? 'x' : 'y'}-Koordinate hat der Punkt P?`, x ? p.x : p.y, ''), ksSVG({ ...KS, punkte: [{ ...p, name: 'P' }] }), p.x + '|' + p.y + x); });
+// Antwortform „Punkt antippen“ (t.tap): das Bild ist eine Tipp-Fläche, der Punkt springt auf den nächsten Gitterpunkt
+const ksTipp = l => { const [p] = ksPunkte(1, ...KSL(l));
+  return { q: `Tippe den Punkt P${KP(p.x, p.y)} an.`, tap: { x: p.x, y: p.y }, ks: { ...KS }, a: 0, ansText: KP(p.x, p.y), why: 'Zuerst x (nach rechts oder links), dann y (nach oben oder unten).' }; };
+add('geo', 1, 'ko.tippen1', () => ksTipp(1));
+add('geo', 2, 'ko.tippen2', () => ksTipp(2));
+
+// ===== Geometrie: Körper zählen =====
+const KOERPER = { Würfel: [8, 12, 6], Quader: [8, 12, 6], 'dreiseitiges Prisma': [6, 9, 5], 'quadratische Pyramide': [5, 8, 5], 'dreiseitige Pyramide': [4, 6, 4], 'sechsseitiges Prisma': [12, 18, 8], 'fünfseitige Pyramide': [6, 10, 6], 'fünfseitiges Prisma': [10, 15, 7] };
+const kpZ = namen => () => { const k = P(namen), i = R(0, 2), w = ['Ecken', 'Kanten', 'Flächen'][i]; return { ...W(`Wie viele ${w} hat ${/Pyramide/.test(k) ? 'eine' : 'ein'} ${k}?`, KOERPER[k][i], ''), why: `${k}: ${KOERPER[k][0]} Ecken, ${KOERPER[k][1]} Kanten, ${KOERPER[k][2]} Flächen.` }; };
+add('geo', 1, 'kp.zaehlen1', kpZ(['Würfel', 'Quader']));
+add('geo', 2, 'kp.zaehlen2', kpZ(['dreiseitiges Prisma', 'quadratische Pyramide']));
+add('geo', 3, 'kp.zaehlen3', kpZ(['dreiseitige Pyramide', 'sechsseitiges Prisma', 'fünfseitige Pyramide', 'fünfseitiges Prisma']));
+
+// ===== Begriffe: Körper im Alltag, Teiler und Vielfache =====
+// begr.teiler, begr.vielfaches (Niveau 2) und begr.kugel gibt es schon (engine.js, ext2.js); hier nur Ergänzungen.
+const KNAMEN = ['Zylinder', 'Kegel', 'Kugel', 'Quader', 'Würfel', 'Pyramide', 'Prisma'];
+add('begr', 1, 'kp.alltag', () => { const [d, k] = P([['eine Getränkedose', 'Zylinder'], ['ein Fußball', 'Kugel'], ['eine Eistüte (Waffel)', 'Kegel'], ['ein Spielwürfel', 'Würfel'], ['ein Schuhkarton', 'Quader'], ['eine Orange', 'Kugel'], ['ein Partyhut', 'Kegel'], ['ein Ziegelstein', 'Quader'], ['eine Kerze (rund)', 'Zylinder']]);
+  return MC(`Welche Form hat ${d}?`, k, shuf(KNAMEN.filter(x => x !== k)).slice(0, 3)); });
+add('begr', 2, 'kp.alltag2', () => { const [d, k] = P([['ein Zelt mit Dachform', 'Prisma'], ['eine Schokoladenpackung mit dreieckigem Querschnitt', 'Prisma'], ['die Cheops-Pyramide in Ägypten', 'Pyramide'], ['ein ungespitzter Bleistift (sechseckig)', 'Prisma'], ['ein Verkehrshütchen', 'Kegel'], ['eine Litfaßsäule', 'Zylinder'], ['eine Seifenblase', 'Kugel'], ['ein Kirchturmdach mit vier Dreiecken', 'Pyramide']]);
+  return MC(`Welche Form hat ${d}?`, k, shuf(KNAMEN.filter(x => x !== k)).slice(0, 3)); });
+const teilerVon = n => { const l = []; for (let d = 1; d <= n; d++) if (n % d === 0) l.push(d); return l; };
+add('begr', 2, 'tv.teiler', () => { const a = R(2, 9), k = R(3, 12), b = a * k + (Math.random() < .5 ? 0 : P([-1, 1, 2])); const ja = b % a === 0;
+  return MC(`Ist ${a} ein Teiler von ${b}?`, ja ? 'ja' : 'nein', [ja ? 'nein' : 'ja'], ja ? `${b} : ${a} = ${b / a} ohne Rest.` : `${b} : ${a} geht nicht ohne Rest auf.`); });
+add('begr', 3, 'tv.teilerVon', () => { const n = P([24, 30, 36, 40, 42, 45, 48, 54, 56, 60, 72, 84, 90]), t = teilerVon(n).filter(d => d > 1 && d < n), d = P(t);
+  const no = []; for (let x = 2; x < Math.min(n, 20); x++) if (n % x) no.push(x); return MC(`Welche Zahl ist ein Teiler von ${n}?`, String(d), shuf(no).slice(0, 3).map(String), `${n} : ${d} = ${n / d}`); });
+add('begr', 3, 'tv.regel', () => { const a = P([2, 3, 5, 9, 10, 4]), ja = Math.random() < .5; let b; do b = R(101, 999); while ((b % a === 0) !== ja);
+  const why = { 2: 'Durch 2 teilbar: letzte Ziffer gerade.', 3: 'Durch 3 teilbar: Ziffernsumme durch 3 teilbar.', 5: 'Durch 5 teilbar: letzte Ziffer 0 oder 5.', 9: 'Durch 9 teilbar: Ziffernsumme durch 9 teilbar.', 10: 'Durch 10 teilbar: letzte Ziffer 0.', 4: 'Durch 4 teilbar: die letzten beiden Ziffern sind durch 4 teilbar.' }[a];
+  return MC(`Ist ${a} ein Teiler von ${b}?`, ja ? 'ja' : 'nein', [ja ? 'nein' : 'ja'], why); });
+add('begr', 3, 'tv.vielf2', () => { const a = P([12, 15, 25, 11, 13]), k = R(4, 9), r = a * k; return MC(`Welche Zahl ist ein Vielfaches von ${a}?`, String(r), [r + 2, r - 3, r + 5, r - 1, r + 10].filter(x => x % a).slice(0, 3).map(String), `${r} = ${k} · ${a}`); });
+add('begr', 4, 'tv.anzahl', () => { const n = P([12, 16, 18, 20, 24, 28, 30, 36, 40, 48]); return { ...W(`Wie viele Teiler hat ${n} (1 und ${n} mitgezählt)?`, teilerVon(n).length, ''), why: `Teiler von ${n}: ${teilerVon(n).join(', ')}.` }; });
+add('begr', 4, 'tv.gruppen', () => { const n = P([24, 28, 30, 32, 36, 27, 42]), t = teilerVon(n).filter(d => d > 2 && d < 10), no = [3, 4, 5, 6, 7, 8, 9].filter(x => n % x);
+  return MC(`${n} Kinder sollen gleich große Gruppen bilden, ohne dass jemand übrig bleibt. Welche Gruppengröße geht?`, String(P(t)), shuf(no).slice(0, 3).map(String)); });
+add('begr', 4, 'tv.naechst', () => { const a = R(6, 13), g = R(30, 90); return { ...W(`Welches ist das kleinste Vielfache von ${a}, das größer als ${g} ist?`, (Math.floor(g / a) + 1) * a, ''), why: `${Math.floor(g / a)} · ${a} = ${Math.floor(g / a) * a}, also ist das nächste ${(Math.floor(g / a) + 1) * a}.` }; });
+
 // ---------- Zwei Lernstände zusammenführen (05.12.2026, gemeinsamer Speicherbaustein) ----------
 // Laden ersetzt nie, sondern führt zusammen, damit ein Kind mit einer älteren Datei nichts verliert. hier = Stand im Browser,
 // dort = Stand aus der Datei; das Ergebnis ist ein neuer Lernstand. Regeln:
@@ -1451,6 +1814,7 @@ function parseNum(s) {
 }
 function checkAnswer(task, input) {
   if (task.opts) return input === task.ok;
+  if (task.tap) return input === task.tap.x + '|' + task.tap.y;          // Punkt antippen: Eingabe „x|y“
   const x = parseNum(input);
   if (!Number.isFinite(x)) return false;
   if (task.tol) return Math.abs(x - task.a) <= task.tol * Math.abs(task.a);
@@ -1466,7 +1830,7 @@ function answerText(t) {
   if (t.ansText) return t.ansText + (t.unit ? ' ' + t.unit : '');
   return (t.tol ? 'ca. ' : '') + fmt(t.tol ? Number(t.a.toPrecision(4)) : t.a) + (t.unit ? ' ' + t.unit : '');
 }
-if (typeof module !== 'undefined') module.exports = { UNITS, AREAS, fmt, checkAnswer, parseNum, answerText, zusammenfuehren };
+if (typeof module !== 'undefined') module.exports = { ksSVG, ksPunkt, ksGeo, UNITS, AREAS, fmt, checkAnswer, parseNum, answerText, zusammenfuehren };
 
 
 </script>
@@ -1807,7 +2171,7 @@ const PER_AREA_CHECK = 2;
 let storageOk = true;
 // Fassung und Offline-Datei: bauen.js setzt FASSUNG ({nummer, datum}). Als heruntergeladene Datei (file:) fragt der
 // Trainer bei Internet nur die Versionsdatei der Webseite ab, ob es eine neuere Fassung gibt. Es werden keine Daten gesendet.
-const FASSUNG = {"nummer":"2026-12-05.3","datum":"2026-12-05"};
+const FASSUNG = {"nummer":"2026-12-07.2","datum":"2026-12-07"};
 const WEBSEITE = 'https://ediqat.github.io/mathe/kopfrechnen/';
 const OFFLINE = typeof location !== 'undefined' && location.protocol === 'file:';
 let neueFassung = null;
@@ -1875,7 +2239,7 @@ function weakAreas() {                                    // Bereiche mit Übung
 }
 
 // ---------- Auswahl ----------
-const qk = q => String(q).slice(0, 90);
+const qk = (q, sig) => String(q).slice(0, 90) + (sig ? '#' + sig : '');   // sig: gleiche Frage, anderes Bild
 function unitWeight(u, lvl) {
   const s = S.units[u.key]; let w;
   if (!s || !s.n) w = 3;
@@ -1932,9 +2296,9 @@ function nextTask() {
     const hist = S.rq || (S.rq = []), rk = S.rk || (S.rk = []);
     const weak = u => { const s = S.units[u.key]; return !measure(sess.mode) && s && s.n && s.box <= 1; };   // Fehlerkandidaten dürfen wiederkehren
     do { unit = pickUnit(aid, measure(sess.mode), sess.mode === 'up' ? Math.min(MAXL, aState(aid).lvl + (sess.done >= UPW ? 1 : 0)) : 0); task = unit.make(); tries++; }
-    while (tries < 30 && (sess.seenQ.has(task.q) || (hist.includes(qk(task.q)) && !weak(unit))));
-    sess.seenQ.add(task.q); sess.used.add(unit.key);
-    hist.push(qk(task.q)); if (hist.length > 500) hist.splice(0, hist.length - 500);
+    while (tries < 30 && (sess.seenQ.has(qk(task.q, task.sig)) || (hist.includes(qk(task.q, task.sig)) && !weak(unit))));
+    sess.seenQ.add(qk(task.q, task.sig)); sess.used.add(unit.key);
+    hist.push(qk(task.q, task.sig)); if (hist.length > 500) hist.splice(0, hist.length - 500);
     rk.push(unit.key); if (rk.length > 120) rk.splice(0, rk.length - 120);
   }
   sess.lastArea = unit.area; sess.recent.push(unit.key); sess.recent = sess.recent.slice(-8);
@@ -1957,7 +2321,7 @@ function setField(i) {
   c.field = i; showInput();
 }
 function typeKey(k) {
-  const c = sess && sess.cur; if (!c || c.answered || c.task.opts) return;
+  const c = sess && sess.cur; if (!c || c.answered || c.task.opts || c.task.tap) return;
   const fr = c.task.frac, f = fld(c);
   if (k === '/') { if (fr) setField(c.field === 1 ? 0 : 1); return; }
   if (c[f].length >= (fr ? 6 : 12)) return;
@@ -1966,7 +2330,7 @@ function typeKey(k) {
   c[f] += k; showInput();
 }
 function backKey() {
-  const c = sess && sess.cur; if (!c || c.answered || c.task.opts) return;
+  const c = sess && sess.cur; if (!c || c.answered || c.task.opts || c.task.tap) return;
   const f = fld(c);
   if (!c[f].length && f === 'inp2') c.field = 0; else c[f] = c[f].slice(0, -1);
   showInput();
@@ -1974,9 +2338,10 @@ function backKey() {
 const answerStr = c => (c.task.frac && c.inp2 ? c.input + '/' + c.inp2 : c.input);
 function submit(val) {
   const c = sess && sess.cur; if (!c || c.answered) return;
-  if (!c.task.opts && !c.input.trim()) return;
+  if (c.task.tap) { if (!c.tp) return; val = c.tp.x + '|' + c.tp.y; }
+  else if (!c.task.opts && !c.input.trim()) return;
   const ms = performance.now() - c.t0;
-  const ok = checkAnswer(c.task, c.task.opts ? val : answerStr(c));
+  const ok = checkAnswer(c.task, c.task.opts || c.task.tap ? val : answerStr(c));
   c.answered = true; c.ok = ok; c.picked = val;
   record(c, ok, ms);
   render();
@@ -2049,6 +2414,7 @@ function finish() {
     sess.up = { ok, pass: ok >= UPOK, from: a.lvl, to: a.lvl + 1 };
     if (sess.up.pass) { a.lvl++; a.win = []; a.ready = false; }
   }
+  snapshot();                                              // Verlauf je Bereich (S.hist), am Ende jeder Runde
   save();
   screen = 'summary'; render();
 }
@@ -2189,8 +2555,10 @@ function vTrain() {
     <span class="cnt">${Math.min(sess.done + (c.answered ? 0 : 1), sess.total)} / ${sess.total}</span></div>
     <p class="tag">${esc(area.titel)}${sess.mode === 'check' ? ' · Check-up' : sess.mode === 'up' ? ' · Niveau-Check' : ''}${c.retry ? ' · noch einmal' : ''}</p>`;
   let body;
-  if (t.opts) {
-    body = `<h2 class="q small">${rich(t.q)}</h2><div class="opts">${t.opts.map((o, i) => {
+  const fig = t.fig ? `<div class="bild">${t.fig}</div>` : '';
+  if (t.tap) body = vTipp(c, t);
+  else if (t.opts) {
+    body = `<h2 class="q small">${rich(t.q)}</h2>${fig}<div class="opts">${t.opts.map((o, i) => {
       let cls = 'opt';
       if (c.answered) { if (i === t.ok) cls += ' right'; else if (i === c.picked) cls += ' wrong'; }
       return `<button class="${cls}" data-act="opt" data-i="${i}" ${c.answered ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${rich(o)}</span></button>`;
@@ -2202,7 +2570,7 @@ function vTrain() {
       : `<span class="ansbox${st}"><span id="ans" class="ans" role="textbox" aria-label="Deine Antwort">${esc(c.input)}</span></span>`;
     const unit = t.unit ? `<span class="unit">${esc(t.unit)}</span>` : '';
     if (t.inline) body = `<div class="line${t.frac ? ' fl' : ''}"><span class="q">${rich(t.q)}</span>${box}${unit}</div>`;
-    else body = `<h2 class="q small">${rich(t.q)}</h2><div class="line${t.frac ? ' fl' : ''}">${t.pre ? `<span class="q">${esc(t.pre)}</span>` : ''}${box}${unit}</div>`;
+    else body = `<h2 class="q small">${rich(t.q)}</h2>${fig}<div class="line${t.frac ? ' fl' : ''}">${t.pre ? `<span class="q">${esc(t.pre)}</span>` : ''}${box}${unit}</div>`;
     if (!c.answered && t.frac) body += '<p class="hint fh">Oben der Zähler, unten der Nenner. Mit ↕ oder einem Tipp auf das Feld wechselst du. Ist das Ergebnis eine ganze Zahl, bleibt der Nenner leer.</p>';
     if (!c.answered) body += keypad(t);
   }
@@ -2216,6 +2584,22 @@ function vTrain() {
     <p>${sess.mode === 'up' ? 'Bei einem abgebrochenen Niveau-Check steigst du <b>nicht</b> auf.' : 'Ein abgebrochener Check-up wird <b>nicht</b> in deinen Verlauf aufgenommen.'} Du hast ${sess.done} von ${sess.total} Aufgaben geschafft. Die bereits gerechneten Aufgaben zählen trotzdem in deine Gesamtzahl.</p>
     <div class="go"><button class="btn primary" data-act="quitno">Weitermachen</button><button class="btn danger" data-act="quit">Ja, abbrechen</button></div></div></main>`;
   return `<main class="wrap narrow">${head}${body}${fb}</main>`;
+}
+// Antwortform „Punkt antippen“ (Paket 1, 07.12.2026): Tippen setzt den Punkt auf den nächsten Gitterpunkt, nochmal tippen versetzt
+// ihn, Pfeiltasten schieben ihn um 1; erst „Prüfen“ wertet. Danach: richtiger Punkt grün, falscher rot.
+function vTipp(c, t) {
+  const pk = [];
+  if (c.answered && !c.ok) pk.push({ ...t.tap, name: 'P', cls: 'gut' });
+  if (c.tp) pk.push({ ...c.tp, name: c.answered && !c.ok ? '' : 'P', cls: c.answered ? (c.ok ? 'gut' : 'falsch') : '' });
+  return `<h2 class="q small">${rich(t.q)}</h2><div class="bild">${ksSVG({ ...t.ks, punkte: pk, tipp: !c.answered })}</div>
+    ${c.answered ? '' : `<p class="hint">${c.tp ? `Dein Punkt: <b>${KP(c.tp.x, c.tp.y)}</b>. Nochmal tippen versetzt ihn, die Pfeiltasten schieben ihn.` : 'Tippe ins Koordinatensystem. Der Punkt springt auf den nächsten Gitterpunkt.'}</p>
+    <div class="go"><button class="btn primary" data-act="submit"${c.tp ? '' : ' disabled'}>Prüfen</button></div>`}`;
+}
+function tapAt(e, el) {
+  const c = sess && sess.cur; if (!c || c.answered || !c.task.tap) return;
+  const svg = el.ownerSVGElement, m = svg.getScreenCTM(); if (!m) return;
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+  c.tp = ksPunkt(c.task.ks, p.x, p.y); keep();
 }
 function keypad(t) {
   const k = ['7', '8', '9', '4', '5', '6', '1', '2', '3', t.frac ? '/' : ',', '0', '−'];
@@ -2297,6 +2681,7 @@ document.addEventListener('click', e => {
   else if (a === 'back') backKey();
   else if (a === 'submit') submit();
   else if (a === 'opt') submit(+b.dataset.i);
+  else if (a === 'tap') tapAt(e, b);
   else if (a === 'next') advance();
   else if (a === 'quit' && measure(sess.mode) && !sess.confirmQuit) { clearTimeout(sess.cur && sess.cur.timer); sess.confirmQuit = true; render(); }
   else if (a === 'quitno') { sess.confirmQuit = false; const c = sess.cur; if (c && c.answered && c.ok) advance(); else render(); }
@@ -2319,6 +2704,10 @@ document.addEventListener('keydown', e => {
   const c = sess.cur;
   if (c.answered) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advance(); } return; }
   if (c.task.opts) { const n = Number(e.key); if (n >= 1 && n <= c.task.opts.length) submit(n - 1); return; }
+  if (c.task.tap) { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (d) { e.preventDefault(); const k = c.task.ks, p = c.tp || { x: 0, y: 0 }, r = v => Math.min(k.max, Math.max(k.min, v)); c.tp = { x: r(p.x + d[0]), y: r(p.y + d[1]) }; keep(); }
+    else if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    return; }
   if (/^[0-9]$/.test(e.key)) typeKey(e.key);
   else if (e.key === ',' || e.key === '.') typeKey(',');
   else if (e.key === '/' || e.key === 'Tab' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (c.task.frac) { e.preventDefault(); setField(e.key === 'ArrowUp' ? 0 : e.key === 'Tab' ? (c.field === 1 ? 0 : 1) : 1); } }
