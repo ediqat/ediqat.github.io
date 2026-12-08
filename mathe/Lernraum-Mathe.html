@@ -813,6 +813,15 @@ table.fu-wt tr[data-fu-zeile]{cursor:pointer}
 .fu-paarxy[hidden]{display:none}.fu-paarxy{display:flex;flex-direction:column;gap:6px}.fu-paarzeile{justify-content:flex-start}.fu-paarzeile .gl-menge{min-width:2.2em}.fu-paarzeile .gl-seite.mitBruch{flex-basis:auto}.fu-paarzeile .gl-seite.mitBruch [data-fupt="a"]{display:none}
 .fu-sys{display:inline-grid;grid-template-columns:auto auto;gap:.15em .5em;align-items:center;margin:.3em auto;font-size:1.1em}.fu-sys .fu-nr{font-weight:800;color:var(--muted,#667)}
 .fu-hl{background:var(--x-soft);border-radius:4px;padding:0 2px;font-weight:800}
+/* Graph mit Reglern (M-Funk-Erklärungen, 08.12.2026) */
+.fu-regler{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--paper)}
+.fu-regler .fu-rgg{margin:0;text-align:center;font-size:1.15em}
+.fu-rgb svg.ks-svg{max-width:360px}
+.fu-rgrs{display:flex;flex-direction:column;gap:6px}
+.fu-rgr{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:10px}
+.fu-rgn{white-space:nowrap;font-size:1.05em}
+.fu-rgr input[type=range]{width:100%;min-height:32px;accent-color:var(--c1);margin:0}
+.fu-regler .fu-rgs{margin:0}
 </style>
 </head>
 <body>
@@ -2397,7 +2406,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-08.23","datum":"08.12.2026","pruefsumme":"442f142d4420d13c"};
+UR.version = {"nummer":"2026-12-08.24","datum":"08.12.2026","pruefsumme":"b1a9fc9fb975348d"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -7903,10 +7912,76 @@ UR.bindungen.push(app=>{
   });
 });
 
+/* ---------- Graph mit Reglern (Erklärungen, Wunsch der Lehrkraft 08.12.2026, „wie GeoGebra“) ----------
+   reglerGraph(art, start): Koordinatensystem −6 … 6 mit Schiebereglern; Schieben zeichnet Graph, Gleichung und Satz darunter
+   neu (Bindung unten). Arten: lin (k, d, mit Steigungsdreieck), quad (a, c), geb (z, a: y = z/(x + a), Pol gestrichelt),
+   exp (b). start = {k:[3,4], d:[2,1] …} (Brüche oder Zahlen); Werte, die kein Regler kennt, nimmt der nächste. */
+const RG_MIN=-6, RG_MAX=6;
+const ganzeVon = (a, b, ohne0) => { const l=[]; for(let i=a;i<=b;i++) if(!(ohne0&&i===0)) l.push([i,1]); return l; };
+const RG_K = [[-3,1],[-2,1],[-3,2],[-1,1],[-2,3],[-1,2],[-1,3],[0,1],[1,3],[1,2],[2,3],[1,1],[3,2],[2,1],[3,1]];
+const RG_A = [[-2,1],[-3,2],[-1,1],[-1,2],[-1,4],[1,4],[1,2],[1,1],[3,2],[2,1]];
+const RG_B = [[1,3],[1,2],[2,3],[3,2],[2,1],[3,1]];
+const vzT = c => c<0 ? M : '+';
+const plusZahl = c => W(c) ? ` ${vzT(W(c))} ${qt([Math.abs(c[0]),c[1]])}` : '';
+// Kurve als Punktfolge; bricht beim Verlassen des Bildes ab (Hyperbel: je Ast vom Pol weg)
+function rgPunkte(f, von, bis, schritt=0.05){
+  const pk=[]; for(let x=von; schritt>0?x<=bis+1e-9:x>=bis-1e-9; x+=schritt){ const y=f(x); if(!isFinite(y)||Math.abs(y)>40){ if(pk.length>1) break; continue; } pk.push([x,y]); }
+  return schritt>0 ? pk : pk.reverse();
+}
+const RG_ARTEN = {
+  lin: {regler:[['k',RG_K,'fu-k'],['d',ganzeVon(-5,5),'fu-d']],
+    gleichung: v => gleichungH(v.k, v.d, {farbig:true}),
+    bild: v => { const k=N(v.k), d=W(v.d), st=k[0]?{x:0, y:d, dx:k[1], dy:k[0]}:null;
+      return {geraden:[{k:W(k), d, farbe:'var(--c1)'}], steigung:st?[st]:[], punkte:[{x:0, y:d, name:'d', farbe:'var(--x)'}]}; },
+    satz: v => { const k=W(v.k), d=W(v.d);
+      return `${k>0?'k positiv: Die Gerade <b>steigt</b>.':k<0?'k negativ: Die Gerade <b>fällt</b>.':'k = 0: Die Gerade ist <b>waagrecht</b>.'}${k?` Steigungsdreieck: ${N(v.k)[1]} nach rechts, ${Math.abs(N(v.k)[0])} nach ${k>0?'oben':'unten'}.`:''} Sie schneidet die y-Achse bei d = ${Z(d)}${d?'':' (homogen, durch den Ursprung)'}.`; }},
+  quad: {regler:[['a',RG_A,'fu-k'],['c',ganzeVon(-5,5),'fu-d']],
+    gleichung: v => `<span class="nw">${H(`y = ${kText(v.a)}²${plusZahl(v.c)}`)}</span>`,
+    bild: v => { const a=W(v.a), c=W(v.c); return {linien:[{pkte:rgPunkte(x=>a*x*x+c, -7, 7), art:'parabel', farbe:'var(--c1)'}], punkte:[{x:0, y:c, name:'S', farbe:'var(--x)'}]}; },
+    satz: v => { const a=W(v.a), c=W(v.c);
+      return `a ${a>0?'positiv: Die Parabel ist <b>nach oben</b> offen':'negativ: Die Parabel ist <b>nach unten</b> offen'}${Math.abs(a)>1?', schmaler als bei a = 1':Math.abs(a)<1?', breiter als bei a = 1':''}. Der Scheitel S liegt bei (0|${Z(c)}).`; }},
+  geb: {regler:[['z',ganzeVon(-6,6,true),'fu-k'],['a',ganzeVon(-3,3),'fu-d']],
+    gleichung: v => { const z=W(v.z), a=W(v.a); return `<span class="nw">${H(`y = ${z<0?M:''}${Math.abs(z)}/${a?`(x${plusZahl(v.a)})`:'x'}`)}</span>`; },
+    bild: v => { const z=W(v.z), a=W(v.a), p=-a, f=x=>z/(x+a);
+      return {linien:[rgPunkte(f, p-0.02, -7, -0.05), rgPunkte(f, p+0.02, 7)].filter(l=>l.length>1).map(pkte=>({pkte, art:'hyperbel', farbe:'var(--c1)'})),
+        verbindung:[[p, RG_MIN, p, RG_MAX]]}; },
+    satz: v => { const z=W(v.z), a=W(v.a);
+      return `Bei x = ${Z(-a)} wäre der Nenner 0: Dort hat der Graph eine <b>Lücke</b> (gestrichelt), D = ℝ \\ {${Z(-a)}}. Die zwei Äste liegen ${z>0?'rechts oben und links unten':'links oben und rechts unten'} und kommen ${a?'der x-Achse und der Strichlinie':'den beiden Achsen'} immer näher.`; }},
+  exp: {regler:[['b',RG_B,'fu-k']],
+    gleichung: v => { const b=N(v.b); return `<span class="nw">y = ${b[1]===1?b[0]:`(${H(`${b[0]}/${b[1]}`)})`}<sup>x</sup></span>`; },
+    bild: v => { const b=W(v.b); return {linien:[{pkte:rgPunkte(x=>Math.pow(b,x), -7, 7), art:'expo', farbe:'var(--c1)'}], punkte:[{x:0, y:1, name:'', farbe:'var(--x)'}]}; },
+    satz: v => W(v.b)>1 ? 'b größer als 1: Der Graph <b>steigt</b>, nach rechts immer stärker. Links kommt er der x-Achse immer näher. Er geht immer durch (0|1).'
+      : 'b zwischen 0 und 1: Der Graph <b>fällt</b> und kommt nach rechts der x-Achse immer näher. Er geht immer durch (0|1).'}
+};
+// Index des Reglerwerts, der dem Startwert am nächsten liegt
+const rgIndex = (werte, s) => { if(s===undefined) return Math.floor(werte.length/2); const z=Array.isArray(s)?W(s):s; let b=0; werte.forEach((w,i)=>{ if(Math.abs(W(w)-z)<Math.abs(W(werte[b])-z)) b=i; }); return b; };
+function rgTeile(art, idx){
+  const A=RG_ARTEN[art], v={}; A.regler.forEach(([n,werte],i)=>v[n]=werte[idx[i]]);
+  return {v, gleichung:A.gleichung(v), svg:UR.mathe.ksSVG(Object.assign({min:RG_MIN, max:RG_MAX}, A.bild(v))), satz:A.satz(v),
+    werte:A.regler.map(([n])=>{ const q=N(v[n]); return q[1]===1 ? Z(q[0]) : `${q[0]<0?M:''}${H(`${Math.abs(q[0])}/${q[1]}`)}`; })};
+}
+function reglerGraph(art, start={}){
+  const A=RG_ARTEN[art], idx=A.regler.map(([n,werte])=>rgIndex(werte, start[n])), T=rgTeile(art, idx);
+  const regler=A.regler.map(([n,werte,kl],i)=>`<label class="fu-rgr"><span class="fu-rgn"><span class="${kl}">${n}</span> = <b data-rgw="${i}">${T.werte[i]}</b></span>
+    <input type="range" min="0" max="${werte.length-1}" step="1" value="${idx[i]}" data-rgi="${i}" aria-label="${n}"></label>`).join('');
+  return `<div class="fu-regler" data-rgart="${art}"><p class="ex fu-rgg">${T.gleichung}</p><div class="fu-rgb">${T.svg}</div>
+    <div class="fu-rgrs">${regler}</div><p class="small fu-rgs">${T.satz}</p></div>`;
+}
+UR.bindungen.push(app=>{
+  if(!app.querySelectorAll) return;   // Testumgebung ohne DOM
+  app.querySelectorAll('[data-rgart]').forEach(box=>{
+    const art=box.dataset.rgart, ins=[...box.querySelectorAll('[data-rgi]')];
+    const neu=()=>{ const T=rgTeile(art, ins.map(i=>Number(i.value)));
+      box.querySelector('.fu-rgg').innerHTML=T.gleichung; box.querySelector('.fu-rgb').innerHTML=T.svg; box.querySelector('.fu-rgs').innerHTML=T.satz;
+      T.werte.forEach((w,i)=>box.querySelector(`[data-rgw="${i}"]`).innerHTML=w); };
+    ins.forEach(i=>i.addEventListener('input',neu));
+  });
+});
+
 UR.funk = {N, W, Z, M, mischen, versuche, merk, esc, ohneBruch, qTextOhne, kText, rechtsText, gleichungT, gleichungQ, gleichungH, yWert, einsetzenT,
   kGanz, kBruch, ganz, dezQ, gleichungFeld, gleichungHTML, gleichungHinweis,
   tabelleHTML, tastenHTML, bruchFeld, kuerzHinweis, punktLesen, punktFeld, punkteHTML, verschieden, KURVEN, kurve,
-  paarAnzahlFeld, paarMengeFeld, paarLesen, paarText, PAAR_TEXT,
+  paarAnzahlFeld, paarMengeFeld, paarLesen, paarText, PAAR_TEXT, reglerGraph, RG_ARTEN,
   aufg:t=>UR.dreiecke.aufg(t)};
 })(window.UR = window.UR || {});
 </script>
@@ -25030,7 +25105,7 @@ const beispiel = () => ({k:Math.random()<.5?[kGanz(3),1]:kBruch(4,3), d:[kGanz(4
 const erklaerung = {
   beispiele: ()=>({b:beispiel()}),
   neu(kind,E){ if(kind==='funk') E.b=beispiel(); },
-  html(E){ const {k, d, K}=E.b, kq=N(k), st=kq[1]===1?{dx:1, dy:kq[0]}:{dx:kq[1], dy:kq[0]};
+  html(E){ const {k, d, K}=E.b;
     return `<section class="sheet"><h2>Funktionen</h2>
     <div class="rule"><h3>Was ist eine Funktion?</h3><p>Eine <b>Funktion</b> ist eine eindeutige Zuordnung zwischen zwei Größen: Jedem x-Wert (<b>unabhängige Variable</b>) wird
       <b>genau ein</b> y-Wert (<b>abhängige Variable</b>) zugeordnet. Probe: Eine senkrechte Linie schneidet den Graphen höchstens einmal.</p>
@@ -25038,9 +25113,9 @@ const erklaerung = {
       <p>${K.text}: Die senkrechte Linie schneidet manchmal zweimal. <b>Keine Funktion.</b></p></div>
     <div class="rule"><h3>Lineare Funktionen</h3><p>Funktionsgleichung y = <span class="fu-k">k</span> · x + <span class="fu-d">d</span>. Der Graph ist eine <b>Gerade</b>.
       <span class="fu-k">k</span> ist die <b>Steigung</b> (wie stark die Gerade steigt oder fällt), <span class="fu-d">d</span> der <b>y-Achsenabschnitt</b> (dort schneidet sie die y-Achse).</p>
-      <p class="ex">${gleichungH(k,d,{farbig:true})}: k = ${H(qt(N(k)))}, d = ${Z(d[0])}</p>
-      ${ksSVG(Object.assign({}, KS, {geraden:[{k:F.W(k), d:d[0], farbe:'var(--c1)'}], steigung:[{x:0, y:d[0], dx:st.dx, dy:st.dy}], punkte:[{x:0, y:d[0], name:'d', farbe:'var(--x)'}]}))}
       <p>k positiv: Die Gerade steigt. k negativ: Sie fällt. Je größer k, desto steiler.</p>
+      <p class="small muted">Probier es aus: Schiebe k und d und schau, wie sich die Gerade verändert.</p>
+      ${F.reglerGraph('lin', {k, d})}
       <button class="newex" data-newex="funk">Neues Beispiel</button></div>
     <div class="rule"><h3>Homogen und inhomogen</h3><p><b>Homogen:</b> y = k · x (d = 0), die Gerade geht durch den <b>Ursprung</b> (0|0).
       <b>Inhomogen:</b> y = k · x + d mit d ≠ 0, die Gerade geht am Ursprung vorbei.</p></div>
@@ -26301,10 +26376,12 @@ const erklaerung = {
   neu(){ },
   html(E){ const {q, g, e}=E;
     const tab=fn=>{ const xs=xWerte(fn, 5, {minNeg:1})||[-2,-1,1,2,3].filter(x=>x!==fn.pol); return tabelleHTML(xs, xs.map(x=>fn.f(x))); };
+    const rg=(art, start)=>`<p class="small muted">Probier es aus: Schiebe die Regler und schau, wie sich der Graph verändert.</p>${F.reglerGraph(art, start)}`;
     return `<section class="sheet"><h2>Weitere Funktionen</h2>
-    <div class="rule"><h3>Quadratische Funktion</h3><p>${q.h}: x kommt als x² vor. Der Graph ist eine Parabel.</p>${tab(q)}</div>
-    <div class="rule"><h3>Gebrochen rationale Funktion</h3><p>${g.h}: x steht im Nenner. Der Nenner darf nicht 0 sein, deshalb ${H(`D = ℝ \\ {${Z(g.pol)}}`)}. Der Graph ist eine Hyperbel mit zwei Ästen.</p>${tab(g)}</div>
-    <div class="rule"><h3>Exponentialfunktion</h3><p>${e.h}: x steht in der Hochzahl. Beim Zinseszins ${sup('K<sub>n</sub> = K<sub>0</sub> · q','n')} wird jedes Jahr mit q multipliziert.</p>${tab(e)}</div>
+    <div class="rule"><h3>Lineare Funktion (zum Vergleich)</h3><p>${H('y = k · x + d')}: x kommt nur als x vor. Der Graph ist eine Gerade.</p>${rg('lin', {k:[1,2], d:[1,1]})}</div>
+    <div class="rule"><h3>Quadratische Funktion</h3><p>${q.h}: x kommt als x² vor. Der Graph ist eine Parabel.</p>${tab(q)}${rg('quad', {a:q.a, c:[q.c,1]})}</div>
+    <div class="rule"><h3>Gebrochen rationale Funktion</h3><p>${g.h}: x steht im Nenner. Der Nenner darf nicht 0 sein, deshalb ${H(`D = ℝ \\ {${Z(g.pol)}}`)}. Der Graph ist eine Hyperbel mit zwei Ästen.</p>${tab(g)}${rg('geb', {z:[g.z,1], a:[g.a,1]})}</div>
+    <div class="rule"><h3>Exponentialfunktion</h3><p>${e.h}: x steht in der Hochzahl. Beim Zinseszins ${sup('K<sub>n</sub> = K<sub>0</sub> · q','n')} wird jedes Jahr mit q multipliziert.</p>${tab(e)}${rg('exp', {b:e.b})}</div>
     <p class="small muted">Das steht auch in deinem Mathe Know How Funktionen.</p>
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
   }
