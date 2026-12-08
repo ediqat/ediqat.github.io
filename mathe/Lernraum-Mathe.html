@@ -822,7 +822,20 @@ table.fu-wt tr[data-fu-zeile]{cursor:pointer}
 .fu-rgn{white-space:nowrap;font-size:1.05em}
 .fu-rgr input[type=range]{width:100%;min-height:32px;accent-color:var(--c1);margin:0}
 .fu-regler .fu-rgs{margin:0}
+.fu-stks{display:flex;flex-wrap:wrap;gap:6px}
+.fu-stk{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font:inherit;cursor:pointer}
+.fu-stk.on{background:var(--c1);color:#fff;border-color:var(--c1)}
+.fu-st .fu-rgr{grid-template-columns:4.5em 1fr}
 .fu-g1{color:var(--c1)}.fu-g2{color:var(--c2)}
+
+/* Einsetzen Zeile für Zeile (G2 Erklärung, Lösungsweg) */
+.fu-rechnung{display:flex;flex-direction:column;gap:.7em;margin:1em 0}
+.fu-rz{border:1.5px solid var(--line);border-radius:10px;padding:.55em .9em;display:grid;grid-template-columns:5.5em 1fr;gap:.25em .8em;align-items:baseline;background:var(--surface,#fff)}
+.fu-rz .fu-rx{font-weight:800;grid-row:1}
+.fu-rz .fu-rr{margin:0;grid-column:2;overflow-wrap:anywhere}
+.fu-rz .fu-rp{grid-column:2;color:var(--c2);font-weight:700}
+.fu-rz.fu-markp{background:var(--x-soft)}
+@media(max-width:520px){.fu-rz{grid-template-columns:1fr}.fu-rz .fu-rr,.fu-rz .fu-rp{grid-column:1}}
 </style>
 </head>
 <body>
@@ -2407,7 +2420,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-08.28","datum":"08.12.2026","pruefsumme":"7cbefeb0cfa0e0e7"};
+UR.version = {"nummer":"2026-12-08.31","datum":"08.12.2026","pruefsumme":"c8d1d0ee86d2015d"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -7691,12 +7704,13 @@ function gleichungH(k, d, o={}){
 }
 const yWert = (k, d, x) => qa(qm(N(k),[x,1]), N(d));                    // exakt
 // Rechnung „y = −3/4 · 4 + 2 = −3 + 2 = −1“ als Text mit „/“
-function einsetzenT(k, d, x){
+// o.fn: Schreibweise „y(60) = k · 60 + d = …“ (Funktionswert an der Stelle x); o.dez: k als Dezimalzahl statt Bruch
+function einsetzenT(k, d, x, o={}){
   k=N(k); d=N(d);
-  const xt = x<0 ? `(${qt([x,1])})` : qt([x,1]), kt = k[1]===1 ? qt(k) : `${k[0]<0?M:''}${Math.abs(k[0])}/${k[1]}`;
-  const p=qm(k,[x,1]), y=qa(p,d);
-  if(!d[0]) return `y = ${kt} · ${xt} = ${qt(y)}`;
-  return `y = ${kt} · ${xt} ${d[0]<0?M:'+'} ${qt([Math.abs(d[0]),d[1]])} = ${qt(p)} ${d[0]<0?M:'+'} ${qt([Math.abs(d[0]),d[1]])} = ${qt(y)}`;
+  const xt = x<0 ? `(${qt([x,1])})` : qt([x,1]), kt = (k[1]===1||o.dez) ? qt(k) : `${k[0]<0?M:''}${Math.abs(k[0])}/${k[1]}`;
+  const p=qm(k,[x,1]), y=qa(p,d), y0 = o.fn ? `y(${qt([x,1])})` : 'y';
+  if(!d[0]) return `${y0} = ${kt} · ${xt} = ${qt(y)}`;
+  return `${y0} = ${kt} · ${xt} ${d[0]<0?M:'+'} ${qt([Math.abs(d[0]),d[1]])} = ${qt(p)} ${d[0]<0?M:'+'} ${qt([Math.abs(d[0]),d[1]])} = ${qt(y)}`;
 }
 
 /* ---------- senkrechte Wertetabelle x | y ---------- */
@@ -8011,10 +8025,59 @@ UR.bindungen.push(app=>{
   });
 });
 
+/* ---------- Senkrechtentest zum Ausprobieren (G1-Erklärung) ----------
+   senkrechtTest(art): Kurve wählen (Knöpfe), Schieberegler für x; die gestrichelte senkrechte Linie bei x schneidet den Graphen,
+   die Schnittpunkte werden markiert und gezählt. Kurven fest, Linienzüge in Werten (−6 … 6). */
+const ST_KURVEN = {
+  gerade:{name:'Gerade', funktion:true, pkte:linspace(-7,7,28).map(x=>[x, 0.5*x+1])},
+  parabel:{name:'Parabel', funktion:true, pkte:linspace(-7,7,140).map(x=>[x, 0.25*x*x-3])},
+  kubisch:{name:'Kurve 3. Grades', funktion:true, pkte:linspace(-6.5,6.5,130).map(x=>[x, 0.06*x*x*x-0.6*x])},
+  kreis:{name:'Kreis', funktion:false, zu:true, pkte:linspace(0,2*Math.PI,96).slice(0,-1).map(w=>[4*Math.cos(w), 4*Math.sin(w)])},
+  liegend:{name:'liegende Parabel', funktion:false, pkte:linspace(-5.5,5.5,110).map(t=>[t*t/3-4, t])},
+  srueck:{name:'S-Kurve mit Rücklauf', funktion:false, pkte:linspace(-2.4,2.4,96).map(t=>[t*t*t-3*t, 2*t])}
+};
+const ST_ARTEN = ['gerade','parabel','kubisch','kreis','liegend','srueck'];
+const ST_XS = [...Array(25).keys()].map(i=>-6+i*0.5);   // Reglerstufen für x
+function stSchnitt(K, x){
+  const P=K.zu ? K.pkte.concat([K.pkte[0]]) : K.pkte, ys=[];
+  for(let i=0;i<P.length-1;i++){ const [x1,y1]=P[i], [x2,y2]=P[i+1];
+    if((x1-x)*(x2-x)>1e-12 || x1===x2) continue;
+    const y=y1+(y2-y1)*(x-x1)/(x2-x1);
+    if(Math.abs(y)<=RG_MAX && !ys.some(v=>Math.abs(v-y)<0.15)) ys.push(y); }
+  return ys.sort((a,b)=>b-a);
+}
+function stTeile(art, i){
+  const K=ST_KURVEN[art], x=ST_XS[i], ys=stSchnitt(K, x), n=ys.length;
+  const svg=UR.mathe.ksSVG({min:RG_MIN, max:RG_MAX, linien:[{pkte:K.pkte, art, zu:K.zu, farbe:'var(--c1)'}], senkrechte:{x}, punkte:ys.map(y=>({x, y, farbe:'var(--x)'}))});
+  const zahl = n===0 ? `Bei x = ${Z(x)} hat die Linie <b>keinen Schnittpunkt</b> mit dem Graphen.` : `Bei x = ${Z(x)} schneidet die Linie den Graphen in ${n===1?'<b>1 Schnittpunkt</b>':`<b>${n} Schnittpunkten</b>`}.`;
+  const folge = n>=2 ? `Zu x = ${Z(x)} gehören ${n} verschiedene y-Werte: <b>keine Funktion</b>.`
+    : n===1 ? 'Zu diesem x gehört genau ein y-Wert. Schiebe weiter: Bei einer Funktion bleibt es überall bei höchstens einem.'
+    : 'Zu diesem x gibt es hier keinen y-Wert (der Graph reicht nicht bis hierher). Schiebe weiter.';
+  return {svg, x, satz:`${zahl} ${folge}`};
+}
+function senkrechtTest(art='kreis', start=0){
+  const T=stTeile(art, ST_XS.indexOf(start)>=0?ST_XS.indexOf(start):12);
+  const knoepfe=ST_ARTEN.map(a=>`<button type="button" class="fu-stk${a===art?' on':''}" data-stk="${a}" aria-pressed="${a===art}">${ST_KURVEN[a].name}</button>`).join('');
+  return `<div class="fu-regler fu-st" data-start="${art}"><div class="fu-stks">${knoepfe}</div><div class="fu-rgb">${T.svg}</div>
+    <label class="fu-rgr"><span class="fu-rgn">x = <b data-stw>${Z(T.x)}</b></span><input type="range" min="0" max="${ST_XS.length-1}" step="1" value="${ST_XS.indexOf(T.x)}" data-sti aria-label="x"></label>
+    <p class="small fu-rgs fu-sts">${T.satz}</p></div>`;
+}
+UR.bindungen.push(app=>{
+  if(!app.querySelectorAll) return;
+  app.querySelectorAll('.fu-st').forEach(box=>{
+    let art=box.dataset.start; const inp=box.querySelector('[data-sti]');
+    const neu=()=>{ const T=stTeile(art, Number(inp.value));
+      box.querySelector('.fu-rgb').innerHTML=T.svg; box.querySelector('.fu-sts').innerHTML=T.satz; box.querySelector('[data-stw]').innerHTML=Z(T.x); };
+    inp.addEventListener('input',neu);
+    box.querySelectorAll('[data-stk]').forEach(b=>b.addEventListener('click',()=>{ art=b.dataset.stk;
+      box.querySelectorAll('[data-stk]').forEach(c=>{ const an=c===b; c.classList.toggle('on',an); c.setAttribute('aria-pressed',an); }); neu(); }));
+  });
+});
+
 UR.funk = {N, W, Z, M, mischen, versuche, merk, esc, ohneBruch, qTextOhne, kText, rechtsText, gleichungT, gleichungQ, gleichungH, yWert, einsetzenT,
   kGanz, kBruch, ganz, dezQ, gleichungFeld, gleichungHTML, gleichungHinweis,
   tabelleHTML, tastenHTML, bruchFeld, kuerzHinweis, punktLesen, punktFeld, punkteHTML, verschieden, KURVEN, kurve,
-  paarAnzahlFeld, paarMengeFeld, paarLesen, paarText, PAAR_TEXT, reglerGraph, RG_ARTEN,
+  paarAnzahlFeld, paarMengeFeld, paarLesen, paarText, PAAR_TEXT, reglerGraph, RG_ARTEN, senkrechtTest,
   aufg:t=>UR.dreiecke.aufg(t)};
 })(window.UR = window.UR || {});
 </script>
@@ -25144,8 +25207,9 @@ const erklaerung = {
     return `<section class="sheet"><h2>Funktionen</h2>
     <div class="rule"><h3>Was ist eine Funktion?</h3><p>Eine <b>Funktion</b> ist eine eindeutige Zuordnung zwischen zwei Größen: Jedem x-Wert (<b>unabhängige Variable</b>) wird
       <b>genau ein</b> y-Wert (<b>abhängige Variable</b>) zugeordnet. Probe: Eine senkrechte Linie schneidet den Graphen höchstens einmal.</p>
-      <div class="pr-zwei">${ksSVG(Object.assign({}, KS, {linien:[{pkte:K.pkte, art:K.art, zu:K.zu, farbe:'var(--c1)'}], senkrechte:{wandern:true}}))}</div>
-      <p>${K.text}: Die senkrechte Linie schneidet manchmal zweimal. <b>Keine Funktion.</b></p></div>
+      <p class="small muted">Probier den <b>Senkrechtentest</b> aus: Wähle einen Graphen und schiebe die gestrichelte Linie. Die Schnittpunkte werden markiert und gezählt.</p>
+      ${F.senkrechtTest(K.art==='kreis'?'kreis':'liegend')}
+      <p><b>Funktion:</b> Die Linie schneidet den Graphen überall höchstens einmal. <b>Keine Funktion:</b> Es gibt eine Stelle x mit zwei oder mehr Schnittpunkten.</p></div>
     <div class="rule"><h3>Lineare Funktionen</h3><p>Funktionsgleichung y = <span class="fu-k">k</span> · x + <span class="fu-d">d</span>. Der Graph ist eine <b>Gerade</b>.
       <span class="fu-k">k</span> ist die <b>Steigung</b> (wie stark die Gerade steigt oder fällt), <span class="fu-d">d</span> der <b>y-Achsenabschnitt</b> (dort schneidet sie die y-Achse).</p>
       <p>k positiv: Die Gerade steigt. k negativ: Sie fällt. Je größer k, desto steiler.</p>
@@ -25197,6 +25261,7 @@ function tabDaten(form, leicht){
     let k, d, xs;
     if(leicht){ k=[kGanz(3),1]; d=[rnd(-4,4),1]; xs=[0,1,2]; }
     else if(form==='homogen_ganz'){ k=Math.random()<.75?[kGanz(4),1]:N([pick([5,15,25])*pick([1,-1]),10]); d=[0,1]; xs=xWerte(1,3); }
+    else if(form==='inhomogen'){ k=Math.random()<.6?[kGanz(3),1]:kBruch(2,4,3); d=[kGanz(5),1]; xs=xWerte(k[1], 3); }
     else if(form==='k_bruch'){ k=kBruch(2,5); d=[rnd(-5,5),1]; xs=xWerte(k[1], 3); }
     else if(form==='inhomogen_negativ'){ k=Math.random()<.5?[-rnd(1,4),1]:N([-rnd(1,4), pick([2,4])]); d=[kGanz(5),1]; xs=xWerte(1,4); }
     else if(form==='d_komma'){ k=Math.random()<.6?[kGanz(3),1]:N([pick([1,3])*pick([1,-1]),2]); d=N([(2*rnd(0,4)+1)*pick([1,-1]),2]); xs=xWerte(1,3); }
@@ -25206,7 +25271,7 @@ function tabDaten(form, leicht){
   });
 }
 // Rechnung je Zeile als HTML
-const rechnungH = (D, mark=[]) => `<div class="fu-rechnung">${D.xs.map((x,i)=>`<p class="ex${mark.includes(i)?' fu-markp':''}">x = ${Z(x)}: ${H(einsetzenT(D.k,D.d,x))}</p>`).join('')}</div>`;
+const rechnungH = (D, mark=[]) => `<div class="fu-rechnung">${D.xs.map((x,i)=>`<div class="fu-rz${mark.includes(i)?' fu-markp':''}"><div class="fu-rx">x = ${Z(x)}</div><div class="fu-rr ex">${H(einsetzenT(D.k,D.d,x))}</div><div class="fu-rp">→ Punkt (${Z(x)}|${H(qt(D.ys[i]))})</div></div>`).join('')}</div>`;
 // Papierfassung: Tabelle mit leeren y-Zellen, Lösung mit Werten
 const tabPapier = t => ({aufgabe:`${UR.papier.angabe(t)}${tabelleHTML(t.xs, null)}`, loesung:tabelleHTML(t.xs, t.ys), lead:t.lead||undefined, aufwand:2});
 
@@ -25368,7 +25433,13 @@ const plus = ['steigung','fehler','ablesen','xwerte'];
 const plusHint = 'Graph mit Steigungsdreieck · Fehler in der Wertetabelle · Werte am Graphen ablesen · Passende x-Werte wählen';
 
 /* ---------- Erklärung ---------- */
-const beispiel = () => tabDaten(pick(['k_bruch','inhomogen_negativ']), false);
+// Vorzeichen von k wechselt: nach zwei gleichen kommt sicher das andere, sonst ist der Wechsel wahrscheinlicher (kein Zufall mit Schlagseite)
+const letzteVz = [];
+const naechstesVz = () => { const n=letzteVz.length, a=letzteVz[n-1], b=letzteVz[n-2];
+  const vz = n && a===b ? -a : n ? (Math.random()<.65 ? -a : a) : pick([1,-1]);
+  letzteVz.push(vz); if(letzteVz.length>2) letzteVz.shift(); return vz; };
+const beispiel = () => { const vz=naechstesVz();
+  return versuche(()=>{ const D=tabDaten(pick(['k_bruch','inhomogen','inhomogen','d_komma']), false); return D&&W(D.k)*vz>0 ? D : null; }); };
 const erklaerung = {
   beispiele: ()=>({b:beispiel()}),
   neu(kind,E){ if(kind==='tabelle') E.b=beispiel(); },
@@ -25382,7 +25453,7 @@ const erklaerung = {
     <div class="rule"><h3>Graph</h3><p>Die Punkte (x|y) ins Koordinatensystem eintragen und mit dem Lineal verbinden. Bei linearen Funktionen genügen <b>zwei Punkte</b>.</p></div>
     <div class="rule"><h3>Steigungsdreieck</h3><p>Schneller: bei <span class="fu-d">d</span> auf der y-Achse beginnen, den <b>Nenner</b> von <span class="fu-k">k</span> nach rechts,
       den <b>Zähler</b> nach oben (k positiv) bzw. unten (k negativ).</p>
-      ${ksSVG({min:-b, max:b, geraden:[{k:W(k), d:d0, farbe:'var(--c2)'}], steigung:[{x:0, y:d0, dx:k[1], dy:k[0]}], punkte:[{x:0, y:d0, name:'d', farbe:'var(--x)'}]})}</div>
+      <p class="small muted">Probier es aus: Schiebe die Regler für k und d, das Steigungsdreieck geht mit.</p>${F.reglerGraph('lin', {k, d:D.d})}</div>
     <p class="small muted">Das steht auch in deinem Mathe Know How Funktionen.</p>
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
   }
@@ -25712,12 +25783,34 @@ function zahlen(S, o={}){
   const d=dezQ(pick(S.d)), kp=pick(S.k), k=dezQ(S.art==='abnahme'?-kp:kp);
   return {d, k, kp};
 }
-// Satz der Sachlage; farbig: d rot, k blau (Markierung für die geführten Aufgaben)
+// Satz der Sachlage; farbig: d rot, k blau (Markierung für die geführten Aufgaben).
+// Variante v = {t: 0 (Satz 1) | 1 (Satz 2, k zuerst) | 2 (zwei Sätze „… beträgt …“), d: true (d zuerst) | false, vor, nach: Zusatzsätze mit Zahlen, die man nicht braucht}
+const ARTIKEL = {taxi:['Die','Der'], wasser:['Die','Der'], handy:['Die','Der'], transporter:['Die','Der'], handwerker:['Die','Der'],
+  behaelter:['Die','Die'], kerze:['Die','Die'], tank:['Der','Der'], eisbaer:['Das','Die'], akku:['Der','Die']};
+const EXTRA = {
+  kosten:['Der Tarif gilt seit 2024.', 'Familie Berger hat schon 3 Angebote verglichen.', 'Das Angebot gilt für Privatkunden.', 'Herr Aigner nutzt den Dienst seit 4 Jahren.', 'Stand der Preise: 1. Jänner 2027.', 'Das Unternehmen hat 12 Mitarbeiter*innen.'],
+  abnahme:['Die Messung wurde um 8 Uhr gestartet.', 'Zwei Schüler*innen beobachten den Vorgang.', 'Das Protokoll trägt die Nummer 14.', 'Der Raum hat konstant 21 °C.', 'Die Beobachtung wird in 5 Gruppen ausgewertet.'],
+  homogen:['Der Verkauf läuft täglich von 8 bis 18 Uhr.', 'Heute sind 15 Kund*innen da.', 'Die Kasse ist von Montag bis Samstag besetzt.']
+};
+function variante(S, o={}){
+  const art=S.art, kosten=art!=='homogen', mitDrei=!!(ARTIKEL[S.id]&&S.dL&&S.kL);
+  let dErst = o.dErst===undefined ? Math.random()<.5 : o.dErst;      // o.dErst: Reihenfolge erzwingen (sonst zufällig)
+  const t = art==='homogen' ? 0 : (mitDrei&&Math.random()<.4 ? 2 : (dErst?0:1));
+  if(t<2) dErst = t===0;
+  const ex = EXTRA[art], lang = Math.random()<.35;
+  const a = Math.random()<.65 ? pick(ex) : '', b = (lang||!a) && Math.random()<.7 ? pick(ex.filter(x=>x!==a)) : '';
+  return {t, d:dErst, vor:a, nach:b, kosten};
+}
 function satz(S, Z0, o={}){
   const dT=S.art==='homogen'?'':fmt(S, W(Z0.d)), kShow=S.conv?Math.round(Math.abs(W(Z0.k))*S.conv.f*100)/100:Math.abs(W(Z0.k));
-  const kT=S.conv?`${Z(kShow)} ${S.conv.e}`:fmt(S, kShow);
-  const tmpl=o.zuletzt&&S.s2?S.s2:S.s1, mk=(t,c)=>o.farbig?`<span class="${c}">${t}</span>`:t;
-  return tmpl.replace('{d}', mk(dT,'fu-d')).replace('{k}', mk(kT,'fu-k'));
+  const kT=S.conv?`${Z(kShow)} ${S.conv.e}`:fmt(S, kShow), mk=(t,c)=>o.farbig?`<span class="${c}">${t}</span>`:t;
+  const v=o.v||{t:o.zuletzt&&S.s2?1:0, d:!(o.zuletzt&&S.s2), vor:'', nach:''};
+  let kern;
+  if(v.t===2){
+    const [ad, ak]=ARTIKEL[S.id], sd=`${ad} ${S.dL} beträgt ${mk(dT,'fu-d')}.`, sk=`${ak} ${S.kL} beträgt ${mk(kT,'fu-k')}.`;
+    kern = v.d ? `${sd} ${sk}` : `${sk} ${sd}`;
+  } else kern=(v.t===1&&S.s2?S.s2:S.s1).replace('{d}', mk(dT,'fu-d')).replace('{k}', mk(kT,'fu-k'));
+  return [v.vor, kern, v.nach].filter(Boolean).join(' ');
 }
 const yFmt = (S, q) => fmt(S, W(q));
 const gleichH = (Z0, o={}) => gleichungH(Z0.k, Z0.d, Object.assign({dez:true}, o));
@@ -25751,16 +25844,16 @@ const typen = {
   gleichung(ctx){
     const leicht=ctx&&ctx.leicht, form=leicht?pick(['grundgebuehr','abnahme']):pick(['grundgebuehr','abnahme','umrechnung','homogen','d_zuletzt']);
     const S=pick(nach(s=>({grundgebuehr:s.art==='kosten', d_zuletzt:s.art==='kosten'||(s.art==='abnahme'&&!s.conv), abnahme:s.art==='abnahme'&&!s.conv, umrechnung:!!s.conv, homogen:s.art==='homogen'}[form])&&!(s.zaehler&&leicht)));
-    const Z0=zahlen(S), felder=gleichungFeld(Z0.k, Z0.d), zuletzt=form==='d_zuletzt';
+    const Z0=zahlen(S), felder=gleichungFeld(Z0.k, Z0.d), zuletzt=form==='d_zuletzt', v=variante(S, zuletzt?{dErst:false}:{});
     const ohne=(S.xSpec&&S.ySpec)?` Bezeichne ${S.bez} mit x und ${S.yBez} mit y.`:'';
     const frage=`${ohne} Stelle die Funktionsgleichung auf!`;
     const umr=S.conv?` (${Z(Math.round(Math.abs(W(Z0.k))*S.conv.f*100)/100)} ${S.conv.e} = ${Z(Math.abs(W(Z0.k)))} ${S.yE}; rechne in ${S.yE} um)`:'';
     return aufg({kind:'zahlen', form, text:true, sach:S.id, k:Z0.k, d:Z0.d,
-      q:`${satz(S,Z0,{zuletzt})}${frage}`, qh:`${satz(S,Z0,{zuletzt, farbig:leicht})}${frage}`,
+      q:`${satz(S,Z0,{v})}${frage}`, qh:`${satz(S,Z0,{v, farbig:leicht})}${frage}`, v,
       lead:leicht?merk('„pro …“ zeigt k, die einmalige Zahl (Grundgebühr, Anfangswert) ist d. Bei Abnahme ist k negativ.'):'',
       felder, felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(Z0.k, Z0.d),
       papier:t=>papierGl(t, Z0, 'Stelle die Funktionsgleichung auf!'),
-      why:`<p>${satz(S,Z0,{zuletzt, farbig:true})}</p><p>„pro …“ gehört zu k${S.art==='abnahme'?' (die Größe nimmt ab, also negativ)':''}, ${S.art==='homogen'?'es gibt keine einmalige Zahl, also d = 0':'die einmalige Zahl ist d'}.${umr}</p><p>${gleichH(Z0,{farbig:true})}</p>`});
+      why:`<p>${satz(S,Z0,{v, farbig:true})}</p><p>„pro …“ gehört zu k${S.art==='abnahme'?' (die Größe nimmt ab, also negativ)':''}, ${S.art==='homogen'?'es gibt keine einmalige Zahl, also d = 0':'die einmalige Zahl ist d'}.${umr}</p><p>${gleichH(Z0,{farbig:true})}</p>`});
   },
   // V2-A02 Mit der Formel berechnen
   formel(ctx){
@@ -25776,7 +25869,7 @@ const typen = {
     const wochen=form==='woche'?` (1 Woche = ${S.zeit.f===168?'168 Stunden':'7 Tage'})`:'';
     const kopf=`${S.titel}: ${gleichQ(Z0)} (x: ${S.xSpec||''}, y: ${S.ySpec||''}).`;
     const q=`${kopf} Berechne mit der Formel: ${S.yN} ${tok.map(t=>`${t.prep} ${t.text}`).join(' und ')}.`;
-    const weg=tok.map(t=>`<p>x = ${Z(t.x)}: ${H(F.einsetzenT(Z0.k, Z0.d, t.x))} = ${fmt(S, W(yQ(Z0,t.x)))}</p>`).join('');
+    const weg=tok.map(t=>`<p>${H(F.einsetzenT(Z0.k, Z0.d, t.x, {fn:true, dez:true}))}${S.geld?` = ${fmt(S, W(yQ(Z0,t.x)))}`:` ${S.yE}`}</p>`).join('');
     const tabelle=form==='tabelle3'?F.tabelleHTML(tok.map(t=>t.x), tok.map(t=>yQ(Z0,t.x))):'';
     return aufg({kind:'zahlen', form, text:true, sach:S.id, k:Z0.k, d:Z0.d, tok, q, qh:`${S.titel}: ${gleichH(Z0)} (x: ${S.xSpec}, y: ${S.ySpec}).<br>Berechne mit der Formel: ${S.yN} ${tok.map(t=>`${t.prep} ${t.text}`).join(' und ')}.${form==='woche'?`<br><span class="small muted">${wochen.trim()}</span>`:''}`,
       lead:leicht?merk('Setze den Wert für x in die Formel ein und rechne Zeile für Zeile.'):'', felder, papierPlatz:3,
@@ -25886,7 +25979,7 @@ const typen = {
 /* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
 const stationen = [
   {id:'S1', name:'Formel aufstellen', hint:'Taxi: 2,50 € Grundgebühr, 1,30 € pro km → y = 1,3x + 2,5', types:['gleichung']},
-  {id:'S2', name:'Einsetzen und berechnen', hint:'y = 6,2 · 120 + 6,6 = 750,60 €', types:['formel']},
+  {id:'S2', name:'Einsetzen und berechnen', hint:'y(120) = 6,2 · 120 + 6,6 = 750,60 €', types:['formel']},
   {id:'S3', name:'k und d in der Sachlage', hint:'y = 0,21x + 66: 66 € fix, 0,21 € pro km', types:['deuten','graph']}
 ];
 const kern = ['gleichung','formel','graph','deuten'];
@@ -25895,17 +25988,17 @@ const plus = ['umkehr','angebote'];
 const plusHint = 'Wie lange, wie weit? · Zwei Angebote vergleichen';
 
 /* ---------- Erklärung ---------- */
-const beispiel = () => { const S=pick(nach(s=>s.art==='kosten'&&!s.zaehler)), Z0=zahlen(S), x=pick(S.xs); return {S, Z0, x}; };
+const beispiel = () => { const S=pick(nach(s=>s.art!=='homogen'&&!s.zaehler)), Z0=zahlen(S), x=pick(S.xs); return {S, Z0, x, v:variante(S)}; };
 const erklaerung = {
   beispiele: ()=>beispiel(),
   neu(kind,E){ if(kind==='sach') Object.assign(E, beispiel()); },
   html(E){ const {S, Z0, x}=E;
     return `<section class="sheet"><h2>Lineare Funktionen in Sachaufgaben</h2>
-    <div class="rule"><h3>Formel aufstellen</h3><p>${satz(S,Z0,{farbig:true})}</p>
+    <div class="rule"><h3>Formel aufstellen</h3><p>${satz(S,Z0,{v:E.v, farbig:true})}</p>
       <p><span class="fu-d">d</span> ist der feste Anteil (Grundgebühr, Anfangswert, Fixkosten), <span class="fu-k">k</span> die Änderung <b>pro</b> Einheit (Preis pro km, Abnahme pro Stunde; bei Abnahme ist k negativ).</p>
       <p class="ex">${gleichH(Z0,{farbig:true})}</p></div>
-    <div class="rule"><h3>Einsetzen</h3><p>x = ${Z(x)} ${S.xE}: ${H(F.einsetzenT(Z0.k, Z0.d, x))} = ${fmt(S, W(yQ(Z0,x)))}</p>
-      <p>Auf gleiche Einheiten achten, zum Beispiel 1 650 ml = 1,65 l oder 1 Woche = 168 Stunden.</p><button class="newex" data-newex="sach">Neues Beispiel</button></div>
+    <div class="rule"><h3>Einsetzen</h3><p>Für x = ${Z(x)} ${S.xE}: ${H(F.einsetzenT(Z0.k, Z0.d, x, {fn:true, dez:true}))}${S.geld?` = ${fmt(S, W(yQ(Z0,x)))}`:` ${S.yE}`}</p>
+      <p>Im Text kann die Reihenfolge wechseln, und manche Zahlen (Jahreszahlen, Anzahlen) brauchst du gar nicht. Suche „pro …“ für k und den einmaligen Wert für d. Auf gleiche Einheiten achten, zum Beispiel 1 650 ml = 1,65 l oder 1 Woche = 168 Stunden.</p><button class="newex" data-newex="sach">Neues Beispiel</button></div>
     <p class="small muted">Das steht auch in deinem Mathe Know How Funktionen.</p>
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
   }
