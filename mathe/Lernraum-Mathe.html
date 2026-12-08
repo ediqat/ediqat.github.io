@@ -2397,7 +2397,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-08.22","datum":"08.12.2026","pruefsumme":"629ab0ac7e2e883c"};
+UR.version = {"nummer":"2026-12-08.23","datum":"08.12.2026","pruefsumme":"442f142d4420d13c"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -26253,7 +26253,7 @@ const typen = {
     }, 3000);
     const namen=['f','g','h','i'].slice(0,fns.length), farben=['var(--c1)','var(--c2)','var(--x)','var(--cop)'];
     const bild=bildAus(fns, {namen});
-    const dinge=fns.map((fn,i)=>({id:'e'+i, html:fn.h, kurz:fn.p})), ans={}; fns.forEach((fn,i)=>ans['e'+i]=namen[i]);
+    const dinge=fns.map((fn,i)=>({id:'e'+i, html:`<span>${fn.h}</span>`, kurz:fn.p})), ans={}; fns.forEach((fn,i)=>ans['e'+i]=namen[i]);
     const ziele=namen.map((n,i)=>({id:n, text:`<span style="color:${farben[i]};font-weight:800">Graph ${n}</span>`}));
     const weg=fns.map((fn,i)=>`<p>${fn.h} → Graph ${namen[i]} (${BILD[fn.art]})</p>`).join('');
     return aufg({kind:'zuordnen', form, text:true, fns:fns.map(fn=>fn.p), bild, dinge:mischen(dinge), ziele, ans,
