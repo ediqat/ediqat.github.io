@@ -807,6 +807,8 @@ table.fu-wt td.fu-mark{background:var(--x-soft);font-weight:800}
 table.fu-wt td.fu-feldzelle{padding:.2em .3em}
 .fu-bfeld input.gl-t{width:5.5em}
 .fu-tasten{justify-content:center}
+.answer.fu-gl{display:flex;flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}.fu-gl .gl-feld{width:auto;flex:1 1 34%;max-width:9em;min-width:0}.fu-gl .gl-zeile{flex-wrap:nowrap}.fu-gl .gl-menge{font-size:1.3rem}.fu-gl .gl-zeile{width:auto}.fu-gl-hinweis{text-align:center;margin:.2em 0 0}
+table.fu-wt.fu-sach th{font-style:normal;font-size:.9em}
 table.fu-wt tr[data-fu-zeile]{cursor:pointer}
 </style>
 </head>
@@ -2392,7 +2394,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-07.11","datum":"07.12.2026","pruefsumme":"bbb9a0bd9a131ccc"};
+UR.version = {"nummer":"2026-12-08.10","datum":"08.12.2026","pruefsumme":"ddc1b2bb6fd0898f"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -4778,7 +4780,7 @@ function graphenSVG(o, g, P){
       const ly=P.setze(Z(Math.abs(st.dy)), px(x2), (py(st.y)+py(y2))/2, st.dx>0?[[6,5,'start'],[-6,5,'end']]:[[-6,5,'end'],[6,5,'start']], 14);
       namen+=`<text class="ks-steigt" x="${lx.tx}" y="${lx.ty}" text-anchor="${lx.anc}" ${halo}>${Z(Math.abs(st.dx))}</text><text class="ks-steigt" x="${ly.tx}" y="${ly.ty}" text-anchor="${ly.anc}" ${halo}>${Z(Math.abs(st.dy))}</text>`; } }
   for(const ge of o.geraden||[]){ const f=ge.farbe||'var(--ink)', a=min-1, b=max+1;
-    s+=`<polyline class="ks-graph" data-art="gerade" data-k="${ge.k}" data-d="${ge.d}" points="${px(a)},${py(ge.k*a+ge.d)} ${px(b)},${py(ge.k*b+ge.d)}" stroke="${f}"/>`;
+    s+=`<polyline class="ks-graph" data-art="gerade" data-k="${ge.k}" data-d="${ge.d}" data-name="${ge.name||''}" points="${px(a)},${py(ge.k*a+ge.d)} ${px(b)},${py(ge.k*b+ge.d)}" stroke="${f}"/>`;
     const pk=[]; for(let x=min; x<=max+1e-9; x+=0.25) pk.push([x, ge.k*x+ge.d]); nameAn(ge.name, pk, f); }
   for(const li of o.linien||[]){ const f=li.farbe||'var(--ink)';
     s+=`<polyline class="ks-graph" data-art="${li.art||'kurve'}" points="${li.pkte.map(([x,y])=>`${px(x)},${py(y)}`).join(' ')}${li.zu?` ${px(li.pkte[0][0])},${py(li.pkte[0][1])}`:''}" stroke="${f}"/>`;
@@ -7413,7 +7415,8 @@ function graphBild(o){
   if(o.kurve!==undefined){ const c=o.kurve, xa=Math.max(c/ymax, xmax/200), l=[];
     for(let i=0;i<=80;i++){ const x=xa*Math.pow(xmax/xa, i/80); l.push(`${px(x).toFixed(1)},${py(c/x).toFixed(1)}`); }
     s+=`<polyline class="pr-kurve" data-c="${c}" points="${l.join(' ')}"/>`; }
-  if(o.linie){ const {k, d}=o.linie, xe=Math.min(xmax, (ymax-d)/k), xa=Math.max(0, -d/k);
+  if(o.linie){ const {k, d}=o.linie; let xa=0, xe=xmax;   // Gerade im Bild abschneiden (k positiv oder negativ)
+    if(k>0){ xa=Math.max(0, -d/k); xe=Math.min(xmax, (ymax-d)/k); } else if(k<0){ xe=Math.min(xmax, -d/k); xa=Math.max(0, (ymax-d)/k); }
     s+=`<line class="pr-gerade pr-linie" data-k="${k}" data-d="${d}" x1="${px(xa).toFixed(1)}" y1="${py(k*xa+d).toFixed(1)}" x2="${px(xe).toFixed(1)}" y2="${py(k*xe+d).toFixed(1)}"/>`; }
   for(const [x,y] of o.hilfe||[]) s+=`<polyline class="pr-hilfe" data-x="${x}" data-y="${y}" points="${px(x).toFixed(1)},${py(0)} ${px(x).toFixed(1)},${py(y).toFixed(1)} ${px(0)},${py(y).toFixed(1)}"/>`;
   for(const [x,y] of o.punkte||[]) s+=`<circle class="pr-pkt" data-x="${x}" data-y="${y}" cx="${px(x).toFixed(1)}" cy="${py(y).toFixed(1)}" r="4.2"/>`;
@@ -7691,7 +7694,7 @@ function tabelleHTML(xs, ys, o={}){
     if(y!==null&&y!==undefined) return `<td class="fu-y${(o.mark||[]).includes(i)?' fu-mark':''}" data-z="${i}">${H(qt(y))}</td>`;
     if(o.felder){ const f=o.felder[fi], id='z'+(fi+(o.start||0)); fi++; return `<td class="fu-feldzelle">${f.feldHTML(id)}</td>`; }
     return `<td class="fu-y fu-leer" data-z="${i}"></td>`; };
-  return `<div class="tablewrap"><table class="fu-wt"><thead><tr><th>x</th><th>y</th></tr></thead><tbody>${xs.map((x,i)=>
+  return `<div class="tablewrap"><table class="fu-wt"><thead><tr><th>${o.kopf?o.kopf[0]:'x'}</th><th>${o.kopf?o.kopf[1]:'y'}</th></tr></thead><tbody>${xs.map((x,i)=>
     `<tr${o.tipp?` data-fu-zeile="${i}"`:''}><td class="fu-x${(o.mark||[]).includes(i)?' fu-mark':''}" data-z="${i}">${Z(x)}</td>${zelle(ys?ys[i]:null, i)}</tr>`).join('')}</tbody></table></div>`;
 }
 // Tastenreihe unter Feldern mit Bruch: „−“ und „Bruch“ (wirken auf das zuletzt benutzte Feld)
@@ -7745,7 +7748,38 @@ const KURVEN = {
 };
 const kurve = art => KURVEN[art]();
 
+/* ---------- Zahlen für Aufgaben (seit Paket 2) ---------- */
+const kGanz = (b=4) => pick([...Array(2*b+1).keys()].map(i=>i-b).filter(x=>x));
+const kBruch = (nmin=2, nmax=5, zmax=4) => versuche(()=>{ const n=rnd(nmin,nmax), q=N([rnd(1,zmax)*pick([1,-1]), n]); return q[1]>1 ? q : null; });
+const ganz = q => N(q)[1]===1;
+// Dezimalzahl (höchstens 2 Nachkommastellen) als Bruch
+const dezQ = x => N([Math.round(x*100), 100]);
+
+/* ---------- Funktionsgleichung „y = [ ]x + [ ]“ (V1, V2) ----------
+   Zwei Bruchfelder (k und d, exakt, gekürzt; 0,5 und 1/2 gleich, d mit Vorzeichen) und eine gemeinsame Tastenreihe.
+   gleichungFeld(k, d) → [Feld k, Feld d]; gleichungHTML(felder, i) → Zeile für t.felderHTML (Felder i und i+1);
+   gleichungHinweis(k, d, i) → t.hinweisNach (kürzen, k und d vertauscht, Vorzeichen von k, Bruch umgedreht, d). */
+const gleichungFeld = (k, d) => [bruchFeld('k', k, {label:'k (Steigung)'}), bruchFeld('d', d, {label:'d (y-Achsenabschnitt)'})];
+const gleichungHTML = (felder, i=0, o={}) => `<div class="answer fu-gl"><span class="gl-menge">y =</span>${felder[i].feldHTML('z'+i)}<span class="gl-menge">x +</span>${felder[i+1].feldHTML('z'+(i+1))}</div>${o.ohneTasten?'':tastenHTML()}<p class="small muted fu-gl-hinweis">Schreibe d mit Vorzeichen: bei y = 2x − 3 ist d = −3.</p>`;
+function gleichungHinweis(k, d, i=0){
+  k=N(k); d=N(d);
+  const passt = (wert, roh) => bruchFeld('', wert).lesen(roh)===1;
+  return erg => {
+    const a=erg[i], b=erg[i+1]; if(!a||!b) return '';
+    if((a.wertOk&&!a.formOk)||(b.wertOk&&!b.formOk)) return 'Der Wert stimmt. Kürze den Bruch noch.';
+    if(a.zahlOk&&b.zahlOk) return '';
+    if(!a.zahlOk&&!b.zahlOk&&passt(d,a.roh)&&passt(k,b.roh)) return 'Hast du k und d vertauscht? k ist die Steigung, d der y-Wert bei x = 0.';
+    if(!a.zahlOk){
+      if(k[0]&&passt(N([-k[0],k[1]]),a.roh)) return 'Prüfe das Vorzeichen von k: Steigt die Gerade, ist k positiv, fällt sie, ist k negativ.';
+      if(Math.abs(k[0])!==1&&k[0]&&passt(N([k[1],k[0]]),a.roh)) return 'Prüfe k: Es ist die Änderung von y (nach oben oder unten) geteilt durch die Änderung von x (nach rechts).';
+      return 'Prüfe k: Wie viel ändert sich y, wenn x um 1 größer wird?';
+    }
+    return 'Prüfe d: Das ist der y-Wert bei x = 0, dort schneidet die Gerade die y-Achse.';
+  };
+}
+
 UR.funk = {N, W, Z, M, mischen, versuche, merk, esc, ohneBruch, qTextOhne, kText, rechtsText, gleichungT, gleichungQ, gleichungH, yWert, einsetzenT,
+  kGanz, kBruch, ganz, dezQ, gleichungFeld, gleichungHTML, gleichungHinweis,
   tabelleHTML, tastenHTML, bruchFeld, kuerzHinweis, punktLesen, punktFeld, punkteHTML, verschieden, KURVEN, kurve,
   aufg:t=>UR.dreiecke.aufg(t)};
 })(window.UR = window.UR || {});
@@ -25119,6 +25153,529 @@ const erklaerung = {
 };
 
 UR.kompetenzAnmelden({id:'M-Funk-G2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/4.1 Funktionen/M-Funk-V1.js */
+/* Baustein M-Funk-V1: „Ich kann für lineare Funktionen Funktionsgleichungen ermitteln.“
+   Steckbrief: M-Funk-V1.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Eingabe immer im Feld
+   „y = [k]x + [d]“ (Bruch-Taste, 0,5 und 1/2 gleich, Brüche gekürzt, d mit Vorzeichen). Geführter Einstieg: Merkkarte
+   „zuerst d, dann k“ und leichte Zahlen (zwei Zeilen, k ganz); beim Ablesen aus dem Graphen zeigt das Bild das Steigungsdreieck.
+   Felder und Bilder aus funktionen.js, koordinatensystem.js und gleichungen.js. */
+(function(UR){
+const {rnd, pick} = UR;
+const F = UR.funk;
+const {N, W, Z, M, mischen, versuche, merk, gleichungQ, gleichungH, yWert, tabelleHTML, gleichungFeld, gleichungHTML, gleichungHinweis, kGanz, kBruch, ganz, dezQ, aufg} = F;
+const {ksSVG} = UR.mathe;
+const {qt, H} = UR.glei;
+const MERK_TAB = merk('Zuerst d: So viel ist y bei x = 0. Dann k: Setze einen zweiten Punkt in y = k · x + d ein und löse nach k auf.');
+const MERK_GRAPH = merk('Zuerst d: Dort schneidet die Gerade die y-Achse. Dann k mit dem Steigungsdreieck: nach rechts (Nenner), nach oben oder unten (Zähler).');
+const par = q => N(q)[0]<0 ? `(${qt(N(q))})` : qt(N(q));
+// k als Bruch oder Dezimalzahl (nur Anzeige in Gleichungen): abbrechende Brüche mit Komma
+const KDEZ = [[1,2],[3,2],[5,2],[-1,2],[-3,2],[-5,2]];
+
+/* ---------- Zahlen ---------- */
+// Gleichung für die Wertetabelle (A01): k, d und die x-Werte (x = 0 immer dabei, außer beim Preis pro Stück)
+function tabDaten(form, leicht){
+  return versuche(()=>{
+    let k, d, xs, n=rnd(2,4);
+    const rest = (pool, m) => mischen(pool.filter(x=>x!==0)).slice(0, m);
+    if(leicht){ k=[kGanz(3),1]; d=form==='homogen'?[0,1]:[pick([-4,-3,-2,-1,1,2,3,4]),1]; xs=[0, pick([1,2])]; }
+    else if(form==='homogen'){ k=pick([()=>[kGanz(5),1], ()=>N(pick(KDEZ)), ()=>kBruch(2,4,3)])(); d=[0,1]; const v=k[1]; xs=[0, ...rest([-4,-3,-2,-1,1,2,3,4,5,6].map(x=>x*v), n-1)]; }
+    else if(form==='inhomogen'){ k=[kGanz(4),1]; d=[pick([-5,-4,-3,-2,-1,1,2,3,4,5]),1]; xs=[0, ...rest([-3,-2,-1,1,2,3,4,5], n-1)]; }
+    else { k=Math.random()<.5?kBruch(2,5,4):N(pick(KDEZ)); d=Math.random()<.5?[rnd(-5,5),1]:N([(2*rnd(0,3)+1)*pick([1,-1]),2]); const v=k[1]; xs=[0, ...rest([-2,-1,1,2,3].map(x=>x*v), n-1)]; }
+    const ys=xs.map(x=>yWert(k,d,x));
+    return ys.every(y=>Math.abs(W(y))<=24&&N(y)[1]<=5) ? {k:N(k), d:N(d), xs, ys} : null;
+  });
+}
+// Sachtabellen (Stück/Preis, Strecke/Preis …): mit und ohne Grundgebühr
+const SACH_HOM = [
+  {kopf:['Buntstifte (Stück)','Preis (€)'], k:[0.3,0.5,0.8,1.2,1.5], xs:[1,2,3,5,10,12,20]},
+  {kopf:['Äpfel (kg)','Preis (€)'], k:[1.2,1.8,2.5,3.2,3.6], xs:[1,2,3,4,5,8]},
+  {kopf:['Benzin (l)','Preis (€)'], k:[1.6,1.7,1.9,2.1], xs:[10,20,30,40,50]}];
+const SACH_INH = [
+  {kopf:['Strecke (km)','Preis (€)'], d:[2,2.5,3,3.5,4], k:[1,1.2,1.5,2,2.5], xs:[1,2,3,4,5,6,8,10]},
+  {kopf:['Zeit (h)','Kosten (€)'], d:[20,30,45,60], k:[15,25,40,48], xs:[1,2,3,4,5,6]},
+  {kopf:['Tage','Gesamtkosten (€)'], d:[10,15,20,25], k:[4,5,8,12], xs:[1,2,3,4,5,7]}];
+function sachDaten(){
+  const hom=Math.random()<.5, S=pick(hom?SACH_HOM:SACH_INH), k=dezQ(pick(S.k)), d=hom?[0,1]:dezQ(pick(S.d));
+  const xs = hom ? mischen(S.xs).slice(0, rnd(2,3)).sort((a,b)=>a-b) : [0, ...mischen(S.xs).slice(0, rnd(1,3))];
+  return {k, d, xs, ys:xs.map(x=>yWert(k,d,x)), kopf:S.kopf, hom};
+}
+// Rechenweg als HTML
+function wegH(D){
+  const {k, d, xs, ys}=D, i0=xs.indexOf(0), i=xs.findIndex(x=>x!==0);
+  let s='';
+  if(i0<0) s=`<p>Es gibt keine Grundgebühr, also ist d = 0. Dann ist k = y : x = ${H(qt(ys[i]))} : ${Z(xs[i])} = ${H(qt(k))}.</p>`;
+  else { s=`<p>d ist der y-Wert bei x = 0: d = ${H(qt(d))}.</p>`;
+    s+=`<p>Zweiter Punkt (${Z(xs[i])}|${H(qt(ys[i]))}) einsetzen: ${H(qt(ys[i]))} = k · ${Z(xs[i])} + ${H(par(d))}, also k = (${H(qt(ys[i]))} − ${H(par(d))}) : ${Z(xs[i])} = ${H(qt(k))}.</p>`; }
+  return `${s}<p>Funktionsgleichung: ${gleichungH(k,d,{farbig:true})}</p>`;
+}
+const papierGl = (t, k, d, lead) => ({aufgabe:UR.papier.mitBild(`${UR.papier.angabe(t)}${UR.papier.linie('y =')}`, t.bild), loesung:gleichungH(k,d), lead, aufwand:2});
+
+/* ---------- Geraden für Graphen (A02, A03, N01) ---------- */
+// Gerade durch (0|d) und (n|d + a) mit Gitterpunkten im Bereich −6 … 6
+function geradeDaten(form){
+  return versuche(()=>{
+    let k, d;
+    if(form==='homogen_dreieck'){ k=Math.random()<.5?[kGanz(3),1]:kBruch(2,5,4); d=[0,1]; }
+    else if(form==='inhomogen'){ k=[rnd(1,3),1]; d=[pick([-5,-4,-3,-2,-1,1,2,3,4,5]),1]; }
+    else if(form==='k_negativ'){ k=Math.random()<.5?[-rnd(1,3),1]:N([-rnd(1,4), rnd(2,5)]); d=[rnd(-5,5),1]; }
+    else if(form==='k_bruch'){ k=kBruch(2,5,4); d=[rnd(-4,4),1]; }
+    else { k=[kGanz(2),1]; d=N([(2*rnd(0,3)+1)*pick([1,-1]),2]); }   // d_komma
+    k=N(k); if(form==='k_bruch'&&k[1]===1) return null;
+    const dw=W(d), y1=dw+W(k)*k[1];
+    const links=dw-W(k)*k[1];
+    return k[1]<=5&&Math.abs(y1)<=6&&(Math.abs(links)<=6||k[1]>3) ? {k, d:N(d)} : null;
+  });
+}
+// Bild: Gerade mit den beiden abgelesenen Gitterpunkten, auf Wunsch mit Steigungsdreieck
+function geradeBild(k, d, o={}){
+  const dw=W(d), n=k[1], a=k[0], y1=dw+a;
+  const geraden=[{k:W(k), d:dw, farbe:o.farbe||'var(--c1)', name:o.name}];
+  const punkte=[{x:0, y:dw, farbe:'var(--x)'}, {x:n, y:y1, farbe:'var(--x)'}];
+  return ksSVG({min:-6, max:6, halb:!!o.halb, geraden, punkte, steigung:o.dreieck?[{x:0, y:dw, dx:n, dy:a}]:undefined});
+}
+const wegGraph = (k, d) => `<p>d: Die Gerade schneidet die y-Achse bei ${H(qt(d))}.</p><p>k: Vom Punkt (0|${H(qt(d))}) ${k[1]} nach rechts und ${Math.abs(k[0])} nach ${k[0]>0?'oben':'unten'}: k = ${H(qt(k))}.</p><p>Funktionsgleichung: ${gleichungH(k,d,{farbig:true})}</p>`;
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // V1-A01 Gleichung aus der Wertetabelle
+  tabelle(ctx){
+    const leicht=ctx&&ctx.leicht, w=pick(['homogen','inhomogen','k_bruch','sach']);
+    const form = leicht ? pick(['homogen','inhomogen']) : w;
+    const D = form==='sach' ? sachDaten() : tabDaten(form, leicht);
+    const kopf = form==='sach' ? D.kopf : null;
+    const felder=gleichungFeld(D.k, D.d);
+    const tipp = '(Tipp: Ermittle zuerst d, dann k)';
+    const keinD = form==='sach'&&D.hom ? ' Es gibt keine Grundgebühr.' : '';
+    return aufg({kind:'zahlen', form, text:true, k:D.k, d:D.d, xs:D.xs, ys:D.ys,
+      q:`Bestimme die zugehörige Funktionsgleichung zur Wertetabelle: x = ${D.xs.map(Z).join('; ')}, y = ${D.ys.map(y=>qt(y)).join('; ').replace(/\//g,' durch ')}!${keinD} ${tipp}`,
+      qh:`Bestimme die zugehörige Funktionsgleichung!${keinD}<br><span class="small muted">${tipp}</span>${tabelleHTML(D.xs, D.ys, {kopf})}`,
+      lead:leicht?MERK_TAB:'', felder, felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(D.k, D.d),
+      papier:t=>papierGl(t, D.k, D.d, 'Bestimme die Funktionsgleichung!'), why:wegH(D)});
+  },
+  // V1-A02 Gleichung aus dem Graphen
+  graph(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['homogen_dreieck','inhomogen','k_negativ','k_bruch','d_komma']);
+    const {k, d}=geradeDaten(form), dreieck=leicht||form==='homogen_dreieck', halb=form==='d_komma';
+    const bild=geradeBild(k, d, {dreieck, halb}), felder=gleichungFeld(k, d);
+    return aufg({kind:'zahlen', form, text:true, k, d, dreieck, q:'Lies d und k aus dem Graphen ab und gib die Funktionsgleichung an!', qh:`Lies d und k aus dem Graphen ab und gib die Funktionsgleichung an!${dreieck?'<br><span class="small muted">Das Steigungsdreieck hilft dir beim Ablesen von k.</span>':''}`,
+      bild, lead:leicht?MERK_GRAPH:'', felder, felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(k, d),
+      papier:t=>papierGl(t, k, d, 'Lies d und k aus dem Graphen ab!'),
+      loesungBild:geradeBild(k, d, {dreieck:true, halb}), why:wegGraph(k, d)});
+  },
+  // V1-A03 Gleichungen den Geraden zuordnen
+  zuordnen(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['gleiches_d','gleiches_k','gemischt']), nL=leicht?2:pick([3,4]);
+    const KP=[[-3,1],[-2,1],[-1,1],[-1,2],[1,2],[1,1],[2,1],[3,1]];
+    const geraden=versuche(()=>{
+      let l;
+      if(form==='gleiches_d'){ const d=rnd(-3,3); l=mischen(KP).slice(0,nL).map(k=>({k, d:[d,1]})); if(l.some((a,i)=>l.some((b,j)=>j>i&&Math.abs(W(a.k)-W(b.k))<.5))) return null; }
+      else if(form==='gleiches_k'){ const k=pick(KP); l=mischen([-4,-3,-2,-1,0,1,2,3,4]).slice(0,nL).map(d=>({k, d:[d,1]})); if(l.some((a,i)=>l.some((b,j)=>j>i&&Math.abs(W(a.d)-W(b.d))<2))) return null; }
+      else { l=[...Array(nL)].map(()=>({k:pick(KP), d:[rnd(-4,4),1]}));
+        if(l.some((a,i)=>l.some((b,j)=>j>i&&Math.abs(W(a.k)-W(b.k))<1&&Math.abs(W(a.d)-W(b.d))<2))) return null; }
+      return l;
+    });
+    const nGl = !leicht&&form==='gemischt'&&nL===4 ? 3 : nL;   // ein Ablenker: Gerade ohne Gleichung
+    const namen=['f','g','h','i'].slice(0,nL), farben=['var(--c1)','var(--c2)','var(--x)','var(--cop)'];
+    const bild=ksSVG({min:-6, max:6, geraden:geraden.map((g,i)=>({k:W(g.k), d:W(g.d), farbe:farben[i], name:namen[i]}))});
+    const mitGl=mischen(geraden.map((g,i)=>i)).slice(0,nGl);
+    const dinge=mitGl.map(i=>({id:'e'+i, html:gleichungH(geraden[i].k, geraden[i].d, {dez:true}), kurz:gleichungQ(geraden[i].k, geraden[i].d, {dez:true})})), ans={};
+    mitGl.forEach(i=>ans['e'+i]=namen[i]);
+    const ziele=namen.map((n,i)=>({id:n, text:`<span style="color:${farben[i]};font-weight:800">Gerade ${n}</span>`}));
+    const weg=mitGl.map(i=>`<p>${gleichungH(geraden[i].k, geraden[i].d, {farbig:true, dez:true})} → Gerade ${namen[i]} (schneidet die y-Achse bei ${H(qt(geraden[i].d))}, ${geraden[i].k[0]>0?'steigt':'fällt'})</p>`).join('');
+    return aufg({kind:'zuordnen', form, text:true, geraden, namen, bild, dinge, ziele, ans,
+      q:`Ordne den Funktionen die passende Funktionsgleichung zu: ${mitGl.map(i=>gleichungQ(geraden[i].k, geraden[i].d, {dez:true})).join('; ')}`,
+      qh:`Ordne den Funktionen die passende Funktionsgleichung zu!`, lead:leicht?merk('Achte auf d (Schnittpunkt mit der y-Achse) und auf das Vorzeichen von k.'):'',
+      why:`${weg}${nGl<nL?'<p>Eine Gerade passt zu keiner Gleichung (Ablenker).</p>':''}`});
+  },
+  /* ---------- Plus ---------- */
+  // V1-A04 (Plus) Parallele Geraden
+  parallel(){
+    const form=pick(['nicht_parallel','parallele_durch','was_gleich']);
+    const KS=[[1,3],[-1,3],[1,2],[-1,2],[3,4],[-3,4],[2,1],[-2,1],[1,1],[-1,1],[3,2],[-3,2],[1,4],[-1,4]];
+    const kz=pick(KS), kAnders=versuche(()=>{ const k=N(pick(KS)); return Math.abs(W(k)-W(kz))>=.3&&!(k[0]===kz[0]&&k[1]===kz[1]) ? k : null; });
+    const KDz = N(kz);
+    if(form==='parallele_durch'){
+      const d=rnd(-5,5), g0=rnd(-5,5); if(g0===d) return typen.parallel();
+      const felder=gleichungFeld(KDz, [d,1]);
+      return aufg({kind:'zahlen', form, text:true, k:KDz, d:[d,1], q:`Gib die Gleichung der Parallelen zu ${gleichungQ(KDz,[g0,1],{dez:true})} durch den Punkt (0|${Z(d)}) an!`,
+        qh:`Gib die Gleichung der Parallelen zu ${gleichungH(KDz,[g0,1],{dez:true})} durch den Punkt (0|${Z(d)}) an!`, felder, felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(KDz,[d,1]),
+        papier:t=>papierGl(t, KDz, [d,1], 'Gib die Gleichung der Parallelen an!'),
+        why:`<p>Parallele Geraden haben dasselbe k = ${H(qt(KDz))}. Der Punkt (0|${Z(d)}) liegt auf der y-Achse, also ist d = ${Z(d)}.</p><p>${gleichungH(KDz,[d,1],{farbig:true})}</p>`});
+    }
+    const n=4, ds=mischen([-4,-3,-2,-1,0,1,2,3,4]).slice(0,n), anders=rnd(0,n-1), ks=ds.map((d,i)=>i===anders?kAnders:KDz), NAM=['f','g','h','i'];
+    const zeig = (k,i) => gleichungQ(k, [ds[i],1], {dez:Math.random()<.5, name:NAM[i]});
+    const texte=ks.map((k,i)=>({q:zeig(k,i)}));
+    const hQ=ks.map((k,i)=>gleichungH(k,[ds[i],1],{dez:true, name:NAM[i]}));
+    if(form==='nicht_parallel'){
+      // „y = 0,5x“-Schreibweise mischen: gleiche k bleiben gleich (0,5 = 1/2)
+      return aufg({kind:'fragen', form, text:true, ks, ds, q:`Welche Gerade ist nicht parallel zu den anderen? ${texte.map(x=>x.q).join('; ')}`,
+        qh:`Welche Gerade ist nicht parallel zu den anderen?<br>${hQ.join('<br>')}`, lead:'Tippe die Gerade an, die nicht parallel ist!',
+        gruppen:[{optionen:NAM.map((nm,i)=>[nm, hQ[i]]), ans:NAM[anders], klasse:'lang'}],
+        why:`<p>Parallele Geraden haben dasselbe k. Hier ist k = ${H(qt(KDz))} bei drei Geraden, nur ${NAM[anders]} hat k = ${H(qt(kAnders))}.</p>`});
+    }
+    // was_gleich: drei parallele Geraden
+    const k3=[0,1,2].map(i=>KDz), d3=ds.slice(0,3), h3=k3.map((k,i)=>gleichungH(k,[d3[i],1],{dez:true, name:NAM[i]}));
+    return aufg({kind:'fragen', form, text:true, ks:k3, ds:d3, q:`Die drei Geraden sind parallel: ${k3.map((k,i)=>gleichungQ(k,[d3[i],1],{dez:true, name:NAM[i]})).join('; ')}. Was ist bei den Funktionsgleichungen gleich?`,
+      qh:`Die drei Geraden sind parallel:<br>${h3.join('<br>')}<br>Was ist bei den Funktionsgleichungen gleich?`, lead:'Wähle eine Antwort!',
+      gruppen:[{optionen:[['k','k (die Steigung)'],['d','d (der y-Achsenabschnitt)'],['kd','k und d'],['nichts','nichts']], ans:'k', klasse:'lang'}],
+      why:`<p>Parallele Geraden haben dieselbe Steigung k = ${H(qt(KDz))}. Das d ist verschieden.</p>`});
+  },
+  // V1-A05 (Plus) Gleichung aus zwei Punkten
+  zweipunkte(){
+    const form=pick(['k_ganz','k_bruch','fallend','vertauscht']);
+    const {P, Q, k, d}=versuche(()=>{
+      const x1=rnd(-8,8), x2=rnd(-8,8), y1=rnd(-8,8), y2=rnd(-8,8); if(x1===x2||y1===y2) return null;
+      const k=N([y2-y1, x2-x1]), d=UR.glei.qa([y1,1], UR.glei.qm(UR.glei.qm(k,[-1,1]),[x1,1]));
+      if(k[1]>5||Math.abs(W(d))>20||d[1]>5) return null;
+      if(form==='k_ganz'&&(k[1]!==1||k[0]<0)) return null;
+      if(form==='k_bruch'&&(k[1]===1||k[0]<0)) return null;
+      if(form==='fallend'&&k[0]>0) return null;
+      if(form==='vertauscht'&&x1<x2) return null;
+      return {P:[x1,y1], Q:[x2,y2], k, d};
+    }, 4000);
+    const felder=gleichungFeld(k, d);
+    const pk=(p,nm)=>`${nm} (${Z(p[0])}|${Z(p[1])})`;
+    const bild=ksSVG({min:-8, max:8, punkte:[{x:P[0], y:P[1], name:'P', farbe:'var(--c1)'},{x:Q[0], y:Q[1], name:'Q', farbe:'var(--c1)'}]});
+    return aufg({kind:'zahlen', form, text:true, k, d, P, Q, q:`Die Gerade geht durch die Punkte ${pk(P,'P')} und ${pk(Q,'Q')}. Bestimme die Funktionsgleichung!`,
+      qh:`Die Gerade geht durch die Punkte ${pk(P,'P')} und ${pk(Q,'Q')}. Bestimme die Funktionsgleichung!`, felder, felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(k, d),
+      papier:t=>papierGl(t, k, d, 'Bestimme die Funktionsgleichung!'),
+      loesungBild:ksSVG({min:-8, max:8, geraden:[{k:W(k), d:W(d), farbe:'var(--c2)'}], punkte:[{x:P[0], y:P[1], name:'P', farbe:'var(--x)'},{x:Q[0], y:Q[1], name:'Q', farbe:'var(--x)'}]}),
+      why:`<p>k = (${Z(Q[1])} − ${par([P[1],1])}) : (${Z(Q[0])} − ${par([P[0],1])}) = ${H(qt(k))}.</p><p>P einsetzen: ${Z(P[1])} = ${H(par(k))} · ${par([P[0],1])} + d, also d = ${H(qt(d))}.</p><p>${gleichungH(k,d,{farbig:true})}</p>`});
+  },
+  // V1-N01 (Plus) Wo steckt der Fehler?
+  fehler(){
+    const form=pick(['bruch_umgedreht','vorzeichen','d_nullstelle']);
+    const {k, d, lara}=versuche(()=>{
+      let k, d, lk, ld;
+      if(form==='bruch_umgedreht'){ k=kBruch(2,4,3); if(Math.abs(k[0])===1&&k[1]===1) return null; d=[rnd(-4,4),1]; lk=N([k[1], k[0]]); ld=d; }
+      else if(form==='vorzeichen'){ k=Math.random()<.5?[pick([-3,-2,2,3]),1]:kBruch(2,4,3); d=[rnd(-4,4),1]; lk=N([-k[0],k[1]]); ld=d; }
+      else { k=[pick([-3,-2,2,3]),1]; const x0=rnd(-4,4); if(!x0) return null; d=[-k[0]*x0,1]; if(Math.abs(d[0])>6||d[0]===0) return null; lk=k; ld=[x0,1]; }
+      k=N(k); if(k[1]>5||Math.abs(W(d)+k[0])>6) return null;
+      if(form==='bruch_umgedreht'&&Math.abs(W(lk))>6) return null;
+      return {k, d:N(d), lara:{k:N(lk), d:N(ld)}};
+    });
+    const OPT=[['umgedreht','x-Schritt und y-Schritt vertauscht (k umgedreht)'],['vorzeichen','Vorzeichen von k falsch'],['nullstelle','d falsch abgelesen (Schnittpunkt mit der x-Achse genommen)']];
+    const richtig={bruch_umgedreht:'umgedreht', vorzeichen:'vorzeichen', d_nullstelle:'nullstelle'}[form];
+    const wahl=UR.glei.wahlFeld('Fehler', OPT, richtig, 'fehler', {klasse:'lang'});
+    const felder=[wahl, ...gleichungFeld(k, d)];
+    const bild=geradeBild(k, d, {dreieck:false});
+    return aufg({kind:'zahlen', form, text:true, k, d, lara, q:`Lara hat die Funktionsgleichung der Geraden abgelesen: ${gleichungQ(lara.k,lara.d,{dez:true})}. Was hat sie falsch gemacht? Gib dann die richtige Gleichung an!`,
+      qh:`Lara hat die Funktionsgleichung der Geraden abgelesen: ${gleichungH(lara.k,lara.d,{dez:true})}<br>Was hat sie falsch gemacht? Gib dann die richtige Gleichung an!`,
+      bild, felder, felderHTML:t=>`<label class="lbl">Was hat Lara falsch gemacht?</label><div class="answer">${t.felder[0].feldHTML('z0')}</div><label class="lbl">Richtige Gleichung:</label>${gleichungHTML(t.felder, 1)}`,
+      hinweisNach:gleichungHinweis(k, d, 1), loesungBild:geradeBild(k, d, {dreieck:true}),
+      why:`${wegGraph(k, d)}<p>${{umgedreht:'Lara hat den y-Schritt durch den x-Schritt geteilt, nicht umgekehrt: k = nach oben : nach rechts.', vorzeichen:'Die Gerade '+(k[0]>0?'steigt':'fällt')+', also ist k '+(k[0]>0?'positiv':'negativ')+'.', nullstelle:'d ist der y-Wert bei x = 0 (Schnittpunkt mit der y-Achse), nicht die Nullstelle.'}[richtig]}</p>`});
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Aus der Wertetabelle', hint:'(0|3), (3|−3) → y = −2x + 3', types:['tabelle']},
+  {id:'S2', name:'Aus dem Graphen', hint:'d = −2, 3 nach rechts, 4 nach oben → k = 4/3', types:['graph']},
+  {id:'S3', name:'Zuordnen', hint:'y = 0,5x + 1 → Gerade c', types:['zuordnen']}
+];
+const kern = ['tabelle','graph','zuordnen'];
+const leicht = ['tabelle','graph','zuordnen'];
+const plus = ['parallel','zweipunkte','fehler'];
+const plusHint = 'Parallele Geraden · Gleichung aus zwei Punkten · Wo steckt der Fehler?';
+
+/* ---------- Erklärung ---------- */
+const beispiel = () => ({t:tabDaten(pick(['inhomogen','k_bruch']), false), g:geradeDaten('k_bruch')});
+const erklaerung = {
+  beispiele: ()=>beispiel(),
+  neu(kind,E){ if(kind==='tabelle') E.t=tabDaten(pick(['inhomogen','k_bruch']), false); if(kind==='graph') E.g=geradeDaten(pick(['inhomogen','k_negativ','k_bruch'])); },
+  html(E){ const D=E.t, g=E.g, i=D.xs.findIndex(x=>x!==0);
+    return `<section class="sheet"><h2>Funktionsgleichung ermitteln</h2>
+    <div class="rule"><h3>Aus der Wertetabelle</h3><p>Zuerst <span class="fu-d">d</span>: So viel ist y bei x = 0. Dann <span class="fu-k">k</span>: einen zweiten Punkt in y = k · x + d einsetzen und nach k umformen.</p>
+      ${tabelleHTML(D.xs, D.ys)}${wegH(D)}<button class="newex" data-newex="tabelle">Neues Beispiel</button></div>
+    <div class="rule"><h3>Aus dem Graphen</h3><p><span class="fu-d">d</span> liest du bei der y-Achse ab. <span class="fu-k">k</span> bekommst du mit dem Steigungsdreieck: nach rechts (Nenner), nach oben (Zähler, k positiv) oder nach unten (k negativ).</p>
+      ${geradeBild(g.k, g.d, {dreieck:true})}${wegGraph(g.k, g.d)}<button class="newex" data-newex="graph">Neues Beispiel</button></div>
+    <div class="rule"><h3>Parallele Geraden</h3><p>Parallele Geraden haben dasselbe <span class="fu-k">k</span>.</p></div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Funktionen.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Funk-V1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/4.1 Funktionen/M-Funk-V2.js */
+/* Baustein M-Funk-V2: „Ich kann lineare Funktionen zur Lösung von Problemen in Sachsituationen verwenden.“
+   Steckbrief: M-Funk-V2.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln).
+   Sachlagen stehen als Pool `SACH` (Satz mit {d} und {k}, Einheiten, Zahlenbereiche, Achsenschritte für Sachgraphen). Jeder Satz nennt k
+   immer als „<Zahl> <Einheit> pro <Größe>“ und d als „<Zahl> <Einheit> <Stichwort>“ (so liest der Prüfer die Zahlen aus dem Text).
+   Alle Zahlen exakt (Dezimalzahlen mit höchstens 2 Nachkommastellen als Brüche). Geld und Größen: Fall B (exakt) mit fester Einheit.
+   Einheitenumrechnung höchstens einmal (ml → l, dag → kg, Wochen → Stunden bzw. Tage). Sachgraph: UR.prop.graphBild (erster Quadrant). */
+(function(UR){
+const {rnd, pick} = UR;
+const F = UR.funk;
+const {N, W, Z, M, mischen, versuche, merk, gleichungQ, gleichungH, gleichungFeld, gleichungHTML, gleichungHinweis, dezQ, aufg} = F;
+const G = UR.glei;
+const {qt, H} = G;
+const P = UR.prop;
+const SEP = Z(1000).replace(/\d/g,'').slice(0,1);
+// Geld auf Cent: 2 410,50
+const eur = x => { const r=Math.round(Math.abs(x)*100), g=Math.floor(r/100), c=String(r%100).padStart(2,'0'); return `${x<0?M:''}${Z(g)},${c}`; };
+const fmt = (S, v, e) => S.geld&&!e ? `${eur(v)} €` : `${Z(v)} ${e||S.yE}`;
+const sp = (S, a, b) => a;   // Platzhalter, damit Pools lesbar bleiben
+
+/* ---------- Pool der Sachlagen ----------
+   art: kosten | abnahme | homogen; d, k: Wertepools (k in yE je xE, immer positiv); conv: k wird in einer anderen Einheit genannt;
+   dB, kB, sx, sy: Bereiche und Achsenschritte für den Sachgraphen (graph); zeit: Umrechnung Woche; dWas, kWas, yWas: Bedeutung der Zahlen */
+const SACH = [
+  {id:'taxi', art:'kosten', geld:true, yE:'€', xE:'km', titel:'Taxi', bez:'die gefahrene Strecke in km', yBez:'den Fahrpreis in €', xSpec:'gefahrene Strecke in km', ySpec:'Fahrpreis in €', yN:'Fahrpreis', xPl:'Kilometer',
+    s1:'Ein Taxi verlangt {d} Grundgebühr und {k} pro km.', s2:'Ein Taxi verlangt {k} pro km und dazu {d} Grundgebühr.', d:[2.5,3,3.5,4], k:[1.1,1.3,1.5,1.8,2], xs:[5,8,12,15,20,25,30],
+    graph:{dB:[2,6], kB:[.5,3], sx:[1,2,5,10], sy:[1,2,5]}, dL:'Grundgebühr', kL:'Preis pro km', kFrage:'Wie viel kostet jeder weitere Kilometer?', dFrage:'Wie hoch ist die Grundgebühr?', dWas:'die Grundgebühr (fix)', kWas:'der Preis pro km', yWas:'der Fahrpreis insgesamt',
+    q4:'Wie viele Kilometer kann man fahren, wenn die Fahrt {y} kosten soll?'},
+  {id:'wasser', art:'kosten', geld:true, yE:'€', xE:'m³', titel:'Wasserkosten', bez:'den Wasserverbrauch in m³', yBez:'die Kosten in €', xSpec:'Wasserverbrauch in m³', ySpec:'Kosten in €', yN:'Kosten', xPl:'m³ Wasser',
+    s1:'Die Wasserversorgung verrechnet {d} Grundgebühr jährlich und {k} pro m³.', s2:'Die Wasserversorgung verrechnet {k} pro m³ und {d} Grundgebühr jährlich.', d:[6.6,12,18.5,24], k:[1.5,2.2,3.4,4.5,6.2], xs:[50,80,120,150,205],
+    graph:{dB:[5,25], kB:[1,6], sx:[1,2,5,10], sy:[5,10]}, dL:'Grundgebühr', kL:'Preis pro m³', kFrage:'Wie viel kostet jeder weitere m³?', dFrage:'Wie hoch ist die Grundgebühr?', dWas:'die Grundgebühr (fix)', kWas:'der Preis pro m³', yWas:'die Kosten insgesamt',
+    q4:'Wie viele m³ Wasser darf man verbrauchen, wenn die Rechnung {y} betragen soll?'},
+  {id:'handy', art:'kosten', geld:true, yE:'€', xE:'GB', titel:'Handytarif', bez:'die verbrauchten GB', yBez:'die Kosten in €', xSpec:'verbrauchte GB', ySpec:'Kosten in €', yN:'Kosten', xPl:'GB',
+    s1:'Ein Handytarif kostet {d} Grundgebühr im Monat und {k} pro GB.', s2:'Ein Handytarif kostet {k} pro GB und {d} Grundgebühr im Monat.', d:[4.9,9,9.9,12,14.9], k:[1,1.5,2,2.5,3.5], xs:[1,2,3,5,8,10],
+    graph:{dB:[5,15], kB:[.5,4], sx:[1,2], sy:[5,10]}, dL:'Grundgebühr', kL:'Preis pro GB', kFrage:'Wie viel kostet jedes weitere GB?', dFrage:'Wie hoch ist die Grundgebühr?', dWas:'die Grundgebühr im Monat (fix)', kWas:'der Preis pro GB', yWas:'die Kosten im Monat insgesamt'},
+  {id:'transporter', art:'kosten', geld:true, yE:'€', xE:'km', titel:'Kleintransporter', bez:'die gefahrenen Kilometer', yBez:'die Kosten in €', xSpec:'gefahrene Kilometer', ySpec:'Kosten in €', yN:'Kosten', xPl:'Kilometer',
+    s1:'Ein Kleintransporter kostet {d} Leihgebühr und {k} pro km.', s2:'Ein Kleintransporter kostet {k} pro km und dazu {d} Leihgebühr.', d:[45,66,80,90], k:[.15,.21,.25,.3,.4], xs:[80,100,150,200,320],
+    graph:{dB:[40,100], kB:[.1,.5], sx:[50,100], sy:[10,20,50]}, dL:'Leihgebühr', kL:'Preis pro km', kFrage:'Wie viel kostet jeder gefahrene Kilometer?', dFrage:'Wie hoch ist die Leihgebühr?', dWas:'die Leihgebühr (fix)', kWas:'der Preis pro km', yWas:'die Kosten insgesamt',
+    q4:'Wie viele Kilometer kann man fahren, wenn die Miete {y} kosten soll?'},
+  {id:'handwerker', art:'kosten', geld:true, yE:'€', xE:'h', titel:'Handwerker', bez:'die Arbeitszeit in Stunden', yBez:'die Rechnung in €', xSpec:'Arbeitszeit in Stunden', ySpec:'Rechnung in €', yN:'Rechnung', xPl:'Stunden',
+    s1:'Ein Handwerker verrechnet {d} Anfahrt und {k} pro Stunde.', s2:'Ein Handwerker verrechnet {k} pro Stunde und {d} Anfahrt.', d:[25,35,40,45], k:[40,48,55,60], xs:[1,2,3,5,8],
+    graph:{dB:[20,60], kB:[20,70], sx:[1,2], sy:[20,50]}, dL:'Anfahrt', kL:'Preis pro Stunde', kFrage:'Wie viel kostet jede Arbeitsstunde?', dFrage:'Wie hoch sind die Anfahrtskosten?', dWas:'die Anfahrt (fix)', kWas:'der Preis pro Stunde', yWas:'die Rechnung insgesamt',
+    q4:'Wie viele Stunden darf der Handwerker arbeiten, wenn die Rechnung {y} betragen soll?'},
+  {id:'strom', art:'kosten', geld:true, yE:'€', xE:'kWh', titel:'Strom', bez:'die verbrauchten kWh', yBez:'die Stromrechnung in €', xSpec:'verbrauchte kWh', ySpec:'Stromrechnung in €', yN:'Stromrechnung', xPl:'kWh', zaehler:true,
+    s1:'Ein Stromanbieter verrechnet {d} Grundpreis pro Jahr und {k} pro kWh.', s2:'Ein Stromanbieter verrechnet {k} pro kWh und {d} Grundpreis pro Jahr.', d:[36,40.32,48.5], k:[.17,.2,.22,.28], xs:[1500,3000,4200,17000],
+    dWas:'der Grundpreis pro Jahr (fix)', kWas:'der Preis pro kWh', yWas:'die Stromrechnung insgesamt'},
+  {id:'behaelter', art:'abnahme', yE:'l', xE:'h', conv:{e:'ml', f:1000}, titel:'Behälter', bez:'die Zeit in Stunden', yBez:'die Wassermenge in l', xSpec:'Zeit in Stunden', ySpec:'Wassermenge in l', yN:'Wassermenge', xPl:'Stunden', zeit:{einheit:'Stunden', f:168}, leer:'Nach wie vielen Stunden ist der Behälter leer?',
+    s1:'Ein Behälter mit {d} Wasser verliert {k} pro Stunde.', s2:'Ein Behälter verliert {k} pro Stunde und enthält anfangs {d} Wasser.', d:[300,450,560,800], k:[.85,1.25,1.5,1.65,2.4], xs:[3,5,10,15,24],
+    graph:{dB:[100,900], kB:[.5,2], sx:[50,100], sy:[100,200]}, dL:'Wassermenge am Anfang', kL:'Abnahme pro Stunde', kFrage:'Um wie viel nimmt die Wassermenge pro Stunde ab?', dFrage:'Wie viel Wasser ist am Anfang im Behälter?', dWas:'die Wassermenge am Anfang (fix)', kWas:'die Abnahme pro Stunde', yWas:'die Wassermenge nach x Stunden'},
+  {id:'kerze', art:'abnahme', yE:'cm', xE:'h', titel:'Kerze', bez:'die Brenndauer in Stunden', yBez:'die Höhe der Kerze in cm', xSpec:'Brenndauer in Stunden', ySpec:'Höhe der Kerze in cm', yN:'Höhe der Kerze', xPl:'Stunden', leer:'Nach wie vielen Stunden ist die Kerze abgebrannt?',
+    s1:'Eine Kerze ist {d} hoch und brennt {k} pro Stunde ab.', s2:'Eine Kerze brennt {k} pro Stunde ab und ist anfangs {d} hoch.', d:[20,24,25,30], k:[1.5,2,2.5,4], xs:[2,3,4,6,8],
+    graph:{dB:[15,30], kB:[1,5], sx:[1,2], sy:[5,10]}, dL:'Höhe am Anfang', kL:'Abnahme pro Stunde', kFrage:'Um wie viel wird die Kerze pro Stunde kürzer?', dFrage:'Wie hoch ist die Kerze am Anfang?', dWas:'die Höhe am Anfang (fix)', kWas:'die Abnahme pro Stunde', yWas:'die Höhe nach x Stunden'},
+  {id:'tank', art:'abnahme', yE:'l', xE:'Tage', titel:'Heizöltank', bez:'die Zeit in Tagen', yBez:'den Tankinhalt in l', xSpec:'Zeit in Tagen', ySpec:'Tankinhalt in l', yN:'Tankinhalt', xPl:'Tage', leer:'Nach wie vielen Tagen ist der Tank leer?',
+    s1:'Ein Heizöltank mit {d} Inhalt verbraucht {k} pro Tag.', s2:'Ein Heizöltank verbraucht {k} pro Tag und enthält anfangs {d}.', d:[900,1200,1500,1800], k:[12,15,18,25], xs:[10,20,30,45,60],
+    graph:{dB:[800,2000], kB:[5,30], sx:[10,20,50], sy:[200,500]}, dL:'Inhalt am Anfang', kL:'Verbrauch pro Tag', kFrage:'Wie viel Heizöl wird pro Tag verbraucht?', dFrage:'Wie viel Heizöl ist am Anfang im Tank?', dWas:'der Inhalt am Anfang (fix)', kWas:'der Verbrauch pro Tag', yWas:'der Inhalt nach x Tagen'},
+  {id:'eisbaer', art:'abnahme', yE:'kg', xE:'Tage', conv:{e:'dag', f:100}, titel:'Eisbär', bez:'die Zeit in Tagen', yBez:'das Gewicht in kg', xSpec:'Zeit in Tagen', ySpec:'Gewicht in kg', yN:'Gewicht', xPl:'Tage', zeit:{einheit:'Tagen', f:7},
+    s1:'Ein Eisbär wiegt {d} und verliert {k} pro Tag.', s2:'Ein Eisbär verliert {k} pro Tag und wiegt anfangs {d}.', d:[480,543,600], k:[.4,.5,.6,.8], xs:[10,20,30,45,60],
+    graph:{dB:[300,650], kB:[.3,1.5], sx:[10,20,50], sy:[100]}, dL:'Gewicht am Anfang', kL:'Abnahme pro Tag', kFrage:'Wie viel nimmt der Eisbär pro Tag ab?', dFrage:'Wie viel wiegt der Eisbär am Anfang?', dWas:'das Gewicht am Anfang (fix)', kWas:'die Abnahme pro Tag', yWas:'das Gewicht nach x Tagen'},
+  {id:'akku', art:'abnahme', yE:'%', xE:'h', titel:'Akku', bez:'die Nutzungsdauer in Stunden', yBez:'den Akkustand in %', xSpec:'Nutzungsdauer in Stunden', ySpec:'Akkustand in %', yN:'Akkustand', xPl:'Stunden', leer:'Nach wie vielen Stunden ist der Akku leer?',
+    s1:'Ein Akku ist zu Beginn zu {d} geladen und verliert {k} pro Stunde.', s2:'Ein Akku verliert {k} pro Stunde und ist zu Beginn zu {d} geladen.', d:[100], k:[8,10,12.5,16], xs:[1,2,3,4,5],
+    graph:{dB:[100,100], kB:[5,20], sx:[1,2], sy:[10,20]}, dL:'Ladestand am Anfang', kL:'Abnahme pro Stunde', kFrage:'Wie viel Prozent verliert der Akku pro Stunde?', dFrage:'Wie voll ist der Akku am Anfang?', dWas:'der Ladestand am Anfang (fix)', kWas:'die Abnahme pro Stunde', yWas:'der Ladestand nach x Stunden'},
+  {id:'aepfel', art:'homogen', geld:true, yE:'€', xE:'kg', titel:'Äpfel', bez:'die Menge in kg', yBez:'den Preis in €', xSpec:'Menge in kg', ySpec:'Preis in €', yN:'Preis', xPl:'kg',
+    s1:'Äpfel kosten {k} pro kg.', d:[0], k:[1.8,2.4,2.5,3.2], xs:[2,3,5,8,12],
+    graph:{dB:[0,0], kB:[1,4], sx:[1,2,5], sy:[2,5,10]}, dL:'', kL:'Preis pro kg', kFrage:'Wie viel kostet jedes kg?', dWas:'', kWas:'der Preis pro kg', yWas:'der Preis insgesamt'},
+  {id:'benzin', art:'homogen', geld:true, yE:'€', xE:'l', titel:'Benzin', bez:'die getankte Menge in l', yBez:'den Preis in €', xSpec:'getankte Menge in l', ySpec:'Preis in €', yN:'Preis', xPl:'l',
+    s1:'Benzin kostet {k} pro l.', d:[0], k:[1.6,1.7,1.9,2.1], xs:[10,20,30,40,50], dWas:'', kWas:'der Preis pro l', yWas:'der Preis insgesamt'}
+];
+const nach = f => SACH.filter(f);
+const kMit = (S, k) => k;
+// Zahlen eines Falls (Brüche): k negativ bei Abnahme
+function zahlen(S, o={}){
+  const d=dezQ(pick(S.d)), kp=pick(S.k), k=dezQ(S.art==='abnahme'?-kp:kp);
+  return {d, k, kp};
+}
+// Satz der Sachlage; farbig: d rot, k blau (Markierung für die geführten Aufgaben)
+function satz(S, Z0, o={}){
+  const dT=S.art==='homogen'?'':fmt(S, W(Z0.d)), kShow=S.conv?Math.round(Math.abs(W(Z0.k))*S.conv.f*100)/100:Math.abs(W(Z0.k));
+  const kT=S.conv?`${Z(kShow)} ${S.conv.e}`:fmt(S, kShow);
+  const tmpl=o.zuletzt&&S.s2?S.s2:S.s1, mk=(t,c)=>o.farbig?`<span class="${c}">${t}</span>`:t;
+  return tmpl.replace('{d}', mk(dT,'fu-d')).replace('{k}', mk(kT,'fu-k'));
+}
+const yFmt = (S, q) => fmt(S, W(q));
+const gleichH = (Z0, o={}) => gleichungH(Z0.k, Z0.d, Object.assign({dez:true}, o));
+const gleichQ = Z0 => gleichungQ(Z0.k, Z0.d, {dez:true});
+const yQ = (Z0, x) => G.qa(G.qm(Z0.k,[x,1]), Z0.d);
+const papierGl = (t, Z0, lead) => ({aufgabe:UR.papier.mitBild(`${UR.papier.angabe(t)}${UR.papier.linie('y =')}`, t.bild), loesung:gleichH(Z0), lead, aufwand:2});
+
+/* ---------- Sachgraph (A03) ---------- */
+function graphDaten(S){
+  const g=S.graph;
+  try { return versuche(()=>{
+    const sx=pick(g.sx), sy=pick(g.sy), m=rnd(1,4), a=rnd(Math.ceil(g.dB[0]/sy), Math.floor(g.dB[1]/sy));
+    const d=a*sy; if(d<g.dB[0]||d>g.dB[1]) return null;
+    if(S.art==='homogen'&&d!==0) return null; if(S.art!=='homogen'&&d===0) return null;
+    let b=rnd(1,6)*(S.art==='abnahme'?-1:1), k=b*sy/(m*sx);
+    if(Math.abs(k)<g.kB[0]-1e-9||Math.abs(k)>g.kB[1]+1e-9||Math.abs(Math.round(k*100)-k*100)>1e-9) return null;
+    const y1=a+b; if(y1<0||Math.max(a,y1)>8) return null;
+    const jmax=(y1<0||a+2*b<0||a+2*b>9||m*2>9)?1:2, ny=Math.min(9, Math.max(3, a, y1, jmax===2?a+2*b:0)+1), nx=Math.min(9, Math.max(5, m*jmax+1));
+    if(ny<3||nx<m*jmax) return null;
+    return {sx, sy, m, a, b, k:dezQ(k), d:dezQ(d), jmax, nx, ny};
+  }, 40000); } catch(e){ throw new Error(`Sachgraph ${S.id}: ${e.message}`); }
+}
+function graphBildS(S, D, o={}){
+  const hilfe=(o.hilfe||[]).map(([x,y])=>[x,y]);
+  return P.graphBild({nx:D.nx, ny:D.ny, sx:D.sx, sy:D.sy, xname:`x (${S.xE})`, yname:`y (${S.yE})`, linie:{k:W(D.k), d:W(D.d)}, hilfe, punkte:o.punkte||[]});
+}
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // V2-A01 Funktionsgleichung zur Sachsituation
+  gleichung(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?pick(['grundgebuehr','abnahme']):pick(['grundgebuehr','abnahme','umrechnung','homogen','d_zuletzt']);
+    const S=pick(nach(s=>({grundgebuehr:s.art==='kosten', d_zuletzt:s.art==='kosten'||(s.art==='abnahme'&&!s.conv), abnahme:s.art==='abnahme'&&!s.conv, umrechnung:!!s.conv, homogen:s.art==='homogen'}[form])&&!(s.zaehler&&leicht)));
+    const Z0=zahlen(S), felder=gleichungFeld(Z0.k, Z0.d), zuletzt=form==='d_zuletzt';
+    const ohne=(S.xSpec&&S.ySpec)?` Bezeichne ${S.bez} mit x und ${S.yBez} mit y.`:'';
+    const frage=`${ohne} Stelle die Funktionsgleichung auf!`;
+    const umr=S.conv?` (${Z(Math.round(Math.abs(W(Z0.k))*S.conv.f*100)/100)} ${S.conv.e} = ${Z(Math.abs(W(Z0.k)))} ${S.yE}; rechne in ${S.yE} um)`:'';
+    return aufg({kind:'zahlen', form, text:true, sach:S.id, k:Z0.k, d:Z0.d,
+      q:`${satz(S,Z0,{zuletzt})}${frage}`, qh:`${satz(S,Z0,{zuletzt, farbig:leicht})}${frage}`,
+      lead:leicht?merk('„pro …“ zeigt k, die einmalige Zahl (Grundgebühr, Anfangswert) ist d. Bei Abnahme ist k negativ.'):'',
+      felder, felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(Z0.k, Z0.d),
+      papier:t=>papierGl(t, Z0, 'Stelle die Funktionsgleichung auf!'),
+      why:`<p>${satz(S,Z0,{zuletzt, farbig:true})}</p><p>„pro …“ gehört zu k${S.art==='abnahme'?' (die Größe nimmt ab, also negativ)':''}, ${S.art==='homogen'?'es gibt keine einmalige Zahl, also d = 0':'die einmalige Zahl ist d'}.${umr}</p><p>${gleichH(Z0,{farbig:true})}</p>`});
+  },
+  // V2-A02 Mit der Formel berechnen
+  formel(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['kosten','abnahme','woche','zaehler','tabelle3']);
+    const S=pick(nach(s=>({kosten:s.art==='kosten'&&!s.zaehler, abnahme:s.art==='abnahme', woche:!!s.zeit, zaehler:!!s.zaehler, tabelle3:s.art!=='homogen'&&!s.zaehler&&!s.zeit}[form])));
+    const [Z0, tok]=versuche(()=>{
+      const Z0=zahlen(S); let tok;
+      if(form==='woche'){ const f=S.zeit.f, x1=pick(S.xs), n=pick(f===168?[1,2]:[2,10,15]); tok=[{prep:'nach', x:x1, text:`${Z(x1)} ${S.zeit.einheit}`}, {prep:'nach', x:n*f/(f===168?1:7)*(f===168?1:1), text:`${n} ${n===1?'Woche':'Wochen'}`}]; tok[1].x=n*f; if(f===7) tok[1].x=n*7; }
+      else { const m=form==='tabelle3'?3:2, xs=mischen(S.xs).slice(0,m).sort((a,b)=>a-b); tok=xs.map(x=>({prep:S.art==='abnahme'||S.xE==='h'||S.xE==='Tage'?'nach':'bei', x, text:`${Z(x)} ${S.xE==='h'?'Stunden':S.xE}`})); }
+      return tok.every(t=>W(yQ(Z0,t.x))>0) ? [Z0, tok] : null;
+    });
+    const felder=tok.map(t=>{ const y=yQ(Z0,t.x), v=W(y); return {label:`${S.yN} ${t.prep} ${t.text}`, ans:v, exakt:true, einheit:S.yE, ansText:fmt(S,v), ansHTML:fmt(S,v)}; });
+    const wochen=form==='woche'?` (1 Woche = ${S.zeit.f===168?'168 Stunden':'7 Tage'})`:'';
+    const kopf=`${S.titel}: ${gleichQ(Z0)} (x: ${S.xSpec||''}, y: ${S.ySpec||''}).`;
+    const q=`${kopf} Berechne mit der Formel: ${S.yN} ${tok.map(t=>`${t.prep} ${t.text}`).join(' und ')}.`;
+    const weg=tok.map(t=>`<p>x = ${Z(t.x)}: ${H(F.einsetzenT(Z0.k, Z0.d, t.x))} = ${fmt(S, W(yQ(Z0,t.x)))}</p>`).join('');
+    const tabelle=form==='tabelle3'?F.tabelleHTML(tok.map(t=>t.x), tok.map(t=>yQ(Z0,t.x))):'';
+    return aufg({kind:'zahlen', form, text:true, sach:S.id, k:Z0.k, d:Z0.d, tok, q, qh:`${S.titel}: ${gleichH(Z0)} (x: ${S.xSpec}, y: ${S.ySpec}).<br>Berechne mit der Formel: ${S.yN} ${tok.map(t=>`${t.prep} ${t.text}`).join(' und ')}.${form==='woche'?`<br><span class="small muted">${wochen.trim()}</span>`:''}`,
+      lead:leicht?merk('Setze den Wert für x in die Formel ein und rechne Zeile für Zeile.'):'', felder, papierPlatz:3,
+      papier:t=>({aufgabe:`${UR.papier.angabe(t)}${tok.map(x=>UR.papier.linie(`${S.yN} ${x.prep} ${x.text}:`, S.yE)).join('')}`, loesung:tok.map(x=>fmt(S,W(yQ(Z0,x.x)))).join('; '), lead:'Berechne mit der Formel!', aufwand:3}),
+      why:`${weg}${form==='woche'?`<p>Zuerst umrechnen: 1 Woche = ${S.zeit.f===168?'168 Stunden':'7 Tage'}.</p>`:''}${tabelle}`});
+  },
+  // V2-A03 Sachgraph lesen
+  graph(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['start_aenderung','wert','gleichung','x_zu_y']);
+    const S=pick(nach(s=>s.graph&&s.art!=='homogen'||(s.graph&&form==='wert')));
+    const D=graphDaten(S), Z0={k:D.k, d:D.d}, bild=graphBildS(S, D);
+    const j=pick(D.jmax===2?[1,2]:[1]), xj=j*D.m*D.sx, yj=W(D.d)+j*D.b*D.sy;
+    const einheitK=S.yE, hilfe=graphBildS(S, D, {hilfe:[[xj,yj]], punkte:[[0,W(D.d)],[xj,yj]]});
+    let felder, qText, qHtml, why;
+    const dT=fmt(S,W(D.d)), kAbs=Math.abs(W(D.k));
+    if(form==='start_aenderung'){
+      felder=[{label:S.dL, ans:W(D.d), exakt:true, einheit:S.yE, ansText:dT}, {label:S.kL, ans:kAbs, exakt:true, einheit:S.yE, ansText:fmt(S,kAbs)}];
+      qText=`${S.titel}: Lies aus dem Graphen ab! ${S.dFrage} ${S.kFrage}`; qHtml=qText;
+      why=`<p>${S.dL}: Der Graph beginnt bei y = ${dT} (x = 0).</p><p>${S.kL}: Bei jedem ${S.xE==='h'?'Stunde':'Schritt'} ändert sich y um ${fmt(S,kAbs)}: von (0|${Z(W(D.d))}) zu (${Z(xj)}|${Z(yj)}) sind das ${Z(Math.abs(yj-W(D.d)))} in ${Z(xj)} ${S.xE}, also ${fmt(S,kAbs)} pro ${S.xE}.</p>`;
+    } else if(form==='wert'){
+      felder=[{label:`${S.yN} bei x = ${Z(xj)} ${S.xE}`, ans:yj, exakt:true, einheit:S.yE, ansText:fmt(S,yj)}];
+      qText=`${S.titel}: Lies aus dem Graphen ab: ${S.yN} bei x = ${Z(xj)} ${S.xE}!`; qHtml=qText;
+      why=`<p>Von x = ${Z(xj)} senkrecht zum Graphen, dann waagrecht zur y-Achse: y = ${fmt(S,yj)}.</p>`;
+    } else if(form==='gleichung'){
+      felder=gleichungFeld(Z0.k, Z0.d);
+      qText=`${S.titel}: Lies d und k aus dem Graphen ab und gib die Funktionsgleichung an (x in ${S.xE}, y in ${S.yE})!`; qHtml=qText;
+      why=`<p>d = ${Z(W(D.d))}, k = (${Z(yj)} − ${Z(W(D.d))}) : ${Z(xj)} = ${H(qt(D.k))}.</p><p>${gleichH(Z0,{farbig:true})}</p>`;
+    } else {
+      felder=[{label:`x bei y = ${Z(yj)} ${S.yE}`, ans:xj, exakt:true, einheit:S.xE, ansText:`${Z(xj)} ${S.xE}`}];
+      qText=`${S.titel}: Lies aus dem Graphen ab: Bei welchem x ist y = ${Z(yj)} ${S.yE}?`; qHtml=qText;
+      why=`<p>Von y = ${Z(yj)} waagrecht zum Graphen, dann senkrecht zur x-Achse: x = ${Z(xj)} ${S.xE}.</p>`;
+    }
+    return aufg(Object.assign({kind:'zahlen', form, text:true, sach:S.id, k:D.k, d:D.d, graphD:D, xj, yj, q:qText, qh:qHtml, bild, felder,
+      lead:leicht?merk('Lies zuerst den Startwert bei x = 0 ab. Dann suche einen zweiten Punkt, den du genau ablesen kannst.'):'',
+      loesungBild:hilfe, papier:t=>({aufgabe:UR.papier.mitBild(`${UR.papier.angabe(t)}${felder.map(f=>UR.papier.linie(f.label+':', f.einheit||'')).join('')}`, bild), loesung:felder.map(f=>f.ansText).join('; '), lead:'Lies aus dem Graphen ab!', aufwand:2}),
+      why}, form==='gleichung'?{felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(Z0.k, Z0.d)}:{}));
+  },
+  // V2-N01 Was bedeuten k und d?
+  deuten(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['kosten','abnahme','homogen']);
+    const S=pick(nach(s=>s.art===form&&!s.zaehler)), Z0=versuche(()=>{ const z=zahlen(S); return Math.abs(W(z.k))!==W(z.d) ? z : null; }), zk=W(Z0.k), zd=W(Z0.d);
+    const nk=S.geld?eur(zk):Z(zk), nd=S.geld?eur(zd):Z(zd);
+    const O=[['d',S.dWas||'der feste Anteil'],['k',S.kWas],['y',S.yWas]];
+    const frageK={frage:`Was bedeutet die Zahl ${nk}?`, optionen:S.art==='homogen'?[['k',S.kWas],['d','die Grundgebühr (fix)'],['y',S.yWas]]:O, ans:'k', klasse:'lang'};
+    const frageD=S.art==='homogen'
+      ? {frage:'Gibt es eine Grundgebühr (d)?', optionen:[['nein','Nein, d = 0 (es wird nur pro Einheit bezahlt)'],['ja','Ja, d = k'],['eins','Ja, d = 1']], ans:'nein', klasse:'lang'}
+      : {frage:`Was bedeutet die Zahl ${nd}?`, optionen:O, ans:'d', klasse:'lang'};
+    const gruppen=Math.random()<.5?[frageD, frageK]:[frageK, frageD];
+    const ySpec=S.ySpec, xSpec=S.xSpec;
+    return aufg({kind:'fragen', form, text:true, sach:S.id, k:Z0.k, d:Z0.d, q:`${S.titel}: ${gleichQ(Z0)} (x: ${xSpec}, y: ${ySpec}). Was bedeuten die Zahlen in der Formel?`,
+      qh:`${S.titel}: ${gleichH(Z0)}<br><span class="small muted">x: ${xSpec}, y: ${ySpec}</span><br>Was bedeuten die Zahlen in der Formel?`, lead:leicht?merk('k gehört zu „pro …“, d ist der feste Anteil bei x = 0.'):'Wähle für jede Zahl die passende Bedeutung!', gruppen,
+      why:`<p>${gleichH(Z0,{farbig:true})}</p><p>${S.art==='homogen'?`k = ${nk}: ${S.kWas}. Es gibt keinen festen Anteil, also d = 0.`:`d = ${nd}: ${S.dWas}. k = ${nk}: ${S.kWas}${S.art==='abnahme'?' (negativ, weil es weniger wird)':''}.`}</p>`});
+  },
+  /* ---------- Plus ---------- */
+  // V2-A04 (Plus) Wie lange, wie weit?
+  umkehr(){
+    const form=pick(['menge','leer','ziel']);
+    const S=pick(nach(s=>({menge:!!s.q4&&s.art==='kosten', leer:!!s.leer, ziel:s.art==='abnahme'}[form])));
+    return versuche(()=>{
+      const Z0=zahlen(S);
+      let xz, y, q4, rund=false;
+      if(form==='menge'){ xz=pick(S.xs.concat([4,6,7,9,10,14,16,18])); y=yQ(Z0,xz); q4=S.q4.replace('{y}', fmt(S,W(y))); }
+      else if(form==='ziel'){ xz=pick([3,4,6,8,10,12,15]); y=yQ(Z0,xz); if(W(y)<=0) return null; q4=`Nach wie vielen ${S.xPl} sind es nur noch ${fmt(S,W(y))}?`.replace('Nach wie vielen Stunden sind','Nach wie vielen Stunden sind'); }
+      else { y=[0,1]; const x=G.qd(G.qm(Z0.d,[-1,1]), Z0.k); xz=x; q4=S.leer; rund=x[1]!==1; }
+      const xw=form==='leer'?W(xz):xz;
+      if(form==='leer'&&(xw>400||xw<2)) return null;
+      if(form==='leer'&&rund&&Math.abs(Math.round(xw*10)/10-xw)<1e-9) rund=false;
+      const yT=form==='leer'?'0':(S.geld?eur(W(y)):Z(W(y))), felder=[Object.assign({label:`x bei y = ${yT} ${S.yE}`, ans:xw, einheit:S.xE==='h'?'h':S.xE, ansText:`${rund?Z(Math.round(xw*10)/10):Z(xw)} ${S.xE}`}, rund?{stellen:1}:{exakt:true})];
+      const gl=`${S.titel}: ${gleichQ(Z0)} (x: ${S.xSpec}, y: ${S.ySpec}).`;
+      const q=`${gl} ${q4}${rund?' (auf Zehntel runden)':''} Gesucht ist x für y = ${yT}${form==='leer'?'':' '+S.yE}.`;
+      return aufg({kind:'zahlen', form, text:true, sach:S.id, k:Z0.k, d:Z0.d, rund, q, qh:`${S.titel}: ${gleichH(Z0)} (x: ${S.xSpec}, y: ${S.ySpec}).<br>${q4}${rund?' (auf Zehntel runden)':''}`,
+        lead:'Setze y in die Formel ein und löse nach x auf.', felder,
+        why:`<p>${yT}${form==='leer'?'':' '+S.yE} = ${H(gleichQ(Z0).slice(4))}</p><p>x = (${yT} − ${H(G.qt(Z0.d))}) : ${H(G.qt(Z0.k))} = ${rund?Z(Math.round(xw*10)/10)+' (gerundet)':Z(xw)} ${S.xE}</p>`});
+    }, 3000);
+  },
+  // V2-A05 (Plus) Zwei Angebote vergleichen
+  angebote(){
+    const form=pick(['menge','zwei_grundgebuehr','ab_wann']);
+    const V=pick([{u:'km', t:'Busfirma', e:'€', f:'Fixkosten', xs:[100,190,250,300], k:[8,9,10,10.5,12], d:[80,120,150,200]},
+      {u:'GB', t:'Handytarif', e:'€', f:'Fixkosten', xs:[5,8,10,15], k:[2,3,4,5], d:[6,10,12,15]},
+      {u:'Besuch', t:'Fitnessstudio', e:'€', f:'Fixkosten', xs:[4,8,12,20], k:[5,6,7,8], d:[20,30,40,50]}]);
+    return versuche(()=>{
+      const k2=pick(V.k), d2=pick(V.d), k1=k2+pick([.5,1,1.5,2,3]), d1=form==='zwei_grundgebuehr'?pick(V.d.map(x=>x/2)):0;
+      const K1=dezQ(k1), K2=dezQ(k2), D1=dezQ(d1), D2=dezQ(d2);
+      const teil=(d,k)=>`${W(d)?`${eur(W(d))} € ${V.f} und `:''}${eur(W(k))} € pro ${V.u}`;
+      const seg=`Angebot I: ${teil(D1,K1)}. Angebot II: ${teil(D2,K2)}.`;
+      if(form==='ab_wann'){
+        const x=G.qd(G.qs(D2,D1), G.qs(K1,K2)); if(x[1]===1||W(x)>60) return null;
+        const ans=Math.floor(W(x))+1;
+        return aufg({kind:'zahlen', form, text:true, k1:K1, k2:K2, d1:D1, d2:D2, q:`${V.t}: ${seg} Ab wie vielen ${V.u} ist Angebot II günstiger? Gib die kleinste ganze Zahl an.`,
+          qh:`${V.t}:<br>${seg.replace('. Angebot II',`.<br>Angebot II`)}<br>Ab wie vielen ${V.u} ist Angebot II günstiger?`, lead:'Gib die kleinste ganze Zahl an. Tipp: Setze beide Kosten gleich.',
+          felder:[{label:`Ab wie vielen ${V.u}?`, ans, exakt:true, einheit:V.u, ansText:`${ans} ${V.u}`}],
+          why:`<p>Gleich teuer wären ${H(qt(x))} ${V.u} (Kosten gleichsetzen). Danach ist Angebot II günstiger, also ab ${ans} ${V.u}.</p>`});
+      }
+      const xz=pick(V.xs), c1=G.qa(G.qm(K1,[xz,1]),D1), c2=G.qa(G.qm(K2,[xz,1]),D2);
+      if(G.qg(c1,c2)) return null;
+      const bill=W(c1)<W(c2)?'I':'II';
+      const opt=[['I','Angebot I'],['II','Angebot II']];
+      const felder=[{label:'Kosten Angebot I', ans:W(c1), exakt:true, einheit:V.e, ansText:`${eur(W(c1))} €`},{label:'Kosten Angebot II', ans:W(c2), exakt:true, einheit:V.e, ansText:`${eur(W(c2))} €`}, G.wahlFeld('Günstiger ist', opt, bill, 'guenstig', {klasse:'lang'})];
+      return aufg({kind:'zahlen', form, text:true, k1:K1, k2:K2, d1:D1, d2:D2, xz, q:`${V.t}: ${seg} Welches Angebot ist günstiger für ${Z(xz)} ${V.u}?`,
+        qh:`${V.t}:<br>${seg.replace('. Angebot II',`.<br>Angebot II`)}<br>Welches Angebot ist günstiger für ${Z(xz)} ${V.u}? Berechne beide Kosten.`, lead:'Berechne beide Kosten und vergleiche!', felder,
+        why:`<p>Angebot I: ${eur(W(c1))} €, Angebot II: ${eur(W(c2))} €. Günstiger ist Angebot ${bill}.</p>`});
+    }, 3000);
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Formel aufstellen', hint:'Taxi: 2,50 € Grundgebühr, 1,30 € pro km → y = 1,3x + 2,5', types:['gleichung']},
+  {id:'S2', name:'Einsetzen und berechnen', hint:'y = 6,2 · 120 + 6,6 = 750,60 €', types:['formel']},
+  {id:'S3', name:'k und d in der Sachlage', hint:'y = 0,21x + 66: 66 € fix, 0,21 € pro km', types:['deuten','graph']}
+];
+const kern = ['gleichung','formel','graph','deuten'];
+const leichtT = ['gleichung','formel','graph','deuten'];
+const plus = ['umkehr','angebote'];
+const plusHint = 'Wie lange, wie weit? · Zwei Angebote vergleichen';
+
+/* ---------- Erklärung ---------- */
+const beispiel = () => { const S=pick(nach(s=>s.art==='kosten'&&!s.zaehler)), Z0=zahlen(S), x=pick(S.xs); return {S, Z0, x}; };
+const erklaerung = {
+  beispiele: ()=>beispiel(),
+  neu(kind,E){ if(kind==='sach') Object.assign(E, beispiel()); },
+  html(E){ const {S, Z0, x}=E;
+    return `<section class="sheet"><h2>Lineare Funktionen in Sachaufgaben</h2>
+    <div class="rule"><h3>Formel aufstellen</h3><p>${satz(S,Z0,{farbig:true})}</p>
+      <p><span class="fu-d">d</span> ist der feste Anteil (Grundgebühr, Anfangswert, Fixkosten), <span class="fu-k">k</span> die Änderung <b>pro</b> Einheit (Preis pro km, Abnahme pro Stunde; bei Abnahme ist k negativ).</p>
+      <p class="ex">${gleichH(Z0,{farbig:true})}</p></div>
+    <div class="rule"><h3>Einsetzen</h3><p>x = ${Z(x)} ${S.xE}: ${H(F.einsetzenT(Z0.k, Z0.d, x))} = ${fmt(S, W(yQ(Z0,x)))}</p>
+      <p>Auf gleiche Einheiten achten, zum Beispiel 1 650 ml = 1,65 l oder 1 Woche = 168 Stunden.</p><button class="newex" data-newex="sach">Neues Beispiel</button></div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Funktionen.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Funk-V2', typen, stationen, kern, leicht:leichtT, plus, plusHint, erklaerung, mitFormen:true});
 })(window.UR = window.UR || {});
 </script>
 <script>UR.start(document.getElementById('app'));</script>
