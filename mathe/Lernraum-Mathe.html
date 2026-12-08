@@ -2394,7 +2394,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-08.10","datum":"08.12.2026","pruefsumme":"ddc1b2bb6fd0898f"};
+UR.version = {"nummer":"2026-12-08.15","datum":"08.12.2026","pruefsumme":"8066a4965dd0d783"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -25676,6 +25676,515 @@ const erklaerung = {
 };
 
 UR.kompetenzAnmelden({id:'M-Funk-V2', typen, stationen, kern, leicht:leichtT, plus, plusHint, erklaerung, mitFormen:true});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/4.1 Funktionen/M-Funk-X1.js */
+/* Baustein M-Funk-X1: „Ich kann Punkte und Nullstellen linearer Funktionen ermitteln.“
+   Steckbrief: M-Funk-X1.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Punkte prüfen durch Einsetzen,
+   fehlende Koordinate und Nullstelle berechnen (Bruch-Taste, exakt, gekürzt). Geführter Einstieg: Merkkarte „Einsetzen“ bzw.
+   „y = 0 setzen“ und leichte Zahlen (k ganz). Felder und Bilder aus funktionen.js und koordinatensystem.js. */
+(function(UR){
+const {rnd, pick} = UR;
+const F = UR.funk;
+const {N, W, Z, M, mischen, versuche, merk, gleichungQ, gleichungH, rechtsText, kText, bruchFeld, tastenHTML, kGanz, kBruch, ganz, aufg} = F;
+const {ksSVG} = UR.mathe;
+const {qt, qa, qm, qd, H} = UR.glei;
+const neg = q => N([-q[0], q[1]]);
+const yq = (k, d, x) => qa(qm(N(k), N(x)), N(d));      // y = k · x + d, x als Bruch
+const par = q => N(q)[0]<0 ? `(${qt(N(q))})` : qt(N(q));
+// abbrechende Dezimalzahl mit höchstens 2 Nachkommastellen? (dann wird sie mit Komma angezeigt)
+const dezOk = q => { q=N(q); return [1,2,4,5,10,20,25,50,100].includes(q[1]); };
+const zeig = q => { q=N(q); return q[1]===1 ? Z(q[0]) : dezOk(q) ? Z(Math.round(W(q)*100)/100) : qt(q); };   // Koordinate: ganz oder mit Komma
+const MERK_EINSETZ = merk('Setze x in die Gleichung ein. Kommt genau der y-Wert des Punkts heraus, liegt der Punkt auf der Geraden.');
+const MERK_NULL = merk('Nullstelle: y = 0 setzen, also 0 = k · x + d, und nach x umformen.');
+const MERK_KOORD = merk('Setze die bekannte Koordinate in y = k · x + d ein und rechne die gesuchte aus.');
+const rechts = (k, d, o) => rechtsText(k, d, o);
+// Feld x bzw. y mit Bruch-Taste (exakt, gekürzt)
+const feld1 = (name, wert, label) => bruchFeld(name, wert, {vor:`${name} =`, label});
+const feldHTML1 = t => `<div class="answer fu-gl">${t.felder[0].feldHTML('z0')}</div>${tastenHTML()}`;
+const kuerzen = a => a.wertOk&&!a.formOk ? 'Der Wert stimmt. Kürze den Bruch noch.' : '';
+const passt = (wert, roh) => bruchFeld('', wert).lesen(roh)===1;
+
+/* ---------- Zahlen ---------- */
+// k und d für die Aufgaben (form: siehe unten); Rückgabe {k, d}
+function geradeKD(form){
+  return versuche(()=>{
+    let k, d;
+    if(form==='k_bruch'){ k=kBruch(2,6,3); d=Math.random()<.5 ? N([2*rnd(-4,4)+1,2]) : [pick([-5,-4,-3,-2,-1,1,2,3,4,5]),1]; }
+    else if(form==='fallend'){ k=Math.random()<.5 ? [-rnd(1,5),1] : kBruch(2,5,3); if(k[0]>0) k=neg(k); d=[pick([-5,-4,-3,-2,-1,1,2,3,4,5]),1]; }
+    else { k=[kGanz(4),1]; d=[pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]),1]; }
+    return {k:N(k), d:N(d)};
+  });
+}
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // X1-A01 Liegt der Punkt auf der Geraden?
+  punkte(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?'k_ganz':pick(['k_bruch','k_ganz','achsen','fallend']), n=leicht?4:5;
+    return versuche(()=>{
+      let k, d, ok=[], xs;
+      if(form==='achsen'){
+        const x0=pick([-4,-3,-2,-1,1,2,3,4]); k=[pick([-3,-2,-1,1,2,3]),1]; d=[-k[0]*x0,1]; if(Math.abs(d[0])>9) return null;
+        ok=[[[0,1],d],[[x0,1],[0,1]]];       // Schnittpunkte mit beiden Achsen
+        xs=[-6,-5,-4,-3,-2,-1,1,2,3,4,5,6].map(x=>[x,1]);
+      } else {
+        ({k, d}=geradeKD(form==='k_bruch'?'k_bruch':form==='fallend'?'fallend':'k_ganz'));
+        xs=[...Array(41).keys()].map(i=>[i-20,2]).filter(x=>x[0]!==0).map(N);
+      }
+      const nOk=leicht?rnd(1,2):rnd(1,3);
+      // richtige Punkte: Koordinaten ganz oder mit Komma (höchstens 2 Nachkommastellen), |y| ≤ 20
+      const gut=mischen(xs).map(x=>[x, yq(k,d,x)]).filter(([x,y])=>dezOk(y)&&Math.abs(W(y))<=20&&(form!=='achsen'||(x[0]!==0&&y[0]!==0)));
+      while(ok.length<nOk&&gut.length) ok.push(gut.shift());
+      if(ok.length<nOk) return null;
+      // falsche Punkte: knapp daneben (Vorzeichenfehler, d vergessen, d doppelt, x vertauscht, y verschoben)
+      const dd=[d[0]?neg(d):[0,1]];
+      const falsch=[];
+      const alle=[...ok];
+      const gleichPunkt = (a,b) => a[0][0]*b[0][1]===b[0][0]*a[0][1]&&a[1][0]*b[1][1]===b[1][0]*a[1][1];
+      for(let v=0; v<300&&falsch.length<n-ok.length; v++){
+        const x=pick(xs), y=yq(k,d,x), art=pick(['vz','dweg','ddoppelt','xvz','plus1']);
+        const yw = art==='vz'?neg(y) : art==='dweg'?qa(y,neg(d)) : art==='ddoppelt'?qa(y,d) : art==='plus1'?qa(y,[pick([-1,1]),1]) : y;
+        const xw = art==='xvz'?neg(x) : x;
+        if(art==='xvz'&&!x[0]) continue;
+        if(!dezOk(yw)||Math.abs(W(yw))>20) continue;
+        if(qd(qa(yq(k,d,xw),neg(yw)),[1,1])[0]===0) continue;       // läge doch auf der Geraden
+        const p=[xw,yw]; if(alle.some(a=>gleichPunkt(a,p))) continue;
+        falsch.push(p); alle.push(p);
+      }
+      if(falsch.length<n-ok.length) return null;
+      const buch=['A','B','C','D','E'].slice(0,n), pts=mischen([...ok.map(p=>({p, ok:true})), ...falsch.map(p=>({p, ok:false}))]);
+      pts.forEach((o,i)=>o.id=buch[i]);
+      const lab = o => `${o.id} (${zeig(o.p[0])}|${zeig(o.p[1])})`;
+      const richtig=pts.filter(o=>o.ok).map(o=>o.id).sort().join(',');
+      const gl=gleichungQ(k,d), glh=gleichungH(k,d,{farbig:false});
+      const weg=pts.map(o=>{ const [x,y]=o.p, soll=yq(k,d,x), zeile=`${o.id} (${zeig(x)}|${zeig(y)}): y = ${par(k)} · ${par(x)} ${d[0]<0?M:'+'} ${qt([Math.abs(d[0]),d[1]])} = ${zeig(soll)}`;
+        return `<p>${H(zeile)} ${o.ok?'✓ liegt auf der Geraden.':`≠ ${zeig(y)}, liegt nicht auf der Geraden.`}</p>`; }).join('');
+      const wegAchse = form==='achsen' ? '<p class="small muted">Punkte auf den Achsen: x = 0 gibt d, y = 0 gibt die Nullstelle.</p>' : '';
+      return aufg({kind:'fragen', form, text:true, k, d, pts:pts.map(o=>({id:o.id, x:o.p[0], y:o.p[1], ok:o.ok})),
+        q:`Kreuze die Punkte an, die auf der Geraden ${gl} liegen: ${pts.map(lab).join('; ')}`,
+        qh:`Kreuze die Punkte an, die auf der Geraden liegen!<br><span class="nw">${glh}</span>`, lead:leicht?MERK_EINSETZ:'Tippe alle Punkte an, die auf der Geraden liegen!',
+        gruppen:[{mehrfach:true, optionen:pts.map(o=>[o.id, H(lab(o))]), ans:richtig, klasse:'lang'}],
+        why:`${weg}${wegAchse}`});
+    });
+  },
+  // X1-A02 Nullstelle berechnen
+  nullstelle(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?'k_ganz':pick(['k_ganz','k_bruch_ganz','k_d_bruch','k_dezimal']);
+    const {k, d, x0}=versuche(()=>{
+      let k, d, x0;
+      if(form==='k_ganz'){ k=[kGanz(leicht?3:6),1]; x0=[pick([-9,-8,-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8,9]),1]; d=neg(qm(k,x0)); }
+      else if(form==='k_bruch_ganz'){ k=kBruch(2,9,3); const m=pick([-12,-9,-8,-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8,9,12,23]); x0=[k[1]*m,1]; d=neg(qm(k,x0)); }
+      else if(form==='k_d_bruch'){ k=kBruch(2,9,6); d=N([rnd(-9,9), rnd(2,9)]); if(d[1]===1||!d[0]) return null; x0=neg(qd(d,k)); if(x0[1]===1||x0[1]>9||Math.abs(x0[0])>60) return null; }
+      else { k=N(pick([[1,2],[3,2],[5,2],[-1,2],[-3,2],[-5,2],[1,4],[-1,4],[3,4]])); const m=rnd(-9,9); if(!m) return null; x0=[k[1]*m,1]; d=neg(qm(k,x0)); if(d[1]!==1) return null; }
+      if(!x0[0]||!d[0]||Math.abs(W(d))>60||d[1]>9||k[1]>9) return null;
+      return {k:N(k), d:N(d), x0:N(x0)};
+    });
+    const dez=form==='k_dezimal', gl=gleichungQ(k,d,{dez}), felder=[feld1('x', x0, 'Nullstelle x')];
+    const hinweisNach = erg => { const a=erg[0]; const h=kuerzen(a); if(h) return h; if(a.zahlOk) return '';
+      if(x0[0]&&passt(neg(x0),a.roh)) return 'Prüfe das Vorzeichen: Bringe d auf die andere Seite (aus + wird −, aus − wird +) und teile dann durch k.';
+      return 'Setze y = 0: 0 = k · x + d. Bringe d auf die andere Seite und teile durch k.'; };
+    const mal=`${H(par(k))}`;
+    return aufg({kind:'zahlen', form, text:true, k, d, x0, q:`Ermittle die Nullstelle der Funktion ${gl}!`, qh:`Ermittle die Nullstelle der Funktion<br><span class="nw">${gleichungH(k,d,{dez})}</span>`,
+      lead:leicht?MERK_NULL:'', felder, felderHTML:feldHTML1, hinweisNach,
+      why:`<p>Nullstelle: y = 0 setzen. Also ${H(`0 = ${rechts(k,d,{dez})}`)}.</p><p>${H(par(d))} auf die andere Seite: ${H(`${qt(neg(d))} = ${kText(k,{dez})}`)}.</p><p>Durch ${mal} teilen: ${H(`x = ${qt(neg(d))} : ${par(k)} = ${qt(x0)}`)}.</p>`});
+  },
+  // X1-N01 Fehlende Koordinate
+  koordinate(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?'y_gesucht':pick(['y_gesucht','x_gesucht','k_bruch','wort']);
+    const D=versuche(()=>{
+      let k, d, x, y, gesucht;
+      if(form==='y_gesucht'||(leicht)){ k=[kGanz(leicht?3:5),1]; d=[pick([-5,-4,-3,-2,-1,1,2,3,4,5]),1]; x=[pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8]),1]; gesucht='y'; }
+      else if(form==='x_gesucht'){ k=Math.random()<.5?[kGanz(5),1]:kBruch(2,4,3); d=[pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]),1]; x=[k[1]*pick([-4,-3,-2,-1,1,2,3,4,5]),1]; gesucht='x'; }
+      else if(form==='k_bruch'){ k=kBruch(2,5,4); d=Math.random()<.5?[rnd(-5,5),1]:N([2*rnd(-3,3)+1,2]); x=[pick([-9,-8,-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8,9]),1]; gesucht=pick(['x','y']); }
+      else { k=Math.random()<.5?N(pick([[1,2],[3,2],[-1,2],[-3,2],[5,2]])):kBruch(2,5,4); d=[rnd(-5,5),1]; x=[pick([-8,-6,-4,-3,-2,2,3,4,6,8]),1]; gesucht='y'; }
+      k=N(k); d=N(d); y=yq(k,d,x);
+      if(!dezOk(y)||Math.abs(W(y))>30||(gesucht==='x'&&!y[0])) return null;
+      if(form==='y_gesucht'&&y[1]!==1) return null;
+      if(gesucht==='x'&&y[1]!==1&&!dezOk(y)) return null;
+      return {k, d, x, y, gesucht};
+    });
+    const {k, d, x, y, gesucht}=D, gl=gleichungQ(k,d), glh=gleichungH(k,d), bek=gesucht==='y'?x:y, ges=gesucht==='y'?y:x;
+    const felder=[feld1(gesucht, ges, `fehlende Koordinate ${gesucht}`)];
+    let q, qh;
+    if(form==='wort'){ q=`Gib an, welchen y-Wert die Funktion ${gl} an der Stelle x = ${zeig(x)} hat!`; qh=`Gib an, welchen y-Wert die Funktion <span class="nw">${glh}</span> an der Stelle x = ${zeig(x)} hat!`; }
+    else { const P=gesucht==='y'?`P (${zeig(x)}|?)`:`Q (?|${zeig(y)})`, fb=gesucht==='y'?'y':'x';
+      q=`Der Punkt ${P} liegt auf der Geraden ${gl}. Berechne die fehlende Koordinate ${fb}!`; qh=`Der Punkt ${P} liegt auf der Geraden <span class="nw">${glh}</span>.<br>Berechne die fehlende Koordinate ${fb}!`; }
+    const vz = d[0]<0?M:'+', dt=qt([Math.abs(d[0]),d[1]]);
+    const weg = gesucht==='y'
+      ? `<p>x = ${zeig(x)} einsetzen: ${H(`y = ${par(k)} · ${par(x)} ${d[0]?`${vz} ${dt} `:''}= ${qt(y)}`)}.</p>`
+      : `<p>y = ${zeig(y)} einsetzen: ${H(`${zeig(y)} = ${kText(k)} ${d[0]<0?M:'+'} ${dt}`)}.</p><p>${H(`${qt(qa(y,neg(d)))} = ${kText(k)}`)}, also ${H(`x = ${qt(qa(y,neg(d)))} : ${par(k)} = ${qt(x)}`)}.</p>`;
+    const hinweisNach = erg => { const a=erg[0]; const h=kuerzen(a); if(h) return h; if(a.zahlOk) return '';
+      return gesucht==='y' ? 'Setze x in y = k · x + d ein und rechne aus.' : 'Setze y ein und forme nach x um: erst d auf die andere Seite, dann durch k teilen.'; };
+    return aufg({kind:'zahlen', form, text:true, k, d, x, y, gesucht, q, qh, lead:leicht?MERK_KOORD:'', felder, felderHTML:feldHTML1, hinweisNach, why:weg});
+  },
+  /* ---------- Plus ---------- */
+  // X1-N02 Schnittpunkte mit den Achsen
+  achsen(){
+    const form=pick(['k_ganz','k_bruch','homogen']);
+    const {k, d, x0}=versuche(()=>{
+      let k, d, x0;
+      if(form==='homogen'){ k=pick([()=>[kGanz(5),1], ()=>kBruch(2,5,3)])(); d=[0,1]; x0=[0,1]; }
+      else if(form==='k_ganz'){ k=[kGanz(4),1]; x0=[pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]),1]; d=neg(qm(k,x0)); }
+      else { k=kBruch(2,4,3); const m=pick([-4,-3,-2,-1,1,2,3,4]); x0=[k[1]*m,1]; d=neg(qm(k,x0)); }
+      k=N(k); d=N(d); x0=N(x0);
+      return Math.abs(W(d))<=9 ? {k, d, x0} : null;
+    });
+    const felder=[feld1('x', x0, 'x-Koordinate von N'), feld1('y', d, 'y-Koordinate von S')];
+    const gl=gleichungQ(k,d), bild=ksSVG({min:-8, max:8, geraden:[{k:W(k), d:W(d), farbe:'var(--c1)'}]});
+    const punkt = o => `<div class="answer fu-gl"><span class="gl-menge">${o.n} (</span>${o.f}<span class="gl-menge">${o.rest}</span></div>`;
+    return aufg({kind:'zahlen', form, text:true, k, d, x0, q:`Gib die Schnittpunkte der Geraden ${gl} mit der x-Achse (N) und mit der y-Achse (S) an!`,
+      qh:`Gib die Schnittpunkte der Geraden <span class="nw">${gleichungH(k,d)}</span> mit der x-Achse (N) und mit der y-Achse (S) an!`,
+      felder, felderHTML:t=>`${punkt({n:'N', f:t.felder[0].feldHTML('z0'), rest:'| 0)'})}${punkt({n:'S (0 |', f:t.felder[1].feldHTML('z1'), rest:')'})}${tastenHTML()}`,
+      hinweisNach:erg=>kuerzen(erg[0])||kuerzen(erg[1])||(!erg[0].zahlOk?'Schnittpunkt mit der x-Achse: y = 0 setzen und nach x umformen.':!erg[1].zahlOk?'Schnittpunkt mit der y-Achse: x = 0 setzen, das ist d.':''),
+      loesungBild:ksSVG({min:-8, max:8, geraden:[{k:W(k), d:W(d), farbe:'var(--c2)'}], punkte:[{x:W(x0), y:0, name:'N', farbe:'var(--x)'},{x:0, y:W(d), name:'S', farbe:'var(--x)'}]}),
+      why:`<p>x-Achse: y = 0 setzen: ${H(`0 = ${rechts(k,d)}`)}, also ${H(`x = ${qt(x0)}`)}. N (${H(qt(x0))}|0).</p><p>y-Achse: x = 0 setzen, dann ist y = d = ${H(qt(d))}. S (0|${H(qt(d))}).${form==='homogen'?' Beide Punkte liegen im Ursprung.':''}</p>`});
+  },
+  // X1-N03 Nullstelle am Graphen ablesen
+  nullgraph(){
+    const form=pick(['steigend','fallend','negativ']);
+    const {k, d, x0}=versuche(()=>{
+      const k=pick([[1,1],[2,1],[3,1],[1,2],[1,3],[2,3],[3,2]].map(q=>N(q))), s=form==='fallend'?-1:1, kk=N([k[0]*s,k[1]]);
+      const x0=form==='negativ'?-rnd(1,6):rnd(1,6), x0q=[x0*kk[1],1];       // x0 Vielfaches des Nenners, damit ein zweiter Gitterpunkt auf der Geraden liegt
+      const xs=x0q[0]; if(Math.abs(xs)>7) return null;
+      const d=neg(qm(kk,[xs,1])); if(Math.abs(W(d))>7||!d[0]) return null;
+      if(form==='negativ'&&Math.random()<.5) return null;
+      return {k:kk, d:N(d), x0:[xs,1]};
+    });
+    const felder=[feld1('x', x0, 'Nullstelle x')], bild=ksSVG({min:-8, max:8, geraden:[{k:W(k), d:W(d), farbe:'var(--c1)'}]});
+    return aufg({kind:'zahlen', form, text:true, k, d, x0, q:'Lies die Nullstelle der Funktion am Graphen ab!', qh:'Lies die Nullstelle der Funktion am Graphen ab!<br><span class="small muted">Die Nullstelle ist die Stelle, an der die Gerade die x-Achse schneidet.</span>', bild,
+      felder, felderHTML:feldHTML1, hinweisNach:erg=>kuerzen(erg[0])||(!erg[0].zahlOk?'Such den Punkt, an dem die Gerade die x-Achse schneidet, und lies seine x-Koordinate ab.':''),
+      loesungBild:ksSVG({min:-8, max:8, geraden:[{k:W(k), d:W(d), farbe:'var(--c2)'}], punkte:[{x:W(x0), y:0, name:'N', farbe:'var(--x)'}]}),
+      why:`Die Gerade schneidet die x-Achse bei ${H(qt(x0))}: Die Nullstelle ist x = ${H(qt(x0))}.`});
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Punkte prüfen', hint:'y = 1/5 x − 3/2: B (7|−0,1) liegt darauf', types:['punkte']},
+  {id:'S2', name:'Fehlende Koordinate', hint:'y = 3/4 x − 2, P (8|?) → y = 4', types:['koordinate']},
+  {id:'S3', name:'Nullstelle', hint:'−1/6 x − 23 = 0 → x = −138', types:['nullstelle']}
+];
+const kern = ['punkte','nullstelle','koordinate'];
+const leicht = ['punkte','nullstelle','koordinate'];
+const plus = ['achsen','nullgraph'];
+const plusHint = 'Schnittpunkte mit den Achsen · Nullstelle am Graphen';
+
+/* ---------- Erklärung ---------- */
+const beispiel = () => { const {k, d}=geradeKD('k_bruch'), x=[k[1]*pick([2,3,4,-2,-3]),1], P=[x, yq(k,d,x)], x0=neg(qd(d,k)); return {k, d, P, x0}; };
+const erklaerung = {
+  beispiele: ()=>beispiel(),
+  neu(){ },
+  html(E){ const {k, d, P, x0}=E, vz=d[0]<0?M:'+', dt=qt([Math.abs(d[0]),d[1]]);
+    return `<section class="sheet"><h2>Punkte und Nullstellen</h2>
+    <div class="rule"><h3>Liegt der Punkt auf der Geraden?</h3><p>Ein Punkt (x|y) liegt auf der Geraden, wenn beim Einsetzen von x genau y herauskommt.</p>
+      <p>${gleichungH(k,d,{farbig:true})}, Punkt (${Z(P[0][0])}|${H(zeig(P[1]))}): ${H(`y = ${par(k)} · ${par(P[0])} ${vz} ${dt} = ${zeig(P[1])}`)} ✓</p></div>
+    <div class="rule"><h3>Nullstelle</h3><p>Die Nullstelle ist die Stelle, an der die Gerade die x-Achse schneidet. Dort ist y = 0.</p>
+      <p>${H(`0 = ${rechts(k,d)}`)} → ${H(`${qt(neg(d))} = ${kText(k)}`)} → ${H(`x = ${qt(x0)}`)}</p></div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Funktionen.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Funk-X1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/4.1 Funktionen/M-Funk-X2.js */
+/* Baustein M-Funk-X2: „Ich kenne Namen und Eigenschaften weiterer Funktionen und kann für sie Wertetabellen und Graphen erstellen.“
+   Steckbrief: M-Funk-X2.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Funktionsarten: linear, quadratisch
+   (a · x² + c, Parabel), gebrochen rational (z : (x + a), Hyperbel mit zwei Ästen), exponentiell (b hoch x). Wertetabellen mit Bruchfeldern,
+   Definitionsmenge (dFeld aus gleichungenx.js), Zeichnen auf Papier mit Selbstkontrolle, Zinseszins (Fall A, auf Cent), Zuordnen und
+   Eigenschaften. Geführter Einstieg: Merkkarte mit den vier Arten, bei x² die Klammer um negative x. Kurven als `linien` in ksSVG. */
+(function(UR){
+const {rnd, pick} = UR;
+const F = UR.funk;
+const {N, W, Z, M, mischen, versuche, merk, ohneBruch, kText, gleichungQ, gleichungH, yWert, tabelleHTML, tastenHTML, bruchFeld, kGanz, kBruch, aufg} = F;
+const {ksSVG} = UR.mathe;
+const {qt, qa, qm, qd, H} = UR.glei;
+const G = UR.glei;
+const neg = q => N([-q[0], q[1]]);
+const par = q => N(q)[0]<0 ? `(${qt(N(q))})` : qt(N(q));
+const sup = (basis, hoch) => `${basis}<sup>${hoch}</sup>`;
+const vz = c => c<0 ? M : '+';
+Object.assign(G.GRUND, {
+  dKeine: 'Bei dieser Funktion steht x nicht im Nenner. Man darf alle Zahlen einsetzen: D = ℝ.'
+});
+const ARTEN = [['lin','lineare Funktion'],['quad','quadratische Funktion'],['geb','gebrochen rationale Funktion'],['exp','Exponentialfunktion']];
+const NAME = Object.fromEntries(ARTEN);
+const BILD = {lin:'Gerade', quad:'Parabel', geb:'Hyperbel mit zwei Ästen', exp:'Exponentialkurve'};
+const MERK_ARTEN = merk(`linear: ${H('y = k · x + d')} (Gerade) · quadratisch: y = a · x² + c (Parabel) · gebrochen rational: ${H('y = z/(x + a)')} (Hyperbel mit zwei Ästen) · exponentiell: ${sup('y = b','x')} (steigt oder fällt immer stärker)`);
+const MERK_QUAD = merk('Bei negativem x die Klammer setzen: (−3)² = 9, aber −3² = −9. Dann zuerst x² rechnen, dann mal a, dann + c.');
+const MERK_ZINS = merk(`Jedes Jahr wird mit dem Änderungsfaktor q = 1 + p : 100 multipliziert: ${sup('Endkapital = Anfangskapital · q','n')}. Das Anfangskapital: Endkapital : ${sup('q','n')}.`);
+
+/* ---------- Funktionen als Objekte: {art, f(x) exakt, fl(x) Zahl, p plain, t Text mit „/“, h HTML} ---------- */
+const AQ = [[1,1],[-1,1],[1,2],[-1,2],[2,1],[-2,1]];
+function quad(a, c){
+  a=N(a); c=c===undefined?rnd(-5,5):c;
+  const t=`y = ${kText(a)}²${c?` ${vz(c)} ${Math.abs(c)}`:''}`;
+  return {art:'quad', a, c, f:x=>qa(qm(a,[x*x,1]),[c,1]), fl:x=>W(a)*x*x+c, t, p:ohneBruch(t), h:H(t)};
+}
+// z : (x + a) bzw. z : x für a = 0; mit kMal = Faktor vor x im Nenner (nur Definitionsmenge)
+function geb(z, a, kMal=1){
+  const nen = kMal>1 ? `${kMal}x` : a ? `x ${vz(a)} ${Math.abs(a)}` : 'x';
+  const klammer = kMal>1 || a ? `(${nen})` : nen;
+  const t=`y = ${z}/${klammer}`, p=`y = ${z} durch ${klammer}`;
+  return {art:'geb', z, a, kMal, f:x=>qd([z,1],[kMal*x+a,1]), fl:x=>z/(kMal*x+a), pol:kMal>1?0:-a, t, p, h:H(t)};
+}
+function expo(b){
+  b=N(b); const bt=b[1]===1?String(b[0]):'(1/2)', bp=b[1]===1?String(b[0]):'(1 durch 2)';
+  return {art:'exp', b, f:x=>{ let r=[1,1]; for(let i=0;i<Math.abs(x);i++) r=qm(r,b); return x<0?qd([1,1],r):r; }, fl:x=>Math.pow(W(b),x), t:`y = ${bt}^x`, p:`y = ${bp}^x`, h:`${H(`y = ${bt}`)}<sup>x</sup>`};
+}
+function lin(k, d){
+  k=N(k); d=N(d);
+  return {art:'lin', k, d, f:x=>yWert(k,d,x), fl:x=>W(k)*x+W(d), t:gleichungQ(k,d), p:gleichungQ(k,d), h:gleichungH(k,d)};
+}
+const zufall = {
+  quad:()=>quad(pick(AQ)),
+  geb:()=>{ const z=rnd(1,6), a=pick([-3,-2,-1,0,1,2,3]); return geb(z,a); },
+  exp:()=>expo(pick([[2,1],[3,1],[1,2]])),
+  lin:()=>lin(Math.random()<.7?[kGanz(3),1]:kBruch(2,4,3), [pick([-4,-3,-2,-1,1,2,3,4]),1])
+};
+// x-Werte für Tabelle bzw. Skizze: ganze Zahlen, keine Polstelle, y nicht zu groß
+function xWerte(fn, n, o={}){
+  let pool;
+  if(fn.art==='quad') pool=o.negativ?[-5,-4,-3,-2,-1]:[-3,-2,-1,0,1,2,3];
+  else if(fn.art==='geb') pool=[-5,-4,-3,-2,-1,0,1,2,3,4,5].filter(x=>x!==fn.pol);
+  else if(fn.art==='exp') pool=W(fn.b)===3?[-2,-1,0,1,2,3]:[-3,-2,-1,0,1,2,3,4];
+  else pool=[-3,-2,-1,0,1,2,3];
+  for(let i=0;i<200;i++){
+    const xs=mischen(pool).slice(0,n).sort((a,b)=>a-b);
+    if(!o.negativ&&fn.art!=='lin'&&xs.filter(x=>x<0).length<(o.minNeg??1)) continue;
+    if(xs.every(x=>Math.abs(fn.fl(x))<=(o.max||99))) return xs;
+  }
+  return null;
+}
+// Funktion samt x-Werten (neue Funktion, bis beides passt)
+const mitX = (neu, n, o) => versuche(()=>{ const fn=neu(), xs=fn&&xWerte(fn, n, o); return xs?{fn, xs}:null; });
+
+/* ---------- Kurven zeichnen ---------- */
+// liefert {geraden, linien} für ksSVG
+function kurve(fn, farbe, name){
+  if(fn.art==='lin') return {geraden:[{k:W(fn.k), d:W(fn.d), farbe, name}], linien:[]};
+  const lim=60, aeste=[];
+  const ast=(von, bis)=>{ const pk=[]; for(let x=von; x<=bis+1e-9; x+=0.1){ const y=fn.fl(x); if(Math.abs(y)>lim) { if(pk.length&&pk.length>1) break; continue; } pk.push([x,y]); } return pk; };
+  if(fn.art==='geb'){
+    const p=fn.pol, r=ast(p+0.12, 7), lang=(p+7)>(7-p) ? 'l' : 'r';
+    // links vom Pol: von der Polstelle weg zeichnen, damit die Kurve nahe am Pol nicht abbricht
+    const linksPk=[]; for(let x=p-0.12; x>=-7-1e-9; x-=0.1){ const y=fn.fl(x); if(Math.abs(y)>lim) break; linksPk.push([x,y]); }
+    aeste.push({pkte:linksPk, name:lang==='l'?name:undefined}, {pkte:r, name:lang==='r'?name:undefined});
+    return {geraden:[], linien:aeste.filter(a=>a.pkte.length>1).map(a=>({pkte:a.pkte, art:'hyperbel', farbe, name:a.name}))};
+  }
+  const pk=[]; for(let x=-7; x<=7+1e-9; x+=0.1){ const y=fn.fl(x); if(Math.abs(y)<=lim) pk.push([x,y]); }
+  return {geraden:[], linien:[{pkte:pk, art:fn.art==='quad'?'parabel':'expo', farbe, name}]};
+}
+function bildAus(fns, o={}){
+  const FARBEN=['var(--c1)','var(--c2)','var(--x)','var(--cop)'], geraden=[], linien=[];
+  fns.forEach((fn,i)=>{ const k=kurve(fn, o.farben?o.farben[i]:FARBEN[i], o.namen?o.namen[i]:undefined); geraden.push(...k.geraden); linien.push(...k.linien); });
+  return ksSVG({min:o.min||-6, max:o.max||6, geraden, linien, punkte:o.punkte});
+}
+// Kurve im Gitter gut sichtbar? (mindestens 8 Punkte mit |y| < 6 bei ganzzahligen Schritten von 0,5)
+const sichtbar = fn => { let n=0; for(let x=-6; x<=6; x+=0.5){ if(fn.art==='geb'&&Math.abs(x-fn.pol)<.3) continue; if(Math.abs(fn.fl(x))<5.5) n++; } return n>=8; };
+const unterscheidbar = (a, b) => [-3,-2,-1,0,1,2,3,0.5,-0.5].some(x=>(a.art==='geb'&&Math.abs(x-a.pol)<.3)||(b.art==='geb'&&Math.abs(x-b.pol)<.3) ? false : Math.abs(a.fl(x)-b.fl(x))>=1.2);
+
+/* ---------- Sachlagen für X2-A01 ---------- */
+const SACH = [
+  {art:'exp', key:'Zinseszins', t:()=>`Ein Kapital von ${pick([1000,2000,5000])} € wird jedes Jahr mit ${pick([2,3,4])} % verzinst (Zinseszins). Die Funktion ordnet der Anzahl der Jahre das Kapital zu.`},
+  {art:'exp', key:'Bakterien', t:()=>`Eine Bakterienkultur verdoppelt sich jede Stunde. Die Funktion ordnet der Anzahl der Stunden die Anzahl der Bakterien zu.`},
+  {art:'quad', key:'Quadrat', t:()=>`Ein Quadrat hat die Seitenlänge x. Die Funktion ordnet der Seitenlänge x den Flächeninhalt des Quadrats zu.`},
+  {art:'quad', key:'Würfel', t:()=>`Ein Würfel hat die Kantenlänge x. Die Funktion ordnet der Kantenlänge x die Oberfläche 6 · x² zu.`},
+  {art:'geb', key:'Fahrzeit', t:()=>`Eine Strecke von ${pick([60,120,240])} km wird mit der Geschwindigkeit x (in Kilometern pro Stunde) gefahren. Die Funktion ordnet der Geschwindigkeit die Fahrzeit zu.`},
+  {art:'geb', key:'Torte', t:()=>`${pick([6,8,12])} Stück Torte werden gleichmäßig auf x Kinder verteilt. Die Funktion ordnet der Anzahl x der Kinder die Anzahl der Stücke je Kind zu.`},
+  {art:'lin', key:'Grundgebühr', t:()=>`Ein Taxi kostet ${pick([3,4,5])} € Grundgebühr und ${pick([1.5,2,2.5]).toString().replace('.',',')} € je Kilometer. Die Funktion ordnet der Fahrstrecke den Preis zu.`},
+  {art:'lin', key:'Kerze', t:()=>`Eine Kerze ist ${pick([20,24,30])} cm hoch und brennt in jeder Stunde ${pick([2,3])} cm ab. Die Funktion ordnet der Brenndauer die Höhe der Kerze zu.`}
+];
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // X2-A01 Art der Funktion benennen
+  art(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?pick(['gleichung','graph']):pick(['gleichung','graph','tabelle','sach']);
+    const art=pick(['lin','quad','geb','exp']), opt=ARTEN.map(([w,t])=>[w,t]);
+    let fn, q, qh, bild, extra='';
+    if(form==='sach'){ const s=pick(SACH.filter(x=>x.art===art)); const text=s.t(); q=`Benenne die Art der Funktion: ${text}`; qh=`Benenne die Art der Funktion!<br>${text}`; }
+    else {
+      fn=zufall[art]();
+      if(form==='gleichung'){ q=`Benenne die Art der Funktion: ${fn.p}`; qh=`Benenne die Art der Funktion!<br><span class="nw">${fn.h}</span>`; }
+      else if(form==='graph'){ bild=bildAus([fn]); q='Benenne die Art der Funktion, deren Graph abgebildet ist!'; qh='Benenne die Art der Funktion, deren Graph abgebildet ist!'; }
+      else { const X=mitX(zufall[art], 5, {max:30}); fn=X.fn; const xs=X.xs, ys=xs.map(x=>fn.f(x));
+        q=`Benenne die Art der Funktion zur Wertetabelle: x = ${xs.map(Z).join('; ')}, y = ${ys.map(y=>ohneBruch(qt(y))).join('; ')}`; qh=`Benenne die Art der Funktion zur Wertetabelle!${tabelleHTML(xs, ys)}`; }
+    }
+    const warum={lin:'Bei einer linearen Funktion wächst y bei gleichen x-Schritten immer gleich viel (gleiche Differenz). Der Graph ist eine Gerade.',
+      quad:'Bei einer quadratischen Funktion kommt x² vor. Der Graph ist eine Parabel, symmetrisch zur y-Achse.',
+      geb:'Bei einer gebrochen rationalen Funktion steht x im Nenner. Der Graph ist eine Hyperbel mit zwei Ästen.',
+      exp:'Bei einer Exponentialfunktion steht x in der Hochzahl. y wird bei gleichen x-Schritten mit demselben Faktor multipliziert.'}[art];
+    return aufg({kind:'fragen', form, text:true, art, q, qh, bild, lead:leicht?MERK_ARTEN:'Wähle die Art der Funktion!',
+      gruppen:[{optionen:opt, ans:art, klasse:'lang'}], why:`<p>${NAME[art]}: ${BILD[art]}.</p><p>${warum}</p>${extra}`});
+  },
+  // X2-A02 Wertetabelle für weitere Funktionen
+  tabelle(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?pick(['quadratisch','gebrochen']):pick(['quadratisch','gebrochen','exponentiell','negative_x']);
+    const n=leicht?3:4, {fn, xs}=mitX(()=>form==='gebrochen'?zufall.geb():form==='exponentiell'?zufall.exp():quad(pick(AQ)), n, {negativ:form==='negative_x', minNeg:1, max:30}), ys=xs.map(x=>fn.f(x));
+    const felder=xs.map((x,i)=>bruchFeld('y', ys[i], {label:`y bei x = ${Z(x)}`, ansText:`${Z(x)} → ${ohneBruch(qt(ys[i]))}`, ansHTML:`${Z(x)} → ${H(qt(ys[i]))}`}));
+    const einsT = x => fn.art==='quad' ? `y = ${par(fn.a)} · ${par([x,1])}² ${fn.c?`${vz(fn.c)} ${Math.abs(fn.c)} `:''}= ${qt(fn.f(x))}`
+      : fn.art==='geb' ? `y = ${fn.z} : (${x} ${vz(fn.a)} ${Math.abs(fn.a)}) = ${fn.z} : ${Z(x+fn.a)} = ${qt(fn.f(x))}`.replace(/ \+ 0\)/,')')
+      : `y = ${W(fn.b)===.5?'(1/2)':fn.b[0]}^${x<0?`(${Z(x)})`:Z(x)} = ${qt(fn.f(x))}`;
+    const hinweisNach = erg => { const i=erg.findIndex(x=>!x.zahlOk); if(i<0) return '';
+      if(erg[i].wertOk&&!erg[i].formOk) return 'Der Wert stimmt. Kürze den Bruch noch.';
+      return `Rechne nach: x = ${Z(xs[i])}: ${ohneBruch(einsT(xs[i]))}`; };
+    const q=`Fülle die Wertetabelle aus: ${fn.p}, x = ${xs.map(Z).join('; ')}`;
+    return aufg({kind:'zahlen', form, text:true, art:fn.art, xs, ys, q, qh:`Fülle die Wertetabelle aus!<br><span class="nw">${fn.h}</span>`,
+      lead:leicht?(fn.art==='quad'?MERK_QUAD:merk('Setze jedes x in die Gleichung ein und rechne y aus. Brüche kannst du mit der Taste „Bruch“ eingeben.')):'',
+      felder, felderHTML:t=>`<div class="answer">${tabelleHTML(xs, null, {felder:t.felder})}${tastenHTML()}</div>`, hinweisNach,
+      why:`${tabelleHTML(xs, ys)}${xs.map(x=>`<p>${H(einsT(x))}</p>`).join('')}`});
+  },
+  // X2-A03 Definitionsmenge angeben
+  definition(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?'nenner_plus':pick(['nenner_plus','nenner_minus','nenner_mal','keine']);
+    let fn, aus;
+    if(form==='nenner_plus'){ const a=rnd(1,5); fn=geb(rnd(1,6), a); aus=[[-a,1]]; }
+    else if(form==='nenner_minus'){ const a=rnd(1,5); fn=geb(rnd(1,6), -a); aus=[[a,1]]; }
+    else if(form==='nenner_mal'){ fn=geb(rnd(1,6), 0, rnd(2,4)); aus=[[0,1]]; }
+    else { fn=pick([zufall.quad, zufall.exp, zufall.lin])(); aus=null; }
+    const f=G.dFeld('x', aus||[[0,1]], {label:'Definitionsmenge'});
+    if(!aus){
+      f.eingabe='ℝ'; f.ansText='keine Einschränkung (D = ℝ)'; f.ansHTML='keine Einschränkung (D = ℝ)';
+      f.lesen=roh=>{ f.grund=''; const s=String(roh??'').trim(); if(!s) return null;
+        if(/≠/.test(s)){ f.grund='dKeine'; return 0; }
+        if(/ℝ|alle|keine|^R$/i.test(s)) return 0.5;
+        f.grund='dLesen'; return NaN; };
+    }
+    const t={kind:'zahlen', form, text:true, art:fn.art, q:`Gib, wenn nötig, eine Definitionsmenge an: ${fn.p}`,
+      qh:`Gib, wenn nötig, eine Definitionsmenge an!<br><span class="nw">${fn.h}</span><br><span class="small muted">Wenn man alle Zahlen einsetzen darf, schreibe D = ℝ.</span>`,
+      lead:leicht?merk('Ein Nenner darf nie 0 sein. Setze den Nenner gleich 0: x + 1 = 0 gibt x = −1. Diese Zahl darf man nicht einsetzen.'):'',
+      felder:[f], why:aus
+        ? `<p>Der Nenner darf nicht 0 sein: ${H(`${fn.kMal>1?`${fn.kMal}x`:fn.a?`x ${vz(fn.a)} ${Math.abs(fn.a)}`:'x'} = 0`)}, also ${H(`x = ${qt(aus[0])}`)}.</p><p>${H(`D = ℝ \\ {${qt(aus[0])}}`)}</p>`
+        : `<p>Hier steht x nicht im Nenner. Man darf alle Zahlen einsetzen: D = ℝ.</p>`};
+    t.hinweisNach=G.hinweisAus(t);
+    return aufg(t);
+  },
+  // X2-A04 Graph skizzieren auf Papier
+  skizze(ctx){
+    const form=pick(['quadratisch','gebrochen','exponentiell']);
+    const {fn, xs}=mitX(()=>{ const f=form==='quadratisch'?quad(pick(AQ)):form==='gebrochen'?zufall.geb():zufall.exp(); return sichtbar(f)?f:null; }, 5, {minNeg:2, max:7}), ys=xs.map(x=>fn.f(x));
+    const punkte=xs.map((x,i)=>({x, y:fn.fl(x), farbe:'var(--c1)'}));
+    const loesungBild=`<div class="pr-zwei">${tabelleHTML(xs, ys)}${bildAus([fn], {farben:['var(--c2)'], punkte, min:-8, max:8})}</div>`;
+    const pruef=[`Wertetabelle mit mindestens 5 Werten, mindestens 2 negative x-Werte, z. B. ${xs.map((x,i)=>`${Z(x)} → ${H(qt(ys[i]))}`).join(', ')}`,
+      'Koordinatensystem mit Pfeilen, x und y an den Achsen, gleichmäßig eingeteilt', 'Punkte richtig eingetragen',
+      {quad:'Die Punkte mit einer runden Kurve verbunden (kein Knick, keine Geraden), Scheitel genau getroffen.', geb:`Zwei getrennte Äste, die nicht über die Lücke bei x = ${Z(fn.pol)} hinweg verbunden sind, und die Kurve geht nahe an die Lücke, ohne sie zu berühren.`, exp:'Die Punkte mit einer glatten Kurve verbunden, die die x-Achse nie berührt.'}[fn.art],
+      `Definitionsmenge: ${fn.art==='geb'?H(`D = ℝ \\ {${Z(fn.pol)}}`):'D = ℝ'}. Art der Funktion: ${NAME[fn.art]} (${BILD[fn.art]}).`];
+    return aufg({kind:'zeichnen', form, text:true, art:fn.art, xs, ys, zeug:'Du brauchst kariertes Papier, Bleistift und Lineal.', papierPlatz:6,
+      papierLead:'Erstelle eine Wertetabelle und zeichne den Graphen!',
+      q:`Skizziere den Graphen der Funktion ${fn.p} im Koordinatensystem! Gib wenn nötig eine Definitionsmenge an und benenne die Art der Funktion!`,
+      qh:`Skizziere den Graphen der Funktion <span class="nw">${fn.h}</span> im Koordinatensystem! Gib wenn nötig eine Definitionsmenge an und benenne die Art der Funktion!`,
+      loesungBild, pruefliste:pruef, why:`Kontrolliere mit dem Lösungsbild: ${BILD[fn.art]}.`});
+  },
+  // X2-N01 Zinseszins
+  zins(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?'endkapital':pick(['endkapital','anfangskapital','tabelle']);
+    const {E, P}=UR.prozent;
+    const D=versuche(()=>{
+      const p=pick([1,1.5,2,2.5,3,3.5,4,4.5,5]), af=1+p/100, K=pick([rnd(10,200)*50, rnd(5,100)*100]);
+      const ns=form==='tabelle'?[pick([2,3]), pick([4,5,6]), pick([8,10])]:[rnd(2,10)];
+      const wert=n=>form==='anfangskapital'?K/Math.pow(af,n):K*Math.pow(af,n);
+      const v=ns.map(n=>wert(n)*100);
+      if(v.some(g=>Math.abs(g%1-.5)<.01)) return null;
+      return {p, af, K, ns, erg:v.map(g=>Math.round(g)/100)};
+    });
+    const {p, af, K, ns, erg}=D;
+    const felder=ns.map((n,i)=>({label:form==='tabelle'?`Kapital nach ${n} Jahren`:'Ergebnis', ans:erg[i], stellen:2, ansText:E(erg[i]), einheit:'€'}));
+    const n=ns[0], einfach=Math.round((K+n*K*p/100)*100)/100, falschMal=Math.round(K*Math.pow(af,n)*100)/100;
+    let q, qh;
+    if(form==='endkapital') q=`Wie viel Geld hat man nach ${n} Jahren, wenn man ${E(K)} zu ${P(p)} mit Zinseszinsen anlegt?`;
+    else if(form==='anfangskapital') q=`Wie viel Geld muss man anlegen, um nach ${n} Jahren bei ${P(p)} Zinseszinsen ${E(K)} ausbezahlt zu bekommen?`;
+    else q=`Ein Kapital von ${E(K)} wird mit ${P(p)} pro Jahr verzinst (Zinseszins). Wie viel Geld ist nach ${ns.join('; ')} Jahren vorhanden?`;
+    qh=q+'<br><span class="small muted">Du brauchst einen Taschenrechner. Runde auf Cent.</span>';
+    const hinweisNach=erg2=>{ const a=erg2[0]; if(a.zahlOk||a.v===null) return '';
+      if(form==='endkapital'&&Math.abs(a.v-einfach)<0.006) return `Das sind einfache Zinsen (${E(einfach)}). Beim Zinseszins werden die Zinsen jedes Jahr mitverzinst: Kapital · ${Z(af)}^${n}.`;
+      if(form==='anfangskapital'&&Math.abs(a.v-falschMal)<0.006) return `Das Endkapital ist gegeben: Endkapital = Anfangskapital · ${Z(af)}^${n}. Teile also durch ${Z(af)}^${n}.`;
+      return ''; };
+    const weg=form==='anfangskapital' ? `<p>Änderungsfaktor q = 1 + ${Z(p)} : 100 = ${Z(af)}.</p><p>${E(K)} = Anfangskapital · ${sup(Z(af),n)}, also Anfangskapital = ${E(K)} : ${sup(Z(af),n)} = ${E(erg[0])}.</p>`
+      : `<p>Änderungsfaktor q = 1 + ${Z(p)} : 100 = ${Z(af)}.</p>${ns.map((m,i)=>`<p>Nach ${m} Jahren: ${Z(K)} · ${sup(Z(af),m)} = ${E(erg[i])}.</p>`).join('')}`;
+    const t={kind:'zahlen', form, text:true, K, p, ns, q, qh, lead:leicht?MERK_ZINS:'', felder, hinweisNach, why:weg};
+    if(form==='tabelle'){
+      felder.forEach(f=>f.feldHTML=id=>`<input id="${id}" class="zahl" data-feld inputmode="decimal" placeholder="?"><span class="einheit">€</span>`);
+      t.felderHTML=tt=>`<div class="answer">${tabelleHTML(ns, null, {felder:tt.felder, kopf:['Jahre','Kapital']})}</div>`;
+    }
+    return aufg(t);
+  },
+  // X2-A05 Gleichung und Graph zuordnen
+  zuordnen(ctx){
+    const form=pick(['verschiedene','nur_parabeln','hyperbel_exp']);
+    const fns=versuche(()=>{
+      let l;
+      if(form==='verschiedene'){ const arten=mischen(['lin','quad','geb','exp']).slice(0,pick([3,4])); l=arten.map(a=>zufall[a]()); }
+      else if(form==='nur_parabeln'){ l=mischen(AQ).slice(0,3).map(a=>quad(a, rnd(-4,4))); }
+      else { const az=mischen([-2,-1,0,1,2]).slice(0,2); l=[...az.map(a=>geb(rnd(1,4), a)), ...mischen([[2,1],[3,1],[1,2]]).slice(0,pick([1,2])).map(expo)]; }
+      if(!l.every(sichtbar)) return null;
+      for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++) if(!unterscheidbar(l[i],l[j])||l[i].p===l[j].p) return null;
+      return l;
+    }, 3000);
+    const namen=['f','g','h','i'].slice(0,fns.length), farben=['var(--c1)','var(--c2)','var(--x)','var(--cop)'];
+    const bild=bildAus(fns, {namen});
+    const dinge=fns.map((fn,i)=>({id:'e'+i, html:fn.h, kurz:fn.p})), ans={}; fns.forEach((fn,i)=>ans['e'+i]=namen[i]);
+    const ziele=namen.map((n,i)=>({id:n, text:`<span style="color:${farben[i]};font-weight:800">Graph ${n}</span>`}));
+    const weg=fns.map((fn,i)=>`<p>${fn.h} → Graph ${namen[i]} (${BILD[fn.art]})</p>`).join('');
+    return aufg({kind:'zuordnen', form, text:true, fns:fns.map(fn=>fn.p), bild, dinge:mischen(dinge), ziele, ans,
+      q:`Ordne den Funktionsgleichungen die passenden Graphen zu: ${fns.map(fn=>fn.p).join('; ')}`, qh:'Ordne den Funktionsgleichungen die passenden Graphen zu!', lead:'', why:weg});
+  },
+  /* ---------- Plus ---------- */
+  // X2-N02 Eigenschaften der Graphen
+  eigenschaften(){
+    const form=pick(['quadratisch','gebrochen','exponentiell']);
+    let fn, S;   // S: [text, wahr]
+    if(form==='quadratisch'){ fn=quad(pick(AQ), rnd(-5,5)); const a=W(fn.a), c=fn.c;
+      S=[['Der Graph ist symmetrisch zur y-Achse.',true], ['Der Graph ist eine Gerade.',false], [`Der Graph schneidet die y-Achse bei ${Z(c)}.`,true], [`Der Graph schneidet die y-Achse bei ${Z(c+3)}.`,false],
+        ['Die Parabel ist nach oben geöffnet.', a>0], ['Die Parabel ist nach unten geöffnet.', a<0],
+        [`Der tiefste Punkt des Graphen ist (0|${Z(c)}).`, a>0], [`Der höchste Punkt des Graphen ist (0|${Z(c)}).`, a<0]]; }
+    else if(form==='gebrochen'){ fn=geb(rnd(1,6), pick([-3,-2,-1,1,2,3])); const p=fn.pol;
+      S=[['Der Graph besteht aus zwei getrennten Ästen.',true], ['Der Graph ist eine Gerade.',false], ['Der Graph schneidet die x-Achse.',false], ['Der Graph geht durch den Ursprung.',false],
+        [`Für x = ${Z(p)} ist die Funktion nicht definiert.`,true], [`Für x = ${Z(-p)} ist die Funktion nicht definiert.`,false], ['Für alle x ist y positiv.',false], ['Der Graph ist symmetrisch zur y-Achse.',false]]; }
+    else { fn=expo(pick([[2,1],[3,1],[1,2]])); const b=W(fn.b);
+      S=[['Der Graph schneidet die y-Achse bei 1.',true], ['Die y-Werte sind nie negativ.',true], ['Der Graph schneidet die x-Achse.',false], ['Der Graph geht durch den Ursprung.',false],
+        ['Der Graph steigt immer.', b>1], ['Der Graph fällt immer.', b<1], ['Der Graph ist symmetrisch zur y-Achse.',false], ['Der Graph ist eine Gerade.',false]]; }
+    const gl=versuche(()=>{ const l=mischen(S).slice(0,4), n=l.filter(x=>x[1]).length; return n>=1&&n<=3?l:null; });
+    const opt=gl.map((s,i)=>['s'+i, s[0]]), ans=gl.map((s,i)=>s[1]?'s'+i:null).filter(Boolean).sort().join(',');
+    return aufg({kind:'fragen', form, text:true, art:fn.art, q:`Welche Aussagen über den Graphen der Funktion ${fn.p} stimmen?`, qh:`Welche Aussagen über den Graphen der Funktion <span class="nw">${fn.h}</span> stimmen?`,
+      lead:'Tippe alle richtigen Aussagen an!', gruppen:[{mehrfach:true, optionen:opt, ans, klasse:'lang'}], loesungBild:bildAus([fn], {farben:['var(--c2)']}),
+      why:`<p>Richtig: ${gl.filter(s=>s[1]).map(s=>s[0]).join(' ')}</p><p>Das Bild zeigt den Graphen: ${BILD[fn.art]}.</p>`});
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Arten von Funktionen', hint:'y = 1/2 x² − 4: quadratisch', types:['art','zuordnen']},
+  {id:'S2', name:'Wertetabelle', hint:'y = 3/(x + 1): x = −2 → −3', types:['tabelle','definition']},
+  {id:'S3', name:'Graph skizzieren', hint:'Parabel mit Scheitel (0|−4)', types:['skizze']},
+  {id:'S4', name:'Zinseszins', hint:'6 000 € nach 8 Jahren mit 2,5 % → 4 924,48 € anlegen', types:['zins']}
+];
+const kern = ['art','tabelle','definition','skizze','zins','zuordnen'];
+const leicht = ['art','tabelle','definition','zins','zuordnen'];
+const plus = ['eigenschaften'];
+const plusHint = 'Eigenschaften der Graphen';
+
+/* ---------- Erklärung ---------- */
+const beispiel = () => { const q=quad(pick(AQ)), g=geb(rnd(1,6), pick([-2,-1,1,2])), e=expo(pick([[2,1],[3,1]])); return {q, g, e}; };
+const erklaerung = {
+  beispiele: ()=>beispiel(),
+  neu(){ },
+  html(E){ const {q, g, e}=E;
+    const tab=fn=>{ const xs=xWerte(fn, 5, {minNeg:1})||[-2,-1,1,2,3].filter(x=>x!==fn.pol); return tabelleHTML(xs, xs.map(x=>fn.f(x))); };
+    return `<section class="sheet"><h2>Weitere Funktionen</h2>
+    <div class="rule"><h3>Quadratische Funktion</h3><p>${q.h}: x kommt als x² vor. Der Graph ist eine Parabel.</p>${tab(q)}</div>
+    <div class="rule"><h3>Gebrochen rationale Funktion</h3><p>${g.h}: x steht im Nenner. Der Nenner darf nicht 0 sein, deshalb ${H(`D = ℝ \\ {${Z(g.pol)}}`)}. Der Graph ist eine Hyperbel mit zwei Ästen.</p>${tab(g)}</div>
+    <div class="rule"><h3>Exponentialfunktion</h3><p>${e.h}: x steht in der Hochzahl. Beim Zinseszins ${sup('K<sub>n</sub> = K<sub>0</sub> · q','n')} wird jedes Jahr mit q multipliziert.</p>${tab(e)}</div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Funktionen.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Funk-X2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true});
 })(window.UR = window.UR || {});
 </script>
 <script>UR.start(document.getElementById('app'));</script>
