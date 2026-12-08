@@ -822,6 +822,7 @@ table.fu-wt tr[data-fu-zeile]{cursor:pointer}
 .fu-rgn{white-space:nowrap;font-size:1.05em}
 .fu-rgr input[type=range]{width:100%;min-height:32px;accent-color:var(--c1);margin:0}
 .fu-regler .fu-rgs{margin:0}
+.fu-g1{color:var(--c1)}.fu-g2{color:var(--c2)}
 </style>
 </head>
 <body>
@@ -2406,7 +2407,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-08.24","datum":"08.12.2026","pruefsumme":"b1a9fc9fb975348d"};
+UR.version = {"nummer":"2026-12-08.26","datum":"08.12.2026","pruefsumme":"72765d53792781c3"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -7647,7 +7648,7 @@ UR.prop = {SF_ROLLE, sfStrahl, SF_FARBE, sfGanz, strahlenPunkte, sbAusAb, strahl
 const {pick, rnd} = UR;
 const M = '−';
 const G = UR.glei;
-const {qa, qm, qd, qg, qt, abbrechend, H} = G;
+const {qa, qm, qd, qg, qs, qt, abbrechend, H} = G;
 const Z = x => UR.raza.Z(x);
 const N = q => qd([q[0],1],[q[1],1]);                   // kürzen, Nenner positiv
 const W = q => q[0]/q[1];                                // Wert als Zahl (nur für Bilder)
@@ -7914,12 +7915,13 @@ UR.bindungen.push(app=>{
 
 /* ---------- Graph mit Reglern (Erklärungen, Wunsch der Lehrkraft 08.12.2026, „wie GeoGebra“) ----------
    reglerGraph(art, start): Koordinatensystem −6 … 6 mit Schiebereglern; Schieben zeichnet Graph, Gleichung und Satz darunter
-   neu (Bindung unten). Arten: lin (k, d, mit Steigungsdreieck), quad (a, c), geb (z, a: y = z/(x + a), Pol gestrichelt),
+   neu (Bindung unten). Arten: lin (k, d, mit Steigungsdreieck), nst (Nullstelle wandert mit), sys (zwei Geraden mit Schnittpunkt), pd und pi (direkt und indirekt proportional, erster Quadrant), quad (a, c), geb (z, a: y = z/(x + a), Pol gestrichelt),
    exp (b). start = {k:[3,4], d:[2,1] …} (Brüche oder Zahlen); Werte, die kein Regler kennt, nimmt der nächste. */
 const RG_MIN=-6, RG_MAX=6;
 const ganzeVon = (a, b, ohne0) => { const l=[]; for(let i=a;i<=b;i++) if(!(ohne0&&i===0)) l.push([i,1]); return l; };
 const RG_K = [[-3,1],[-2,1],[-3,2],[-1,1],[-2,3],[-1,2],[-1,3],[0,1],[1,3],[1,2],[2,3],[1,1],[3,2],[2,1],[3,1]];
 const RG_A = [[-2,1],[-3,2],[-1,1],[-1,2],[-1,4],[1,4],[1,2],[1,1],[3,2],[2,1]];
+const RG_PK = [[1,4],[1,3],[1,2],[2,3],[1,1],[3,2],[2,1],[3,1],[4,1]];
 const RG_B = [[1,3],[1,2],[2,3],[3,2],[2,1],[3,1]];
 const vzT = c => c<0 ? M : '+';
 const plusZahl = c => W(c) ? ` ${vzT(W(c))} ${qt([Math.abs(c[0]),c[1]])}` : '';
@@ -7928,6 +7930,10 @@ function rgPunkte(f, von, bis, schritt=0.05){
   const pk=[]; for(let x=von; schritt>0?x<=bis+1e-9:x>=bis-1e-9; x+=schritt){ const y=f(x); if(!isFinite(y)||Math.abs(y)>40){ if(pk.length>1) break; continue; } pk.push([x,y]); }
   return schritt>0 ? pk : pk.reverse();
 }
+const rgNull = v => qd(qs([0,1],N(v.d)), N(v.k));
+function rgSchnitt(v){ const k1=N(v.k1), k2=N(v.k2), d1=N(v.d1), d2=N(v.d2);
+  if(qg(k1,k2)) return {art: qg(d1,d2)?'alle':'keine'};
+  const x=qd(qs(d2,d1), qs(k1,k2)); return {art:'eine', x, y:qa(qm(k1,x), d1)}; }
 const RG_ARTEN = {
   lin: {regler:[['k',RG_K,'fu-k'],['d',ganzeVon(-5,5),'fu-d']],
     gleichung: v => gleichungH(v.k, v.d, {farbig:true}),
@@ -7951,7 +7957,34 @@ const RG_ARTEN = {
     gleichung: v => { const b=N(v.b); return `<span class="nw">y = ${b[1]===1?b[0]:`(${H(`${b[0]}/${b[1]}`)})`}<sup>x</sup></span>`; },
     bild: v => { const b=W(v.b); return {linien:[{pkte:rgPunkte(x=>Math.pow(b,x), -7, 7), art:'expo', farbe:'var(--c1)'}], punkte:[{x:0, y:1, name:'', farbe:'var(--x)'}]}; },
     satz: v => W(v.b)>1 ? 'b größer als 1: Der Graph <b>steigt</b>, nach rechts immer stärker. Links kommt er der x-Achse immer näher. Er geht immer durch (0|1).'
-      : 'b zwischen 0 und 1: Der Graph <b>fällt</b> und kommt nach rechts der x-Achse immer näher. Er geht immer durch (0|1).'}
+      : 'b zwischen 0 und 1: Der Graph <b>fällt</b> und kommt nach rechts der x-Achse immer näher. Er geht immer durch (0|1).'},
+  // Nullstelle (X1): wie lin, ohne k = 0; der Schnittpunkt mit der x-Achse wandert samt Wert mit
+  nst: {regler:[['k',RG_K.filter(q=>q[0]),'fu-k'],['d',ganzeVon(-5,5),'fu-d']],
+    gleichung: v => `${gleichungH(v.k, v.d, {farbig:true})}<br><span class="nw">${H(`Nullstelle: x = ${qt(rgNull(v))}`)}</span>`,
+    bild: v => { const x0=rgNull(v), k=W(N(v.k)), d=W(N(v.d));
+      return {geraden:[{k, d, farbe:'var(--c1)'}], punkte:Math.abs(W(x0))<=RG_MAX ? [{x:W(x0), y:0, name:'N', farbe:'var(--x)'}] : []}; },
+    satz: v => { const x0=rgNull(v), kq=N(v.k), dq=N(v.d), pq=q=>q[0]<0?`(${qt(q)})`:qt(q);
+      return `Die Nullstelle ist die Stelle, an der die Gerade die x-Achse schneidet: dort ist y = 0. Rechnung: ${H(`0 = ${rechtsText(kq,dq)}`)}, also ${H(`x = ${qt(qs([0,1],dq))} : ${pq(kq)} = ${qt(x0)}`)}.${Math.abs(W(x0))>RG_MAX?' Der Schnittpunkt liegt außerhalb des Bildes.':''}`; }},
+  // zwei Geraden (X3): Schnittpunkt = Lösung, parallel = keine, deckungsgleich = unendlich viele
+  sys: {regler:[['k1',RG_K,'fu-g1','k<sub>1</sub>'],['d1',ganzeVon(-5,5),'fu-g1','d<sub>1</sub>'],['k2',RG_K,'fu-g2','k<sub>2</sub>'],['d2',ganzeVon(-5,5),'fu-g2','d<sub>2</sub>']],
+    gleichung: v => `<span class="fu-g1">${gleichungH(v.k1, v.d1, {name:'I'})}</span><br><span class="fu-g2">${gleichungH(v.k2, v.d2, {name:'II'})}</span>`,
+    bild: v => { const S=rgSchnitt(v), g=[{k:W(N(v.k1)), d:W(N(v.d1)), farbe:'var(--c1)', name:'I'}, {k:W(N(v.k2)), d:W(N(v.d2)), farbe:'var(--c2)', name:'II'}];
+      return {geraden:g, punkte:S.art==='eine'&&Math.abs(W(S.x))<=RG_MAX&&Math.abs(W(S.y))<=RG_MAX ? [{x:W(S.x), y:W(S.y), name:'S', farbe:'var(--x)'}] : []}; },
+    satz: v => { const S=rgSchnitt(v);
+      if(S.art==='keine') return 'Gleiches k, verschiedenes d: Die Geraden sind <b>parallel</b> und schneiden sich nie. Das System hat <b>keine Lösung</b>, 𝕃 = { }.';
+      if(S.art==='alle') return 'Gleiches k, gleiches d: Beide Gleichungen beschreiben <b>dieselbe Gerade</b> (deckungsgleich). Jeder Punkt der Geraden löst das System: <b>unendlich viele Lösungen</b>.';
+      return `Verschiedenes k: Die Geraden schneiden sich in <b>genau einem Punkt</b> S (${H(qt(S.x))}|${H(qt(S.y))}). Das ist die <b>einzige Lösung</b>.${Math.abs(W(S.x))>RG_MAX||Math.abs(W(S.y))>RG_MAX?' S liegt außerhalb des Bildes.':''}`; }},
+  // Proportionalitäten (nur erster Quadrant): direkt y = k · x, indirekt y = c / x
+  pd: {regler:[['k',RG_PK,'fu-k']],
+    gleichung: v => `<span class="nw">${H(`y = ${qt(N(v.k))} · x`)}</span>`,
+    bild: v => { const k=W(N(v.k)), pk=[1,2,3,4,5,6].map(x=>[x,k*x]).filter(([x,y])=>y<=RG_MAX);
+      return {linien:[{pkte:rgPunkte(x=>k*x, 0, 7), farbe:'var(--c1)'}], punkte:pk.map(([x,y])=>({x, y, name:'', farbe:'var(--x)'}))}; },
+    satz: v => `Der Graph ist eine <b>Halbgerade durch den Nullpunkt</b>. Bei x = 1 ist y = ${H(qt(N(v.k)))}. Doppeltes x gibt doppeltes y. Je größer der Faktor, desto steiler.`},
+  pi: {regler:[['c',ganzeVon(1,12),'fu-d']],
+    gleichung: v => `<span class="nw">${H(`y = ${N(v.c)[0]}/x`)}</span>`,
+    bild: v => { const c=N(v.c)[0], pk=[1,2,3,4,5,6].filter(x=>c%x===0&&c/x<=RG_MAX).map(x=>({x, y:c/x, name:'', farbe:'var(--x)'}));
+      return {linien:[{pkte:rgPunkte(x=>c/x, 0.05, 7), art:'hyperbel', farbe:'var(--c1)'}], punkte:pk}; },
+    satz: v => { const c=N(v.c)[0]; return `Der Graph ist ein <b>Hyperbelast</b>. Bei jedem Punkt ist x · y = ${c}. Doppeltes x gibt halbes y. Je größer das Produkt, desto weiter ist die Kurve vom Nullpunkt entfernt.`; }}
 };
 // Index des Reglerwerts, der dem Startwert am nächsten liegt
 const rgIndex = (werte, s) => { if(s===undefined) return Math.floor(werte.length/2); const z=Array.isArray(s)?W(s):s; let b=0; werte.forEach((w,i)=>{ if(Math.abs(W(w)-z)<Math.abs(W(werte[b])-z)) b=i; }); return b; };
@@ -7962,7 +7995,7 @@ function rgTeile(art, idx){
 }
 function reglerGraph(art, start={}){
   const A=RG_ARTEN[art], idx=A.regler.map(([n,werte])=>rgIndex(werte, start[n])), T=rgTeile(art, idx);
-  const regler=A.regler.map(([n,werte,kl],i)=>`<label class="fu-rgr"><span class="fu-rgn"><span class="${kl}">${n}</span> = <b data-rgw="${i}">${T.werte[i]}</b></span>
+  const regler=A.regler.map(([n,werte,kl,lab],i)=>`<label class="fu-rgr"><span class="fu-rgn"><span class="${kl}">${lab||n}</span> = <b data-rgw="${i}">${T.werte[i]}</b></span>
     <input type="range" min="0" max="${werte.length-1}" step="1" value="${idx[i]}" data-rgi="${i}" aria-label="${n}"></label>`).join('');
   return `<div class="fu-regler" data-rgart="${art}"><p class="ex fu-rgg">${T.gleichung}</p><div class="fu-rgb">${T.svg}</div>
     <div class="fu-rgrs">${regler}</div><p class="small fu-rgs">${T.satz}</p></div>`;
@@ -23791,9 +23824,10 @@ const erklaerung = {
   html(E){
     return `<section class="sheet"><h2>Direkt und indirekt proportional</h2>
     <div class="rule"><h3>Direktes Verhältnis</h3><p>Doppelte Menge, doppelter Preis: <b>doppelt → doppelt</b>, halb → halb. Links und rechts in der Tabelle steht dieselbe Rechnung. Es gilt <b>y = k · x</b>; der Graph ist eine <b>Gerade durch den Nullpunkt</b>.</p>
-      <div class="pr-zwei">${tabelleBild({kopf:['x','y'], xs:E.d.xs, ys:E.d.ys, pfeile:pfeileFuer(E.d.xs,'d')})}${graphZu('d', E.d, {breite:220, n:6})}</div></div>
+      <div class="pr-zwei">${tabelleBild({kopf:['x','y'], xs:E.d.xs, ys:E.d.ys, pfeile:pfeileFuer(E.d.xs,'d')})}${graphZu('d', E.d, {breite:220, n:6})}</div><p class="small muted">Probier es aus: Schiebe den Faktor k.</p>${UR.funk.reglerGraph('pd', {k:[2,1]})}</div>
     <div class="rule"><h3>Indirektes Verhältnis</h3><p>Doppelt so schnell, halb so lang: <b>doppelt → halb</b>. Rechts steht die umgekehrte Rechnung. Es gilt <b>y = ${KX}</b> (x · y bleibt gleich); der Graph ist eine <b>Kurve</b>.</p>
       <div class="pr-zwei">${tabelleBild({kopf:['x','y'], xs:E.i.xs, ys:E.i.ys, pfeile:pfeileFuer(E.i.xs,'i')})}${graphZu('i', E.i, {breite:220, n:6})}</div>
+      <p class="small muted">Probier es aus: Schiebe das Produkt c.</p>${UR.funk.reglerGraph('pi', {c:[6,1]})}
       <button class="newex" data-newex="tabellen">Neues Beispiel</button></div>
     <div class="rule"><h3>Weder noch</h3><p>Nicht jedes „je mehr, desto mehr“ ist proportional. Die Probe ist der Faktor: doppelt → doppelt (direkt) oder doppelt → halb (indirekt)? Ein Taxi mit Grundgebühr ist keins von beiden: 1 km kostet 6 €, 2 km kosten 8 €.</p></div>
     <div class="rule"><h3>Begriffe</h3><p>Zusammengehörige Werte stehen in einer <b>Wertetabelle</b>. Als Punkte im <b>Koordinatensystem</b> ergeben sie den <b>Graphen</b> (das Schaubild).</p></div>
@@ -24453,9 +24487,10 @@ const erklaerung = {
     const g = D => { const pk=D.xs.map((x,i)=>[x,D.ys[i]]); return graphBild(Object.assign({}, achsenFuer(pk,{n:7}), {punkte:pk, breite:230}, D.art==='d'?{gerade:D.k}:{kurve:D.c})); };
     return `<section class="sheet"><h2>Tabellen und Graphen</h2>
     <div class="rule"><h3>Direktes Verhältnis</h3><p>${E.d.S.satz(E.d.xs[0], E.d.ys[0])} In der Tabelle rechnet man <b>links und rechts gleich</b>: zuerst auf 1, dann auf die gesuchte Menge.</p>
-      <div class="pr-zwei">${tabelleBild({kopf:E.d.S.kopf, xs:E.d.xs, ys:E.d.ys, pfeile:kette(E.d.xs,'d')||[]})}${g(E.d)}</div><p>Der Graph ist eine <b>Gerade durch den Nullpunkt</b>.</p></div>
+      <div class="pr-zwei">${tabelleBild({kopf:E.d.S.kopf, xs:E.d.xs, ys:E.d.ys, pfeile:kette(E.d.xs,'d')||[]})}${g(E.d)}</div><p>Der Graph ist eine <b>Gerade durch den Nullpunkt</b>.</p><p class="small muted">Probier es aus: Schiebe den Faktor k.</p>${UR.funk.reglerGraph('pd', {k:[2,1]})}</div>
     <div class="rule"><h3>Indirektes Verhältnis</h3><p>${E.i.S.satz(E.i.xs[0], E.i.ys[0])} Rechts steht die <b>umgekehrte Rechnung</b> (: 3 links, · 3 rechts).</p>
       <div class="pr-zwei">${tabelleBild({kopf:E.i.S.kopf, xs:E.i.xs, ys:E.i.ys, pfeile:kette(E.i.xs,'i')||[]})}${g(E.i)}</div><p>Der Graph ist eine <b>Kurve</b>. Die Punkte nicht mit Strecken verbinden.</p>
+      <p class="small muted">Probier es aus: Schiebe das Produkt c.</p>${UR.funk.reglerGraph('pi', {c:[6,1]})}
       <button class="newex" data-newex="tabellen">Neues Beispiel</button></div>
     <div class="rule"><h3>Sachaufgaben</h3><p>Erst entscheiden: direkt (mehr → mehr) oder indirekt (mehr → weniger)? Dann mit der Tabelle oder einer Verhältnisgleichung rechnen.
       Indirekt bleibt das Produkt gleich: 5 LKWs 4 Stunden → 5 · 4 = 2 · x → 2 LKWs 10 Stunden.</p></div>
@@ -26083,6 +26118,7 @@ const erklaerung = {
       <p>${gleichungH(k,d,{farbig:true})}, Punkt (${Z(P[0][0])}|${H(zeig(P[1]))}): ${H(`y = ${par(k)} · ${par(P[0])} ${vz} ${dt} = ${zeig(P[1])}`)} ✓</p></div>
     <div class="rule"><h3>Nullstelle</h3><p>Die Nullstelle ist die Stelle, an der die Gerade die x-Achse schneidet. Dort ist y = 0.</p>
       <p>${H(`0 = ${rechts(k,d)}`)} → ${H(`${qt(neg(d))} = ${kText(k)}`)} → ${H(`x = ${qt(x0)}`)}</p></div>
+    <div class="rule"><h3>Probier es aus: Die Nullstelle wandert</h3><p class="small muted">Schiebe k und d. Der Punkt N auf der x-Achse ist die Nullstelle, ihr Wert steht über dem Bild.</p>${UR.funk.reglerGraph('nst', {k:k, d:d})}</div>
     <p class="small muted">Das steht auch in deinem Mathe Know How Funktionen.</p>
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
   }
@@ -26868,6 +26904,7 @@ const erklaerung = {
     <div class="rule"><h3>Einsetzungsverfahren</h3><p>Eine Gleichung nach x (oder y) aufgelöst: in die andere einsetzen.</p>${sysH(e)}${wegEinsetz(e)}</div>
     <div class="rule"><h3>Additionsverfahren</h3><p>Vor einer Variablen stehen Gegenzahlen (oder man multipliziert, bis es so ist): Gleichungen addieren, die Variable fällt weg.</p>${sysH(a)}${wegAdd(a)}</div>
     <div class="rule"><h3>Sonderfälle</h3><p>Fallen beim Rechnen x und y weg: Bleibt eine falsche Aussage (0 = 4), sind die Geraden parallel: keine Lösung, 𝕃 = { }. Bleibt eine wahre Aussage (0 = 0), ist es dieselbe Gerade: unendlich viele Lösungen.</p></div>
+    <div class="rule"><h3>Probier es aus: Wie viele Lösungen?</h3><p class="small muted">Schiebe die Regler beider Geraden. Der Schnittpunkt S ist die Lösung. Schiebe II so, dass die Geraden parallel oder deckungsgleich werden.</p>${F.reglerGraph('sys', {k1:[1,1], d1:[-1,1], k2:[-1,1], d2:[3,1]})}</div>
     <div class="rule"><h3>So schreibst du die Lösung</h3><p>Erst die Lösungsanzahl, dann x und y, dann 𝕃 = {(x|y)}: zuerst x, dann y, mit senkrechtem Strich.</p></div>
     <p class="small muted">Mehr dazu in deinem Mathe Know How und im Lernpaket Funktionen.</p>
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
