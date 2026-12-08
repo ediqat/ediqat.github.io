@@ -1131,9 +1131,9 @@ add('gleich', 3, 'zahlenraten', () => {
 
 // ===== Statistik und Dreisatz (Extra) =====
 add('daten', 3, 'st.mittel', () => { const n = P([4, 5]), m = R(6, 14); let arr; do { arr = []; for (let i = 0; i < n - 1; i++) arr.push(R(m - 4, m + 4)); arr.push(n * m - arr.reduce((a, b) => a + b, 0)); } while (arr[n - 1] < 1 || arr[n - 1] > 30); return W(`Berechne den Mittelwert: ${shuf(arr).join(', ')}.`, m, ''); });
-add('extra', 3, 'st.median', () => { const n = P([5, 7]); const arr = new Set(); while (arr.size < n) arr.add(R(1, 30)); const a = [...arr]; const s = a.slice().sort((x, y) => x - y); return W(`Bestimme den Median: ${a.join(', ')}.`, s[(n - 1) / 2], ''); });
-add('extra', 3, 'st.spann', () => { const a = Array.from({ length: P([4, 5, 6]) }, () => R(1, 40)); return W(`Wie groß ist die Spannweite (größter minus kleinster Wert)? ${a.join(', ')}`, Math.max(...a) - Math.min(...a), ''); });
-add('extra', 4, 'st.median2', () => { const arr = new Set(); while (arr.size < 6) arr.add(R(1, 20)); const a = [...arr], s = a.slice().sort((x, y) => x - y); const m = (s[2] + s[3]) / 2; return W(`Bestimme den Median (bei gerader Anzahl: Mitte der beiden mittleren Werte): ${a.join(', ')}.`, m, ''); });
+add('extra', 4, 'st.median', () => { const n = P([5, 7]); const arr = new Set(); while (arr.size < n) arr.add(R(1, 30)); const a = [...arr]; const s = a.slice().sort((x, y) => x - y); return W(`Bestimme den Median: ${a.join(', ')}.`, s[(n - 1) / 2], ''); });
+add('extra', 3, 'st.spann', () => { const a = Array.from({ length: P([4, 5, 6]) }, () => R(1, 40)); return W(`Wie groß ist die Spannweite? ${a.join(', ')}`, Math.max(...a) - Math.min(...a), ''); });
+add('extra', 4, 'st.median2', () => { const arr = new Set(); while (arr.size < 6) arr.add(R(1, 20)); const a = [...arr], s = a.slice().sort((x, y) => x - y); const m = (s[2] + s[3]) / 2; return W(`Bestimme den Median: ${a.join(', ')}.`, m, ''); });
 const euro = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
 add('alltag', 3, 'dreisatz', () => {
   const n = P([2, 3, 4, 5]), e = P([0.5, 0.8, 1.2, 1.5, 2, 2.5, 4]), m = P([6, 8, 10, 12]);
@@ -1655,9 +1655,9 @@ const BILD = (t, fig, sig) => Object.assign(t, { fig, sig });
 
 // ===== Daten & Zufall =====
 // --- Durchschnitt (st.mittel ist mit gleichem Schlüssel aus „Zahlenwerte & Kopfrechentricks“ hierher umgezogen) ---
-add('daten', 1, 'dm.zwei', () => { let a, b; do { a = R(2, 30); b = R(2, 30); } while (a === b || (a + b) % 2); return V([() => W(`Was ist der Durchschnitt von ${a} und ${b}?`, (a + b) / 2, ''),
+add('daten', 3, 'dm.zwei', () => { let a, b; do { a = R(2, 30); b = R(2, 30); } while (a === b || (a + b) % 2); return V([() => W(`Was ist der Durchschnitt von ${a} und ${b}?`, (a + b) / 2, ''),
   () => W(`Lena läuft am Montag ${a} Runden, am Dienstag ${b}. Wie viele Runden sind das im Durchschnitt pro Tag?`, (a + b) / 2, 'Runden')]); });
-add('daten', 2, 'dm.rund', () => { const n = P([3, 4]), m = R(3, 9) * 10; let arr; do { arr = []; for (let i = 0; i < n - 1; i++) arr.push(m + R(-3, 3) * 10); arr.push(n * m - arr.reduce((a, b) => a + b, 0)); } while (arr[n - 1] <= 0 || new Set(arr).size < 2);
+add('daten', 3, 'dm.rund', () => { const n = P([3, 4]), m = R(3, 9) * 10; let arr; do { arr = []; for (let i = 0; i < n - 1; i++) arr.push(m + R(-3, 3) * 10); arr.push(n * m - arr.reduce((a, b) => a + b, 0)); } while (arr[n - 1] <= 0 || new Set(arr).size < 2);
   return { ...W(`Berechne den Durchschnitt: ${arr.join(', ')}.`, m, ''), why: `Alle zusammenzählen (${n * m}) und durch die Anzahl (${n}) teilen.` }; });
 add('daten', 3, 'dm.dez', () => { const a = Array.from({ length: 4 }, () => R(1, 5)); const s = a.reduce((x, y) => x + y, 0); return s % 4 ? { ...W(`Die Noten in vier Tests: ${a.join(', ')}. Wie lautet der Notendurchschnitt?`, s / 4, ''), why: `${s} : 4 = ${fmt(s / 4)}` } : W(`Die Noten in vier Tests: ${a.join(', ')}. Wie lautet der Notendurchschnitt?`, s / 4, ''); });
 add('daten', 3, 'dm.minus', () => { const n = P([3, 4, 5]), m = R(-4, 3); let arr; do { arr = []; for (let i = 0; i < n - 1; i++) arr.push(R(m - 5, m + 5)); arr.push(n * m - arr.reduce((a, b) => a + b, 0)); } while (Math.abs(arr[n - 1] - m) > 8 || !arr.some(x => x < 0));
@@ -1675,6 +1675,10 @@ const sdFrage = (c, nm) => c[0] === 'Schulweg' ? (nm === 'zu Fuß' ? 'Wie viele 
 add('daten', 1, 'sd.ablesen', () => { const { c, nm, w } = sdDaten(4, 9), i = R(0, 3); return BILD(W(sdFrage(c, nm[i]), w[i], ''), saeulenSVG(nm, w, { bis: 10, schritt: 1, beschr: 2, titel: c[0] }), w.join()); });
 add('daten', 1, 'sd.meist', () => { const { c, nm, w } = sdDaten(4, 9), mx = Math.max(...w), mn = Math.min(...w), am = Math.random() < .6;
   return BILD(MC(`${c[0]}: Welche Säule ist ${am ? 'am höchsten' : 'am niedrigsten'}?`, nm[w.indexOf(am ? mx : mn)], nm), saeulenSVG(nm, w, { bis: 10, schritt: 1, beschr: 2, titel: c[0] }), w.join()); });
+add('daten', 1, 'sd.vergleich', () => { const { c, nm, w } = sdDaten(4, 9); let i, j; do { i = R(0, 3); j = R(0, 3); } while (i === j);
+  return BILD(MC(`${c[0]}: Wo ist die Säule höher, bei „${nm[i]}“ oder bei „${nm[j]}“?`, w[i] > w[j] ? nm[i] : nm[j], [w[i] > w[j] ? nm[j] : nm[i], 'beide gleich hoch']), saeulenSVG(nm, w, { bis: 10, schritt: 1, beschr: 2, titel: c[0] }), w.join() + i + j); });
+add('daten', 2, 'sd.doppelt', () => { const c = P(SD), nm = shuf(c[3]).slice(0, 4), a = R(2, 8), w = [a, 2 * a, R(1, 9), R(1, 9)].map(x => x); w[2] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(x => x !== a && x !== 2 * a)[R(0, 6)]; w[3] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(x => x !== a && x !== 2 * a && x !== w[2])[R(0, 5)];
+  return BILD(MC(`${c[0]}: Bei welcher Säule ist der Wert genau doppelt so groß wie bei „${nm[0]}“?`, nm[1], nm.slice(2)), saeulenSVG(nm, w, { bis: 18, schritt: 1, beschr: 2, titel: c[0] }), w.join()); });
 add('daten', 2, 'sd.unterschied', () => { const { c, nm, w } = sdDaten(4, 18, 2); let i, j; do { i = R(0, 3); j = R(0, 3); } while (w[i] - w[j] < 2);
   return BILD(W(`${c[0]}: Wie viele ${c[1]} mehr bei „${nm[i]}“ als bei „${nm[j]}“?`, w[i] - w[j], c[1]), saeulenSVG(nm, w, { bis: 20, schritt: 1, beschr: 5, titel: c[0] }), w.join()); });
 add('daten', 3, 'sd.summe', () => { const { c, nm, w } = sdDaten(4, 18, 2); return BILD(W(`${c[0]}: Wie viele ${c[1]} sind es insgesamt?`, w.reduce((a, b) => a + b, 0), c[1]), saeulenSVG(nm, w, { bis: 20, schritt: 1, beschr: 5, titel: c[0] }), w.join()); });
@@ -1693,6 +1697,8 @@ const DRITTEL = [[[1, 3], [1, 3], [1, 3]], [[2, 3], [1, 6], [1, 6]], [[1, 3], [1
 const brTxt = ([z, n]) => n === 1 ? String(z) : `{${z}/${n}}`;
 function kdDaten(sets) { const [tt, nm0] = P(KD), f = P(sets), nm = shuf(nm0).slice(0, f.length); return { tt, nm, f, teile: nm.map((n, i) => [n, f[i][0] / f[i][1]]) }; }
 add('daten', 1, 'kd.halb', () => { const { tt, nm, f, teile } = kdDaten([ACHTEL[0]]), i = R(0, 2); return BILD(W(`${tt}: Wie viel Prozent entfallen auf „${nm[i]}“?`, 100 * f[i][0] / f[i][1], '%'), kreisSVG(teile), nm.join() + i); });
+add('daten', 1, 'kd.groesste', () => { const am = Math.random() < .6; let d, v, t; do { d = kdDaten([ACHTEL[0], ACHTEL[1], ACHTEL[2], DRITTEL[1]]); v = d.f.map(x => x[0] / x[1]); t = am ? Math.max(...v) : Math.min(...v); } while (v.filter(x => x === t).length > 1);
+  const k = v.indexOf(t); return BILD(MC(`${d.tt}: Welches Stück ist ${am ? 'am größten' : 'am kleinsten'}?`, d.nm[k], d.nm.filter((n, i) => i !== k)), kreisSVG(d.teile), d.nm.join() + d.f.join() + am); });
 add('daten', 2, 'kd.anteil', () => { const { tt, nm, f, teile } = kdDaten([...ACHTEL, ...DRITTEL]), i = R(0, f.length - 1);
   return BILD(MC(`${tt}: Welcher Anteil entfällt auf „${nm[i]}“?`, brTxt(f[i]), shuf(['{1/2}', '{1/3}', '{1/4}', '{1/6}', '{1/8}', '{3/8}', '{2/3}'].filter(x => x !== brTxt(f[i]))).slice(0, 3)), kreisSVG(teile), nm.join() + f.join()); });
 add('daten', 2, 'kd.prozent8', () => { const { tt, nm, f, teile } = kdDaten(ACHTEL.slice(1)); const i = f.findIndex(x => x[1] === 8);
@@ -1707,9 +1713,9 @@ add('daten', 4, 'kd.prozAnz', () => { const [tt, nm0] = P(KD), nm = shuf(nm0).sl
 
 // --- Relative Häufigkeit ---
 const rhQ = (k, n) => V([() => `Lea trifft bei ${n} Würfen ${k}-mal in den Korb. Wie viel Prozent der Würfe sind Treffer?`, () => `Von ${n} Befragten sagen ${k} „Ja“. Wie viel Prozent sind das?`, () => `Ein Torwart hält ${k} von ${n} Elfmetern. Wie viel Prozent sind das?`]);
-add('daten', 1, 'rh.zehn', () => { const n = P([10, 100]), k = R(1, n - 1); return W(rhQ(k, n), 100 * k / n, '%'); });
-add('daten', 2, 'rh.zwanzig', () => { const n = P([20, 25, 50]), k = R(1, n - 1); return { ...W(rhQ(k, n), 100 * k / n, '%'), why: `Auf 100 erweitern: ${k} von ${n} = ${100 * k / n} von 100.` }; });
-add('daten', 2, 'rh.dezimal', () => { const n = P([10, 20, 50, 100]), k = R(1, n - 1); return W(`${k} von ${n} als Dezimalzahl (relative Häufigkeit) =`, k / n, ''); });
+add('daten', 3, 'rh.zehn', () => { const n = P([10, 100]), k = R(1, n - 1); return W(rhQ(k, n), 100 * k / n, '%'); });
+add('daten', 3, 'rh.zwanzig', () => { const n = P([20, 25, 50]), k = R(1, n - 1); return { ...W(rhQ(k, n), 100 * k / n, '%'), why: `Auf 100 erweitern: ${k} von ${n} = ${100 * k / n} von 100.` }; });
+add('daten', 3, 'rh.dezimal', () => { const n = P([10, 20, 50, 100]), k = R(1, n - 1); return W(`${k} von ${n} als Dezimalzahl (relative Häufigkeit) =`, k / n, ''); });
 add('daten', 3, 'rh.dreissig', () => { const n = P([30, 40, 60, 80]), st = n / gcd(n, 100), k = R(1, Math.floor((n - 1) / st)) * st; return W(rhQ(k, n), 100 * k / n, '%'); });
 add('daten', 4, 'rh.vergleich', () => { let a, b, A, B; do { A = P([20, 25, 40, 50]); B = P([20, 25, 40, 50]); a = R(5, A - 2); b = R(5, B - 2); } while (A === B || Math.abs(a / A - b / B) < 0.03 || a / A === b / B);
   return { ...MC(`Mia trifft ${a} von ${A} Würfen, Ben trifft ${b} von ${B} Würfen. Wer hat die bessere Trefferquote?`, a / A > b / B ? 'Mia' : 'Ben', [a / A > b / B ? 'Ben' : 'Mia', 'beide gleich']), why: `Mia: ${fmt(Math.round(1000 * a / A) / 10)} %, Ben: ${fmt(Math.round(1000 * b / B) / 10)} %.` }; });
@@ -1717,7 +1723,7 @@ add('daten', 4, 'rh.vergleich', () => { let a, b, A, B; do { A = P([20, 25, 40, 
 // --- Irreführende Diagramme ---
 function irDaten() { const von = P([40, 50, 80, 100]), a = von + R(1, 4), k = P([2, 3, 4]), b = von + (a - von) * k, nm = P([['Firma A', 'Firma B'], ['2024', '2025'], ['Klasse 3a', 'Klasse 3b']]); return { von, a, b, k, nm }; }
 const MALW = { 2: 'doppelt', 3: 'dreimal', 4: 'viermal' };
-add('daten', 3, 'ir.achse', () => { const { von, a, b, k, nm } = irDaten();
+add('daten', 2, 'ir.achse', () => { const { von, a, b, k, nm } = irDaten();
   return BILD(MC(`Die Säule „${nm[1]}“ ist ${MALW[k]} so hoch wie „${nm[0]}“. Ist der Wert auch ${MALW[k]} so groß?`, `Nein, die Achse beginnt erst bei ${von}.`, ['Ja, das sieht man an der Höhe.', `Ja, weil „${nm[1]}“ die höchste Säule hat.`], `Die Werte sind ${a} und ${b}. Fängt die Achse nicht bei 0 an, wirken Unterschiede größer.`),
     saeulenSVG(nm, [a, b], { von, bis: b + 2, schritt: 1, beschr: 2 }), [von, a, b].join()); });
 add('daten', 4, 'ir.wieviel', () => { const { von, a, b, nm } = irDaten();
@@ -1859,6 +1865,9 @@ const HILFEN = [
   [/^uz\./, () => 'Stunden und Minuten getrennt rechnen. 60 Minuten sind 1 Stunde: Wenn die Minuten über 60 gehen, eine Stunde dazu.'],
   [/^wd\./, () => 'Weg = Geschwindigkeit · Zeit. Zeit = Weg : Geschwindigkeit. Geschwindigkeit = Weg : Zeit.'],
   [/^dm\./, () => 'Durchschnitt: alle Werte zusammenzählen, dann durch die Anzahl der Werte teilen.'],
+  [/^st\.spann/, () => 'Spannweite = größter Wert minus kleinster Wert.'],
+  [/^st\.median2/, () => 'Werte der Größe nach ordnen. Bei gerader Anzahl: die beiden mittleren Werte addieren und halbieren.'],
+  [/^st\.median/, () => 'Werte der Größe nach ordnen, der mittlere Wert ist der Median.'],
   [/^st\.mittel/, () => 'Mittelwert: alle Werte addieren, durch die Anzahl teilen.'],
   [/^rh\./, () => 'Relative Häufigkeit = Treffer : Versuche, als Bruch oder in Prozent (auf 100 erweitern).'],
   [/^wk\./, () => 'Wahrscheinlichkeit = günstige Fälle : alle möglichen Fälle.'],
@@ -1898,7 +1907,7 @@ stimmtEinheit('bruchr', 2, 'plus2', () => { const a = P([2, 3, 4]), b = P([2, 3,
 stimmtEinheit('pot', 1, 'hoch', () => { const a = R(2, 9), n = P([2, 3]); return [`${a}${n === 2 ? '²' : '³'} =`, fmt(a ** n), fmt(a * n), 'Hochzahl heißt wiederholt malnehmen, nicht mal die Hochzahl.']; });
 stimmtEinheit('gleich', 2, 'gl', () => { const x = R(2, 9), a = R(2, 9); return [`x + ${a} = ${x + a}, daher x =`, fmt(x), fmt(x + 2 * a), 'Das Gegenteil von + ist −: x = Ergebnis − Zahl.']; });
 stimmtEinheit('geo', 2, 'umfang', () => { const a = R(3, 12), b = R(2, 9); return [`Rechteck ${a} cm × ${b} cm: Umfang`, fmt(2 * (a + b)) + ' cm', fmt(a * b) + ' cm', 'Umfang ist die Länge rund herum (2 · (a + b)), a · b ist die Fläche.']; });
-stimmtEinheit('daten', 1, 'durchschnitt', () => { const a = R(2, 9), b = a + 2 * R(1, 4); return [`Durchschnitt von ${a} und ${b} =`, fmt((a + b) / 2), fmt(a + b), 'Durch die Anzahl der Werte teilen.']; });
+stimmtEinheit('daten', 3, 'durchschnitt', () => { const a = R(2, 9), b = a + 2 * R(1, 4); return [`Durchschnitt von ${a} und ${b} =`, fmt((a + b) / 2), fmt(a + b), 'Durch die Anzahl der Werte teilen.']; });
 stimmtEinheit('rund', 1, 'z', () => { const a = R(11, 99) * 10 + P([1, 2, 3, 6, 7, 8]); const r = Math.round(a / 10) * 10; return [`${a} auf Zehner gerundet:`, fmt(r), fmt(a < r ? r - 10 : r + 10), 'Die Einerziffer entscheidet: 0 bis 4 ab, 5 bis 9 auf.']; });
 
 // 3) Zahlenstrahl antippen: Antwortform t.tap wie beim Koordinatensystem; der Strich i liegt bei Wert i · schritt.
@@ -2372,7 +2381,7 @@ const RECHENFIT = 'https://ediqat.github.io/mathe/rechentrainer/', LERNRAUM = 'h
 let storageOk = true;
 // Fassung und Offline-Datei: bauen.js setzt FASSUNG ({nummer, datum}). Als heruntergeladene Datei (file:) fragt der
 // Trainer bei Internet nur die Versionsdatei der Webseite ab, ob es eine neuere Fassung gibt. Es werden keine Daten gesendet.
-const FASSUNG = {"nummer":"2026-12-07.10","datum":"2026-12-07"};
+const FASSUNG = {"nummer":"2026-12-08.2","datum":"2026-12-08"};
 const WEBSEITE = 'https://ediqat.github.io/mathe/kopfrechnen/';
 const OFFLINE = typeof location !== 'undefined' && location.protocol === 'file:';
 let neueFassung = null;
