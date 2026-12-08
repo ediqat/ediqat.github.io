@@ -2407,7 +2407,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-08.26","datum":"08.12.2026","pruefsumme":"72765d53792781c3"};
+UR.version = {"nummer":"2026-12-08.28","datum":"08.12.2026","pruefsumme":"7cbefeb0cfa0e0e7"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -7972,8 +7972,8 @@ const RG_ARTEN = {
       return {geraden:g, punkte:S.art==='eine'&&Math.abs(W(S.x))<=RG_MAX&&Math.abs(W(S.y))<=RG_MAX ? [{x:W(S.x), y:W(S.y), name:'S', farbe:'var(--x)'}] : []}; },
     satz: v => { const S=rgSchnitt(v);
       if(S.art==='keine') return 'Gleiches k, verschiedenes d: Die Geraden sind <b>parallel</b> und schneiden sich nie. Das System hat <b>keine Lösung</b>, 𝕃 = { }.';
-      if(S.art==='alle') return 'Gleiches k, gleiches d: Beide Gleichungen beschreiben <b>dieselbe Gerade</b> (deckungsgleich). Jeder Punkt der Geraden löst das System: <b>unendlich viele Lösungen</b>.';
-      return `Verschiedenes k: Die Geraden schneiden sich in <b>genau einem Punkt</b> S (${H(qt(S.x))}|${H(qt(S.y))}). Das ist die <b>einzige Lösung</b>.${Math.abs(W(S.x))>RG_MAX||Math.abs(W(S.y))>RG_MAX?' S liegt außerhalb des Bildes.':''}`; }},
+      if(S.art==='alle') return `Gleiches k, gleiches d: Beide Gleichungen beschreiben <b>dieselbe Gerade</b> (deckungsgleich). Jeder Punkt der Geraden löst das System: <b>unendlich viele Lösungen</b>: 𝕃 = {(x|y) | ${H(`y = ${rechtsText(v.k1,v.d1)}`)}}.`;
+      return `Verschiedenes k: Die Geraden schneiden sich in <b>genau einem Punkt</b> S (${H(qt(S.x))}|${H(qt(S.y))}). Das ist die <b>einzige Lösung</b>: 𝕃 = {(${H(qt(S.x))}|${H(qt(S.y))})}.${Math.abs(W(S.x))>RG_MAX||Math.abs(W(S.y))>RG_MAX?' S liegt außerhalb des Bildes.':''}`; }},
   // Proportionalitäten (nur erster Quadrant): direkt y = k · x, indirekt y = c / x
   pd: {regler:[['k',RG_PK,'fu-k']],
     gleichung: v => `<span class="nw">${H(`y = ${qt(N(v.k))} · x`)}</span>`,
@@ -26903,9 +26903,14 @@ const erklaerung = {
     <div class="rule"><h3>Gleichsetzungsverfahren</h3><p>Beide Gleichungen nach y aufgelöst: rechte Seiten gleichsetzen.</p>${sysH(g)}${wegGleich(g)}</div>
     <div class="rule"><h3>Einsetzungsverfahren</h3><p>Eine Gleichung nach x (oder y) aufgelöst: in die andere einsetzen.</p>${sysH(e)}${wegEinsetz(e)}</div>
     <div class="rule"><h3>Additionsverfahren</h3><p>Vor einer Variablen stehen Gegenzahlen (oder man multipliziert, bis es so ist): Gleichungen addieren, die Variable fällt weg.</p>${sysH(a)}${wegAdd(a)}</div>
-    <div class="rule"><h3>Sonderfälle</h3><p>Fallen beim Rechnen x und y weg: Bleibt eine falsche Aussage (0 = 4), sind die Geraden parallel: keine Lösung, 𝕃 = { }. Bleibt eine wahre Aussage (0 = 0), ist es dieselbe Gerade: unendlich viele Lösungen.</p></div>
+    <div class="rule"><h3>Sonderfälle</h3><p>Fallen beim Rechnen x und y weg: Bleibt eine falsche Aussage (0 = 4), sind die Geraden parallel: keine Lösung, 𝕃 = { }. Bleibt eine wahre Aussage (0 = 0), ist es dieselbe Gerade: unendlich viele Lösungen, 𝕃 = {(x|y) | y = kx + d} (alle Zahlenpaare, die auf der Geraden liegen).</p></div>
     <div class="rule"><h3>Probier es aus: Wie viele Lösungen?</h3><p class="small muted">Schiebe die Regler beider Geraden. Der Schnittpunkt S ist die Lösung. Schiebe II so, dass die Geraden parallel oder deckungsgleich werden.</p>${F.reglerGraph('sys', {k1:[1,1], d1:[-1,1], k2:[-1,1], d2:[3,1]})}</div>
-    <div class="rule"><h3>So schreibst du die Lösung</h3><p>Erst die Lösungsanzahl, dann x und y, dann 𝕃 = {(x|y)}: zuerst x, dann y, mit senkrechtem Strich.</p></div>
+    <div class="rule"><h3>So schreibst du die Lösung</h3><p>Erst die Lösungsanzahl, dann x und y, dann 𝕃 = {(x|y)}: zuerst x, dann y, mit senkrechtem Strich.</p>
+      <table class="fu-wt"><thead><tr><th>Lösungen</th><th>Geraden</th><th>Lösungsmenge</th></tr></thead><tbody>
+      <tr><td>genau eine</td><td>schneiden sich</td><td>𝕃 = {(3|4)}</td></tr>
+      <tr><td>keine</td><td>parallel</td><td>𝕃 = { } (leere Menge)</td></tr>
+      <tr><td>unendlich viele</td><td>deckungsgleich</td><td>𝕃 = {(x|y) | y = kx + d}</td></tr></tbody></table>
+      <p class="small muted">Bei unendlich vielen Lösungen gehört jedes Zahlenpaar (x|y) dazu, das auf der Geraden liegt: Für y setzt man die Geradengleichung ein.</p></div>
     <p class="small muted">Mehr dazu in deinem Mathe Know How und im Lernpaket Funktionen.</p>
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
   }
