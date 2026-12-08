@@ -788,6 +788,26 @@ svg.sf-bild{width:100%;height:auto;display:block;margin:0 auto}
 .sf-zwei{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-start}.sf-zwei>div{flex:1 1 160px;max-width:260px;text-align:center}
 .sf-teil{stroke:var(--text);stroke-width:2.6;stroke-linecap:round}.sf-hilf{stroke:var(--c1);stroke-width:1.6}.sf-verb{stroke:var(--cop);stroke-width:2}.sf-verb.par{stroke-dasharray:6 4}
 .sf-tp{fill:var(--cop)}
+/* Graphen im Koordinatensystem (M-Funk, 07.12.2026) */
+.ks-graph{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.ks-gname{font-size:16px;font-weight:800;font-style:italic}
+.ks-senk{stroke-width:3;stroke-dasharray:7 5}
+.ks-steig{fill:var(--cop-soft);fill-opacity:.85;stroke:none}
+.ks-steigk{stroke:var(--cop);stroke-width:2.6}
+.ks-steigt{font-size:14px;font-weight:800;fill:var(--cop)}
+.ks-tippgerade{stroke:var(--ink);stroke-width:2.6;stroke-opacity:.75}
+.fu-k{color:var(--c1);font-weight:800}
+.fu-d{color:var(--x);font-weight:800}
+table.fu-wt{border-collapse:collapse;margin:.4em auto;min-width:9em}
+table.fu-wt th,table.fu-wt td{border:1.5px solid var(--line);padding:.3em .8em;text-align:center;font-variant-numeric:tabular-nums}
+table.fu-wt th{background:var(--ink-soft);font-style:italic}
+table.fu-wt td.fu-x{border-right:2.5px solid var(--text)}
+table.fu-wt th:first-child{border-right:2.5px solid var(--text)}
+table.fu-wt td.fu-mark{background:var(--x-soft);font-weight:800}
+table.fu-wt td.fu-feldzelle{padding:.2em .3em}
+.fu-bfeld input.gl-t{width:5.5em}
+.fu-tasten{justify-content:center}
+table.fu-wt tr[data-fu-zeile]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -2372,7 +2392,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-07.7","datum":"07.12.2026","pruefsumme":"0c48272219ed87a0"};
+UR.version = {"nummer":"2026-12-07.11","datum":"07.12.2026","pruefsumme":"bbb9a0bd9a131ccc"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -4731,6 +4751,45 @@ const halo = 'paint-order="stroke" stroke="var(--paper)" stroke-width="3.5" stro
 const NAMENPLATZ = [[8,-8,'start'],[-8,-8,'end'],[8,17,'start'],[-8,17,'end'],[0,-11,'middle'],[0,22,'middle'],[12,5,'start'],[-12,5,'end'],
   ...[-24,33,-40,49].flatMap(dy=>[[8,dy,'start'],[-8,dy,'end'],[0,dy,'middle']]), ...[-8,17,5].flatMap(dy=>[[30,dy,'start'],[-30,dy,'end']])];
 
+/* ---------- Graphen (M-Funk, seit 07.12.2026) ----------
+   o.geraden [{k, d, farbe, name}]: Gerade y = k · x + d; o.linien [{pkte:[[x,y] …], farbe, name, art, zu}]: Linienzug in Werten
+   (Kurven, zu: geschlossen); beide am Gitterrand abgeschnitten. Namen (f, g …) am Ende im Gitter, ohne Überlappung.
+   o.senkrechte {x, wandern, farbe}: senkrechte Linie (Probe „Ist das eine Funktion?“), wandern = gleitet langsam über das Bild.
+   o.steigung [{x, y, dx, dy, texte}]: Steigungsdreieck ab (x|y): dx nach rechts (links), dy nach oben (unten), farbig hinterlegt.
+   o.tippGerade: versteckte Linie, die beim Antippen (ksSetzen mit o.gerade) durch die gesetzten Punkte gezogen wird.
+   Prüfer lesen data-Werte: ks-graph (data-art, data-k, data-d, points), ks-senk (data-x), ks-steig (data-x/y/dx/dy). */
+let ksNr = 0;
+function graphenSVG(o, g, P){
+  const {min, max, px, py}=g;
+  if(!(o.geraden||o.linien||o.senkrechte||o.steigung||o.tippGerade)) return '';
+  const id=`ksclip${++ksNr}`;
+  let s=`<clipPath id="${id}"><rect x="${px(min)}" y="${py(max)}" width="${(max-min)*U}" height="${(max-min)*U}"/></clipPath><g clip-path="url(#${id})">`, namen='';
+  const nameAn = (text, pk, farbe) => { if(!text) return;
+    // Platz im Gitter nahe am Ende der Linie suchen (von rechts nach links)
+    const drin=pk.filter(([x,y])=>x>min+0.4&&x<max-0.4&&y>min+0.4&&y<max-0.4);
+    const q=drin.length ? drin[drin.length-1-Math.floor(drin.length*0.08)] : null; if(!q) return;
+    const l=P.setze(text, px(q[0]), py(q[1]), NAMENPLATZ, 16);
+    namen+=`<text class="ks-gname" x="${l.tx}" y="${l.ty}" text-anchor="${l.anc}" fill="${farbe}" ${halo}>${text}</text>`; };
+  for(const st of o.steigung||[]){ const x2=st.x+st.dx, y2=st.y+st.dy;
+    s+=`<polygon class="ks-steig" data-x="${st.x}" data-y="${st.y}" data-dx="${st.dx}" data-dy="${st.dy}" points="${px(st.x)},${py(st.y)} ${px(x2)},${py(st.y)} ${px(x2)},${py(y2)}"/>
+      <line class="ks-steigk" x1="${px(st.x)}" y1="${py(st.y)}" x2="${px(x2)}" y2="${py(st.y)}"/><line class="ks-steigk" x1="${px(x2)}" y1="${py(st.y)}" x2="${px(x2)}" y2="${py(y2)}"/>`;
+    if(st.texte!==false){
+      const lx=P.setze(Z(Math.abs(st.dx)), (px(st.x)+px(x2))/2, py(st.y), st.dy>0?[[0,17,'middle'],[0,-6,'middle']]:[[0,-6,'middle'],[0,17,'middle']], 14);
+      const ly=P.setze(Z(Math.abs(st.dy)), px(x2), (py(st.y)+py(y2))/2, st.dx>0?[[6,5,'start'],[-6,5,'end']]:[[-6,5,'end'],[6,5,'start']], 14);
+      namen+=`<text class="ks-steigt" x="${lx.tx}" y="${lx.ty}" text-anchor="${lx.anc}" ${halo}>${Z(Math.abs(st.dx))}</text><text class="ks-steigt" x="${ly.tx}" y="${ly.ty}" text-anchor="${ly.anc}" ${halo}>${Z(Math.abs(st.dy))}</text>`; } }
+  for(const ge of o.geraden||[]){ const f=ge.farbe||'var(--ink)', a=min-1, b=max+1;
+    s+=`<polyline class="ks-graph" data-art="gerade" data-k="${ge.k}" data-d="${ge.d}" points="${px(a)},${py(ge.k*a+ge.d)} ${px(b)},${py(ge.k*b+ge.d)}" stroke="${f}"/>`;
+    const pk=[]; for(let x=min; x<=max+1e-9; x+=0.25) pk.push([x, ge.k*x+ge.d]); nameAn(ge.name, pk, f); }
+  for(const li of o.linien||[]){ const f=li.farbe||'var(--ink)';
+    s+=`<polyline class="ks-graph" data-art="${li.art||'kurve'}" points="${li.pkte.map(([x,y])=>`${px(x)},${py(y)}`).join(' ')}${li.zu?` ${px(li.pkte[0][0])},${py(li.pkte[0][1])}`:''}" stroke="${f}"/>`;
+    nameAn(li.name, li.pkte, f); }
+  if(o.tippGerade) s+=`<line class="ks-tippgerade" data-ks-tippgerade style="display:none"/>`;
+  if(o.senkrechte){ const v=o.senkrechte, X=px(v.wandern?min:v.x);
+    s+=`<line class="ks-senk${v.wandern?' wandert':''}" data-x="${v.wandern?'':v.x}" x1="${X}" x2="${X}" y1="${py(max)}" y2="${py(min)}" stroke="${v.farbe||'var(--x)'}">${v.wandern
+      ?`<animateTransform attributeName="transform" type="translate" values="0 0;${(max-min)*U} 0;0 0" dur="9s" repeatCount="indefinite"/>`:''}</line>`; }
+  return s+'</g>'+namen;
+}
+
 /* ---------- das Bild ----------
    o.punkte [{x, y, name, farbe}] (nur der Buchstabe), o.wege [{x, y}] (vom Nullpunkt erst waagrecht, dann senkrecht),
    o.quadranten (I bis IV, 'ecke': klein in den Ecken), o.marken [{x, y, text}] (Nummern zum Zuordnen),
@@ -4769,6 +4828,7 @@ function ksSVG(o={}){
     [['I',1,1],['II',-1,1],['III',-1,-1],['IV',1,-1]].forEach(([n,a,b])=>{
       s+=`<text class="ks-quadrant${e?' klein':''}" x="${px(a*d)}" y="${py(b*d)+(e?5:9)}" text-anchor="middle">${n}</text>`;
       const w=breite(n,e?14:26); P.belegt.push({x:px(a*d)-w/2, y:py(b*d)-(e?9:16), w, h:e?14:26}); }); }
+  s+=graphenSVG(o, g, P);
   if(o.verbindung) for(const [x1,y1,x2,y2] of o.verbindung) s+=`<line class="ks-verb" x1="${px(x1)}" y1="${py(y1)}" x2="${px(x2)}" y2="${py(y2)}"/>`;
   // Nummern zum Zuordnen (A01) und Punkte: zuerst platziert, damit die Wege ausweichen; gezeichnet über den Wegen
   let sp='';
@@ -4821,8 +4881,9 @@ function ksSetzen(punkte, schritt, o={}){
   const wahl = mehr ? `<div class="ks-knoepfe ks-wahl">${punkte.map((p,i)=>`<button type="button" class="${i?'':'an'}" data-ks-wahl="${i}" data-ks-g="${p.g}">Punkt ${p.name}</button>`).join('')}</div>` : '';
   const pfeile = `<div class="ks-knoepfe ks-pfeile" aria-label="Punkt verschieben">${[['l','←','nach links'],['o','↑','nach oben'],['u','↓','nach unten'],['r','→','nach rechts']]
     .map(([k,z,a])=>`<button type="button" data-ks-pfeil="${k}" aria-label="${a}">${z}</button>`).join('')}</div>`;
-  const svg=ksSVG(Object.assign({}, o, {halb:schritt<1||o.halb, tipp:{schritt}, marke:punkte.map(p=>({g:p.g, name:mehr?p.name:''}))}));
-  return `<div class="ks-setzen" data-ks-gruppen="${punkte.map(p=>p.g).join(',')}">${wahl}${svg}<p class="small muted ks-hinweis">Tippe ins Gitter. Nochmal tippen versetzt den Punkt, die Pfeile schieben ihn${schritt<1?' um ein halbes Kästchen':''}.</p>${pfeile}</div>`;
+  const svg=ksSVG(Object.assign({}, o, {halb:schritt<1||o.halb, tipp:{schritt}, tippGerade:!!o.gerade, marke:punkte.map(p=>({g:p.g, name:mehr?p.name:''}))}));
+  // o.gerade (M-Funk): sind zwei Punkte gesetzt (o.fest = schon gesetzter Punkt [x, y] zählt mit), erscheint die Gerade durch beide
+  return `<div class="ks-setzen" data-ks-gruppen="${punkte.map(p=>p.g).join(',')}"${o.fest?` data-ks-fest="${o.fest.join(';')}"`:''}>${wahl}${svg}<p class="small muted ks-hinweis">Tippe ins Gitter. Nochmal tippen versetzt den Punkt, die Pfeile schieben ihn${schritt<1?' um ein halbes Kästchen':''}.</p>${pfeile}</div>`;
 }
 UR.bindungen.push(app=>{ if(!app.querySelectorAll) return;   // Testumgebung ohne DOM
   app.querySelectorAll('.ks-setzen').forEach(box=>{
@@ -4838,7 +4899,16 @@ UR.bindungen.push(app=>{ if(!app.querySelectorAll) return;   // Testumgebung ohn
       const m=box.querySelector(`[data-ks-marke="${gruppen[i]}"]`);
       if(m){ m.style.display=''; m.setAttribute('transform', `translate(${g.X0+x*U0} ${g.Y0-y*U0})`); }
       const k=knopf(i); if(k) k.classList.add('gesetzt');
+      geradeZeigen();
     }
+    // Gerade durch die beiden gesetzten Punkte (bis an den Rand des Gitters)
+    const tg=svg.querySelector('[data-ks-tippgerade]'), fest=box.dataset.ksFest?box.dataset.ksFest.split(';').map(Number):null;
+    function geradeZeigen(){ if(!tg) return;
+      const l=[...(fest?[{x:fest[0], y:fest[1]}]:[]), ...gruppen.map((_,i)=>pos[i]).filter(Boolean)];
+      if(l.length<2||(l[0].x===l[1].x&&l[0].y===l[1].y)){ tg.style.display='none'; return; }
+      const [a,b]=l, X=v=>g.X0+v*U0, Y=v=>g.Y0-v*U0, w=g.max-g.min+2;
+      const dx=b.x-a.x, dy=b.y-a.y, n=Math.hypot(dx,dy), ex=dx/n*w*1.5, ey=dy/n*w*1.5;
+      tg.setAttribute('x1', X(a.x-ex)); tg.setAttribute('y1', Y(a.y-ey)); tg.setAttribute('x2', X(a.x+ex)); tg.setAttribute('y2', Y(a.y+ey)); tg.style.display=''; }
     fl.onclick=e=>{ const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; const q=p.matrixTransform(svg.getScreenCTM().inverse());
       const neu=pos[akt]===undefined, w=ksAusPixel(Object.assign({}, g), s, q.x, q.y);
       setze(akt, w.x, w.y);
@@ -7545,6 +7615,139 @@ UR.bindungen.push(app=>{ if(!app.querySelectorAll) return;   // Testumgebung ohn
 
 UR.prop = {SF_ROLLE, sfStrahl, SF_FARBE, sfGanz, strahlenPunkte, sbAusAb, strahlenBild, pkKey, pkOptionen, graphSetzen, vgFeld, vgHinweis, vgLoesen, VG_GRUND, vgFarbig, produktFarbig, esc, ggT, ggTListe, kgV, kuerzen, mischen, versuche, merk, Z, br, vText, vHTML, verhaeltnis, wahlFeld, streckenBild, kaestchenBild, figurBreite,
   tabelleBild, pfeilText, pfeileFuer, achsenSchritt, graphBild, achsenFuer, graphWahl, wertepaare, RUND, aufg:t=>UR.dreiecke.aufg(t)};
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/bausteine/funktionen.js */
+/* Mathe-Baustein Funktionen (M-Funk, seit 07.12.2026, Themenregeln in „4.1 Funktionen/AUSWAHL.md“):
+   - Funktionsgleichung y = k · x + d als Text mit „/“ für Brüche („y = (3/4)x − 2“, Anzeige mit waagrechtem Bruchstrich über H),
+     für t.q als reiner Text („3 durch 4“); farbig: k blau, d rot (Merkkarte im MKH)
+   - Senkrechte Wertetabelle x | y wie im Lösungsblatt, auf Wunsch mit Feldern (Bruch-Taste, −0,75 und −3/4 zählen beide,
+     Brüche gekürzt) und einer gemeinsamen Tastenreihe „−“, „Bruch“ (wirkt auf das zuletzt benutzte Feld)
+   - Punkte antippen im Koordinatensystem (alle vier Quadranten, UR.mathe.ksSetzen mit o.gerade): jedes Feld nimmt „x;y“ und
+     prüft selbst, ob der Punkt passt (z. B. auf der Geraden); nach zwei Punkten erscheint die Gerade
+   - Kurven für „Ist das eine Funktion?“ (Parabel, Kreis, Welle, Dach, liegendes V, liegende Parabel, senkrechte Linie)
+   Zahlen exakt als Brüche [z, n] mit den Helfern aus gleichungen.js (UR.glei). */
+(function(UR){
+const {pick, rnd} = UR;
+const M = '−';
+const G = UR.glei;
+const {qa, qm, qd, qg, qt, abbrechend, H} = G;
+const Z = x => UR.raza.Z(x);
+const N = q => qd([q[0],1],[q[1],1]);                   // kürzen, Nenner positiv
+const W = q => q[0]/q[1];                                // Wert als Zahl (nur für Bilder)
+const mischen = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; };
+const versuche = (f, n=400) => { for(let i=0;i<n;i++){ const r=f(); if(r) return r; } throw new Error('keine passende Aufgabe gefunden'); };
+const merk = s => `<span class="merk">${s}</span>`;
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const ohneBruch = s => String(s).replace(/(\d+)\/(\d+)/g, '$1 durch $2');   // für t.q (nie „/“)
+const qTextOhne = q => ohneBruch(qt(q));
+
+/* ---------- Funktionsgleichung ---------- */
+// Glied k · x als Text; o.dez: abbrechendes k als Dezimalzahl („0,5x“), sonst Bruch „(3/4)x“
+function kText(k, o={}){
+  k=N(k); if(!k[0]) return '';
+  const vz=k[0]<0?M:'', a=[Math.abs(k[0]),k[1]];
+  if(a[1]===1) return vz+(a[0]===1?'':a[0])+'x';
+  if(o.dez && abbrechend(a,3)) return vz+qt(a)+'x';
+  return `${vz}(${a[0]}/${a[1]})x`;
+}
+// rechte Seite; o.vertauscht: „d + kx“ (y = 4 − x)
+function rechtsText(k, d, o={}){
+  k=N(k); d=N(d);
+  if(!k[0]) return qt(d);
+  const dt=qt([Math.abs(d[0]),d[1]]);
+  if(o.vertauscht && d[0]) return `${qt(d)} ${k[0]<0?M:'+'} ${kText([Math.abs(k[0]),k[1]],o)}`;
+  return kText(k,o) + (d[0] ? ` ${d[0]<0?M:'+'} ${dt}` : '');
+}
+const gleichungT = (k, d, o={}) => `${o.name?o.name+': ':''}y = ${rechtsText(k,d,o)}`;
+const gleichungQ = (k, d, o) => ohneBruch(gleichungT(k,d,o));          // für t.q
+// als HTML, auf Wunsch farbig: k blau, d rot
+function gleichungH(k, d, o={}){
+  if(!o.farbig) return `<span class="nw">${H(gleichungT(k,d,o))}</span>`;
+  k=N(k); d=N(d);
+  const kt=k[0]?`<span class="fu-k">${H(kText(k,o))}</span>`:'', dt=`<span class="fu-d">${H(qt([Math.abs(d[0]),d[1]]))}</span>`;
+  const vor=o.name?`${o.name}: `:'';
+  if(!k[0]) return `<span class="nw">${vor}y = <span class="fu-d">${H(qt(d))}</span></span>`;
+  if(!d[0]) return `<span class="nw">${vor}y = ${kt}</span>`;
+  if(o.vertauscht) return `<span class="nw">${vor}y = <span class="fu-d">${H(qt(d))}</span> ${k[0]<0?M:'+'} <span class="fu-k">${H(kText([Math.abs(k[0]),k[1]],o))}</span></span>`;
+  return `<span class="nw">${vor}y = ${kt} ${d[0]<0?M:'+'} ${dt}</span>`;
+}
+const yWert = (k, d, x) => qa(qm(N(k),[x,1]), N(d));                    // exakt
+// Rechnung „y = −3/4 · 4 + 2 = −3 + 2 = −1“ als Text mit „/“
+function einsetzenT(k, d, x){
+  k=N(k); d=N(d);
+  const xt = x<0 ? `(${qt([x,1])})` : qt([x,1]), kt = k[1]===1 ? qt(k) : `${k[0]<0?M:''}${Math.abs(k[0])}/${k[1]}`;
+  const p=qm(k,[x,1]), y=qa(p,d);
+  if(!d[0]) return `y = ${kt} · ${xt} = ${qt(y)}`;
+  return `y = ${kt} · ${xt} ${d[0]<0?M:'+'} ${qt([Math.abs(d[0]),d[1]])} = ${qt(p)} ${d[0]<0?M:'+'} ${qt([Math.abs(d[0]),d[1]])} = ${qt(y)}`;
+}
+
+/* ---------- senkrechte Wertetabelle x | y ---------- */
+// ys: Liste von Brüchen [z, n] oder null (leer); o.felder: Feld-IDs für die leeren Zellen (feldHTML der Felder), o.mark: Zeilen rot
+function tabelleHTML(xs, ys, o={}){
+  let fi=0;
+  const zelle = (y, i) => {
+    if(y!==null&&y!==undefined) return `<td class="fu-y${(o.mark||[]).includes(i)?' fu-mark':''}" data-z="${i}">${H(qt(y))}</td>`;
+    if(o.felder){ const f=o.felder[fi], id='z'+(fi+(o.start||0)); fi++; return `<td class="fu-feldzelle">${f.feldHTML(id)}</td>`; }
+    return `<td class="fu-y fu-leer" data-z="${i}"></td>`; };
+  return `<div class="tablewrap"><table class="fu-wt"><thead><tr><th>x</th><th>y</th></tr></thead><tbody>${xs.map((x,i)=>
+    `<tr${o.tipp?` data-fu-zeile="${i}"`:''}><td class="fu-x${(o.mark||[]).includes(i)?' fu-mark':''}" data-z="${i}">${Z(x)}</td>${zelle(ys?ys[i]:null, i)}</tr>`).join('')}</tbody></table></div>`;
+}
+// Tastenreihe unter Feldern mit Bruch: „−“ und „Bruch“ (wirken auf das zuletzt benutzte Feld)
+const tastenHTML = () => `<div class="tasten gl-tasten fu-tasten" role="group" aria-label="Zeichen einfügen"><button type="button" class="taste" data-tk="${M}">${M}</button><button type="button" class="taste gl-bruchtaste" data-glbruch="">Bruch</button></div>`;
+// Zahlfeld mit Bruch (exakt, gekürzt) ohne eigene Tasten; vor: Text vor dem Feld („k =“), ohne vor: nur das Feld (Tabelle)
+function bruchFeld(name, wert, o={}){
+  wert=N(wert);
+  const f=G.xBruchFeld(name, wert, {label:o.label||name});
+  f.ansText = o.ansText || `${name} = ${qTextOhne(wert)}`;
+  f.ansHTML = o.ansHTML || H(`${name} = ${qt(wert)}`);
+  f.feldHTML = id => `<span class="gl-feld fu-bfeld" data-glfeld="${id}"><span class="gl-zeile">${o.vor?`<span class="gl-menge">${o.vor}</span>`:''}${G.seiteHTML(id,'L','?',o.label||name)}</span><input type="hidden" id="${id}" data-feld value=""></span>`;
+  f.wert = wert;
+  return f;
+}
+// Hinweis bei ungekürztem Bruch
+const kuerzHinweis = t => erg => erg.some((x,i)=>x.wertOk&&!x.formOk) ? 'Der Wert stimmt. Kürze den Bruch noch.' : '';
+
+/* ---------- Punkte antippen (Form 'zahlen', eigene Anordnung) ---------- */
+const punktLesen = roh => { const m=String(roh??'').trim().match(/^(-?[\d.]+);(-?[\d.]+)$/); return m ? [Number(m[1]), Number(m[2])] : null; };
+// passt(x, y) → true/false; eingabe: richtiger Punkt [x, y] für Tests
+function punktFeld(label, passt, eingabe, ansText, o={}){
+  const f={label, name:o.name||'', ans:1, ohneEinheit:true, eingabe:eingabe.join(';'), ansText, ansHTML:esc(ansText),
+    lesen: roh => { const p=punktLesen(roh); if(!p) return String(roh??'').trim()?NaN:null; return passt(p[0],p[1]) ? 1 : 0; },
+    rohHTML: roh => { const p=punktLesen(roh); return p ? `(${Z(p[0])}|${Z(p[1])})` : esc(roh); }};
+  return f;
+}
+// HTML der Felder: versteckte Felder und das Koordinatensystem zum Antippen; o wie bei ksSVG (+ fest, gerade)
+const punkteHTML = (felder, o={}) => `${felder.map((f,i)=>`<input type="hidden" data-feld data-wfeld="fp${i}" value="">`).join('')}<div class="answer">${
+  UR.mathe.ksSetzen(felder.map((f,i)=>({g:'fp'+i, name:f.name||String(i+1)})), 1, o)}</div>`;
+// zwei verschiedene Punkte?
+const verschieden = (erg) => erg.length<2 || erg[0].roh!==erg[1].roh;
+
+/* ---------- Kurven (G1-A03 „Ist das eine Funktion?“) ----------
+   Jede Kurve: {art, pkte, funktion, x: Stelle mit zwei y-Werten (keine Funktion), name} */
+const linspace = (a, b, n) => [...Array(n+1)].map((_,i)=>a+(b-a)*i/n);
+const KURVEN = {
+  gerade(){ const k=pick([-2,-1,-0.5,0.5,1,2,3]), d=rnd(-2,2); return {art:'gerade', funktion:true, pkte:[[-9,k*-9+d],[9,k*9+d]], text:'Gerade'}; },
+  parabel(){ const a=pick([0.5,1,-0.5,-1,0.25]), x0=rnd(-3,3), y0=a>0?rnd(-5,1):rnd(-1,5);
+    return {art:'parabel', funktion:true, pkte:linspace(-9,9,90).map(x=>[x, a*(x-x0)**2+y0]), text:'Parabel'}; },
+  welle(){ const A=pick([2,3,4]), p=pick([4,6,8]), y0=rnd(-2,2), ph=rnd(0,3);
+    return {art:'welle', funktion:true, pkte:linspace(-9,9,144).map(x=>[x, y0+A*Math.sin(2*Math.PI*(x+ph)/p)]), text:'Welle'}; },
+  dach(){ const n=rnd(3,5), xs=linspace(-8,8,n), ys=xs.map((_,i)=>i%2?rnd(2,6):rnd(-6,-1)); if(Math.random()<.5) ys.forEach((y,i)=>ys[i]=-y);
+    return {art:'dach', funktion:true, pkte:xs.map((x,i)=>[x,ys[i]]), text:'Zickzack-Linie'}; },
+  kreis(){ const r=rnd(2,4), x0=rnd(r-5,5-r), y0=rnd(r-5,5-r);
+    return {art:'kreis', funktion:false, zu:true, x:x0, ys:[y0+r, y0-r], pkte:linspace(0,2*Math.PI,72).slice(0,-1).map(w=>[x0+r*Math.cos(w), y0+r*Math.sin(w)]), text:'Kreis'}; },
+  vliegend(){ const x0=rnd(-2,3), y0=rnd(-2,2), s=pick([1,-1]), m=pick([0.5,1]), L=8;
+    const x=x0-s*2; return {art:'vliegend', funktion:false, x, ys:[y0+m*2, y0-m*2], pkte:[[x0-s*L, y0+m*L],[x0,y0],[x0-s*L, y0-m*L]], text:'liegendes V'}; },
+  parabelliegend(){ const x0=rnd(-5,-1), y0=rnd(-2,2), a=pick([1,0.5]);
+    const x=x0+a*4; return {art:'parabelliegend', funktion:false, x, ys:[y0+2, y0-2], pkte:linspace(-5,5,80).map(t=>[x0+a*t*t, y0+t]), text:'liegende Parabel'}; },
+  senkrecht(){ const x=rnd(-5,5); return {art:'senkrecht', funktion:false, x, ys:[2,-2], pkte:[[x,-9],[x,9]], text:'senkrechte Linie'}; }
+};
+const kurve = art => KURVEN[art]();
+
+UR.funk = {N, W, Z, M, mischen, versuche, merk, esc, ohneBruch, qTextOhne, kText, rechtsText, gleichungT, gleichungQ, gleichungH, yWert, einsetzenT,
+  tabelleHTML, tastenHTML, bruchFeld, kuerzHinweis, punktLesen, punktFeld, punkteHTML, verschieden, KURVEN, kurve,
+  aufg:t=>UR.dreiecke.aufg(t)};
 })(window.UR = window.UR || {});
 </script>
 <script>
@@ -24363,6 +24566,559 @@ const erklaerung = {
 UR.kompetenzAnmelden({id:'M-Prop-X1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true,
   lzk:{aufwand:{laenge:2, sache:1, ansatz:1}}});   // alle drei Kern-Typen passen in eine LZK (Aufwand 4)
 UR.prop.x1 = {laengeDaten, sachDaten, POOL, stimmt, namen, figurAus, xVon};
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/4.1 Funktionen/M-Funk-G1.js */
+/* Baustein M-Funk-G1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend funktionale Abhängigkeiten und kann sie erklären.“
+   Steckbrief: M-Funk-G1.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Funktion = eindeutige Zuordnung
+   (senkrechte-Linie-Probe), lineare Funktion y = k · x + d (k Steigung, blau; d y-Achsenabschnitt, rot), homogen y = k · x.
+   Neu: Kurven und Geraden im Koordinatensystem (koordinatensystem.js), Gleichungen und Bruchfelder in funktionen.js. */
+(function(UR){
+const {rnd, pick} = UR;
+const F = UR.funk;
+const {N, Z, M, mischen, versuche, merk, esc, ohneBruch, qTextOhne, kText, gleichungT, gleichungQ, gleichungH, yWert, tabelleHTML, tastenHTML, bruchFeld, kuerzHinweis, kurve, aufg} = F;
+const {ksSVG} = UR.mathe;
+const {qt, H, abbrechend} = UR.glei;
+const FARBEN = ['var(--c1)', 'var(--x)', 'var(--c2)'];
+const NAMEN = ['f', 'g', 'h'];
+const MERK_FUNKTION = merk('Funktion: Jedem x-Wert ist <b>genau ein</b> y-Wert zugeordnet. Probe: Eine senkrechte Linie schneidet den Graphen höchstens einmal.');
+const MERK_KD = merk(`y = <span class="fu-k">k</span> · x + <span class="fu-d">d</span>: <span class="fu-k">k</span> ist die Steigung, <span class="fu-d">d</span> der y-Achsenabschnitt.`);
+const MERK_HOMOGEN = merk(`homogen: y = <span class="fu-k">k</span> · x (d = 0, durch den Ursprung); inhomogen: y = <span class="fu-k">k</span> · x + <span class="fu-d">d</span> (d ≠ 0)`);
+
+/* ---------- Zahlen ---------- */
+const kGanz = (b=4) => pick([...Array(2*b+1).keys()].map(i=>i-b).filter(x=>x));
+// k als Bruch: Nenner 2 bis nmax, gekürzt, nicht ganz
+const kBruch = (nmax=5, zmax=5) => versuche(()=>{ const n=rnd(2,nmax), z=rnd(1,zmax)*pick([1,-1]), q=N([z,n]); return q[1]>1 ? q : null; });
+const kDez = () => N([pick([1,2,3,4,5,6,7,8,9,12,15,25])*pick([1,-1]), 10]);
+
+/* ---------- Pools ---------- */
+// Lückentexte: [Satz mit „___“, [Wörter], Form]; Wörterlisten je Form (MKH)
+const LUECKEN = [
+  ['Eine Funktion ist eine eindeutige ___ zwischen zwei Größen. Jedem x-Wert wird genau ein ___ zugeordnet.', ['Zuordnung','y-Wert'], 'zuordnung'],
+  ['Der x-Wert heißt auch ___ Variable, der y-Wert heißt ___ Variable.', ['unabhängige','abhängige'], 'zuordnung'],
+  ['Bei einer ___ gehört zu jedem x-Wert genau ein y-Wert.', ['Funktion'], 'zuordnung'],
+  ['Der y-Wert ist ___ vom x-Wert.', ['abhängig'], 'zuordnung'],
+  ['Bei linearen Funktionen ist der Graph immer eine ___. Die ___ (k) gibt an, wie stark sie steigt oder fällt.', ['Gerade','Steigung'], 'graph'],
+  ['Die Wertepaare (x|y) trägt man als ___ in ein Koordinatensystem ein. Verbindet man sie, entsteht der ___ der Funktion.', ['Punkte','Graph'], 'graph'],
+  ['Zusammengehörige x- und y-Werte schreibt man in eine ___.', ['Wertetabelle'], 'graph'],
+  ['Für den Graphen einer linearen Funktion genügen ___ Punkte.', ['zwei'], 'graph'],
+  ['In y = k · x + d heißt k die ___ und d der ___.', ['Steigung','y-Achsenabschnitt'], 'kd'],
+  ['Ist k positiv, ___ die Gerade. Ist k negativ, ___ sie.', ['steigt','fällt'], 'kd'],
+  ['Bei d schneidet die Gerade die ___.', ['y-Achse'], 'kd'],
+  ['Je größer k ist, desto ___ steigt die Gerade.', ['steiler'], 'kd'],
+  ['Eine ___ lineare Funktion geht durch den Ursprung, eine ___ geht am Ursprung vorbei.', ['homogene','inhomogene'], 'homogen'],
+  ['Bei einer homogenen linearen Funktion ist d gleich ___.', ['null'], 'homogen'],
+  ['Der Punkt (0|0) heißt ___.', ['Ursprung'], 'homogen'],
+  ['Die direkte Proportionalität y = k · x ist eine ___ lineare Funktion.', ['homogene'], 'homogen']
+];
+const WOERTER = {zuordnung:['Zuordnung','y-Wert','x-Wert','unabhängige','abhängige','Funktion','abhängig','Gleichung','Größe'],
+  graph:['Gerade','Steigung','Punkte','Graph','Wertetabelle','zwei','drei','Kurve','Strecke'],
+  kd:['Steigung','y-Achsenabschnitt','steigt','fällt','y-Achse','x-Achse','steiler','flacher','Ursprung'],
+  homogen:['homogene','inhomogene','null','eins','Ursprung','Mittelpunkt','Schnittpunkt']};
+// Aussagen verbinden: [Anfang, Ende]; KONFLIKT: Paare, die nie zusammen vorkommen (ein Ende passte sonst auch zum anderen Anfang)
+const SAETZE = [
+  ['Eine homogene lineare Funktion …', '… geht immer durch den Ursprung.'],
+  ['Je größer d einer Funktion ist, …', '… desto weiter oben liegt der Schnittpunkt mit der y-Achse.'],
+  ['Der y-Wert …', '… ist abhängig vom x-Wert.'],
+  ['Je größer k einer steigenden Geraden ist, …', '… desto steiler steigt die Gerade.'],
+  ['Eine inhomogene lineare Funktion …', '… hat die Funktionsgleichung y = k · x + d mit d ≠ 0.'],
+  ['Eine Funktion …', '… ordnet jedem x-Wert genau einen y-Wert zu.'],
+  ['Ist k negativ, …', '… fällt die Gerade.'],
+  ['Ist k positiv, …', '… steigt die Gerade.'],
+  ['Der Graph einer linearen Funktion …', '… ist eine Gerade.'],
+  ['Geraden mit gleichem k …', '… sind parallel.'],
+  ['Der x-Wert …', '… heißt auch unabhängige Variable.'],
+  ['Beim Wert d …', '… schneidet die Gerade die y-Achse.'],
+  ['Eine Wertetabelle …', '… enthält zusammengehörige x- und y-Werte.'],
+  ['Ist d = 0, …', '… geht die Gerade durch den Ursprung.'],
+  ['Die Steigung k …', '… gibt an, um wie viel y wächst, wenn x um 1 größer wird.']
+];
+const KONFLIKT = [[0,13],[0,4],[4,8],[5,8],[2,10]];
+const konflikt = (l) => KONFLIKT.some(([a,b])=>l.includes(a)&&l.includes(b));
+// Zuordnungen in Worten: [von, nach, Funktion?, „jedem … genau ein …“, „zu einem von … mehrere nach“, „zu einem nach … mehrere von“, Begründung]
+const WORTE = [
+  ['Kind', 'Geburtstag', true, 'Jedem Kind ist genau ein Geburtstag zugeordnet.', 'Zu einem Kind gehören mehrere Geburtstage.', 'An einem Tag können mehrere Kinder Geburtstag haben.', 'Jedes Kind hat genau einen Geburtstag.'],
+  ['Geburtstag', 'Kind', false, 'Jedem Geburtstag ist genau ein Kind zugeordnet.', 'Zu einem Geburtstag können mehrere Kinder gehören.', 'Ein Kind hat mehrere Geburtstage.', 'An einem Tag können mehrere Kinder Geburtstag haben.'],
+  ['Person', 'Körpergröße', true, 'Jeder Person ist genau eine Körpergröße zugeordnet.', 'Zu einer Person gehören mehrere Körpergrößen.', 'Mehrere Personen können gleich groß sein.', 'Jede Person hat genau eine Körpergröße.'],
+  ['Körpergröße', 'Person', false, 'Jeder Körpergröße ist genau eine Person zugeordnet.', 'Zu einer Körpergröße können mehrere Personen gehören.', 'Eine Person hat mehrere Körpergrößen.', 'Mehrere Personen können gleich groß sein.'],
+  ['Auto', 'Kennzeichen', true, 'Jedem Auto ist genau ein Kennzeichen zugeordnet.', 'Zu einem Auto gehören mehrere Kennzeichen.', 'Zu einem Kennzeichen gehören mehrere Autos.', 'Jedes Auto hat genau ein Kennzeichen.'],
+  ['Kind', 'Schulklasse', true, 'Jedem Kind ist genau eine Schulklasse zugeordnet.', 'Zu einem Kind gehören mehrere Schulklassen.', 'In einer Schulklasse sind mehrere Kinder.', 'Jedes Kind geht in genau eine Schulklasse.'],
+  ['Schulklasse', 'Kind', false, 'Jeder Schulklasse ist genau ein Kind zugeordnet.', 'Zu einer Schulklasse gehören mehrere Kinder.', 'Ein Kind geht in mehrere Schulklassen.', 'In einer Schulklasse sind viele Kinder.'],
+  ['Zahl', 'ihr Quadrat', true, 'Jeder Zahl ist genau ein Quadrat zugeordnet.', 'Zu einer Zahl gehören mehrere Quadrate.', 'Zu einem Quadrat gehören zwei Zahlen (z. B. 2 und −2).', 'Jede Zahl hat genau ein Quadrat.'],
+  ['Quadratzahl', 'Zahl, deren Quadrat sie ist', false, 'Jeder Quadratzahl ist genau eine Zahl zugeordnet.', 'Zu einer Quadratzahl gehören zwei Zahlen.', 'Eine Zahl hat mehrere Quadrate.', 'Zu 4 gehören 2 und −2, denn beide zum Quadrat sind 4.'],
+  ['Uhrzeit', 'Temperatur an einem Ort', true, 'Jeder Uhrzeit ist genau eine Temperatur zugeordnet.', 'Zu einer Uhrzeit gehören mehrere Temperaturen.', 'Dieselbe Temperatur kann es zu mehreren Uhrzeiten geben.', 'Zu jeder Uhrzeit gibt es an diesem Ort genau eine Temperatur.'],
+  ['Temperatur an einem Ort', 'Uhrzeit', false, 'Jeder Temperatur ist genau eine Uhrzeit zugeordnet.', 'Zu einer Temperatur können mehrere Uhrzeiten gehören.', 'Zu einer Uhrzeit gehören mehrere Temperaturen.', 'Dieselbe Temperatur kann zu mehreren Uhrzeiten gemessen werden.'],
+  ['Land', 'Hauptstadt', true, 'Jedem Land ist genau eine Hauptstadt zugeordnet.', 'Zu einem Land gehören mehrere Hauptstädte.', 'Zu einer Hauptstadt gehören mehrere Länder.', 'Jedes Land hat genau eine Hauptstadt.'],
+  ['Mutter', 'Kind', false, 'Jeder Mutter ist genau ein Kind zugeordnet.', 'Zu einer Mutter können mehrere Kinder gehören.', 'Ein Kind hat mehrere Mütter.', 'Eine Mutter kann mehrere Kinder haben.'],
+  ['Kind', 'leibliche Mutter', true, 'Jedem Kind ist genau eine leibliche Mutter zugeordnet.', 'Zu einem Kind gehören mehrere leibliche Mütter.', 'Eine Mutter kann mehrere Kinder haben.', 'Jedes Kind hat genau eine leibliche Mutter.']
+];
+const BEGR = {eins:'Jedem x-Wert ist genau ein y-Wert zugeordnet.', zwei:'Zu einem x-Wert gehören mehrere y-Werte.', ywert:'Zu einem y-Wert gehören mehrere x-Werte.'};
+
+/* ---------- Bilder ---------- */
+const KS = {min:-6, max:6};
+const geradenBild = (gs, o={}) => ksSVG(Object.assign({}, KS, {geraden:gs.map((g,i)=>({k:F.W(g.k), d:F.W(g.d), name:g.name, farbe:FARBEN[i%3]}))}, o));
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // G1-A01 Lückentext Funktion
+  luecken(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['zuordnung','graph','kd','homogen']);
+    const saetze=versuche(()=>{ const l=mischen(LUECKEN.filter(x=>x[2]===form)), s=[]; let n=0;
+      for(const x of l){ if(n+x[1].length>3) continue; s.push(x); n+=x[1].length; if(n>=2) break; }
+      return n>=2 ? s : null; });
+    let nr=0;
+    const satzH = s => s[0].replace(/___/g, ()=>`<span class="lueckennr">(${++nr})</span> ___`);
+    const qh=`<p>${saetze.map(satzH).join(' ')}</p>`;
+    const woerter=saetze.flatMap(s=>s[1]);
+    const gruppen=woerter.map((w,i)=>({frage:`Lücke (${i+1})`, optionen:mischen([w, ...mischen(WOERTER[form].filter(x=>x!==w)).slice(0, leicht?2:rnd(3,4))]).map(x=>[x,x]), ans:w}));
+    let k=0;
+    const why=saetze.map(s=>s[0].replace(/___/g, ()=>`<b>${woerter[k++]}</b>`)).join(' ');
+    return aufg({kind:'fragen', form, text:true, saetze, q:saetze.map(s=>s[0].replace(/___/g,'…')).join(' '), qh, lead:'Setze die passenden Wörter ein!', gruppen, why});
+  },
+  // G1-A02 Aussagen verbinden
+  verbinden(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['vorwaerts','rueckwaerts','ablenker']), n=leicht?3:4;
+    const idx=versuche(()=>{ const l=mischen([...SAETZE.keys()]).slice(0, n+1); return konflikt(l) ? null : l; });
+    const paare=idx.slice(0,n), ab=idx[n];
+    const vor=form!=='rueckwaerts', A=vor?0:1, B=vor?1:0;
+    const dinge=paare.map((s,i)=>({id:'d'+i, html:esc(SAETZE[s][A]), kurz:SAETZE[s][A]}));
+    const ziele=mischen([...paare.map((s,i)=>({id:'z'+i, text:esc(SAETZE[s][B])})), ...(form==='ablenker'?[{id:'zx', text:esc(SAETZE[ab][B])}]:[])]);
+    const ans={}; paare.forEach((s,i)=>ans['d'+i]='z'+i);
+    return aufg({kind:'zuordnen', form, text:true, paare:paare.map(s=>SAETZE[s]), q:`Verbinde zu wahren Aussagen: ${paare.map(s=>SAETZE[s][A]).join(' ')}`,
+      qh:vor?'Satzanfang → Satzende':'Satzende → Satzanfang', lead:form==='ablenker'?'Verbinde, sodass wahre Aussagen entstehen! Ein Satzende bleibt übrig.':'Verbinde, sodass wahre Aussagen entstehen!',
+      dinge, ziele, ans, why:paare.map(s=>`${SAETZE[s][0].replace(' …','')} ${SAETZE[s][1].replace('… ','')}`).join(' ')});
+  },
+  // G1-A03 Ist das eine Funktion?
+  funktion(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['graph','tabelle','worte']), soll=Math.random()<.5;
+    const ja=[['ja','ja, eine Funktion'],['nein','nein, keine Funktion']];
+    let q, qh, bild='', why, begr, richtig;
+    if(form==='graph'){
+      const K=kurve(pick(soll?['gerade','parabel','welle','dach']:['kreis','vliegend','parabelliegend','senkrecht']));
+      bild=ksSVG(Object.assign({}, KS, {linien:[{pkte:K.pkte, art:K.art, zu:K.zu, farbe:'var(--c1)'}]}, leicht?{senkrechte:{wandern:true}}:{}));
+      q=`Stellt der Graph (${K.text}) eine Funktion dar?`; qh='Stellt der Graph eine Funktion dar?';
+      begr=BEGR; richtig=K.funktion?'eins':'zwei';
+      why = K.funktion ? `${ksSVG(Object.assign({}, KS, {linien:[{pkte:K.pkte, art:K.art, farbe:'var(--c1)'}], senkrechte:{x:1}}))}<p>${K.text}: Jede senkrechte Linie schneidet den Graphen höchstens einmal. Jedem x-Wert ist genau ein y-Wert zugeordnet: eine Funktion.</p>`
+        : `${ksSVG(Object.assign({}, KS, {linien:[{pkte:K.pkte, art:K.art, zu:K.zu, farbe:'var(--c1)'}], senkrechte:{x:K.x}, punkte:K.ys.map(y=>({x:K.x, y, farbe:'var(--x)'}))}))}<p>${K.text}: Die senkrechte Linie bei x = ${Z(K.x)} schneidet den Graphen ${K.art==='senkrecht'?'überall':'zweimal'}. Zu einem x-Wert gehören mehrere y-Werte: keine Funktion.</p>`;
+      return aufg({kind:'fragen', form, text:true, kurve:K.art, funktion:K.funktion, q, qh, bild, lead:leicht?MERK_FUNKTION:'Begründe!',
+        gruppen:[{frage:'Ist das eine Funktion?', optionen:ja, ans:K.funktion?'ja':'nein'}, {frage:'Begründung', optionen:mischen(Object.entries(begr)), ans:richtig, klasse:'lang'}], why});
+    }
+    if(form==='tabelle'){
+      const D=versuche(()=>{ const n=rnd(4,6), xs=mischen([...Array(13).keys()].map(i=>i-6)).slice(0,n).sort((a,b)=>a-b), ys=xs.map(()=>rnd(-6,9));
+        if(!soll){ const i=rnd(1,n-1); xs[i]=xs[i-1]; if(ys[i]===ys[i-1]) return null; }
+        else if(new Set(ys).size===ys.length&&Math.random()<.6){ const i=rnd(1,n-1), j=rnd(0,i-1); ys[i]=ys[j]; }   // gleiche y-Werte: trotzdem Funktion
+        return {xs, ys}; });
+      const doppelt=D.xs.map((x,i)=>i).filter(i=>D.xs.filter(x=>x===D.xs[i]).length>1);
+      const tab=m=>tabelleHTML(D.xs, D.ys.map(y=>[y,1]), {mark:m});
+      q=`Stellt die Wertetabelle eine Funktion dar? ${D.xs.map((x,i)=>`${Z(x)} → ${Z(D.ys[i])}`).join(', ')}`; qh=`Stellt die Wertetabelle eine Funktion dar?${tab([])}`;
+      why = soll ? `Alle x-Werte sind verschieden: Jedem x-Wert ist genau ein y-Wert zugeordnet, also eine Funktion.${new Set(D.ys).size<D.ys.length?' Gleiche y-Werte sind erlaubt.':''}`
+        : `${tab(doppelt)}<p>x = ${Z(D.xs[doppelt[0]])} hat zwei y-Werte (${doppelt.map(i=>Z(D.ys[i])).join(' und ')}): keine Funktion.</p>`;
+      return aufg({kind:'fragen', form, text:true, xs:D.xs, ys:D.ys, q, qh, lead:leicht?MERK_FUNKTION:'Begründe!',
+        gruppen:[{frage:'Ist das eine Funktion?', optionen:ja, ans:soll?'ja':'nein'}, {frage:'Begründung', optionen:mischen(Object.entries(BEGR)), ans:soll?'eins':'zwei', klasse:'lang'}], why});
+    }
+    const w=pick(WORTE.filter(x=>x[2]===soll)), opt={eins:w[3], zwei:w[4], ywert:w[5]};
+    return aufg({kind:'fragen', form, text:true, worte:w.slice(0,2), q:`Zuordnung: ${w[0]} → ${w[1]}. Ist das eine Funktion?`, qh:`Zuordnung: <b>${esc(w[0])}</b> → <b>${esc(w[1])}</b>. Ist das eine Funktion?`,
+      lead:leicht?MERK_FUNKTION:'Begründe!',
+      gruppen:[{frage:'Ist das eine Funktion?', optionen:ja, ans:soll?'ja':'nein'}, {frage:'Begründung', optionen:mischen(Object.entries(opt)), ans:soll?'eins':'zwei', klasse:'lang'}],
+      why:soll?`${w[6]} Die Zuordnung ist eindeutig: eine Funktion.`:`${w[6]} Die Zuordnung ist nicht eindeutig: keine Funktion.`});
+  },
+  // G1-A04 Homogen oder inhomogen?
+  homogen(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['gleichung','vertauscht','graph','tabelle']);
+    const hom = form==='vertauscht' ? false : Math.random()<.5;
+    const k = form==='graph' ? N([kGanz(3)*pick([1,1,2]), pick([1,2])]) : form==='tabelle' ? [kGanz(4),1] : (Math.random()<.5?[kGanz(5),1]:kBruch(5)),
+      d = hom ? [0,1] : [kGanz(form==='graph'?4:6),1];
+    const opt=[['h','homogen'],['i','inhomogen']];
+    let q, qh, bild='', why;
+    const grund = hom ? `d = 0: Die Gerade geht durch den Ursprung, also homogen.` : `d = ${qt(d)}: Die Gerade schneidet die y-Achse bei ${qt(d)}, nicht im Ursprung, also inhomogen.`;
+    if(form==='graph'){
+      bild=geradenBild([{k, d}]); q=`Ist die lineare Funktion homogen oder inhomogen? (Gerade durch (0|${Z(F.W(d))}) mit Steigung ${qTextOhne(k)})`; qh='Ist die lineare Funktion homogen oder inhomogen?';
+      why=`${ksSVG(Object.assign({}, KS, {geraden:[{k:F.W(k), d:F.W(d), farbe:FARBEN[0]}], punkte:[{x:0, y:F.W(d), farbe:'var(--x)'}]}))}<p>${grund}</p>`;
+    } else if(form==='tabelle'){
+      const xs=mischen([-2,-1,1,2,3]).slice(0,4).concat([0]).sort((a,b)=>a-b);
+      qh=`Die Wertetabelle gehört zu einer linearen Funktion. Ist sie homogen oder inhomogen?${tabelleHTML(xs, xs.map(x=>yWert(k,d,x)))}`;
+      q=`Die Wertetabelle gehört zu einer linearen Funktion. Ist sie homogen oder inhomogen? ${xs.map(x=>`${Z(x)} → ${qTextOhne(yWert(k,d,x))}`).join(', ')}`;
+      why=`${tabelleHTML(xs, xs.map(x=>yWert(k,d,x)), {mark:[xs.indexOf(0)]})}<p>Bei x = 0 ist y = ${qt(d)}. ${grund}</p>`;
+    } else {
+      const o={vertauscht:form==='vertauscht'};
+      q=`Ist die lineare Funktion ${gleichungQ(k,d,o)} homogen oder inhomogen?`; qh=`Ist die lineare Funktion ${gleichungH(k,d,o)} homogen oder inhomogen?`;
+      why=`${gleichungH(k,d,Object.assign({farbig:true},o))}: ${grund}`;
+    }
+    return aufg({kind:'fragen', form, text:true, k, d, q, qh, bild, lead:leicht?MERK_HOMOGEN:'', gruppen:[{optionen:opt, ans:hom?'h':'i'}], why});
+  },
+  // G1-A05 k und d aus der Gleichung
+  kd(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['normal','vertauscht','homogen','x_ohne_zahl','k_bruch']);
+    const k = form==='x_ohne_zahl' ? [pick([1,-1]),1] : form==='k_bruch' ? kBruch(6) : pick([()=>[kGanz(9),1], kDez, ()=>kBruch(6)])();
+    const d = form==='homogen' ? [0,1] : Math.random()<.7 ? [kGanz(9),1] : kDez();
+    const o={vertauscht:form==='vertauscht', dez:form!=='k_bruch'&&abbrechend([Math.abs(k[0]),k[1]],1)&&Math.random()<.5};
+    if(form==='vertauscht'&&!d[0]) d[0]=rnd(1,8);
+    const felder=[bruchFeld('k', k, {vor:'k =', label:'Steigung k'}), bruchFeld('d', d, {vor:'d =', label:'y-Achsenabschnitt d'})];
+    const einsH = form==='x_ohne_zahl' ? ` „x“ heißt ${k[0]<0?`${M}1`:'1'} · x, also k = ${qt(k)}.` : '';
+    return aufg({kind:'zahlen', form, text:true, k, d, q:`Gib die Steigung k und den y-Achsenabschnitt d an: ${gleichungQ(k,d,o)}`,
+      qh:`Gib die Steigung k und den y-Achsenabschnitt d an:<br>${gleichungH(k,d,Object.assign({farbig:!!leicht},o))}`, lead:leicht?MERK_KD:'',
+      felder, zeile:{vor:'', zwischen:'', nach:''}, nachFeldern:tastenHTML(), hinweisNach:kuerzHinweis(),
+      why:`${gleichungH(k,d,Object.assign({farbig:true},o))}: k = ${H(qt(k))} (die Zahl vor x), d = ${H(qt(d))}${d[0]?'':' (keine Zahl dazu, also d = 0)'}.${einsH}`});
+  },
+  // G1-A06 Steigung und y-Achsenabschnitt deuten
+  deuten(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['steigt_faellt','steiler','weiter_oben','parallel']);
+    const kE = () => Math.random()<.7 ? [kGanz(4),1] : kBruch(4,3);
+    return versuche(()=>{
+      if(form==='steigt_faellt'){ const k=kE(), d=[kGanz(5)*pick([0,1,1]),1], s=k[0]>0;
+        return aufg({kind:'fragen', form, text:true, gs:[{k,d}], q:`Steigt oder fällt die Gerade ${gleichungQ(k,d)}?`, qh:`Steigt oder fällt die Gerade ${gleichungH(k,d)}?`, lead:leicht?MERK_KD:'',
+          gruppen:[{optionen:[['s','steigt'],['f','fällt']], ans:s?'s':'f'}], bild:'',
+          why:`${geradenBild([{k,d,name:'f'}])}<p>k = ${H(qt(k))} ist ${s?'positiv':'negativ'}, also ${s?'steigt':'fällt'} die Gerade.</p>`}); }
+      if(form==='steiler'){ const k1=[rnd(1,5),pick([1,1,2])], k2=[rnd(1,5),pick([1,1,2])]; if(F.W(k1)===F.W(k2)) return null;
+        const gs=[{k:N(k1), d:[kGanz(4),1], name:'f'}, {k:N(k2), d:[kGanz(4),1], name:'g'}], i=F.W(k1)>F.W(k2)?0:1;
+        return aufg({kind:'fragen', form, text:true, gs, q:`Welche Gerade steigt steiler? ${gs.map(g=>gleichungQ(g.k,g.d,{name:g.name})).join('; ')}`,
+          qh:`Welche Gerade steigt steiler?<br>${gs.map(g=>gleichungH(g.k,g.d,{name:g.name})).join('<br>')}`, lead:leicht?MERK_KD:'',
+          gruppen:[{optionen:[['f','f'],['g','g']], ans:gs[i].name, klasse:'drei'}],
+          why:`${geradenBild(gs)}<p>${gs[i].name}: k = ${H(qt(gs[i].k))} ist größer als ${H(qt(gs[1-i].k))}, also steigt ${gs[i].name} steiler.</p>`}); }
+      if(form==='weiter_oben'){ const d1=kGanz(6), d2=kGanz(6); if(d1===d2) return null;
+        const gs=[{k:kE(), d:[d1,1], name:'f'}, {k:kE(), d:[d2,1], name:'g'}], i=d1>d2?0:1;
+        return aufg({kind:'fragen', form, text:true, gs, q:`Welche Gerade schneidet die y-Achse weiter oben? ${gs.map(g=>gleichungQ(g.k,g.d,{name:g.name})).join('; ')}`,
+          qh:`Welche Gerade schneidet die y-Achse weiter oben?<br>${gs.map(g=>gleichungH(g.k,g.d,{name:g.name})).join('<br>')}`, lead:leicht?MERK_KD:'',
+          gruppen:[{optionen:[['f','f'],['g','g']], ans:gs[i].name, klasse:'drei'}],
+          why:`${geradenBild(gs)}<p>${gs[i].name}: d = ${Z(gs[i].d[0])} ist größer als ${Z(gs[1-i].d[0])}, also schneidet ${gs[i].name} die y-Achse weiter oben.</p>`}); }
+      const k=kE(), k3=kE(); if(F.W(k)===F.W(k3)) return null;
+      const ds=mischen([...Array(11).keys()].map(i=>[i-5,1])).slice(0,3), paar=pick([[0,1],[0,2],[1,2]]);
+      const gs=[0,1,2].map(i=>({k:paar.includes(i)?k:k3, d:ds[i], name:NAMEN[i]}));
+      const opt=[['fg','f und g'],['fh','f und h'],['gh','g und h']], ans=paar.map(i=>NAMEN[i]).join('');
+      return aufg({kind:'fragen', form, text:true, gs, q:`Welche Geraden sind parallel? ${gs.map(g=>gleichungQ(g.k,g.d,{name:g.name})).join('; ')}`,
+        qh:`Welche Geraden sind parallel?<br>${gs.map(g=>gleichungH(g.k,g.d,{name:g.name})).join('<br>')}`, lead:leicht?MERK_KD:'',
+        gruppen:[{optionen:opt, ans, klasse:'drei'}],
+        why:`${geradenBild(gs)}<p>${paar.map(i=>NAMEN[i]).join(' und ')} haben dasselbe k = ${H(qt(k))}: Sie sind parallel.</p>`});
+    });
+  },
+  /* ---------- Plus ---------- */
+  // G1-N01 (Plus) Begriffe-Memory
+  memory(){
+    const PAARE=[['Steigung','k'],['y-Achsenabschnitt','d'],['homogen','y = k · x'],['inhomogen','y = k · x + d'],['Graph einer linearen Funktion','Gerade'],
+      ['unabhängige Variable','x'],['abhängige Variable','y'],['Ursprung','(0|0)'],['Wertetabelle','Tabelle mit x- und y-Werten'],['Funktion','eindeutige Zuordnung']];
+    const l=mischen(PAARE).slice(0,6), karten=[];
+    l.forEach(([a,b],i)=>karten.push({id:`k${i}a`, html:esc(a), paar:'p'+i}, {id:`k${i}b`, html:esc(b), paar:'p'+i}));
+    return aufg({kind:'memory', q:'Memory: Begriffe zu Funktionen', qh:'Begriffe zu Funktionen', lead:'Finde die zusammengehörigen Karten!', karten:mischen(karten), paare:l,
+      why:l.map(([a,b])=>`${a}: ${b}`).join('; ')+'.'});
+  },
+  // G1-N02 (Plus) Stimmt das?
+  stimmt(){
+    const form=pick(['kd_verwechselt','vorzeichen','homogen_verwechselt','wahr','wahr','wahr']);
+    const fam = form==='wahr' ? pick(['kd_verwechselt','vorzeichen','homogen_verwechselt']) : form, wahr=form==='wahr';
+    const name=pick(['Mia','Tim','Lena','Jonas','Sara','Elias','Emma','David']);
+    let k=[kGanz(6),1], d=[kGanz(6),1], aussage, fakt, falsch1, falsch2;
+    if(fam==='kd_verwechselt'){ if(Math.abs(k[0])===Math.abs(d[0])) d=[d[0]>0?d[0]+1:d[0]-1,1];
+      const was=pick(['Steigung','y-Achsenabschnitt']), zahl = wahr ? (was==='Steigung'?k:d) : (was==='Steigung'?d:k);
+      aussage=`Bei ${gleichungT(k,d)} ist ${was==='Steigung'?'die Steigung':'der y-Achsenabschnitt'} ${qt(zahl)}.`;
+      fakt=`Die Steigung ist k = ${qt(k)}, der y-Achsenabschnitt ist d = ${qt(d)}.`;
+      falsch1=`Die Steigung ist die Zahl ohne x, also ${qt(d)}.`; falsch2=`Der y-Achsenabschnitt ist die Zahl vor x, also ${qt(k)}.`; }
+    else if(fam==='vorzeichen'){ const s=k[0]>0, sagt=wahr?s:!s;
+      aussage=`Die Gerade ${gleichungT(k,d)} ${sagt?'steigt':'fällt'}.`;
+      fakt=`k = ${qt(k)} ist ${s?'positiv':'negativ'}, also ${s?'steigt':'fällt'} die Gerade.`;
+      falsch1=`d = ${qt(d)} ist ${d[0]>0?'positiv':'negativ'}, also ${d[0]>0?'steigt':'fällt'} die Gerade.`;
+      falsch2=`k = ${qt(k)} ist ${s?'positiv':'negativ'}, also ${s?'fällt':'steigt'} die Gerade.`; }
+    else { const hom=Math.random()<.5; if(hom) d=[0,1]; const sagt=wahr?hom:!hom;
+      aussage=`${gleichungT(k,d)} ist ${sagt?'homogen':'inhomogen'}.`;
+      fakt=hom?`d = 0, die Gerade geht durch den Ursprung: homogen.`:`d = ${qt(d)}, die Gerade geht nicht durch den Ursprung: inhomogen.`;
+      falsch1=hom?`k = ${qt(k)} ist nicht 0, also inhomogen.`:`Es kommt nur auf k an, und k = ${qt(k)} ist nicht 0: homogen.`;
+      falsch2=hom?`Ohne d ist die Funktion keine Gerade.`:`Jede lineare Funktion ist homogen.`; }
+    const opt=mischen([['r',fakt],['a',falsch1],['b',falsch2]]);
+    return aufg({kind:'fragen', form, text:true, fam, wahr, k, d, q:`${name} sagt: „${ohneBruch(aussage)}“ Stimmt das?`, qh:`${name} sagt: „${H(aussage)}“ Stimmt das?`, lead:'Entscheide und begründe!',
+      gruppen:[{frage:'Stimmt das?', optionen:[['ja','stimmt'],['nein','stimmt nicht']], ans:wahr?'ja':'nein'}, {frage:'Begründung', optionen:opt.map(([v,t])=>[v,H(t)]), ans:'r', klasse:'lang'}],
+      why:`${wahr?'Das stimmt':'Das stimmt nicht'}: ${H(fakt)}`});
+  },
+  // G1-N03 (Plus) Unabhängige und abhängige Variable
+  variable(){
+    const form=pick(['kosten','abnahme','vertauscht']), fam=form==='vertauscht'?pick(['kosten','abnahme']):form;
+    const c=v=>Z(v), e=(a,b,s=0.1)=>Math.round(rnd(a/s,b/s)*s*100)/100;
+    const SACH={kosten:[
+      ()=>[`Ein Taxi verlangt ${c(e(3,5,0.5))} € Grundgebühr und ${c(e(1.2,2.4))} € pro gefahrenem Kilometer.`, 'gefahrene Kilometer', 'Preis der Fahrt', 'Der Preis hängt von den gefahrenen Kilometern ab'],
+      ()=>[`Der Strom kostet ${c(e(0.2,0.4,0.01))} € pro kWh, dazu ${c(rnd(8,15))} € Grundgebühr im Monat.`, 'verbrauchte kWh', 'Stromrechnung', 'Die Stromrechnung hängt von den verbrauchten kWh ab'],
+      ()=>[`Ein Handytarif kostet ${c(rnd(5,12))} € im Monat und ${c(e(0.05,0.2,0.01))} € pro telefonierter Minute.`, 'telefonierte Minuten', 'Kosten im Monat', 'Die Kosten hängen von den telefonierten Minuten ab'],
+      ()=>[`Ein Fahrradverleih verlangt ${c(rnd(3,8))} € pro Stunde.`, 'Leihdauer in Stunden', 'Leihgebühr', 'Die Leihgebühr hängt von der Leihdauer ab'],
+      ()=>[`Ein m³ Wasser kostet ${c(e(1.5,3,0.1))} €.`, 'verbrauchte m³ Wasser', 'Wasserrechnung', 'Die Wasserrechnung hängt von der verbrauchten Menge ab']],
+      abnahme:[
+      ()=>[`Eine Kerze ist ${c(rnd(15,30))} cm hoch und brennt pro Stunde ${c(e(1,3,0.5))} cm herunter.`, 'Brenndauer', 'Höhe der Kerze', 'Die Höhe der Kerze hängt von der Brenndauer ab'],
+      ()=>[`In einem Behälter sind ${c(rnd(50,200))} l Wasser. Pro Minute fließen ${c(rnd(2,8))} l ab.`, 'Zeit in Minuten', 'Wassermenge im Behälter', 'Die Wassermenge hängt von der Zeit ab'],
+      ()=>[`Ein Auto hat ${c(rnd(40,60))} l im Tank und verbraucht ${c(e(5,8,0.5))} l pro 100 km.`, 'gefahrene Strecke', 'Tankinhalt', 'Der Tankinhalt hängt von der gefahrenen Strecke ab'],
+      ()=>[`Ein Handy-Akku ist voll geladen und verliert pro Stunde ${c(rnd(5,15))} %.`, 'Nutzungsdauer', 'Akkustand', 'Der Akkustand hängt von der Nutzungsdauer ab']]};
+    const [satz, gx, gy, haengt]=pick(SACH[fam])();
+    const reihe = form==='vertauscht' ? [[gy,'y'],[gx,'x']] : [[gx,'x'],[gy,'y']];
+    const opt=[['x','x (unabhängige Variable)'],['y','y (abhängige Variable)']];
+    return aufg({kind:'fragen', form, text:true, fam, groessen:reihe, q:`${satz} Größen: ${reihe.map(r=>r[0]).join(' und ')}. Welche ist x, welche y?`,
+      qh:`${esc(satz)} Welche Größe ist die unabhängige Variable x, welche die abhängige Variable y?`, lead:'Ordne jeder Größe x oder y zu!',
+      gruppen:reihe.map(([g,v])=>({frage:esc(g), optionen:opt, ans:v, klasse:'lang'})),
+      why:`${haengt}, also ist „${esc(gy)}“ die abhängige Variable y und „${esc(gx)}“ die unabhängige Variable x.`});
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Was ist eine Funktion?', hint:'Kreis: keine Funktion (ein x, zwei y)', types:['luecken','funktion']},
+  {id:'S2', name:'Homogen und inhomogen', hint:'y = 3x homogen, y = 3x + 2 inhomogen', types:['homogen']},
+  {id:'S3', name:'k und d', hint:'y = −¾x + 2 → k = −¾, d = 2', types:['kd','deuten']},
+  {id:'S4', name:'Aussagen verbinden', hint:'Je größer d, desto weiter oben der Schnittpunkt mit der y-Achse', types:['verbinden']}
+];
+const kern = ['luecken','verbinden','funktion','homogen','kd','deuten'];
+const leicht = ['luecken','verbinden','funktion','homogen','kd','deuten'];
+const plus = ['memory','stimmt','variable'];
+const plusHint = 'Begriffe-Memory · Stimmt das? · Unabhängige und abhängige Variable';
+
+/* ---------- Erklärung ---------- */
+const beispiel = () => ({k:Math.random()<.5?[kGanz(3),1]:kBruch(4,3), d:[kGanz(4),1], K:kurve(pick(['kreis','vliegend','parabelliegend']))});
+const erklaerung = {
+  beispiele: ()=>({b:beispiel()}),
+  neu(kind,E){ if(kind==='funk') E.b=beispiel(); },
+  html(E){ const {k, d, K}=E.b, kq=N(k), st=kq[1]===1?{dx:1, dy:kq[0]}:{dx:kq[1], dy:kq[0]};
+    return `<section class="sheet"><h2>Funktionen</h2>
+    <div class="rule"><h3>Was ist eine Funktion?</h3><p>Eine <b>Funktion</b> ist eine eindeutige Zuordnung zwischen zwei Größen: Jedem x-Wert (<b>unabhängige Variable</b>) wird
+      <b>genau ein</b> y-Wert (<b>abhängige Variable</b>) zugeordnet. Probe: Eine senkrechte Linie schneidet den Graphen höchstens einmal.</p>
+      <div class="pr-zwei">${ksSVG(Object.assign({}, KS, {linien:[{pkte:K.pkte, art:K.art, zu:K.zu, farbe:'var(--c1)'}], senkrechte:{wandern:true}}))}</div>
+      <p>${K.text}: Die senkrechte Linie schneidet manchmal zweimal. <b>Keine Funktion.</b></p></div>
+    <div class="rule"><h3>Lineare Funktionen</h3><p>Funktionsgleichung y = <span class="fu-k">k</span> · x + <span class="fu-d">d</span>. Der Graph ist eine <b>Gerade</b>.
+      <span class="fu-k">k</span> ist die <b>Steigung</b> (wie stark die Gerade steigt oder fällt), <span class="fu-d">d</span> der <b>y-Achsenabschnitt</b> (dort schneidet sie die y-Achse).</p>
+      <p class="ex">${gleichungH(k,d,{farbig:true})}: k = ${H(qt(N(k)))}, d = ${Z(d[0])}</p>
+      ${ksSVG(Object.assign({}, KS, {geraden:[{k:F.W(k), d:d[0], farbe:'var(--c1)'}], steigung:[{x:0, y:d[0], dx:st.dx, dy:st.dy}], punkte:[{x:0, y:d[0], name:'d', farbe:'var(--x)'}]}))}
+      <p>k positiv: Die Gerade steigt. k negativ: Sie fällt. Je größer k, desto steiler.</p>
+      <button class="newex" data-newex="funk">Neues Beispiel</button></div>
+    <div class="rule"><h3>Homogen und inhomogen</h3><p><b>Homogen:</b> y = k · x (d = 0), die Gerade geht durch den <b>Ursprung</b> (0|0).
+      <b>Inhomogen:</b> y = k · x + d mit d ≠ 0, die Gerade geht am Ursprung vorbei.</p></div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Funktionen.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Funk-G1', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true,
+  festeAuswahl:['memory'], eineForm:['memory']});   // Memory: feste Begriffsliste (Steckbrief)
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/4.1 Funktionen/M-Funk-G2.js */
+/* Baustein M-Funk-G2: „Ich kann für lineare Funktionen Wertetabellen und Graphen erstellen.“
+   Steckbrief: M-Funk-G2.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Wertetabelle senkrecht x | y,
+   y exakt (abbrechend als Dezimalzahl oder Bruch, sonst Bruch; Brüche gekürzt), 5 Werte mit mindestens 2 negativen x.
+   Graph: zwei Punkte antippen (die Gerade erscheint) oder auf Papier mit Selbstkontrolle. Steigungsdreieck: von (0|d) aus
+   Nenner nach rechts, Zähler nach oben bzw. unten. Felder und Bilder aus funktionen.js und koordinatensystem.js. */
+(function(UR){
+const {rnd, pick} = UR;
+const F = UR.funk;
+const {N, W, Z, M, mischen, versuche, merk, esc, ohneBruch, qTextOhne, gleichungT, gleichungQ, gleichungH, yWert, einsetzenT, tabelleHTML, tastenHTML, bruchFeld, kuerzHinweis, punktFeld, punkteHTML, verschieden, aufg} = F;
+const {ksSVG} = UR.mathe;
+const {qt, H, abbrechend} = UR.glei;
+const MERK_TAB = merk('Setze jeden x-Wert in die Funktionsgleichung ein und rechne y aus.');
+const MERK_ZWEI = merk('Für eine Gerade genügen zwei Punkte: Setze z. B. x = 0 und x = 1 ein.');
+const MERK_STEIG = merk('Steigungsdreieck: Beginne bei d auf der y-Achse, gehe den Nenner von k nach rechts, den Zähler nach oben (k positiv) bzw. unten (k negativ).');
+
+/* ---------- Zahlen ---------- */
+const kGanz = (b=4) => pick([...Array(2*b+1).keys()].map(i=>i-b).filter(x=>x));
+const kBruch = (nmin=2, nmax=5, zmax=4) => versuche(()=>{ const n=rnd(nmin,nmax), q=N([rnd(1,zmax)*pick([1,-1]), n]); return q[1]>1 ? q : null; });
+const ganz = q => N(q)[1]===1;
+// fünf x-Werte, mindestens 2 negativ; schritt: Vielfache davon; aus: Bereich in Schritten
+function xWerte(schritt=1, b=3){
+  return versuche(()=>{ const l=mischen([...Array(2*b+1).keys()].map(i=>(i-b)*schritt)).slice(0,5).sort((a,c)=>a-c); return l.filter(x=>x<0).length>=2 ? l : null; });
+}
+// Zahlen einer Tabelle passen (|y| klein, Bruch-Nenner höchstens 5)
+const tabOk = ys => ys.every(y=>Math.abs(W(y))<=24 && N(y)[1]<=5);
+
+/* ---------- Wertetabelle (A01, A04, A05) ---------- */
+function tabDaten(form, leicht){
+  return versuche(()=>{
+    let k, d, xs;
+    if(leicht){ k=[kGanz(3),1]; d=[rnd(-4,4),1]; xs=[0,1,2]; }
+    else if(form==='homogen_ganz'){ k=Math.random()<.75?[kGanz(4),1]:N([pick([5,15,25])*pick([1,-1]),10]); d=[0,1]; xs=xWerte(1,3); }
+    else if(form==='k_bruch'){ k=kBruch(2,5); d=[rnd(-5,5),1]; xs=xWerte(k[1], 3); }
+    else if(form==='inhomogen_negativ'){ k=Math.random()<.5?[-rnd(1,4),1]:N([-rnd(1,4), pick([2,4])]); d=[kGanz(5),1]; xs=xWerte(1,4); }
+    else if(form==='d_komma'){ k=Math.random()<.6?[kGanz(3),1]:N([pick([1,3])*pick([1,-1]),2]); d=N([(2*rnd(0,4)+1)*pick([1,-1]),2]); xs=xWerte(1,3); }
+    else { k=pick([()=>[kGanz(4),1], ()=>kBruch(2,4,3)])(); d=[rnd(-5,5),1]; xs=mischen(xWerte(k[1]>2?k[1]:1, 3)); if(xs.every((x,i)=>!i||x>xs[i-1])) return null; }
+    const ys=xs.map(x=>yWert(k,d,x));
+    return tabOk(ys) ? {k:N(k), d:N(d), xs, ys} : null;
+  });
+}
+// Rechnung je Zeile als HTML
+const rechnungH = (D, mark=[]) => `<div class="fu-rechnung">${D.xs.map((x,i)=>`<p class="ex${mark.includes(i)?' fu-markp':''}">x = ${Z(x)}: ${H(einsetzenT(D.k,D.d,x))}</p>`).join('')}</div>`;
+// Papierfassung: Tabelle mit leeren y-Zellen, Lösung mit Werten
+const tabPapier = t => ({aufgabe:`${UR.papier.angabe(t)}${tabelleHTML(t.xs, null)}`, loesung:tabelleHTML(t.xs, t.ys), lead:t.lead||undefined, aufwand:2});
+
+/* ---------- Geraden für das Koordinatensystem (A02, A03, N01) ---------- */
+// Gitterpunkte der Geraden im Bereich −b … b
+const gitterPunkte = (k, d, b=8) => [...Array(2*b+1).keys()].map(i=>i-b).filter(x=>ganz(yWert(k,d,x))&&Math.abs(W(yWert(k,d,x)))<=b).map(x=>[x, W(yWert(k,d,x))]);
+const aufGerade = (k, d) => (x, y) => Math.abs(W(yWert(k,d,x)) - y) < 1e-9;
+const loesungKS = (k, d, o={}) => ksSVG(Object.assign({geraden:[{k:W(k), d:W(d), farbe:'var(--c2)'}]}, o));
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // G2-A01 Wertetabelle ausfüllen
+  tabelle(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['homogen_ganz','k_bruch','inhomogen_negativ','d_komma','ungeordnet']);
+    const D=tabDaten(form, leicht);
+    const felder=D.xs.map((x,i)=>bruchFeld('y', D.ys[i], {label:`y bei x = ${Z(x)}`, ansText:`${Z(x)} → ${qTextOhne(D.ys[i])}`, ansHTML:`${Z(x)} → ${H(qt(D.ys[i]))}`}));
+    const hinweisNach = erg => { const i=erg.findIndex(x=>!x.zahlOk); if(i<0) return '';
+      if(erg[i].wertOk&&!erg[i].formOk) return 'Der Wert stimmt. Kürze den Bruch noch.';
+      return `Rechne nach: x = ${Z(D.xs[i])}: ${ohneBruch(einsetzenT(D.k,D.d,D.xs[i]))}`; };
+    return aufg({kind:'zahlen', form, text:true, k:D.k, d:D.d, xs:D.xs, ys:D.ys,
+      q:`Fülle die Wertetabelle aus: ${gleichungQ(D.k,D.d)}, x = ${D.xs.map(Z).join('; ')}`, qh:`Fülle die Wertetabelle aus!<br>${gleichungH(D.k,D.d)}`,
+      lead:leicht?MERK_TAB:'', felder, felderHTML:t=>`<div class="answer">${tabelleHTML(t.xs, null, {felder:t.felder})}${tastenHTML()}</div>`, hinweisNach,
+      papier:tabPapier, why:`${tabelleHTML(D.xs, D.ys)}${rechnungH(D)}`});
+  },
+  // G2-A02 Graph zeichnen (Punkte antippen)
+  antippen(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['homogen','inhomogen_ganz','k_bruch','aus_tabelle']);
+    const {k, d, pk}=versuche(()=>{
+      const k = form==='inhomogen_ganz' ? [kGanz(3),1] : form==='k_bruch' ? kBruch(2,4,3) : Math.random()<.5 ? [kGanz(3),1] : kBruch(2,4,3);
+      const d = form==='homogen' ? [0,1] : [form==='aus_tabelle'?rnd(-5,5):kGanz(5),1];
+      const pk=gitterPunkte(k,d); return pk.length>=3 ? {k:N(k), d:N(d), pk} : null; });
+    const passt=aufGerade(k,d), b0=pk.find(p=>p[0]===0)||pk[0], b1=pk.find(p=>p!==b0);
+    const felder = leicht
+      ? [punktFeld('Punkt 2', (x,y)=>passt(x,y)&&!(x===0&&y===W(d)), b1, `z. B. (${Z(b1[0])}|${Z(b1[1])})`, {name:'2'})]
+      : [punktFeld('Punkt 1', passt, b0, `z. B. (${Z(b0[0])}|${Z(b0[1])})`, {name:'1'}), punktFeld('Punkt 2', passt, b1, `z. B. (${Z(b1[0])}|${Z(b1[1])})`, {name:'2'})];
+    const tabX = form==='aus_tabelle' ? mischen(pk).slice(0,3).sort((a,c)=>a[0]-c[0]) : null;
+    const angabeH = tabX ? `Zeichne den Graphen der linearen Funktion mit dieser Wertetabelle! Tippe zwei Punkte der Geraden an.${tabelleHTML(tabX.map(p=>p[0]), tabX.map(p=>[p[1],1]))}`
+      : `Zeichne den Graphen von ${gleichungH(k,d)}! Tippe zwei Punkte der Geraden an.`;
+    const q = tabX ? `Zeichne den Graphen der linearen Funktion mit der Wertetabelle ${tabX.map(p=>`${Z(p[0])} → ${Z(p[1])}`).join(', ')}! Tippe zwei Punkte an.`
+      : `Zeichne den Graphen von ${gleichungQ(k,d)}! Tippe zwei Punkte der Geraden an.`;
+    const ksO = leicht ? {gerade:true, fest:[0,W(d)], punkte:[{x:0, y:W(d), name:'1', farbe:'var(--cop)'}]} : {gerade:true};
+    const zwei=[b0,b1], loesungBild=`${loesungKS(k,d,{punkte:zwei.map((p,i)=>({x:p[0], y:p[1], name:String(i+1), farbe:'var(--c2)'}))})}${tabelleHTML(zwei.map(p=>p[0]), zwei.map(p=>[p[1],1]))}`;
+    return aufg({kind:'zahlen', form, text:true, k, d, gitter:pk, q, qh:angabeH, lead:leicht?merk(`Punkt 1 (0|${Z(W(d))}) ist schon gesetzt. Setze noch einen Punkt der Geraden, z. B. für x = 1.`):'',
+      felder, felderHTML:t=>punkteHTML(t.felder, ksO), zusammen:verschieden, zusammenHinweis:'Die beiden Punkte müssen verschieden sein.',
+      papier:t=>({aufgabe:UR.papier.mitBild(UR.papier.angabe(t), ksSVG({})), loesung:loesungBild, lead:'Zeichne den Graphen!', aufwand:2, statt:false}),
+      loesungBild, why:`Richtig ist jeder Punkt auf der grünen Geraden, z. B. (${Z(b0[0])}|${Z(b0[1])}) und (${Z(b1[0])}|${Z(b1[1])}).${tabX?'':` Rechnung: ${H(einsetzenT(k,d,b1[0]))}.`}`});
+  },
+  // G2-A04 Wertetabelle und Graph auf Papier
+  papier(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['homogen','inhomogen_ganz','k_bruch','d_komma']);
+    const D=tabDaten({homogen:'homogen_ganz', inhomogen_ganz:'inhomogen_negativ', k_bruch:'k_bruch', d_komma:'d_komma'}[form], false);
+    if(form==='inhomogen_ganz'&&!ganz(D.k)) return typen.papier(ctx);
+    const xs3 = leicht ? D.xs.filter((x,i)=>i%2===0).slice(0,3) : null;
+    const pkte=D.xs.map((x,i)=>({x, y:W(D.ys[i]), farbe:'var(--c1)'}));
+    const bereich=Math.max(6, Math.ceil(Math.max(...D.xs.map(Math.abs), ...D.ys.map(y=>Math.abs(W(y)))))+1);
+    const loesungBild=`<div class="pr-zwei">${tabelleHTML(D.xs, D.ys)}${ksSVG({min:-bereich, max:bereich, geraden:[{k:W(D.k), d:W(D.d), farbe:'var(--c2)'}], punkte:pkte})}</div>`;
+    const tipp = D.k[1]>1 ? ` Tipp: Wähle Vielfache von ${D.k[1]} als x-Werte.` : '';
+    return aufg({kind:'zeichnen', form, text:true, k:D.k, d:D.d, xs:D.xs, ys:D.ys, zeug:'Du brauchst kariertes Papier, Bleistift und Lineal.', papierPlatz:6,
+      papierLead:'Erstelle eine Wertetabelle und zeichne den Graphen!',
+      q: leicht ? `Erstelle die Wertetabelle für x = ${xs3.map(Z).join('; ')} und zeichne den Graphen von ${gleichungQ(D.k,D.d)}!`
+        : `Erstelle eine Wertetabelle mit 5 Werten (mindestens 2 negativ) und zeichne den Graphen von ${gleichungQ(D.k,D.d)}!${ohneBruch(tipp)}`,
+      qh: leicht ? `Erstelle die Wertetabelle und zeichne den Graphen von ${gleichungH(D.k,D.d)}!${tabelleHTML(xs3, null)}`
+        : `Erstelle eine Wertetabelle mit 5 Werten (mindestens 2 negativ) und zeichne den Graphen von ${gleichungH(D.k,D.d)}!${tipp}`,
+      loesungBild, pruefliste:[`Wertetabelle mit ${leicht?3:5} Zeilen${leicht?'':', mindestens 2 negative x-Werte'}, z. B. ${D.xs.map((x,i)=>`${Z(x)} → ${H(qt(D.ys[i]))}`).join(', ')}`,
+        'Koordinatensystem mit Pfeilen, x und y an den Achsen, gleichmäßig eingeteilt', 'Punkte richtig eingetragen (erst nach rechts bzw. links, dann nach oben bzw. unten)',
+        'Die Punkte mit dem Lineal zu einer Geraden verbunden, über die Punkte hinaus'],
+      why:`Kontrolliere mit dem Lösungsbild: Alle Punkte liegen auf einer Geraden. ${D.d[0]?`Sie schneidet die y-Achse bei ${H(qt(D.d))}.`:'Sie geht durch den Ursprung.'}`});
+  },
+  /* ---------- Plus ---------- */
+  // G2-A03 (Plus) Graph mit Steigungsdreieck
+  steigung(){
+    const form=pick(['k_ganz','k_bruch_pos','k_bruch_neg','homogen']);
+    const {k, d}=versuche(()=>{
+      const k = form==='k_ganz' ? [kGanz(4),1] : form==='k_bruch_pos' ? N([rnd(1,5), rnd(2,5)]) : form==='k_bruch_neg' ? N([-rnd(1,5), rnd(2,5)]) : pick([()=>[kGanz(3),1], ()=>kBruch(2,5,5)])();
+      if(form!=='k_ganz'&&form!=='homogen'&&k[1]===1) return null;
+      const d = form==='homogen' ? 0 : rnd(-5,5), e=d+k[0];
+      return k[1]<=8&&Math.abs(e)<=8 ? {k:N(k), d:[d,1]} : null; });
+    const passt=aufGerade(k,d), d0=W(d), ende=[k[1], d0+k[0]];
+    const felder=[punktFeld('Startpunkt', (x,y)=>x===0&&y===d0, [0,d0], `(0|${Z(d0)})`, {name:'Start'}),
+      punktFeld('zweiter Punkt', (x,y)=>passt(x,y)&&!(x===0&&y===d0), ende, `z. B. (${Z(ende[0])}|${Z(ende[1])})`, {name:'Ende'})];
+    const st={x:0, y:d0, dx:k[1], dy:k[0]};
+    const loesungBild=loesungKS(k,d,{steigung:[st], punkte:[{x:0, y:d0, name:'d', farbe:'var(--x)'}]});
+    const weg=`(0|${Z(d0)}), dann ${k[1]} nach rechts und ${Math.abs(k[0])} nach ${k[0]>0?'oben':'unten'}: (${Z(ende[0])}|${Z(ende[1])})`;
+    return aufg({kind:'zahlen', form, text:true, k, d, q:`Zeichne den Graphen von ${gleichungQ(k,d)} mit dem Steigungsdreieck! Beginne bei d auf der y-Achse.`,
+      qh:`Zeichne den Graphen von ${gleichungH(k,d,{farbig:true})} mit dem Steigungsdreieck! Beginne bei d auf der y-Achse.`, lead:MERK_STEIG,
+      felder, felderHTML:t=>punkteHTML(t.felder, {gerade:true}), zusammen:verschieden, zusammenHinweis:'Die beiden Punkte müssen verschieden sein.',
+      hinweisNach:erg=>!erg[0].zahlOk?`Der Startpunkt liegt auf der y-Achse bei d = ${Z(d0)}.`:'',
+      papier:t=>({aufgabe:UR.papier.mitBild(UR.papier.angabe(t), ksSVG({})), loesung:loesungBild, lead:'Zeichne!', aufwand:2, statt:false}),
+      loesungBild, why:`k = ${H(qt(k))}: Nenner ${k[1]} nach rechts, Zähler ${Math.abs(k[0])} nach ${k[0]>0?'oben':'unten'}. ${weg}.`});
+  },
+  // G2-A05 (Plus) Fehler in der Wertetabelle
+  fehler(){
+    const form=pick(['vorzeichen','d_vergessen','bruch_falsch']);
+    return versuche(()=>{
+      const D=tabDaten(form==='bruch_falsch'?'k_bruch':pick(['inhomogen_negativ','d_komma','k_bruch']), false);
+      if(form==='d_vergessen'&&!D.d[0]) return null;
+      if(form==='bruch_falsch'&&D.k[1]===1) return null;
+      const i=rnd(0,4), x=D.xs[i]; if(!x) return null;
+      const falsch = form==='vorzeichen' ? UR.glei.qa(UR.glei.qm(N([-D.k[0],D.k[1]]),[x,1]), D.d) : form==='d_vergessen' ? UR.glei.qm(D.k,[x,1]) : UR.glei.qa([D.k[0]*x,1], D.d);
+      if(UR.glei.qg(falsch, D.ys[i]) || Math.abs(W(falsch))>30) return null;
+      const ys=D.ys.map((y,j)=>j===i?N(falsch):y);
+      const opt=D.xs.map((xx,j)=>[String(j), `x = ${Z(xx)}`]);
+      const felder=[UR.glei.wahlFeld('Falsche Zeile', opt, String(i), 'zeile', {klasse:'drei'}), bruchFeld('y', D.ys[i], {vor:'richtig: y =', label:'richtiger y-Wert'})];
+      return aufg({kind:'zahlen', form, text:true, k:D.k, d:D.d, xs:D.xs, ysAnzeige:ys, ys:D.ys, zeileFalsch:i,
+        q:`In der Wertetabelle zu ${gleichungQ(D.k,D.d)} ist ein Fehler: ${D.xs.map((xx,j)=>`${Z(xx)} → ${qTextOhne(ys[j])}`).join(', ')}. Finde und verbessere ihn!`,
+        qh:`In der Wertetabelle zu ${gleichungH(D.k,D.d)} ist ein Fehler. Finde und verbessere ihn!${tabelleHTML(D.xs, ys)}`, lead:'Wähle die falsche Zeile und gib den richtigen y-Wert an!',
+        felder, nachFeldern:tastenHTML(), hinweisNach:kuerzHinweis(),
+        why:`${tabelleHTML(D.xs, D.ys, {mark:[i]})}<p>x = ${Z(x)}: ${H(einsetzenT(D.k,D.d,x))}${form==='d_vergessen'?' (d nicht vergessen)':form==='vorzeichen'?' (auf das Vorzeichen achten)':' (k ist ein Bruch: mal Zähler, durch Nenner)'}.</p>`});
+    });
+  },
+  // G2-N01 (Plus) Werte am Graphen ablesen
+  ablesen(){
+    const form=pick(['y_zu_x','x_zu_y','tabelle']);
+    return versuche(()=>{
+      const k=Math.random()<.6?[kGanz(3),1]:kBruch(2,2,3), d=[rnd(-4,4),1], pk=gitterPunkte(k,d,7).filter(p=>p[0]!==0);
+      if(pk.length<3) return null;
+      const bild=ksSVG({geraden:[{k:W(k), d:W(d), farbe:'var(--c1)'}]});
+      if(form==='tabelle'){ const l=mischen(pk).slice(0,3).sort((a,c)=>a[0]-c[0]);
+        const felder=l.map(p=>({label:`y bei x = ${Z(p[0])}`, ans:p[1], exakt:true, ansText:`${Z(p[0])} → ${Z(p[1])}`}));
+        return aufg({kind:'zahlen', form, text:true, k:N(k), d, xs:l.map(p=>p[0]), q:`Lies am Graphen ab und fülle die Wertetabelle aus: x = ${l.map(p=>Z(p[0])).join('; ')}`, qh:'Lies am Graphen ab und fülle die Wertetabelle aus!', bild,
+          felder, felderHTML:t=>`<div class="answer">${tabelleHTML(l.map(p=>p[0]), null, {felder:t.felder.map(f=>Object.assign(f, {feldHTML:id=>`<input id="${id}" class="zahl" data-feld inputmode="decimal" placeholder="?" aria-label="${f.label}">`}))})}</div>`,
+          why:`${ksSVG({geraden:[{k:W(k), d:W(d), farbe:'var(--c1)'}], punkte:l.map(p=>({x:p[0], y:p[1], farbe:'var(--x)'})), wege:l.map(p=>({x:p[0], y:p[1]}))})}<p>${l.map(p=>`(${Z(p[0])}|${Z(p[1])})`).join(', ')}</p>`}); }
+      const p=pick(pk), fragX=form==='x_zu_y';
+      if(fragX&&pk.filter(r=>r[1]===p[1]).length>1) return null;
+      return aufg({kind:'zahlen', form, text:true, k:N(k), d, punkt:p, q:fragX?`Lies am Graphen ab: Welcher x-Wert gehört zu y = ${Z(p[1])}?`:`Lies am Graphen ab: Welcher y-Wert gehört zu x = ${Z(p[0])}?`, bild,
+        felder:[fragX?{label:'x =', ans:p[0], exakt:true, ansText:`x = ${Z(p[0])}`}:{label:'y =', ans:p[1], exakt:true, ansText:`y = ${Z(p[1])}`}],
+        why:`${ksSVG({geraden:[{k:W(k), d:W(d), farbe:'var(--c1)'}], punkte:[{x:p[0], y:p[1], farbe:'var(--x)'}], verbindung:[[p[0],0,p[0],p[1]],[0,p[1],p[0],p[1]]]})}<p>${fragX
+          ?`Von y = ${Z(p[1])} waagrecht zur Geraden, dann senkrecht zur x-Achse: x = ${Z(p[0])}.`:`Von x = ${Z(p[0])} senkrecht zur Geraden, dann waagrecht zur y-Achse: y = ${Z(p[1])}.`}</p>`});
+    });
+  },
+  // G2-N02 (Plus) Passende x-Werte wählen
+  xwerte(){
+    const form=pick(['nenner2','nenner3','nenner45','negativ']);
+    return versuche(()=>{
+      const n = form==='nenner2' ? 2 : form==='nenner3' ? 3 : form==='nenner45' ? pick([4,5]) : rnd(2,4);
+      const k=N([rnd(1,n-1+(n===2?2:0))*pick([1,-1]), n]); if(k[1]!==n) return null;
+      const d=[rnd(-4,4),1], kand=[...Array(4*n*2+1).keys()].map(i=>i-4*n).filter(x=>x!==0||Math.random()<.3);
+      const gut=mischen(kand.filter(x=>x%n===0)).slice(0, rnd(2,3)), schlecht=mischen(kand.filter(x=>x%n!==0)).slice(0, 5-gut.length);
+      const xs=[...gut, ...schlecht].sort((a,c)=>a-c);
+      if(form==='negativ'&&xs.filter(x=>x<0).length<2) return null;
+      if(form!=='negativ'&&xs.filter(x=>x<0).length>1) return null;
+      return aufg({kind:'fragen', form, text:true, k, d, xs, q:`Für welche x-Werte bekommst du bei ${gleichungQ(k,d)} ganze y-Werte? x = ${xs.map(Z).join('; ')}`,
+        qh:`Für welche x-Werte bekommst du bei ${gleichungH(k,d)} ganze y-Werte?`, lead:'Tippe alle passenden an!',
+        gruppen:[{mehrfach:true, optionen:xs.map(x=>[String(x), `x = ${Z(x)}`]), ans:gut.map(String).sort().join(','), klasse:'drei'}],
+        why:`${tabelleHTML(xs, xs.map(x=>yWert(k,d,x)), {mark:xs.map((x,i)=>x%n===0?i:-1).filter(i=>i>=0)})}<p>Ganze y-Werte gibt es für Vielfache von ${n} (Nenner von k).</p>`});
+    });
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Wertetabelle', hint:'y = −¾x + 2: 4 → −1', types:['tabelle']},
+  {id:'S2', name:'Graph durch zwei Punkte', hint:'y = 2x + 2: (0|2) und (1|4)', types:['antippen']},
+  {id:'S3', name:'Auf Papier', hint:'Tabelle mit 5 Werten und Graph', types:['papier']}
+];
+const kern = ['tabelle','antippen','papier'];
+const leicht = ['tabelle','antippen','papier'];
+const plus = ['steigung','fehler','ablesen','xwerte'];
+const plusHint = 'Graph mit Steigungsdreieck · Fehler in der Wertetabelle · Werte am Graphen ablesen · Passende x-Werte wählen';
+
+/* ---------- Erklärung ---------- */
+const beispiel = () => tabDaten(pick(['k_bruch','inhomogen_negativ']), false);
+const erklaerung = {
+  beispiele: ()=>({b:beispiel()}),
+  neu(kind,E){ if(kind==='tabelle') E.b=beispiel(); },
+  html(E){ const D=E.b, k=D.k, d0=W(D.d), pk=D.xs.map((x,i)=>({x, y:W(D.ys[i]), farbe:'var(--c1)'}));
+    const b=Math.max(6, Math.ceil(Math.max(...D.xs.map(Math.abs), ...pk.map(p=>Math.abs(p.y))))+1);
+    return `<section class="sheet"><h2>Wertetabelle und Graph</h2>
+    <div class="rule"><h3>Wertetabelle</h3><p>x-Werte wählen (mindestens 2 negativ, bei einem Bruch als k Vielfache des Nenners), in die Funktionsgleichung einsetzen, y ausrechnen.</p>
+      <p class="ex">${gleichungH(k,D.d,{farbig:true})}</p>
+      <div class="pr-zwei">${tabelleHTML(D.xs, D.ys)}${ksSVG({min:-b, max:b, geraden:[{k:W(k), d:d0, farbe:'var(--c2)'}], punkte:pk})}</div>
+      ${rechnungH(D)}<button class="newex" data-newex="tabelle">Neues Beispiel</button></div>
+    <div class="rule"><h3>Graph</h3><p>Die Punkte (x|y) ins Koordinatensystem eintragen und mit dem Lineal verbinden. Bei linearen Funktionen genügen <b>zwei Punkte</b>.</p></div>
+    <div class="rule"><h3>Steigungsdreieck</h3><p>Schneller: bei <span class="fu-d">d</span> auf der y-Achse beginnen, den <b>Nenner</b> von <span class="fu-k">k</span> nach rechts,
+      den <b>Zähler</b> nach oben (k positiv) bzw. unten (k negativ).</p>
+      ${ksSVG({min:-b, max:b, geraden:[{k:W(k), d:d0, farbe:'var(--c2)'}], steigung:[{x:0, y:d0, dx:k[1], dy:k[0]}], punkte:[{x:0, y:d0, name:'d', farbe:'var(--x)'}]})}</div>
+    <p class="small muted">Das steht auch in deinem Mathe Know How Funktionen.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.kompetenzAnmelden({id:'M-Funk-G2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true});
 })(window.UR = window.UR || {});
 </script>
 <script>UR.start(document.getElementById('app'));</script>
