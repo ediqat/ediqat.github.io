@@ -810,6 +810,9 @@ table.fu-wt td.fu-feldzelle{padding:.2em .3em}
 .answer.fu-gl{display:flex;flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}.fu-gl .gl-feld{width:auto;flex:1 1 34%;max-width:9em;min-width:0}.fu-gl .gl-zeile{flex-wrap:nowrap}.fu-gl .gl-menge{font-size:1.3rem}.fu-gl .gl-zeile{width:auto}.fu-gl-hinweis{text-align:center;margin:.2em 0 0}
 table.fu-wt.fu-sach th{font-style:normal;font-size:.9em}
 table.fu-wt tr[data-fu-zeile]{cursor:pointer}
+.fu-paarxy[hidden]{display:none}.fu-paarxy{display:flex;flex-direction:column;gap:6px}.fu-paarzeile{justify-content:flex-start}.fu-paarzeile .gl-menge{min-width:2.2em}.fu-paarzeile .gl-seite.mitBruch{flex-basis:auto}.fu-paarzeile .gl-seite.mitBruch [data-fupt="a"]{display:none}
+.fu-sys{display:inline-grid;grid-template-columns:auto auto;gap:.15em .5em;align-items:center;margin:.3em auto;font-size:1.1em}.fu-sys .fu-nr{font-weight:800;color:var(--muted,#667)}
+.fu-hl{background:var(--x-soft);border-radius:4px;padding:0 2px;font-weight:800}
 </style>
 </head>
 <body>
@@ -2394,7 +2397,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-08.15","datum":"08.12.2026","pruefsumme":"8066a4965dd0d783"};
+UR.version = {"nummer":"2026-12-08.22","datum":"08.12.2026","pruefsumme":"629ab0ac7e2e883c"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -7778,9 +7781,132 @@ function gleichungHinweis(k, d, i=0){
   };
 }
 
+/* ---------- Gleichungssysteme (X3, Leitfaden „Ergebnis und Lösungsmenge“ D) ----------
+   paarAnzahlFeld(soll, o): erst die Lösungsanzahl wählen („genau eine“ / „keine“ / „unendlich viele“), bei „genau eine“ erscheinen
+     x = [ ] und y = [ ] (je mit Bruch, gemeinsame Tasten „−“, „Bruch“). soll = [x, y] (Brüche) | 'keine' | 'unendlich'.
+     o.wahl: angebotene Knöpfe (Standard alle drei), o.texte: eigene Knopftexte (z. B. „Die Geraden sind parallel“), o.keineText:
+     Hinweis bei falscher Anzahl. Rohwert „eine;x;y“ | „keine“ | „unendlich“; Gründe in UR.glei.GRUND (pWahl, pX, pY, pVertauscht, …).
+   paarMengeFeld(soll, o): 𝕃 = {(x|y)} bzw. 𝕃 = { } mit Tasten { } ( | ) ∅ − Bruch, Vorschau mit waagrechtem Bruchstrich; o.nach/o.pruefen wie
+     UR.glei.mengeFeld (𝕃 erscheint erst nach der Lösungsanzahl). Reihenfolge (x|y) zählt, Brüche gekürzt. */
+const Tm = UR.terme;
+Object.assign(G.GRUND, {
+  pWahl: 'Wähle zuerst, wie viele Lösungen das Gleichungssystem hat.',
+  pX: 'Schreib x und y in die Felder.',
+  pEine: 'Schau dir die letzte Zeile deiner Rechnung an: Bleibt x = Zahl (bzw. y = Zahl) übrig, gibt es genau eine Lösung. Die Geraden schneiden sich in einem Punkt.',
+  pKeine: 'Schau dir die letzte Zeile deiner Rechnung an: Fallen x und y weg und bleibt eine falsche Aussage (z. B. 0 = 4), gibt es keine Lösung. Die Geraden sind parallel.',
+  pUnendlich: 'Schau dir die letzte Zeile deiner Rechnung an: Fallen x und y weg und bleibt eine wahre Aussage (z. B. 0 = 0), gibt es unendlich viele Lösungen. Beide Gleichungen beschreiben dieselbe Gerade.',
+  pVertauscht: 'Hast du x und y vertauscht? Prüfe, welche Zahl zu x und welche zu y gehört.',
+  pNurX: 'x stimmt. Setze x in eine der Gleichungen ein und rechne y noch einmal nach.',
+  pNurY: 'y stimmt. Setze y in eine der Gleichungen ein und rechne x noch einmal nach.',
+  pLesen: 'Schreib die Lösungsmenge als Zahlenpaar in geschwungenen Klammern, z. B. 𝕃 = {(3|4)}: zuerst x, dann y.',
+  pRund: 'Das Zahlenpaar steht in runden Klammern, z. B. 𝕃 = {(3|4)}.',
+  pStrich: 'Zwischen x und y steht ein senkrechter Strich, z. B. 𝕃 = {(3|4)}.',
+  pReihe: 'Im Zahlenpaar steht zuerst x, dann y: 𝕃 = {(x|y)}.',
+  pSollPaar: 'Es gibt genau eine Lösung. In die Lösungsmenge kommt das Zahlenpaar (x|y).',
+  pAnders: (v, f) => `Schreib genau dein Ergebnis als Zahlenpaar in die Lösungsmenge: ${f.ansText}.`
+});
+const PAAR_TEXT = {eine:'genau eine Lösung', keine:'keine Lösung', unendlich:'unendlich viele Lösungen'};
+const termWert = s => { const p=Tm.poly(s); return p&&Object.keys(p).every(y=>y===''||!p[y][0]) ? (p['']||[0,1]) : null; };
+const bruchGekuerzt = roh => [...String(roh).matchAll(/\(\(\s*[-−]?(\d+)\s*\)\/\(\s*(\d+)\s*\)\)/g)].every(m=>Tm.Q(Number(m[1]),Number(m[2]))[1]===Number(m[2]));
+const paarText = p => `(${qt(p[0])}|${qt(p[1])})`;
+function paarAnzahlFeld(soll, o={}){
+  const art = Array.isArray(soll) ? 'eine' : soll, wahl=o.wahl||['eine','keine','unendlich'], texte=Object.assign({}, PAAR_TEXT, o.texte||{});
+  const ein = q => G.bruchEin(N(q));
+  const txt = art==='eine' ? `${texte.eine}: x = ${qt(soll[0])}; y = ${qt(soll[1])}` : texte[art];
+  const f={label:o.label||'Wie viele Lösungen hat das Gleichungssystem?', ans:1, ohneEinheit:true,
+    eingabe: art==='eine' ? `eine;${ein(soll[0])};${ein(soll[1])}` : art,
+    ansText: ohneBruch(txt), ansHTML: H(txt),
+    feldHTML: id => `<div class="gl-anz fu-paar" data-fupaar="${id}"><div class="choices lang gl-anzwahl" role="group" aria-label="Lösungsanzahl">${
+      wahl.map(w=>`<button type="button" data-fupw="${w}">${esc(texte[w])}</button>`).join('')}</div>
+      <div class="fu-paarxy" hidden>${['x','y'].map(v=>`<div class="gl-zeile fu-paarzeile"><span class="gl-menge">${v} =</span><span class="gl-seite" data-fupv="${v}">
+        <input class="term gl-t" data-fupt="a" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="?" aria-label="${v}">
+        <span class="gl-br" hidden><span class="bfeld"><input class="term" data-fupt="z" inputmode="text" placeholder="Zähler" aria-label="Zähler von ${v}"><span class="bstrich" aria-hidden="true"></span><input class="term" data-fupt="n" inputmode="text" placeholder="Nenner" aria-label="Nenner von ${v}"></span></span></span></div>`).join('')}
+      <div class="tasten gl-tasten fu-tasten" role="group" aria-label="Zeichen einfügen"><button type="button" class="taste" data-fupm="1">${M}</button><button type="button" class="taste gl-bruchtaste" data-fupb="1">Bruch</button></div></div>
+      <input type="hidden" id="${id}" data-feld value=""></div>`,
+    lesen: roh => { f.grund=''; const s=String(roh??'').trim(); if(!s) return null;
+      if(s==='keine'||s==='unendlich'){ if(s===art) return 1; f.grund = art==='eine'?'pEine':art==='keine'?'pKeine':'pUnendlich'; if(o.keineText){ f.grund='mAusser'; f.grundText=o.keineText; } return 0; }
+      const m=s.match(/^eine;([^;]*);([^;]*)$/); if(!m){ f.grund='pWahl'; return NaN; }
+      if(!m[1].trim()||!m[2].trim()){ f.grund='pX'; return NaN; }
+      const x=termWert(m[1]), y=termWert(m[2]);
+      if(!x||!y){ f.grund='zahlMenge'; return NaN; }
+      if(art!=='eine'){ f.grund = art==='keine'?'pKeine':'pUnendlich'; if(o.keineText){ f.grund='mAusser'; f.grundText=o.keineText; } return 0; }
+      if(qg(x,soll[0])&&qg(y,soll[1])) return 1;
+      if(qg(x,soll[1])&&qg(y,soll[0])) f.grund='pVertauscht';
+      else if(qg(x,soll[0])) f.grund='pNurX';
+      else if(qg(y,soll[1])) f.grund='pNurY';
+      return 0; },
+    formOk: roh => { const ok=bruchGekuerzt(roh); if(!ok) f.grund='kuerzen'; return ok; },
+    rohHTML: roh => { const s=String(roh); if(PAAR_TEXT[s]) return esc(texte[s]); const m=s.match(/^eine;([^;]*);([^;]*)$/);
+      return m ? H(`x = ${G.anzeige(m[1])}; y = ${G.anzeige(m[2])}`) : esc(s); }};
+  f.soll=soll;
+  return f;
+}
+const PAAR_TASTEN = ['{ }','(','|',')','∅',M];
+// Zahlenpaar aus dem Text der Lösungsmenge (Leerzeichen schon entfernt, - statt −)
+function paarLesen(roh){
+  const s=String(roh??'').replace(/\s+/g,'').replace(/[−–]/g,'-');
+  if(!s) return null;
+  if(s==='∅'||s==='{}') return {leer:true};
+  if(s==='{∅}') return {leerInKlammer:true};
+  const inner = s.match(/^\{(.*)\}$/), kern=inner?inner[1]:s;
+  const rund=kern.match(/^\((.*)\)$/), innen=rund?rund[1]:kern;
+  const teile=innen.split(/[|;]/);
+  if(teile.length!==2) return {kaputt:true};
+  const w=teile.map(G.mengeZahl); if(!w.every(Boolean)) return {kaputt:true};
+  return {w, klammer:!!inner, rund:!!rund, strich:innen.includes('|')};
+}
+function paarMengeFeld(soll, o={}){
+  const txt = soll==='leer' ? '𝕃 = { }' : `𝕃 = {${paarText(soll)}}`;
+  const f={label:o.label||'Lösungsmenge', ans:1, ohneEinheit:true, ansText:ohneBruch(txt), ansHTML:H(txt),
+    eingabe: soll==='leer' ? '{}' : `{(${G.qein(N(soll[0]))}|${G.qein(N(soll[1]))})}`,
+    feldHTML: id => { if(o.nach) G.NACH[id]={vor:o.nach, pruefen:!!o.pruefen};
+      return `<span class="gl-lm"${o.nach?` data-glnach="${id}"`:''}><span class="gl-menge">𝕃 =</span><input id="${id}" class="zahl gl-lmein" data-feld inputmode="decimal" placeholder="?" autocomplete="off"><span class="gl-lmvor" data-glvor="${id}" aria-hidden="true"></span></span><span class="tasten gl-tasten gl-lmtasten" role="group" aria-label="Zeichen für die Lösungsmenge">${PAAR_TASTEN.map(k=>`<button type="button" class="taste" data-glins="${id}" data-z="${esc(k)}">${esc(k)}</button>`).join('')}<button type="button" class="taste" data-glins="${id}" data-z="/" aria-label="Bruchstrich">Bruch</button></span>`; },
+    lesen: roh => { f.grund=''; const p=paarLesen(roh); if(!p) return null;
+      if(p.kaputt){ f.grund='pLesen'; return NaN; }
+      if(p.leerInKlammer){ f.grund='mLeerKlammer'; return 0; }
+      if(soll==='leer'){ if(p.leer) return 1; f.grund='mSollLeer'; return 0; }
+      if(p.leer){ f.grund='pSollPaar'; return 0; }
+      const gleich = qg(p.w[0],soll[0])&&qg(p.w[1],soll[1]), tausch = qg(p.w[0],soll[1])&&qg(p.w[1],soll[0]);
+      if(!gleich){ f.grund = tausch ? 'pReihe' : 'pAnders'; return 0; }
+      if(!p.klammer){ f.grund='mKlammer'; return 0; }
+      if(!p.rund){ f.grund='pRund'; return 0; }
+      if(!p.strich){ f.grund='pStrich'; return 0; }
+      return 1; },
+    formOk: roh => { const ok=G.mengeGekuerzt?G.mengeGekuerzt(roh):[...String(roh??'').matchAll(/(\d+)\s*\/\s*(\d+)/g)].every(m=>Tm.Q(Number(m[1]),Number(m[2]))[1]===Number(m[2])); if(!ok) f.grund='kuerzen'; return ok; },
+    rohHTML: roh => H(`𝕃 = ${String(roh).trim().replace(/-/g,M)}`)};
+  f.soll=soll;
+  return f;
+}
+// Browser: Lösungsanzahl, dann x und y
+UR.bindungen.push(app=>{
+  if(!app.querySelectorAll) return;   // Testumgebung ohne DOM
+  app.querySelectorAll('[data-fupaar]').forEach(box=>{
+    const h=box.querySelector('input[type=hidden][data-feld]'), xy=box.querySelector('.fu-paarxy'), seiten=[...box.querySelectorAll('[data-fupv]')];
+    let wahl='', zuletzt=seiten[0];
+    const br = s => s.querySelector('.gl-br');
+    const wertVon = s => { const g=k=>s.querySelector(`[data-fupt="${k}"]`).value.trim(); let w=g('a');
+      if(!br(s).hidden){ const z=g('z'), n=g('n'); if(z||n) w+=(w?' ':'')+(n?`((${z})/(${n}))`:`(${z})`); } return w.trim(); };
+    const sync = () => { h.value = !wahl ? '' : wahl!=='eine' ? wahl : `eine;${seiten.map(wertVon).join(';')}`; };
+    const zeigen = () => box.querySelector('[data-fupb]').classList.toggle('sel', !br(zuletzt).hidden);
+    box.querySelectorAll('[data-fupw]').forEach(b=>b.addEventListener('click',()=>{
+      wahl=b.dataset.fupw; box.querySelectorAll('[data-fupw]').forEach(x=>x.classList.toggle('sel',x===b));
+      xy.hidden = wahl!=='eine'; if(wahl==='eine') setTimeout(()=>seiten[0].querySelector('[data-fupt="a"]').focus(),20); sync(); }));
+    seiten.forEach(s=>s.querySelectorAll('input').forEach(i=>{ i.addEventListener('input',sync); i.addEventListener('focus',()=>{ zuletzt=s; zeigen(); }); }));
+    const minus=box.querySelector('[data-fupm]'); minus.addEventListener('pointerdown',e=>e.preventDefault());
+    minus.addEventListener('click',()=>{ const i=br(zuletzt).hidden?zuletzt.querySelector('[data-fupt="a"]'):zuletzt.querySelector('[data-fupt="z"]'); const s=i.value.trim(); i.value=s.startsWith('-')?s.slice(1):'-'+s; i.focus(); sync(); });
+    const bt=box.querySelector('[data-fupb]'); bt.addEventListener('pointerdown',e=>e.preventDefault());
+    bt.addEventListener('click',()=>{ const b=br(zuletzt); b.hidden=!b.hidden; zuletzt.classList.toggle('mitBruch',!b.hidden);
+      const a=zuletzt.querySelector('[data-fupt="a"]');
+      if(!b.hidden){ const v=a.value.trim(), z=zuletzt.querySelector('[data-fupt="z"]'); a.value=''; if(v==='-'&&!z.value.startsWith('-')) z.value='-'+z.value; z.focus(); }
+      else { b.querySelectorAll('input').forEach(x=>x.value=''); a.focus(); } zeigen(); sync(); });
+    if(h.form) h.form.addEventListener('submit',sync,true);
+  });
+});
+
 UR.funk = {N, W, Z, M, mischen, versuche, merk, esc, ohneBruch, qTextOhne, kText, rechtsText, gleichungT, gleichungQ, gleichungH, yWert, einsetzenT,
   kGanz, kBruch, ganz, dezQ, gleichungFeld, gleichungHTML, gleichungHinweis,
   tabelleHTML, tastenHTML, bruchFeld, kuerzHinweis, punktLesen, punktFeld, punkteHTML, verschieden, KURVEN, kurve,
+  paarAnzahlFeld, paarMengeFeld, paarLesen, paarText, PAAR_TEXT,
   aufg:t=>UR.dreiecke.aufg(t)};
 })(window.UR = window.UR || {});
 </script>
@@ -26185,6 +26311,494 @@ const erklaerung = {
 };
 
 UR.kompetenzAnmelden({id:'M-Funk-X2', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true});
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Mathe/4.1 Funktionen/M-Funk-X3.js */
+/* Baustein M-Funk-X3: „Ich kenne Verfahren zum Lösen linearer Gleichungssysteme und kann sie anwenden.“
+   Steckbrief: M-Funk-X3.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Gleichungssysteme nach Leitfaden
+   „Ergebnis und Lösungsmenge“ D: erst die Lösungsanzahl, dann x und y, dann 𝕃 = {(x|y)} (UR.funk.paarAnzahlFeld, paarMengeFeld).
+   Verfahren: Gleichsetzungs-, Einsetzungs- und Additionsverfahren (Namen wie im LZK-Lösungsblatt). Grafisch lösen: Gerade I ist
+   gezeichnet, Gerade II zeichnet das Kind mit zwei Punkten (UR.funk.punktFeld), dann den Schnittpunkt.
+   Gleichungen als Listen von Gliedern {c:[z, n], v:'x'|'y'|''} bzw. Klammer {mal:[z, n], teil:[Glieder]}; daraus a·x + b·y = c (exakt). */
+(function(UR){
+const {rnd, pick} = UR;
+const F = UR.funk, G = UR.glei;
+const {N, W, Z, M, mischen, versuche, merk, esc, ohneBruch, gleichungT, punktFeld, punkteHTML, verschieden, paarAnzahlFeld, paarMengeFeld, aufg} = F;
+const {qa, qs, qm, qd, qg, qt, H, rechnung} = G;
+const {ksSVG} = UR.mathe;
+const neg = q => N([-q[0], q[1]]);
+const Q = (z, n=1) => N([z, n]);
+const nz = (a, b) => { for(;;){ const x=rnd(a,b); if(x) return x; } };
+const ggT = (a, b) => { a=Math.abs(a); b=Math.abs(b); while(b) [a,b]=[b,a%b]; return a||1; };
+const kgV = (a, b) => Math.abs(a*b)/ggT(a,b);
+const nett = (q, nmax=4, max=30) => { q=N(q); return q[1]<=nmax && Math.abs(W(q))<=max; };
+const ganz = q => N(q)[1]===1;
+
+/* ---------- Gleichungen ---------- */
+const T = (c, v='') => ({c:N(Array.isArray(c)?c:[c,1]), v});
+const K = (mal, teil) => ({mal:N(Array.isArray(mal)?mal:[mal,1]), teil});
+// Zahl als Text: Bruch mit „/“ (o.dez: abbrechend als Dezimalzahl)
+const zT = (q, o={}) => { q=N(q); if(q[1]===1 || o.dez) return qt(q); return `${q[0]<0?M:''}${Math.abs(q[0])}/${q[1]}`; };
+function gliedT(c, v, erst, o={}){
+  c=N(c); const n=c[0]<0, a=[Math.abs(c[0]), c[1]];
+  let s;
+  if(v){ s = a[1]===1 ? (a[0]===1?'':a[0])+v : o.dez ? qt(a)+v : `(${a[0]}/${a[1]})${v}`; }
+  else s = o.dez ? qt(a) : zT(a);
+  return erst ? (n?M:'')+s : ` ${n?M:'+'} ${s}`;
+}
+function ausdruckT(liste, o={}){
+  let s='';
+  for(const g of liste){
+    if(g.teil){ const m=g.mal, n=m[0]<0, a=[Math.abs(m[0]),m[1]], mt=a[0]===1&&a[1]===1?'':zT(a);
+      s += s ? ` ${n?M:'+'} ${mt}(${ausdruckT(g.teil,{dez:true})})` : `${n?M:''}${mt}(${ausdruckT(g.teil,{dez:true})})`; continue; }
+    if(!g.c[0]) continue;
+    s += gliedT(g.c, g.v, !s, Object.assign({}, o, g.dez?{dez:true}:{}));
+  }
+  return s || '0';
+}
+// Koeffizienten einer Seite: {x, y, k}
+function koeff(liste){
+  const r={x:[0,1], y:[0,1], '':[0,1]};
+  for(const g of liste){
+    if(g.teil){ const i=koeff(g.teil); for(const v of ['x','y','']) r[v]=qa(r[v], qm(g.mal, i[v])); continue; }
+    r[g.v]=qa(r[g.v], g.c);
+  }
+  return r;
+}
+// Gleichung L = R als a·x + b·y = c
+function gl(L, R){ const l=koeff(L), r=koeff(R); return {L, R, a:qs(l.x,r.x), b:qs(l.y,r.y), c:qs(r[''],l[''])}; }
+const glT = e => `${ausdruckT(e.L)} = ${ausdruckT(e.R)}`;
+const yForm = (k, d, o={}) => gl([T(1,'y')], o.vertauscht ? [T(d), T(k,'x')] : [T(k,'x'), T(d)]);
+const std = (a, b, c) => gl([T(a,'x'), T(b,'y')], [T(c)]);
+const stdT = (a, b, c) => `${ausdruckT([T(a,'x'), T(b,'y')])} = ${zT(c)}`;
+const erfuellt = (e, x, y) => qg(qa(qm(e.a,x), qm(e.b,y)), e.c);
+// Lösung des Systems: {art:'eine', x, y} | {art:'keine'} | {art:'unendlich'}
+function loese(I, II){
+  const det=qs(qm(I.a,II.b), qm(II.a,I.b));
+  if(det[0]) return {art:'eine', x:qd(qs(qm(I.c,II.b), qm(II.c,I.b)), det), y:qd(qs(qm(I.a,II.c), qm(II.a,I.c)), det)};
+  const prop = qg(qm(I.a,II.c), qm(II.a,I.c)) && qg(qm(I.b,II.c), qm(II.b,I.c));
+  return {art: prop ? 'unendlich' : 'keine'};
+}
+const sysQ = s => `I: ${ohneBruch(glT(s.I))}; II: ${ohneBruch(glT(s.II))}`;
+const sysH = s => `<div class="fu-sys"><span class="fu-nr">I:</span><span class="nw">${H(glT(s.I))}</span><span class="fu-nr">II:</span><span class="nw">${H(glT(s.II))}</span></div>`;
+const NAME = {gleich:'Gleichsetzungsverfahren', einsetz:'Einsetzungsverfahren', add:'Additionsverfahren'};
+
+/* ---------- Zahlen ---------- */
+const K_GANZ = [-4,-3,-2,-1,1,2,3,4];
+const kZufall = (bruch) => bruch && Math.random()<.5 ? Q(nz(-5,5), pick([2,3,4])) : Q(pick(K_GANZ));
+// Lösung (x|y): ganz oder (bruch) mit mindestens einer gebrochenen Koordinate
+function loesung(bruch){
+  if(!bruch){ for(;;){ const x=rnd(-6,6), y=rnd(-6,6); if(x||y) return [Q(x),Q(y)]; } }
+  return versuche(()=>{ const x=Q(nz(-12,12), pick([1,2,3,4])), y=Q(nz(-12,12), pick([1,2,3,4])); return (x[1]>1||y[1]>1)&&Math.abs(W(x))<=6&&Math.abs(W(y))<=6 ? [x,y] : null; });
+}
+const bruchJa = o => !o.leicht && Math.random()<.25;
+
+/* ---------- Systeme je Verfahren ----------
+   Rückgabe {I, II, verfahren, x, y, art, unter, iso}; I und II sind Gleichungen aus gl(). */
+// Gleichsetzungsverfahren: beide nach y aufgelöst
+function sysGleich(o={}){
+  return versuche(()=>{
+    const bruch=o.bruch??bruchJa(o), [x,y]=loesung(bruch);
+    const k1=o.leicht?Q(pick(K_GANZ)):kZufall(true), k2=o.leicht?Q(pick(K_GANZ)):kZufall(true);
+    if(qg(k1,k2)) return null;
+    const d1=qs(y,qm(k1,x)), d2=qs(y,qm(k2,x));
+    if(!nett(d1,4,20)||!nett(d2,4,20)) return null;
+    if(o.leicht&&(!ganz(d1)||!ganz(d2))) return null;
+    return {I:yForm(k1,d1), II:yForm(k2,d2,{vertauscht:Math.random()<.25}), verfahren:'gleich', x, y, art:'eine', unter:'beide_y'};
+  });
+}
+// Einsetzungsverfahren: I nach x (oder y) aufgelöst, II allgemein (geordnet oder wie in der LZK umgestellt)
+function sysEinsetz(o={}){
+  return versuche(()=>{
+    const bruch=o.bruch??bruchJa(o), [x,y]=loesung(bruch), v=Math.random()<.6?'x':'y', w=v==='x'?'y':'x';
+    const P={x, y}, m=Q(nz(-4,4)), n=qs(P[v], qm(m,P[w]));
+    if(!nett(n,4,20)) return null;
+    const a=Q(nz(-9,9)), b=Q(nz(-9,9)), c=qa(qm(a,x),qm(b,y));
+    if(!nett(c,4,60)) return null;
+    // Nenner beim Einsetzen ≠ 0 (genau eine Lösung)
+    const kv = v==='x' ? qa(qm(a,m),b) : qa(qm(b,m),a); if(!kv[0]) return null;
+    const I=gl([T(1,v)], Math.random()<.5 ? [T(m,w), T(n)] : [T(n), T(m,w)]);
+    let II;
+    if(o.leicht||Math.random()<.5) II=std(a,b,c);
+    else { const e=Q(nz(-9,9)), r=qa(c,e); if(!nett(r,4,60)) return null; II=gl([T(b,'y'), T(e)], [T(neg(a),'x'), T(r)]); }   // b·y + e = −a·x + (c + e)
+    return {I, II, verfahren:'einsetz', x, y, art:'eine', iso:{v, w, m, n}, unter:'eine_aufgeloest'};
+  });
+}
+// Additionsverfahren: art 'gegen' (Gegenzahlen), 'gleich' (gleiche Zahlen, subtrahieren), 'mal' (erst multiplizieren)
+function sysAdd(o={}){
+  const art=o.art||pick(['gegen','gegen','gleich','mal']);
+  return versuche(()=>{
+    const bruch=o.bruch??bruchJa(o), [x,y]=loesung(bruch), weg=pick(['x','y']);
+    let a1=nz(-9,9), b1=nz(-9,9), a2=nz(-9,9), b2=nz(-9,9);
+    if(art==='gegen'){ if(weg==='y') b2=-b1; else a2=-a1; }
+    else if(art==='gleich'){ if(weg==='y') b2=b1; else a2=a1; }
+    else { if([a1,b1,a2,b2].some(z=>Math.abs(z)<2)) return null; if(Math.abs(a1)===Math.abs(a2)||Math.abs(b1)===Math.abs(b2)) return null; if(a1%a2===0||a2%a1===0||b1%b2===0||b2%b1===0) return null; }
+    if(a1*b2===a2*b1) return null;
+    const c1=qa(qm(Q(a1),x),qm(Q(b1),y)), c2=qa(qm(Q(a2),x),qm(Q(b2),y));
+    if(!nett(c1,4,80)||!nett(c2,4,80)) return null;
+    if(o.leicht&&(!ganz(c1)||!ganz(c2))) return null;
+    return {I:std(Q(a1),Q(b1),c1), II:std(Q(a2),Q(b2),c2), verfahren:'add', x, y, art:'eine', unter:art};
+  });
+}
+// mit Klammer bzw. Brüchen: I: y = k(x + p), II: y = (z/n)x + d (gleichsetzen) oder I mit Bruchzahlen vor x und y (erst mal HN)
+function sysKlammer(o={}){
+  const unter=pick(['klammer','bruch']);
+  return versuche(()=>{
+    const bruch=o.bruch??bruchJa(o);
+    if(unter==='klammer'){
+      const k=Q(nz(-6,6)), p=pick([Q(1,2),Q(3,2),Q(5,2),Q(1),Q(2),Q(3),Q(4)]).map((z,i)=>i?z:z*pick([1,-1]));
+      if(Math.abs(W(k))<2) return null;
+      const [x]=loesung(bruch), y=qm(k,qa(x,N(p)));
+      if(!nett(y,4,40)) return null;
+      const k2=Q(nz(-5,5), pick([2,3,4])); if(qg(k2,k)||ganz(k2)) return null;
+      const d2=qs(y,qm(k2,x)); if(!nett(d2,4,30)) return null;
+      const pd={c:N(p), v:'', dez:true};
+      return {I:gl([T(1,'y')], [K(k, [T(1,'x'), pd])]), II:yForm(k2,d2), verfahren:'gleich', x, y, art:'eine', unter};
+    }
+    const [x,y]=loesung(bruch), n1=pick([2,3,4]), n2=pick([2,3,4]);
+    const a1=Q(nz(-3,3),n1), b1=Q(nz(-3,3),n2); if(ganz(a1)&&ganz(b1)) return null;
+    const a2=Q(nz(-6,6)), b2=Q(nz(-6,6));
+    if(qg(qm(a1,b2),qm(a2,b1))) return null;
+    const c1=qa(qm(a1,x),qm(b1,y)), c2=qa(qm(a2,x),qm(b2,y));
+    if(!nett(c1,4,30)||!nett(c2,4,60)) return null;
+    return {I:std(a1,b1,c1), II:std(a2,b2,c2), verfahren:'add', x, y, art:'eine', unter};
+  });
+}
+// Sonderfall: I: y = kx + d, II umgeformt (Vielfaches von −kx + y = d'); d' = d → unendlich viele, sonst keine
+function sysSonder(o={}){
+  const art=o.art||pick(['keine','unendlich']);
+  return versuche(()=>{
+    const k=kZufall(!o.leicht), d=Q(nz(-6,6)), d2=art==='unendlich'?d:qa(d,Q(nz(-5,5)));
+    const m=k[1]*pick([1,2,3])*pick([1,-1]), a=qm(Q(-m),k), b=Q(m), c=qm(Q(m),d2);
+    if(!nett(c,1,40)) return null;
+    const II = Math.random()<.5 ? std(a,b,c) : gl([T(b,'y')], [T(neg(a),'x'), T(c)]);
+    const I = o.beideStd ? std(neg(k),Q(1),d) : yForm(k,d);
+    return {I, II, verfahren:'gleich', art, unter:art, k, d, d2};
+  });
+}
+
+/* ---------- Rechenweg ---------- */
+const par = q => { q=N(q); return q[0]<0 ? `(${zT(q)})` : zT(q); };
+const zeile = (l, r, u) => ({l, r, u});
+// Faktor vor einem Produkt: 1 weglassen, −1 als „−“; erst = am Anfang (Vorzeichen davor), sonst Betrag
+const malT = (q, erst) => { q=N(q); const ab=[Math.abs(q[0]),q[1]], e=qg(ab,[1,1]); return (erst&&q[0]<0?M:'')+(e?'':`${zT(ab)} · `); };
+const vzT = q => N(q)[0]<0 ? M : '+';
+const xyZeile = s => `<p class="small">${H(`x = ${zT(s.x)}; y = ${zT(s.y)}`)}, also 𝕃 = {${H(`(${zT(s.x)}|${zT(s.y)})`)}}.</p>`;
+// a·v = r → Zeilen bis v = Ergebnis
+function aufloesen(a, v, r, Z0=[]){
+  const z=[...Z0];
+  if(!qg(a,[1,1])) z.push(zeile(`${ausdruckT([T(a,v)])}`, zT(r), `: ${par(a)}`));
+  z.push(zeile(v, zT(qd(r,a))));
+  return z;
+}
+// k·x + d nach y aufgelöst (aus a·x + b·y = c)
+const kd = e => ({k:qd(neg(e.a),e.b), d:qd(e.c,e.b)});
+function wegGleich(s){
+  const A=kd(s.I), B=kd(s.II), r1=ausdruckT([T(A.k,'x'),T(A.d)]), r2=ausdruckT([T(B.k,'x'),T(B.d)]);
+  const vor = s.unter==='klammer' ? `<p>I: Klammer auflösen: ${H(`y = ${r1}`)}</p>` : '';
+  const kk=qs(A.k,B.k), dd=qs(B.d,A.d);
+  const z=[zeile(r1, r2), ...aufloesen(kk,'x',dd)];
+  return `${vor}<p>Gleichsetzen (beide nach y aufgelöst):</p>${rechnung(z)}<p>x in I einsetzen: ${H(`y = ${malT(A.k,true)}${par(s.x)} ${A.d[0]<0?M:'+'} ${zT([Math.abs(A.d[0]),A.d[1]])} = ${zT(s.y)}`)}</p>${xyZeile(s)}`;
+}
+function wegEinsetz(s){
+  const {v, w, m, n}=s.iso, II=s.II, a=v==='x'?II.a:II.b, b=v==='x'?II.b:II.a;
+  const ordnen = glT(II)!==stdT(II.a,II.b,II.c) ? `<p>II ordnen: ${H(stdT(II.a,II.b,II.c))}</p>` : '';
+  const einsatz=`${ausdruckT([T(m,w),T(n)])}`;
+  const links = v==='x' ? `${malT(a,true)}(${einsatz}) ${b[0]<0?M:'+'} ${ausdruckT([T([Math.abs(b[0]),b[1]],w)])}` : `${ausdruckT([T(b,w)])} ${a[0]<0?M:'+'} ${malT(a)}(${einsatz})`;
+  const kw=qa(qm(a,m),b), kk=qm(a,n), r=qs(II.c,kk);
+  const z=[zeile(links, zT(II.c)), zeile(ausdruckT([T(kw,w),T(kk)]), zT(II.c), kk[0]?`${kk[0]<0?'+':M} ${zT([Math.abs(kk[0]),kk[1]])}`:''), ...aufloesen(kw,w,r)];
+  const wWert=s[w], vWert=s[v];
+  return `<p>I ist nach ${v} aufgelöst: ${v} = ${H(einsatz)} in II einsetzen.</p>${ordnen}${rechnung(z)}<p>${w} in I einsetzen: ${H(`${v} = ${malT(m,true)}${par(wWert)} ${n[0]<0?M:'+'} ${zT([Math.abs(n[0]),n[1]])} = ${zT(vWert)}`)}</p>${xyZeile(s)}`;
+}
+// Additionsverfahren allgemein: erst ganze Zahlen (mal HN), dann eine Variable wegschaffen
+function wegAdd(s, o={}){
+  let E=[s.I, s.II].map(e=>({a:e.a, b:e.b, c:e.c}));
+  const teile=[];
+  E=E.map((e,i)=>{ const hn=[e.a,e.b,e.c].reduce((h,q)=>kgV(h,q[1]),1); if(hn===1) return e;
+    const f=Q(hn), ne={a:qm(e.a,f), b:qm(e.b,f), c:qm(e.c,f)}; teile.push(`<p>${i?'II':'I'} · ${hn} (ganze Zahlen): ${H(stdT(ne.a,ne.b,ne.c))}</p>`); return ne; });
+  // Variable, die wegfällt: Gegenzahlen bzw. gleiche Zahlen bevorzugt, sonst y (bzw. die mit dem kleineren kgV)
+  const art = v => { const p=E[0][v], q=E[1][v]; return qg(p,neg(q)) ? 'gegen' : qg(p,q) ? 'gleich' : null; };
+  let weg = art('b') ? 'y' : art('a') ? 'x' : null;
+  if(!weg){ const ly=kgV(E[0].b[0],E[1].b[0]), lx=kgV(E[0].a[0],E[1].a[0]); weg = ly<=lx ? 'y' : 'x';
+    const key=weg==='y'?'b':'a', l=weg==='y'?ly:lx, m1=Q(l/Math.abs(E[0][key][0])), m2=Q(l/Math.abs(E[1][key][0]));
+    E=E.map((e,i)=>{ const m=i?m2:m1; return {a:qm(e.a,m), b:qm(e.b,m), c:qm(e.c,m)}; });
+    teile.push(`<p>${[m1,m2].map((m,i)=>qg(m,[1,1])?'':`${i?'II':'I'} · ${zT(m)}: ${H(stdT(E[i].a,E[i].b,E[i].c))}`).filter(Boolean).join('<br>')}</p>`); }
+  const key=weg==='y'?'b':'a', bleibt=weg==='y'?'x':'y', bk=weg==='y'?'a':'b';
+  const minus = qg(E[0][key],E[1][key]);
+  const kb = minus ? qs(E[0][bk],E[1][bk]) : qa(E[0][bk],E[1][bk]), cc = minus ? qs(E[0].c,E[1].c) : qa(E[0].c,E[1].c);
+  const z=aufloesen(kb,bleibt,cc);
+  const e1=s.I, wert=s[bleibt];
+  const einsetz = bleibt==='x'
+    ? `${malT(e1.a,true)}${par(wert)} ${vzT(e1.b)} ${ausdruckT([T([Math.abs(e1.b[0]),e1.b[1]],'y')])} = ${zT(e1.c)}`
+    : `${ausdruckT([T(e1.a,'x')])} ${vzT(e1.b)} ${malT(e1.b)}${par(wert)} = ${zT(e1.c)}`;
+  return `${teile.join('')}<p>${minus?'I − II':'I + II'}: ${weg} fällt weg.</p>${rechnung(z)}<p>${bleibt} in I einsetzen: ${H(einsetz)}, also ${H(`${weg} = ${zT(s[weg])}`)}.</p>${xyZeile(s)}`;
+}
+function wegSonder(s){
+  const A=kd(s.I), B=kd(s.II), r1=ausdruckT([T(A.k,'x'),T(A.d)]), r2=ausdruckT([T(B.k,'x'),T(B.d)]);
+  const wahr=s.art==='unendlich';
+  return `<p>II nach y auflösen: ${H(`y = ${r2}`)}</p><p>Gleichsetzen: ${H(`${r1} = ${r2}`)} → ${H(`0 = ${zT(qs(B.d,A.d))}`)} (${wahr?'wahre':'falsche'} Aussage).</p>
+    <p>${wahr ? 'Beide Gleichungen beschreiben dieselbe Gerade: unendlich viele Lösungen.' : 'Gleiche Steigung k, verschiedenes d: Die Geraden sind parallel, es gibt keine Lösung, 𝕃 = { }.'}</p>`;
+}
+const weg = s => s.art!=='eine' ? wegSonder(s) : s.verfahren==='gleich' ? wegGleich(s) : s.verfahren==='einsetz' ? wegEinsetz(s) : wegAdd(s);
+// Bild mit beiden Geraden (und dem Schnittpunkt)
+const bildSys = (s, o={}) => { const A=kd(s.I), B=kd(s.II), P=s.art==='eine'&&Math.abs(W(s.x))<=8&&Math.abs(W(s.y))<=8;
+  return ksSVG({min:-8, max:8, geraden:[{k:W(A.k), d:W(A.d), farbe:'var(--c1)', name:'I'},{k:W(B.k), d:W(B.d), farbe:'var(--c2)', name:'II'}],
+    punkte:P&&!o.ohnePunkt?[{x:W(s.x), y:W(s.y), name:'S', farbe:'var(--x)'}]:[]}); };
+
+/* ---------- Merkkarten ---------- */
+const MERK_VERF = merk('Gleichsetzungsverfahren: beide Gleichungen nach derselben Variablen aufgelöst (y = … und y = …). Einsetzungsverfahren: eine Gleichung nach x oder y aufgelöst. Additionsverfahren: vor einer Variablen stehen Gegenzahlen (−5y und +5y) oder man bekommt sie durch Multiplizieren.');
+const MERK_ANZ = merk('Gleiches k, verschiedenes d: parallel, keine Lösung. Gleiches k, gleiches d: dieselbe Gerade, unendlich viele Lösungen. Verschiedenes k: genau eine Lösung (Schnittpunkt).');
+const MERK_GRAF = merk('Die Lösung des Gleichungssystems ist der Schnittpunkt S (x|y) der beiden Geraden: Er liegt auf beiden.');
+const MERK_PROBE = merk('Probe: x und y in beide Gleichungen einsetzen. Nur wenn beide stimmen, ist das Zahlenpaar die Lösung.');
+
+/* ---------- Auswahl als Feld (mehrere richtige Werte möglich) ---------- */
+const VERF_OPT = [['gleich','Gleichsetzungsverfahren'],['einsetz','Einsetzungsverfahren'],['add','Additionsverfahren']];
+function verfahrenFeld(richtig){
+  const text = v => (VERF_OPT.find(o=>o[0]===v)||[v,v])[1];
+  return {label:'Günstiges Verfahren', ans:1, ohneEinheit:true, eingabe:richtig[0], ansText:richtig.map(text).join(' oder '), ansHTML:richtig.map(text).join(' oder '),
+    feldHTML:()=>`${UR.wahlFeld('verf')}${UR.wahlGruppe('verf', VERF_OPT, {klasse:'lang'})}`,
+    lesen:roh=>{ const s=String(roh??'').trim(); if(!s) return null; if(!VERF_OPT.some(o=>o[0]===s)) return NaN; return richtig.includes(s)?1:0; },
+    rohHTML:roh=>esc(text(String(roh)))};
+}
+
+/* ---------- Aufgabentypen ---------- */
+const typen = {
+  // X3-A01 Günstiges Verfahren wählen
+  verfahren(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['beide_y','eine_aufgeloest','gegenzahlen','multiplizieren']);
+    const s = form==='beide_y' ? sysGleich({}) : form==='eine_aufgeloest' ? sysEinsetz({}) : sysAdd({art: form==='gegenzahlen' ? pick(['gegen','gleich']) : 'mal'});
+    const richtig = form==='beide_y' ? ['gleich','einsetz'] : form==='eine_aufgeloest' ? ['einsetz'] : ['add'];
+    let warum;
+    if(form==='beide_y') warum=`Beide Gleichungen sind nach y aufgelöst (<span class="fu-hl">y = …</span> und <span class="fu-hl">y = …</span>): Gleichsetzen ist am günstigsten (Einsetzen geht genauso).`;
+    else if(form==='eine_aufgeloest') warum=`I ist nach ${s.iso.v} aufgelöst (<span class="fu-hl">${s.iso.v} = …</span>): Setze ${H(ausdruckT([T(s.iso.m,s.iso.w),T(s.iso.n)]))} für ${s.iso.v} in II ein (Einsetzungsverfahren).`;
+    else if(s.unter==='mal') warum=`Keine Gleichung ist aufgelöst. Multipliziere die Gleichungen so, dass vor x oder y Gegenzahlen stehen, dann addieren (Additionsverfahren): ${H(stdT(s.I.a,s.I.b,s.I.c))} und ${H(stdT(s.II.a,s.II.b,s.II.c))}.`;
+    else { const v=qg(s.I.b,neg(s.II.b))||qg(s.I.b,s.II.b)?'y':'x', a=v==='y'?s.I.b:s.I.a, b=v==='y'?s.II.b:s.II.a, gegen=qg(a,neg(b));
+      warum=`Vor ${v} stehen <span class="fu-hl">${H(ausdruckT([T(a,v)]))}</span> und <span class="fu-hl">${H(ausdruckT([T(b,v)]))}</span>: ${gegen?'Gegenzahlen, beim Addieren':'gleiche Zahlen, beim Subtrahieren'} fällt ${v} weg (Additionsverfahren).`; }
+    return aufg({kind:'zahlen', form, text:true, sys:s, richtig, q:`Bestimme ein geeignetes Lösungsverfahren! ${sysQ(s)}`,
+      qh:`Bestimme ein geeignetes Lösungsverfahren!<br>${sysH(s)}`, lead:leicht?MERK_VERF:'', felder:[verfahrenFeld(richtig)],
+      hinweisNach:erg=>erg[0].zahlOk?'':'Schau, ob eine Gleichung schon nach x oder y aufgelöst ist, und ob vor x oder y Gegenzahlen stehen.',
+      why:`<p>${warum}</p>${MERK_VERF}`});
+  },
+  // X3-A02 Gleichungssystem lösen
+  loesen(ctx){
+    const leicht=ctx&&ctx.leicht, pr=!!ctx&&ctx.modus!=='check';
+    const form = leicht ? pick(['gleichsetzung','einsetzung','addition']) : pick(['gleichsetzung','einsetzung','addition','klammer_bruch','sonderfall']);
+    const o={leicht};
+    const s = form==='gleichsetzung' ? sysGleich(o) : form==='einsetzung' ? sysEinsetz(o) : form==='addition' ? sysAdd(leicht?{leicht, art:'gegen'}:o) : form==='klammer_bruch' ? sysKlammer(o) : sysSonder(o);
+    const L=loese(s.I, s.II); s.art=L.art; if(L.art==='eine'){ s.x=L.x; s.y=L.y; }
+    const soll = L.art==='eine' ? [L.x, L.y] : L.art;
+    const anz=paarAnzahlFeld(soll, leicht?{wahl:['eine']}:{}), felder=[anz];
+    if(L.art!=='unendlich') felder.push(paarMengeFeld(L.art==='eine'?[L.x,L.y]:'leer', {nach:anz, pruefen:pr}));
+    const t={kind:'zahlen', form, text:true, sys:s, q:`Löse das Gleichungssystem! ${sysQ(s)}`, qh:`Löse das Gleichungssystem!<br>${sysH(s)}`,
+      lead: leicht ? `${MERK_VERF}Wähle zuerst die Lösungsanzahl, dann x und y, dann 𝕃.` : 'Wähle zuerst die Lösungsanzahl, dann x und y, dann 𝕃.',
+      felder, why:weg(s), loesungBild:bildSys(s)};
+    t.hinweisNach = G.hinweisAus(t);
+    return aufg(t);
+  },
+  // X3-A03 Sachaufgabe mit zwei Unbekannten
+  sach(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['mischung','preise','summe_differenz','antwortsatz']);
+    // Ablenker dürfen nicht zufällig dieselbe Lösung haben
+    const D = versuche(()=>{ const D=SACH[form](leicht); return D.systeme.slice(1).every(sy=>{ const e=sy.map(textGl); return !e.every(Boolean)||!e.every(g=>erfuellt(g,D.x,D.y)); }) ? D : null; });
+    const opts = mischen(D.systeme.map((sy,i)=>[String(i), `<span class="fu-sys"><span class="fu-nr">I:</span><span class="nw">${H(sy[0])}</span><span class="fu-nr">II:</span><span class="nw">${H(sy[1])}</span></span>`]));
+    const wahl=G.wahlFeld('Welches Gleichungssystem passt?', opts, '0', 'sys', {klasse:'lang'});
+    wahl.ansText = `I: ${ohneBruch(D.systeme[0][0])}; II: ${ohneBruch(D.systeme[0][1])}`;
+    const felder=[wahl, ...D.felder];
+    const s={I:D.I, II:D.II, verfahren:'add', art:'eine', x:D.x, y:D.y};
+    const t={kind:'zahlen', form, text:true, sach:D, q:`${D.text} Stelle ein Gleichungssystem auf und löse es!`, qh:`<p>${D.text}</p>${leicht&&D.tabelle?D.tabelle:''}<p class="small">${D.legende}</p>`,
+      lead:'Stelle ein Gleichungssystem auf und löse es!', felder,
+      hinweisNach:erg=>!erg[0].zahlOk?'Schreib zuerst auf, was x und was y ist. Eine Gleichung zählt die Mengen (Liter, Stück, Länge) zusammen, die andere die Beträge (Preis, Säuremenge).':erg.slice(1).some(e=>!e.zahlOk)?'Löse das Gleichungssystem, z. B. mit dem Additionsverfahren, und mach die Probe im Text.':'',
+      why:`${D.tabelle||''}<p>${H(`I: ${D.systeme[0][0]}`)}<br>${H(`II: ${D.systeme[0][1]}`)}</p>${wegAdd(s)}<p><b>${D.antwort}</b></p>`};
+    if(D.felderHTML) t.felderHTML=D.felderHTML;
+    return aufg(t);
+  },
+  // X3-N01 Grafisch lösen
+  grafisch(ctx){
+    const leicht=ctx&&ctx.leicht, form=leicht?pick(['beide_steigend','eine_fallend','homogen']):pick(['beide_steigend','eine_fallend','homogen','parallel']);
+    const KS=[Q(1),Q(2),Q(3),Q(1,2),Q(1,3),Q(2,3),Q(3,2)];
+    const g=versuche(()=>{
+      const sx=rnd(-5,5), sy=rnd(-5,5);
+      let k1=pick(KS), k2=pick(KS);
+      if(form==='eine_fallend') k2=neg(k2);
+      if(form==='parallel') k2=k1;
+      if(form!=='parallel'&&qg(k1,k2)) return null;
+      if(form==='homogen'&&Math.random()<.5) k1=neg(k1);
+      let d1=qs(Q(sy),qm(k1,Q(sx))), d2=qs(Q(sy),qm(k2,Q(sx)));
+      if(form==='parallel'){ d1=Q(rnd(-5,5)); d2=Q(rnd(-5,5)); if(qg(d1,d2)) return null; }
+      if(form==='homogen'){ if(Math.random()<.5){ if(d1[0]) return null; } else if(d2[0]) return null; if(!d1[0]&&!d2[0]) return null; }
+      if(!ganz(d1)||!ganz(d2)||Math.abs(W(d1))>6||Math.abs(W(d2))>6) return null;
+      if(form!=='homogen'&&(!d1[0]||!d2[0])&&Math.random()<.7) return null;
+      return {k1, d1, k2, d2, sx, sy};
+    }, 4000);
+    const {k1, d1, k2, d2}=g, I=yForm(k1,d1), II=yForm(k2,d2), s={I, II, art:form==='parallel'?'keine':'eine', x:Q(g.sx), y:Q(g.sy)};
+    const texte={eine:'Die Geraden schneiden sich in einem Punkt S', keine:'Die Geraden sind parallel (kein Schnittpunkt)'};
+    const anz=paarAnzahlFeld(s.art==='eine'?[s.x,s.y]:'keine', {wahl:leicht?['eine']:['eine','keine'], texte, label:'Schnittpunkt'});
+    const gI={k:W(k1), d:W(d1), farbe:'var(--c1)', name:'I'};
+    let felder, felderHTML, bild, zusammen;
+    if(leicht){ felder=[anz]; bild=ksSVG({min:-8, max:8, geraden:[gI,{k:W(k2), d:W(d2), farbe:'var(--c2)', name:'II'}]}); }
+    else {
+      const auf=(x,y)=>qg(Q(y),qa(qm(k2,Q(x)),d2)), pkte=[]; for(let x=-8;x<=8;x++){ const y=qa(qm(k2,Q(x)),d2); if(ganz(y)&&Math.abs(y[0])<=8) pkte.push([x,y[0]]); }
+      const [p1,p2]=mischen(pkte);
+      felder=[punktFeld('Punkt P auf II', auf, p1, `ein Punkt auf ${F.gleichungQ(k2,d2)}`, {name:'P'}), punktFeld('Punkt Q auf II', auf, p2, `ein zweiter Punkt auf ${F.gleichungQ(k2,d2)}`, {name:'Q'}), anz];
+      felderHTML = t => `<p class="small">Zeichne Gerade II: Tippe zwei Punkte P und Q an.</p>${punkteHTML(t.felder.slice(0,2), {min:-8, max:8, gerade:true, geraden:[gI]})}<div class="answer">${t.felder[2].feldHTML('z2')}</div>`;
+      zusammen = verschieden;
+    }
+    const t={kind:'zahlen', form, text:true, sys:s, k1, d1, k2, d2,
+      q:`${leicht?'Lies den Schnittpunkt der beiden Geraden ab!':'Zeichne die Gerade II und lies den Schnittpunkt ab!'} ${sysQ(s)}`,
+      qh:`${leicht?'Lies den Schnittpunkt der beiden Geraden ab!':'Zeichne die Gerade II und lies den Schnittpunkt ab!'}<br>${sysH(s)}`,
+      lead:leicht?MERK_GRAF:'', bild, felder, zusammen, zusammenHinweis:'Wähle zwei verschiedene Punkte auf der Geraden II.',
+      loesungBild:bildSys(s),
+      why: s.art==='eine' ? `<p>Die Geraden schneiden sich in S (${Z(g.sx)}|${Z(g.sy)}). Probe: ${H(`I: ${zT(k1)} · ${par(s.x)} ${d1[0]<0?M:'+'} ${Math.abs(d1[0])} = ${g.sy}`)} ✓, ${H(`II: ${zT(k2)} · ${par(s.x)} ${d2[0]<0?M:'+'} ${Math.abs(d2[0])} = ${g.sy}`)} ✓</p>`
+        : `<p>Beide Geraden haben die Steigung k = ${H(zT(k1))}, aber verschiedene d: Sie sind parallel und schneiden sich nie. Keine Lösung.</p>`};
+    if(felderHTML) t.felderHTML=felderHTML;
+    t.hinweisNach = G.hinweisAus(t);
+    return aufg(t);
+  },
+  // X3-N02 Wie viele Lösungen?
+  anzahl(ctx){
+    const leicht=ctx&&ctx.leicht, form=pick(['parallel','identisch','eine']);
+    let s;
+    if(form==='eine') s = leicht ? sysGleich({leicht:true}) : Math.random()<.5 ? sysAdd({}) : sysEinsetz({});
+    else { s=sysSonder({art:form==='parallel'?'keine':'unendlich', leicht}); if(leicht){ const B=kd(s.II); s={...s, II:yForm(B.k,B.d)}; } }
+    const L=loese(s.I, s.II); s.art=L.art; if(L.art==='eine'){ s.x=L.x; s.y=L.y; }
+    const A=kd(s.I), B=kd(s.II);
+    const opt=[['eine','genau eine Lösung'],['keine','keine Lösung'],['unendlich','unendlich viele Lösungen']];
+    const bes = L.art==='keine' ? `gleiches k (${H(zT(A.k))}), verschiedenes d (${H(zT(A.d))} und ${H(zT(B.d))}): parallele Geraden, keine Lösung.`
+      : L.art==='unendlich' ? `gleiches k und gleiches d: dieselbe Gerade, unendlich viele Lösungen.`
+      : `verschiedenes k (${H(zT(A.k))} und ${H(zT(B.k))}): Die Geraden schneiden sich in genau einem Punkt.`;
+    return aufg({kind:'fragen', form, text:true, sys:s, q:`Wie viele Lösungen hat das Gleichungssystem? ${sysQ(s)}`, qh:`Wie viele Lösungen hat das Gleichungssystem?<br>${sysH(s)}`,
+      lead:leicht?MERK_ANZ:'', gruppen:[{optionen:opt, ans:L.art, klasse:'lang'}],
+      why:`<p>Beide nach y aufgelöst: ${H(`I: y = ${ausdruckT([T(A.k,'x'),T(A.d)])}`)}, ${H(`II: y = ${ausdruckT([T(B.k,'x'),T(B.d)])}`)}.</p><p>${bes}</p>`, loesungBild:bildSys(s)});
+  },
+  // X3-N03 Ist das die Lösung?
+  probe(){
+    const form=pick(['richtig','vertauscht','nur_eine']);
+    const r=versuche(()=>{
+      const s=pick([()=>sysAdd({bruch:false}), ()=>sysEinsetz({bruch:false}), ()=>sysGleich({bruch:false})])();
+      if(!s.I.a[0]&&!s.I.b[0]) return null;
+      let P;
+      if(form==='richtig') P=[s.x,s.y];
+      else if(form==='vertauscht'){ if(qg(s.x,s.y)) return null; P=[s.y,s.x]; }
+      else { const e=Math.random()<.5?s.I:s.II; if(!e.b[0]) return null; const x=qa(s.x,Q(nz(-3,3))), y=qd(qs(e.c,qm(e.a,x)),e.b); if(!ganz(y)||Math.abs(y[0])>20) return null; P=[x,y]; }
+      const ja=erfuellt(s.I,P[0],P[1])&&erfuellt(s.II,P[0],P[1]);
+      if((form==='richtig')!==ja) return null;
+      if(form==='nur_eine'&&!(erfuellt(s.I,P[0],P[1])||erfuellt(s.II,P[0],P[1]))) return null;
+      return {s, P, ja};
+    });
+    const {s, P, ja}=r, [x,y]=P;
+    const pz = e => { const l=qa(qm(e.a,x),qm(e.b,y)); return `${malT(e.a,true)}${par(x)} ${vzT(e.b)} ${malT(e.b)}${par(y)} = ${zT(l)}${qg(l,e.c)?` ✓`:` ≠ ${zT(e.c)}`}`; };
+    return aufg({kind:'fragen', form, text:true, sys:s, P, q:`Ist das Zahlenpaar (${qt(x)}|${qt(y)}) die Lösung des Gleichungssystems? ${sysQ(s)}`,
+      qh:`Ist das Zahlenpaar <b>(${H(qt(x))}|${H(qt(y))})</b> die Lösung des Gleichungssystems?<br>${sysH(s)}`, lead:MERK_PROBE,
+      gruppen:[{optionen:[['ja','ja'],['nein','nein']], ans:ja?'ja':'nein'}],
+      why:`<p>Probe (geordnet: ${H(stdT(s.I.a,s.I.b,s.I.c))} und ${H(stdT(s.II.a,s.II.b,s.II.c))}):</p><p>I: ${H(pz(s.I))}<br>II: ${H(pz(s.II))}</p><p>${ja?'Beide stimmen: Das Zahlenpaar ist die Lösung.':form==='vertauscht'?'x und y sind vertauscht: Das Zahlenpaar ist nicht die Lösung.':'Nur eine Gleichung stimmt: Das Zahlenpaar ist nicht die Lösung.'}</p>`});
+  }
+};
+
+/* ---------- Sachaufgaben (A03) ----------
+   Jede Sachlage liefert {text, legende, systeme:[[I, II] richtig, falsch, falsch], I, II (richtig als Gleichungen), x, y, felder, antwort, tabelle}. */
+// einfache Gleichung „0,6x + 0,5y = 56“, „x − y = 9“, „y − x = 9“ → {a, b, c}
+const zq = s => s==='' ? Q(1) : G.zahlQ(s);
+function textGl(t){
+  t=String(t).replace(/−/g,'-');
+  let m=t.match(/^y - x = (-?[\d,]+)$/); if(m) return {a:Q(-1), b:Q(1), c:G.zahlQ(m[1])};
+  m=t.match(/^(-?)([\d,]*)x ([+-]) ([\d,]*)y = (-?[\d,]+)$/); if(!m) return null;
+  const a=zq(m[2]), b=zq(m[4]); return {a:m[1]?neg(a):a, b:m[3]==='-'?neg(b):b, c:G.zahlQ(m[5])};
+}
+const euro = q => `${W(q).toFixed(2).replace('.',',')} €`;
+const dzT = q => qt(N(q));
+const SACH = {
+  mischung(leicht){
+    const stoff=pick([['Säure','prozentiger Säure','prozentige Säure','Säuremenge'],['Salzlösung','prozentiger Salzlösung','prozentige Salzlösung','Salzmenge'],['Fruchtsaftgetränk','prozentigem Fruchtsaftgetränk','prozentiges Fruchtsaftgetränk','Saftmenge']]);
+    const r=versuche(()=>{ const p1=5*rnd(4,18), p2=5*rnd(1,p1/5-2), x=rnd(2,12)*5, y=rnd(2,12)*5, V=x+y, p=(p1*x+p2*y)/V;
+      return Number.isInteger(p)&&p!==p1&&p!==p2 ? {p1,p2,x,y,V,p} : null; });
+    const {p1,p2,x,y,V,p}=r, a=Q(p1,100), b=Q(p2,100), c=Q(p*V,100);
+    const I=std(Q(1),Q(1),Q(V)), II=gl([T(a,'x',{}), T(b,'y')], [T(c)]);
+    const t2 = (A,B,C) => `${dzT(A)}x + ${dzT(B)}y = ${dzT(C)}`;
+    const systeme=[[`x + y = ${V}`, t2(a,b,c)], [`x + y = ${V}`, t2(a,b,Q(p,100))], [`x + y = ${dzT(c)}`, t2(a,b,Q(V))]];
+    const tab=`<div class="tablewrap"><table class="fu-wt fu-sach"><thead><tr><th></th><th>Liter</th><th>Anteil</th><th>${stoff[3]}</th></tr></thead><tbody>
+      <tr><td>${p1} %</td><td>x</td><td>${dzT(a)}</td><td>${dzT(a)}x</td></tr><tr><td>${p2} %</td><td>y</td><td>${dzT(b)}</td><td>${dzT(b)}y</td></tr><tr><td>Mischung</td><td>${V}</td><td>${dzT(Q(p,100))}</td><td>${dzT(c)}</td></tr></tbody></table></div>`;
+    return {text:`Aus ${p1}-${stoff[1]} und ${p2}-${stoff[1]} sollen ${V} l ${p}-${stoff[2]} gemischt werden. Wie viel Liter braucht man von jeder Sorte?`,
+      legende:`x … Liter der ${p1}-prozentigen Sorte, y … Liter der ${p2}-prozentigen Sorte`,
+      systeme, I, II, x:Q(x), y:Q(y), tabelle:tab,
+      felder:[{label:`${p1}-${stoff[2]}`, ans:x, offen:true, einheit:'l', ansText:`${x} l`}, {label:`${p2}-${stoff[2]}`, ans:y, offen:true, einheit:'l', ansText:`${y} l`}],
+      antwort:`Man braucht ${x} l der ${p1}-prozentigen und ${y} l der ${p2}-prozentigen Sorte.`};
+  },
+  preise(leicht){
+    const ort=pick([['Im Kino','Erwachsene','Kinder','Karte für Erwachsene','Karte für Kinder','Karten'],['Im Zoo','Erwachsene','Kinder','Eintritt für Erwachsene','Eintritt für Kinder','Eintritt'],['Am Markt','kg Äpfel','kg Birnen','kg Äpfel','kg Birnen','Obst']]);
+    const r=versuche(()=>{ const E=rnd(8,30)/2, Kd=rnd(4,E*2-1)/2, a1=rnd(2,6), b1=rnd(2,6), a2=rnd(2,6), b2=rnd(2,6);
+      if(a1*b2===a2*b1||a1===b1&&a2===b2) return null; const P1=a1*E+b1*Kd, P2=a2*E+b2*Kd; if(P1===P2||a1===b1) return null;
+      if(leicht&&(E%1||Kd%1)) return null; return {E,Kd,a1,b1,a2,b2,P1,P2}; });
+    const {E,Kd,a1,b1,a2,b2,P1,P2}=r, sx=ort[0]==='Am Markt';
+    const zahl = q => UR.raza.Z(q);
+    const s1 = (a,b,P) => `${a}x + ${b}y = ${zahl(P)}`;
+    const systeme=[[s1(a1,b1,P1), s1(a2,b2,P2)], [s1(b1,a1,P1), s1(a2,b2,P2)], [s1(a1,b1,P2), s1(a2,b2,P1)]];
+    const wer = (a,b) => sx ? `${zahl(a)} ${ort[1]} und ${zahl(b)} ${ort[2]}` : `${a} ${ort[1]} und ${b} ${ort[2]}`;
+    const tab=`<div class="tablewrap"><table class="fu-wt fu-sach"><thead><tr><th></th><th>${ort[1]}</th><th>${ort[2]}</th><th>zusammen</th></tr></thead><tbody>
+      <tr><td>I</td><td>${a1} · x</td><td>${b1} · y</td><td>${euro(Q(P1*100,100))}</td></tr><tr><td>II</td><td>${a2} · x</td><td>${b2} · y</td><td>${euro(Q(P2*100,100))}</td></tr></tbody></table></div>`;
+    return {text:`${ort[0]} zahlen ${wer(a1,b1)} zusammen ${euro(Q(P1*100,100))}, ${wer(a2,b2)} zusammen ${euro(Q(P2*100,100))}. ${sx?'Wie viel kostet 1 kg Äpfel, wie viel 1 kg Birnen?':ort[5]==='Eintritt'?'Wie viel kostet der Eintritt für Erwachsene, wie viel der für Kinder?':'Wie viel kostet eine Karte für Erwachsene, wie viel eine für Kinder?'}`,
+      legende:`x … Preis für ${sx?'1 kg Äpfel':ort[3]} in €, y … Preis für ${sx?'1 kg Birnen':ort[4]} in €`,
+      systeme, I:std(Q(a1),Q(b1),Q(P1*100,100)), II:std(Q(a2),Q(b2),Q(P2*100,100)), x:Q(E*100,100), y:Q(Kd*100,100), tabelle:tab,
+      felder:[{label:sx?'1 kg Äpfel':ort[3], ans:E, offen:true, einheit:'€', ansText:euro(Q(E*100,100))}, {label:sx?'1 kg Birnen':ort[4], ans:Kd, offen:true, einheit:'€', ansText:euro(Q(Kd*100,100))}],
+      antwort:`${sx?'1 kg Äpfel':ort[3]}: ${euro(Q(E*100,100))}, ${sx?'1 kg Birnen':ort[4]}: ${euro(Q(Kd*100,100))}.`};
+  },
+  summe_differenz(leicht){
+    const ding=pick([['Ein Brett','Brett','cm',[60,300]],['Eine Schnur','Schnur','cm',[40,250]],['Ein Rohr','Rohr','cm',[80,400]]]);
+    const r=versuche(()=>{ const L=rnd(ding[3][0],ding[3][1]), D=rnd(5,Math.floor(L/2)); if(leicht&&(L+D)%2) return null; if(D*2>=L) return null; return {L, D}; });
+    const {L, D}=r, x=Q(L+D,2), y=Q(L-D,2);
+    const systeme=[[`x + y = ${L}`, `x − y = ${D}`], [`x + y = ${D}`, `x − y = ${L}`], [`x + y = ${L}`, `y − x = ${D}`]];
+    return {text:`${ding[0]} ist ${L} ${ding[2]} lang und wird in zwei Teile geschnitten. Ein Teil ist um ${D} ${ding[2]} länger als der andere. Wie lang sind die beiden Teile?`,
+      legende:`x … Länge des längeren Teils in ${ding[2]}, y … Länge des kürzeren Teils in ${ding[2]}`, systeme,
+      I:std(Q(1),Q(1),Q(L)), II:std(Q(1),Q(-1),Q(D)), x, y,
+      felder:[{label:'längerer Teil', ans:W(x), offen:true, einheit:ding[2], ansText:`${qt(x)} ${ding[2]}`}, {label:'kürzerer Teil', ans:W(y), offen:true, einheit:ding[2], ansText:`${qt(y)} ${ding[2]}`}],
+      antwort:`Der längere Teil ist ${qt(x)} ${ding[2]}, der kürzere ${qt(y)} ${ding[2]} lang.`};
+  },
+  antwortsatz(leicht){
+    const m=pick([[1,2,'1-€-Münzen','2-€-Münzen'],[2,1,'2-€-Münzen','1-€-Münzen'],[0.5,2,'50-Cent-Münzen','2-€-Münzen'],[0.2,1,'20-Cent-Münzen','1-€-Münzen'],[0.5,1,'50-Cent-Münzen','1-€-Münzen']]);
+    const r=versuche(()=>{ const x=rnd(3,25), y=rnd(3,25); if(x===y) return null; return {x, y, n:x+y, B:Math.round((m[0]*x+m[1]*y)*100)/100}; });
+    const {x, y, n, B}=r, wa=UR.raza.Z(m[0]), wb=UR.raza.Z(m[1]), zB=UR.raza.Z(B);
+    const g2 = (a,b,c) => `${a==='1'?'':a}x + ${b==='1'?'':b}y = ${c}`;
+    const systeme=[[`x + y = ${n}`, g2(wa,wb,zB)], [g2(wa,wb,n), `x + y = ${zB}`], [`x + y = ${n}`, g2(wb,wa,zB)]];
+    const felderHTML = t => `<div class="answer">${t.felder[0].feldHTML('z0')}</div><div class="answer zeile"><span class="zt">In der Spardose sind</span><span class="zf" role="group" aria-label="${m[2]}"><input id="z1" class="zahl" data-feld inputmode="decimal" placeholder="?"></span><span class="zt">${m[2]} und</span><span class="zf" role="group" aria-label="${m[3]}"><input id="z2" class="zahl" data-feld inputmode="decimal" placeholder="?"></span><span class="zt">${m[3]}.</span></div>`;
+    return {text:`In einer Spardose sind ${n} Münzen, nur ${m[2]} und ${m[3]}, zusammen ${euro(Q(Math.round(B*100),100))}. Wie viele Münzen jeder Sorte sind es?`,
+      legende:`x … Anzahl der ${m[2]}, y … Anzahl der ${m[3]}`, systeme,
+      I:std(Q(1),Q(1),Q(n)), II:std(Q(Math.round(m[0]*10),10),Q(Math.round(m[1]*10),10),Q(Math.round(B*100),100)), x:Q(x), y:Q(y),
+      felder:[{label:`Anzahl ${m[2]}`, ans:x, exakt:true, ansText:String(x)}, {label:`Anzahl ${m[3]}`, ans:y, exakt:true, ansText:String(y)}], felderHTML,
+      antwort:`In der Spardose sind ${x} ${m[2]} und ${y} ${m[3]}.`};
+  }
+};
+
+/* ---------- Stationen des Lernwegs (nur Kern-Typen) ---------- */
+const stationen = [
+  {id:'S1', name:'Grafisch lösen', hint:'y = 2x − 1 und y = −x + 5 schneiden sich in (2|3)', types:['grafisch','anzahl']},
+  {id:'S2', name:'Verfahren wählen', hint:'I: y = …, II: y = … → gleichsetzen', types:['verfahren']},
+  {id:'S3', name:'Lösen', hint:'2x − 5y = −14, 5x + 5y = 35 → 𝕃 = {(3|4)}', types:['loesen']},
+  {id:'S4', name:'Sachaufgaben', hint:'Säure-Mischung → 30 l und 20 l', types:['sach']}
+];
+const kern = ['verfahren','loesen','sach','grafisch','anzahl'];
+const leicht = ['verfahren','loesen','sach','grafisch','anzahl'];
+const plus = ['probe'];
+const plusHint = 'Ist das die Lösung? (Probe)';
+
+/* ---------- Erklärung ---------- */
+const erklaerung = {
+  beispiele: ()=>({g:sysGleich({leicht:true}), e:sysEinsetz({leicht:true}), a:sysAdd({leicht:true, art:'gegen'})}),
+  neu(){ },
+  html(E){ const {g, e, a}=E;
+    return `<section class="sheet"><h2>Lineare Gleichungssysteme</h2>
+    <div class="rule"><h3>Was ist die Lösung?</h3><p>Zwei Gleichungen mit zwei Variablen x und y. Die Lösung ist das Zahlenpaar (x|y), das beide Gleichungen erfüllt: der Schnittpunkt der beiden Geraden.</p>${bildSys(g)}</div>
+    <div class="rule"><h3>Gleichsetzungsverfahren</h3><p>Beide Gleichungen nach y aufgelöst: rechte Seiten gleichsetzen.</p>${sysH(g)}${wegGleich(g)}</div>
+    <div class="rule"><h3>Einsetzungsverfahren</h3><p>Eine Gleichung nach x (oder y) aufgelöst: in die andere einsetzen.</p>${sysH(e)}${wegEinsetz(e)}</div>
+    <div class="rule"><h3>Additionsverfahren</h3><p>Vor einer Variablen stehen Gegenzahlen (oder man multipliziert, bis es so ist): Gleichungen addieren, die Variable fällt weg.</p>${sysH(a)}${wegAdd(a)}</div>
+    <div class="rule"><h3>Sonderfälle</h3><p>Fallen beim Rechnen x und y weg: Bleibt eine falsche Aussage (0 = 4), sind die Geraden parallel: keine Lösung, 𝕃 = { }. Bleibt eine wahre Aussage (0 = 0), ist es dieselbe Gerade: unendlich viele Lösungen.</p></div>
+    <div class="rule"><h3>So schreibst du die Lösung</h3><p>Erst die Lösungsanzahl, dann x und y, dann 𝕃 = {(x|y)}: zuerst x, dann y, mit senkrechtem Strich.</p></div>
+    <p class="small muted">Mehr dazu in deinem Mathe Know How und im Lernpaket Funktionen.</p>
+    <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`;
+  }
+};
+
+UR.funk.x3 = {gl, glT, std, stdT, yForm, loese, sysGleich, sysEinsetz, sysAdd, sysKlammer, sysSonder, weg, SACH};
+UR.kompetenzAnmelden({id:'M-Funk-X3', typen, stationen, kern, leicht, plus, plusHint, erklaerung, mitFormen:true});
 })(window.UR = window.UR || {});
 </script>
 <script>UR.start(document.getElementById('app'));</script>
