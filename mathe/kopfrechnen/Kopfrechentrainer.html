@@ -536,7 +536,7 @@ const FIX = [
   [2, 'prozent', 'Prozent bedeutet …', 'von Hundert', ['von Tausend', 'von Zehn', 'pro Jahr'], '1 % ist ein Hundertstel.'],
   [2, 'winkel.spitz', 'Ein spitzer Winkel ist …', 'kleiner als 90°', ['genau 90°', 'größer als 90° und kleiner als 180°', 'genau 180°'], 'Spitz < 90°, recht = 90°, stumpf zwischen 90° und 180°.'],
   [2, 'winkel.stumpf', 'Ein stumpfer Winkel ist …', 'größer als 90° und kleiner als 180°', ['kleiner als 90°', 'genau 90°', 'genau 180°'], 'Spitz < 90°, recht = 90°, stumpf zwischen 90° und 180°.'],
-  [3, 'linear', 'Ein Zusammenhang ist linear. Das heißt:', 'Gleiche Änderung bei x bringt immer die gleiche Änderung bei y (Graph ist eine Gerade).', ['y wird immer schneller größer.', 'x und y sind immer gleich.', 'Der Graph ist eine Kurve.'], 'Beispiel: Jede Stunde Parken kostet 2 €. Der Graph ist eine Gerade.'],
+  [3, 'linear', 'Ein Zusammenhang ist linear. Das heißt:', 'Gleiche Änderung bei x bringt immer die gleiche Änderung bei y.', ['y wird immer schneller größer.', 'x und y sind immer gleich.', 'Der Graph ist eine Kurve.'], 'Beispiel: Jede Stunde Parken kostet 2 €. Der Graph ist eine Gerade.'],
   [3, 'propo', 'Direkt proportional bedeutet:', 'Doppelt so viel x, doppelt so viel y.', ['Doppelt so viel x, halb so viel y.', 'x und y ergeben zusammen immer 100.', 'y ist immer um 2 größer als x.'], 'Beispiel: 2 kg Äpfel kosten doppelt so viel wie 1 kg.'],
   [3, 'antiproporional', 'Umgekehrt proportional bedeutet:', 'Doppelt so viel x, halb so viel y.', ['Doppelt so viel x, doppelt so viel y.', 'y bleibt immer gleich.', 'y ist immer um 2 kleiner als x.'], 'Beispiel: Doppelt so viele Arbeiter brauchen halb so lang.'],
   [3, 'term', 'Was ist ein Term?', 'Ein Rechenausdruck ohne Gleichheitszeichen, z. B. 3x + 2.', ['Eine Gleichung.', 'Nur eine einzelne Zahl.', 'Das Ergebnis einer Rechnung.'], 'Mit „=" wird aus zwei Termen eine Gleichung.'],
@@ -547,7 +547,7 @@ const FIX = [
   [3, 'mindestens', 'Was bedeutet „mindestens 5"?', '5 oder mehr', ['weniger als 5', 'genau 5', 'höchstens 5'], '„Höchstens 5" wäre 5 oder weniger.'],
   [4, 'hypotenuse', 'Was ist die Hypotenuse?', 'Die längste Seite im rechtwinkeligen Dreieck, gegenüber dem rechten Winkel.', ['Die kürzeste Seite im Dreieck.', 'Die Höhe eines Dreiecks.', 'Jede beliebige Seite.'], 'Die beiden anderen Seiten heißen Katheten.'],
   [4, 'kathete', 'Was sind die Katheten?', 'Die zwei Seiten, die den rechten Winkel bilden.', ['Die längste Seite.', 'Die Diagonalen.', 'Die Höhen.'], 'Hypotenuse = längste Seite, Katheten = die zwei anderen.'],
-  [4, 'koeffizient', 'In 5x ist die 5 der …', 'Koeffizient (der Faktor vor x).', ['Exponent.', 'Platzhalter.', 'Summand.'], 'Der Koeffizient sagt, wie oft x vorkommt.'],
+  [4, 'koeffizient', 'In 5x ist die 5 der …', 'Koeffizient.', ['Exponent.', 'Platzhalter.', 'Summand.'], 'Der Koeffizient ist der Faktor vor x und sagt, wie oft x vorkommt.'],
   [4, 'quadratzahl', 'Was ist eine Quadratzahl?', 'Eine Zahl, die entsteht, wenn man eine ganze Zahl mit sich selbst malnimmt.', ['Eine Zahl mit vier Stellen.', 'Eine Zahl, die durch 4 teilbar ist.', 'Eine Zahl mit zwei gleichen Ziffern.'], '1, 4, 9, 16, 25 … Beispiel: 6 · 6 = 36.'],
   [4, 'gestreckt', 'Wie groß ist ein gestreckter Winkel?', '180°', ['90°', '270°', '360°'], 'Ein gestreckter Winkel ist eine gerade Linie. Ein Vollwinkel hat 360°.'],
 ];
@@ -875,12 +875,12 @@ const FIX2 = [
   [1, 'gegenzahl', 'Die Gegenzahl von −8 ist …', '8', ['−8', '0', '{1/8}'], 'Die Gegenzahl hat dasselbe Zahlenstück, aber das andere Vorzeichen.'],
   [1, 'zirkel', 'Womit zeichnet man einen Kreis?', 'Zirkel', ['Geodreieck', 'Lineal', 'Maßband'], 'Der Zirkel hat eine feste Spitze und einen Zeichenstift.'],
   [1, 'geodreieck', 'Womit misst und zeichnet man Winkel?', 'Geodreieck', ['Zirkel', 'Lineal', 'Taschenrechner'], 'Das Geodreieck hat eine Winkelskala.'],
-  [2, 'potenz.basis', 'In 5³ heißt die 5 …', 'Basis (Grundzahl)', ['Exponent (Hochzahl)', 'Wurzel', 'Faktor'], '5³ = 5 · 5 · 5. Die Basis wird mit sich selbst multipliziert.'],
-  [2, 'potenz.exp', 'In 5³ heißt die 3 …', 'Exponent (Hochzahl)', ['Basis (Grundzahl)', 'Wurzel', 'Produkt'], 'Der Exponent sagt, wie oft die Basis als Faktor vorkommt.'],
+  [2, 'potenz.basis', 'In 5³ heißt die 5 …', 'Basis', ['Exponent', 'Wurzel', 'Faktor'], '5³ = 5 · 5 · 5. Basis (Grundzahl): Sie wird mit sich selbst multipliziert.'],
+  [2, 'potenz.exp', 'In 5³ heißt die 3 …', 'Exponent', ['Basis', 'Wurzel', 'Produkt'], 'Exponent (Hochzahl): Er sagt, wie oft die Basis als Faktor vorkommt.'],
   [2, 'periodisch', 'Was bedeutet „periodisch“ bei 0,333 …?', 'Eine Ziffer(nfolge) wiederholt sich immer wieder.', ['Die Zahl ist negativ.', 'Die Zahl hat genau drei Stellen.', 'Die Zahl ist ganz.'], '{1/3} = 0,333 … Die 3 wiederholt sich unendlich oft.'],
   [2, 'grundwert', 'Bei „20 % von 50 = 10“ ist die 50 der …', 'Grundwert', ['Prozentsatz', 'Prozentwert', 'Faktor'], 'Grundwert = das Ganze (100 %).'],
   [2, 'prozentsatz', 'Bei „20 % von 50 = 10“ sind die 20 % der …', 'Prozentsatz', ['Grundwert', 'Prozentwert', 'Exponent'], 'Prozentsatz = wie viel Prozent.'],
-  [2, 'prozentwert', 'Bei „20 % von 50 = 10“ ist die 10 der …', 'Prozentwert (Prozentanteil)', ['Grundwert', 'Prozentsatz', 'Exponent'], 'Prozentwert = der Teil, der herauskommt.'],
+  [2, 'prozentwert', 'Bei „20 % von 50 = 10“ ist die 10 der …', 'Prozentwert', ['Grundwert', 'Prozentsatz', 'Exponent'], 'Prozentwert (Prozentanteil) = der Teil, der herauskommt.'],
   [2, 'nullpunkt', 'Wie heißt die Zahl 0 auf der Zahlengeraden?', 'Nullpunkt', ['Endpunkt', 'Mittelpunkt', 'Anfangswert'], 'Der Nullpunkt trennt positive und negative Zahlen.'],
   [2, 'normale', 'Was ist eine Normale zu einer Geraden g?', 'Eine Gerade im rechten Winkel zu g', ['Eine Gerade mit gleichem Abstand zu g', 'Eine Strecke durch den Mittelpunkt', 'Eine gebogene Linie'], 'Normal = im rechten Winkel.'],
   [2, 'parallele', 'Was ist eine Parallele zu einer Geraden g?', 'Eine Gerade mit überall gleichem Abstand zu g', ['Eine Gerade im rechten Winkel zu g', 'Eine Gerade, die g schneidet', 'Die Hälfte von g'], 'Parallele Geraden schneiden einander nie.'],
@@ -901,7 +901,7 @@ const FIX2 = [
   [3, 'winkelbuchstaben', 'Mit welchen Buchstaben benennt man Winkel meistens?', 'α, β, γ', ['a, b, c', 'A, B, C', 'x, y, z'], 'a, b, c sind meist Seiten, A, B, C Eckpunkte.'],
   [3, 'massstab', 'Maßstab 1 : 100. Das heißt: 1 cm auf dem Plan sind in Wirklichkeit …', '100 cm', ['10 cm', '1000 cm', '1 cm'], '100 cm sind 1 m.'],
   [3, 'pythagoras', 'Der Satz des Pythagoras gilt für …', 'rechtwinkelige Dreiecke', ['alle Dreiecke', 'alle Vierecke', 'Kreise'], 'a² + b² = c², wobei c die Hypotenuse ist.'],
-  [3, 'ellipse', 'Eine Ellipse sieht aus wie …', 'ein gedrückter Kreis (Oval)', ['ein Quadrat', 'ein Dreieck', 'eine Gerade'], 'Ein Kreis ist ein Sonderfall der Ellipse.'],
+  [3, 'ellipse', 'Eine Ellipse sieht aus wie …', 'ein gedrückter Kreis', ['ein Quadrat', 'ein Dreieck', 'eine Gerade'], 'Eine Ellipse ist ein Oval. Ein Kreis ist ein Sonderfall der Ellipse.'],
   [3, 'drehzylinder', 'Welcher Körper hat zwei Kreisflächen und einen Mantel?', 'Der Drehzylinder', ['Der Drehkegel', 'Die Kugel', 'Das Prisma'], 'Grund- und Deckfläche sind Kreise.'],
   [3, 'drehkegel', 'Welcher Körper hat eine Kreisfläche als Grundfläche und eine Spitze?', 'Der Drehkegel', ['Der Drehzylinder', 'Die Kugel', 'Der Quader'], 'Eine Eiswaffel ist ein Kegel.'],
   [3, 'pyramide', 'Welcher Körper hat ein Vieleck als Grundfläche und Dreiecke, die in einer Spitze zusammenlaufen?', 'Die Pyramide', ['Das Prisma', 'Der Drehzylinder', 'Die Kugel'], 'Die Seitenflächen laufen in der Spitze zusammen.'],
@@ -2381,7 +2381,7 @@ const RECHENFIT = 'https://ediqat.github.io/mathe/rechentrainer/', LERNRAUM = 'h
 let storageOk = true;
 // Fassung und Offline-Datei: bauen.js setzt FASSUNG ({nummer, datum}). Als heruntergeladene Datei (file:) fragt der
 // Trainer bei Internet nur die Versionsdatei der Webseite ab, ob es eine neuere Fassung gibt. Es werden keine Daten gesendet.
-const FASSUNG = {"nummer":"2026-12-08.2","datum":"2026-12-08"};
+const FASSUNG = {"nummer":"2026-12-08.3","datum":"2026-12-08"};
 const WEBSEITE = 'https://ediqat.github.io/mathe/kopfrechnen/';
 const OFFLINE = typeof location !== 'undefined' && location.protocol === 'file:';
 let neueFassung = null;
