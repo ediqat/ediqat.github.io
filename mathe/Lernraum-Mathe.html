@@ -836,6 +836,15 @@ table.fu-wt tr[data-fu-zeile]{cursor:pointer}
 .fu-rz .fu-rp{grid-column:2;color:var(--c2);font-weight:700}
 .fu-rz.fu-markp{background:var(--x-soft)}
 @media(max-width:520px){.fu-rz{grid-template-columns:1fr}.fu-rz .fu-rr,.fu-rz .fu-rp{grid-column:1}}
+
+/* Einsetzen klar getrennt: Term und Wert oben, Rechenweg Zeile für Zeile (Terme G3) */
+.tw-kopf,.tw-weg{display:flex;flex-direction:column;gap:.45em;margin:.3em 0}
+.tw-zeile{display:grid;grid-template-columns:6.2em 1fr;gap:.2em .8em;align-items:baseline;overflow-wrap:anywhere}
+.tw-lbl{font-size:.8em;font-weight:700;color:var(--muted,#667);text-transform:uppercase;letter-spacing:.03em}
+.tw-term{font-weight:800}
+.tw-weg+.tw-weg{margin-top:.9em}
+.tw-weg .tw-sep{padding-top:.45em;border-top:1.5px dashed var(--line)}
+@media(max-width:520px){.tw-zeile{grid-template-columns:1fr;gap:0}}
 </style>
 </head>
 <body>
@@ -1068,6 +1077,8 @@ UR.rnd = (a,b)=>a+Math.floor(Math.random()*(b-a+1));
 UR.pick = a => a[Math.floor(Math.random()*a.length)];
 UR.zahl = n => n<0?`${UR.M}${-n}`:String(n);                  // Zahl mit echtem Minus
 UR.esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Rechenweg Zeile für Zeile untereinander (Regel „Einsetzen klar trennen“, LEITFADEN): rows = [[Beschriftung, HTML, 'tw-sep'?], …]
+UR.wegZeilen = rows => `<div class="tw-weg">${rows.map(([l,h,c])=>`<div class="tw-zeile${c?' '+c:''}"><span class="tw-lbl">${l}</span><span>${h}</span></div>`).join('')}</div>`;
 // Trennzeichen zwischen den Teilen einer Antwort (Schritt 1; Schritt 2 / mehrere Fragen): Strichpunkt, nie Malpunkt
 // (sähe aus wie eine noch nicht fertige Rechnung, Lehrkraft 28.11.2026)
 UR.TRENNER = '; ';
@@ -2420,7 +2431,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-08.31","datum":"08.12.2026","pruefsumme":"c8d1d0ee86d2015d"};
+UR.version = {"nummer":"2026-12-10.1","datum":"10.12.2026","pruefsumme":"16e490f814a6cf39"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */
@@ -7779,6 +7790,18 @@ const kurve = art => KURVEN[art]();
 const kGanz = (b=4) => pick([...Array(2*b+1).keys()].map(i=>i-b).filter(x=>x));
 const kBruch = (nmin=2, nmax=5, zmax=4) => versuche(()=>{ const n=rnd(nmin,nmax), q=N([rnd(1,zmax)*pick([1,-1]), n]); return q[1]>1 ? q : null; });
 const ganz = q => N(q)[1]===1;
+/* Abwechslung der Steigung (Wunsch der Lehrkraft 08.12.2026): vorzeichenWechsel(schluessel) liefert +1 oder −1 und merkt es sich je Schlüssel;
+   nach zwei gleichen Vorzeichen in Folge kommt zwingend das andere (spätestens jedes dritte Mal wechselt es), sonst zufällig.
+   Einmal je Aufgabe außerhalb von versuche() aufrufen, danach k mit mitVorzeichen(k, v) anpassen.
+   Gleiche Bausteine für Aufgaben und Erklärungsbeispiele (V1, X2): je Verwendung ein eigener Schlüssel. */
+const VZ_VERLAUF = {};
+function vorzeichenWechsel(schluessel){
+  const h=VZ_VERLAUF[schluessel]||(VZ_VERLAUF[schluessel]=[]), n=h.length;
+  const v = n>=2&&h[n-1]===h[n-2] ? -h[n-1] : pick([1,-1]);
+  h.push(v); if(h.length>4) h.shift();
+  return v;
+}
+const mitVorzeichen = (k, v) => { const q=N(k); return (q[0]<0?-1:1)===v||q[0]===0 ? q : N([-q[0],q[1]]); };
 // Dezimalzahl (höchstens 2 Nachkommastellen) als Bruch
 const dezQ = x => N([Math.round(x*100), 100]);
 
@@ -7788,7 +7811,7 @@ const dezQ = x => N([Math.round(x*100), 100]);
    gleichungHinweis(k, d, i) → t.hinweisNach (kürzen, k und d vertauscht, Vorzeichen von k, Bruch umgedreht, d). */
 const gleichungFeld = (k, d) => [bruchFeld('k', k, {label:'k (Steigung)'}), bruchFeld('d', d, {label:'d (y-Achsenabschnitt)'})];
 const gleichungHTML = (felder, i=0, o={}) => `<div class="answer fu-gl"><span class="gl-menge">y =</span>${felder[i].feldHTML('z'+i)}<span class="gl-menge">x +</span>${felder[i+1].feldHTML('z'+(i+1))}</div>${o.ohneTasten?'':tastenHTML()}<p class="small muted fu-gl-hinweis">Schreibe d mit Vorzeichen: bei y = 2x − 3 ist d = −3.</p>`;
-function gleichungHinweis(k, d, i=0){
+function gleichungHinweis(k, d, i=0, o={}){
   k=N(k); d=N(d);
   const passt = (wert, roh) => bruchFeld('', wert).lesen(roh)===1;
   return erg => {
@@ -7799,8 +7822,9 @@ function gleichungHinweis(k, d, i=0){
     if(!a.zahlOk){
       if(k[0]&&passt(N([-k[0],k[1]]),a.roh)) return 'Prüfe das Vorzeichen von k: Steigt die Gerade, ist k positiv, fällt sie, ist k negativ.';
       if(Math.abs(k[0])!==1&&k[0]&&passt(N([k[1],k[0]]),a.roh)) return 'Prüfe k: Es ist die Änderung von y (nach oben oder unten) geteilt durch die Änderung von x (nach rechts).';
-      return 'Prüfe k: Wie viel ändert sich y, wenn x um 1 größer wird?';
+      return o.ohneNull ? 'Prüfe k: Nimm zwei Punkte der Tabelle und rechne (y2 − y1) : (x2 − x1).' : 'Prüfe k: Wie viel ändert sich y, wenn x um 1 größer wird?';
     }
+    if(o.ohneNull) return 'Prüfe d: x = 0 steht nicht in der Tabelle. Setze einen Punkt und dein k in y = k · x + d ein und löse nach d auf.';
     return 'Prüfe d: Das ist der y-Wert bei x = 0, dort schneidet die Gerade die y-Achse.';
   };
 }
@@ -8075,7 +8099,7 @@ UR.bindungen.push(app=>{
 });
 
 UR.funk = {N, W, Z, M, mischen, versuche, merk, esc, ohneBruch, qTextOhne, kText, rechtsText, gleichungT, gleichungQ, gleichungH, yWert, einsetzenT,
-  kGanz, kBruch, ganz, dezQ, gleichungFeld, gleichungHTML, gleichungHinweis,
+  kGanz, kBruch, ganz, dezQ, vorzeichenWechsel, mitVorzeichen, gleichungFeld, gleichungHTML, gleichungHinweis,
   tabelleHTML, tastenHTML, bruchFeld, kuerzHinweis, punktLesen, punktFeld, punkteHTML, verschieden, KURVEN, kurve,
   paarAnzahlFeld, paarMengeFeld, paarLesen, paarText, PAAR_TEXT, reglerGraph, RG_ARTEN, senkrechtTest,
   aufg:t=>UR.dreiecke.aufg(t)};
@@ -13775,7 +13799,7 @@ const {glied, summe, optionen, versuche, aufg, mischen, buchst} = UR.terme;
 const ROLLEN = ['Variable','Konstante','Koeffizient'];
 const derDie = r => r==='Koeffizient' ? 'der Koeffizient' : `die ${r}`;
 const NAMEN = ['Lea','Tom','Mia','Jonas','Emil','Sara'];
-const WARUM_ROLLE = 'Die Variable ist der Buchstabe (Platzhalter für einen veränderlichen Wert). Der Koeffizient ist die Zahl direkt vor der Variablen, das Vorzeichen gehört dazu. Die Konstante ist eine Zahl allein (fixer Wert).';
+const WARUM_ROLLE = 'Die Variable ist der Buchstabe (Platzhalter für einen veränderlichen Wert). Der Koeffizient ist die Zahl direkt vor der Variablen, das Vorzeichen gehört dazu. Die Konstante ist eine Zahl allein (fixer Wert), auch bei ihr gehört das Vorzeichen dazu: In 3x − 5 ist die Konstante −5.';
 
 // Term k·v + c in zufälliger Reihenfolge; Koeffizient und Konstante verschieden, damit „Was ist 7?“ eindeutig ist
 // o.kvorn: Glied mit Variable vorn (true/false, sonst zufällig); o.kNeg: Koeffizient negativ
@@ -13906,10 +13930,11 @@ const typen = {
         optionen:labels.map((l,i)=>[i===richtig?'ja':'n'+i,l]), ans:'ja', pruef:'stimmt', aussage:{art, term:t.text, teil, behauptet}, why:WARUM_ROLLE});
     }
     if(art==='vorzeichen'){
-      const t=versuche(()=>{const x=termTeile();return x.k<0?x:null}), richtig=Math.random()<.4, gesagt=richtig?t.k:-t.k;
-      return aufg({kind:'twahl', text:true, form, q:`${name}: „In ${t.text} ist der Koeffizient ${R(gesagt)}.“`, lead:'Stimmt das?',
-        optionen:[[richtig?'ja':'n0','Stimmt.'],[richtig?'n1':'ja',`Stimmt nicht: Der Koeffizient ist ${R(-gesagt)}.`]], ans:'ja', pruef:'stimmt',
-        aussage:{art, term:t.text, teil:R(gesagt), behauptet:'Koeffizient'}, why:'Das Vorzeichen gehört zum Koeffizienten.'});
+      const rolleV=pick(['Koeffizient','Konstante']), wert=x=>rolleV==='Koeffizient'?x.k:x.c;
+      const t=versuche(()=>{const x=termTeile();return wert(x)<0?x:null}), richtig=Math.random()<.4, gesagt=richtig?wert(t):-wert(t);
+      return aufg({kind:'twahl', text:true, form, q:`${name}: „In ${t.text} ist ${derDie(rolleV)} ${R(gesagt)}.“`, lead:'Stimmt das?',
+        optionen:[[richtig?'ja':'n0','Stimmt.'],[richtig?'n1':'ja',`Stimmt nicht: ${derDie(rolleV).replace(/^d/,'D')} ist ${R(-gesagt)}.`]], ans:'ja', pruef:'stimmt',
+        aussage:{art, term:t.text, teil:R(gesagt), behauptet:rolleV}, why:`Das Vorzeichen gehört dazu: In ${t.text} ist ${derDie(rolleV)} ${R(wert(t))}.`});
     }
     const t=termTeile(), gl=Math.random()<.5, q=gl?`${t.text} = ${R(rnd(-60,60))}`:t.text, sagt=pick(['Term','Gleichung']);
     const istTerm=!gl, stimmt=(sagt==='Term')===istTerm;
@@ -13965,8 +13990,9 @@ const plusHint = 'Begriffe-Paare · Formeln aus dem Alltag';
 
 /* ---------- Erklärung ---------- */
 function farbig(t){   // Teile des Terms einfärben wie im Mathe Know How
-  const gk=`<span class="tc">${R(t.k)}</span><span class="tv">${t.v}</span>`, zk=`<span class="tc">${Math.abs(t.k)}</span><span class="tv">${t.v}</span>`;
-  return t.kvorn ? `${gk} ${t.c<0?M:'+'} <span class="tk">${Math.abs(t.c)}</span>` : `<span class="tk">${R(t.c)}</span> ${t.k<0?M:'+'} ${zk}`;
+  // das Vorzeichen gehört zum Koeffizienten und zur Konstanten, deshalb liegt es im gefärbten Teil
+  const gk=`<span class="tc">${R(t.k)}</span><span class="tv">${t.v}</span>`, zk=`<span class="tc">${t.k<0?M:'+'} ${Math.abs(t.k)}</span><span class="tv">${t.v}</span>`;
+  return t.kvorn ? `${gk} <span class="tk">${t.c<0?M:'+'} ${Math.abs(t.c)}</span>` : `<span class="tk">${R(t.c)}</span> ${zk}`;
 }
 const erklaerung = {
   beispiele: ()=>({term:termTeile()}),
@@ -13976,7 +14002,7 @@ const erklaerung = {
       <p class="exhead">Beispiel: ${farbig(E.term)}</p>
       <ul class="moves"><li><span class="tv">Variable</span> (${E.term.v}): Platzhalter für einen veränderlichen Wert</li>
         <li><span class="tc">Koeffizient</span> (${R(E.term.k)}): Zahl, die als Faktor direkt vor der Variablen steht. Das Vorzeichen gehört dazu.</li>
-        <li><span class="tk">Konstante</span> (${R(E.term.c)}): fixer Wert, eine Zahl allein</li></ul>
+        <li><span class="tk">Konstante</span> (${R(E.term.c)}): fixer Wert, eine Zahl allein. Das Vorzeichen gehört dazu: ${E.term.c<0?`In ${E.term.text} ist die Konstante ${R(E.term.c)}, nicht ${Math.abs(E.term.c)}.`:`Stünde davor ein Minus, wäre es ${M}${E.term.c}, zum Beispiel ${M}5 in 3x ${M} 5.`}</li></ul>
       <button class="newex" data-newex="term">Neues Beispiel</button></div>
     <div class="rule"><h3>Term oder Gleichung?</h3>
       <p><b>Term:</b> ein Rechenausdruck ohne =, z. B. 3·y + 28.</p>
@@ -14325,7 +14351,8 @@ const typen = {
       const terme=mischen(pool).slice(0,rnd(3,4)), ein=t=>einsetzen(t,x,[w,1]);
       return aufg({kind:'felder', form:terme.length===3?'drei_terme':'vier_terme', q:`${x} = ${R(w)}`, lead:'Berechne den Wert der Terme im Kopf!', wertText:R(w), variable:x,
         felder:terme.map(t=>({label:t, modus:'zahl', ans:qText(wertVon(ein(t)))})), tasten:[M], pruef:'tabelle',
-        why:REGEL4, steps:terme.map(t=>`${ein(t)} = ${qText(wertVon(ein(t)))}`).join(' · ')});
+        why:REGEL4, steps:terme.map(t=>`${ein(t)} = ${qText(wertVon(ein(t)))}`).join(' · '),
+        stepsh:UR.wegZeilen([['Einsetzen',`${x} = ${R(w)}`]])+terme.map(t=>UR.wegZeilen([['Term',UR.esc(t)],['Rechnung',`${UR.esc(ein(t))} = <b>${qText(wertVon(ein(t)))}</b>`,'tw-sep']])).join('')});
     });
   },
   // G3-N01 (Plus) Fehler finden
@@ -14411,7 +14438,11 @@ function termwert(){
     const ans=qText(wertVon(mid));
     if(falsch.some(f=>{try{const z=wertVon(f);return z[0]===wertVon(mid)[0]&&z[1]===wertVon(mid)[1]}catch(e){return true}})) return null;
     const auswahl=mischen([mid,...falsch]); if(new Set(auswahl).size<3) return null;
-    return aufg({kind:'termzwei', form, q:`${term} für ${x} = ${wT}`, ausdruck:term, variable:x, wertText:wT, ans, modus:'zahl', midModus:'einsetzen',
+    const esc=UR.esc;
+    // Term und eingesetzter Wert getrennt vom Rechenweg (Regel „Einsetzen klar trennen“, STAND.md)
+    const qh=`<div class="tw-kopf"><div class="tw-zeile"><span class="tw-lbl">Term</span><span class="tw-term">${esc(term)}</span></div><div class="tw-zeile"><span class="tw-lbl">Einsetzen</span><span class="tw-term">${x} = ${esc(wT)}</span></div></div>`;
+    const stepsh=`<div class="tw-weg"><div class="tw-zeile"><span class="tw-lbl">Term</span><span>${esc(term)}</span></div><div class="tw-zeile"><span class="tw-lbl">Einsetzen</span><span>${x} = ${esc(wT)}</span></div><div class="tw-zeile tw-sep"><span class="tw-lbl">Rechnung</span><span>${esc(mid)}</span></div><div class="tw-zeile"><span class="tw-lbl">Ergebnis</span><span><b>${esc(ans)}</b></span></div></div>`;
+    return aufg({kind:'termzwei', form, q:`${term} für ${x} = ${wT}`, qh, stepsh, ausdruck:term, variable:x, wertText:wT, ans, modus:'zahl', midModus:'einsetzen',
       optionen:auswahl, pre:{ans:mid, label:'Schritt 1: Welche Zeile zeigt richtig eingesetzt?'}, midLabel:'Zahl eingesetzt',
       schritt:'Einsetzen', alleinText:'Ab der nächsten Aufgabe setzt du selbst ein.', lead:'Berechne den Wert des Terms!', tasten:['(',')','·','²',M],
       eingabeHinweis:'Kommazahlen mit Komma, z. B. 4,97', pruef:'wert', why:REGEL4, steps:`${mid} = ${ans}`});
@@ -14451,7 +14482,7 @@ const erklaerung = {
       <div class="ex">${E.mal.steps}</div><button class="newex" data-newex="mal">Neues Beispiel</button></div>
     <div class="rule"><h3>Regel 4: Wert eines Terms</h3>
       <p>${REGEL4}</p>
-      <div class="ex">${E.wert.q}: ${E.wert.steps}</div><button class="newex" data-newex="wert">Neues Beispiel</button></div>
+      <div class="ex">${E.wert.stepsh}</div><button class="newex" data-newex="wert">Neues Beispiel</button></div>
     <p class="small muted">Das ist dieselbe Methode wie in deinem Mathe Know How Terme.</p>
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`
 };
@@ -14632,7 +14663,7 @@ const typen = {
       if(!richtig&&lw[0]===rw[0]) return null;
       return aufg({kind:'twahl', text:true, form, q:`${l} = ${r}`, lead:`Stimmt das? Mach die Probe mit ${v} = ${w}.`, wertText:String(w), variable:v,
         optionen:[['ja','stimmt'],['nein','stimmt nicht']], ans:richtig?'ja':'nein', pruef:'probe',
-        why:`Links: ${einsetzen(l,v,[w,1])} = ${qText(lw)}. Rechts: ${einsetzen(r,v,[w,1])} = ${qText(rw)}.`});
+        why:UR.wegZeilen([['Einsetzen',`${v} = ${w}`],['Links',einsetzen(l,v,[w,1])],['',`= ${qText(lw)}`],['Rechts',einsetzen(r,v,[w,1])],['',`= ${qText(rw)}`]])});
     });
   },
   // V1-N03 (Plus) Fehler finden
@@ -18853,11 +18884,11 @@ const typen = {
       for(const y of mischen(kand)){ if(zahlen.length===4) break; if(G.abbrechend(y,2)&&!zahlen.some(z=>qg(z,y))) zahlen.push(y); }
       if(zahlen.length<4) return null;
       const opt=mischen(zahlen.map((z,i)=>['o'+i, qt(z)]));
-      const zeile = z => { const w=wert(e.l,{[e.v]:z}); return `${H(txt(e.l,{ein:{[e.v]:z}}))} = ${H(qt(w))} ${qg(w,c)?`= ${qt(c)} ✓ (w. A.)`:`≠ ${qt(c)}`}`; };
+      const zeile = z => { const w=wert(e.l,{[e.v]:z}); return UR.wegZeilen([['Einsetzen',`${e.v} = ${H(qt(z))}`],['Rechnung',`${H(txt(e.l,{ein:{[e.v]:z}}))} = ${H(qt(w))}`],['Vergleich',qg(w,c)?`${H(qt(w))} = ${H(qt(c))} ✓ wahre Aussage`:`${H(qt(w))} ≠ ${H(qt(c))} ✗`,'tw-sep']]); };
       return UR.dreiecke.aufg({kind:'fragen', form, q:`Welche Zahl ist die Lösung der Gleichung ${gl(e.l,Z(c),{q:true})}?`, qh:`Welche Zahl ist die Lösung der Gleichung?<div class="ex">${H(gl(e.l,Z(c)))}</div>`,
         lead:'Setze die Zahlen ein!', pruef:'einsetzen', daten:{l:e.l, c, v:e.v, zahlen},
         gruppen:[{optionen:opt, ans:'o0'}],
-        why:`Eingesetzt für ${e.v}:<br>${zahlen.map(zeile).join('<br>')}<br>Nur ${qt(x)} ergibt eine wahre Aussage.`});
+        why:`Eingesetzt für ${e.v}:${zahlen.map(zeile).join('')}Nur ${qt(x)} ergibt eine wahre Aussage.`});
     });
   }
 };
@@ -19285,7 +19316,7 @@ const kurzX = s => { const p=Tm.poly(eingabeVon(s)); return G.linT([p.x1||[0,1],
 // Kontrolle: Lösung eingesetzt, beide Seiten
 function kontrolle(L, R, v, x){
   const ein = s => Tm.einsetzen(s, v, x), l=wertVon(ein(L)), r=wertVon(ein(R));
-  return `Zur Kontrolle: ${esc(v)} = ${H(qt(x))}. Links ${H(ein(L))} = ${H(qt(l))}, rechts ${H(ein(R))} = ${H(qt(r))}.`;
+  return `Zur Kontrolle:${UR.wegZeilen([['Einsetzen',`${esc(v)} = ${H(qt(x))}`],['Links',`${H(ein(L))} = ${H(qt(l))}`],['Rechts',`${H(ein(R))} = ${H(qt(r))}`]])}`;
 }
 const fertig = t => { t.hinweisNach = G.hinweisAus(t); return UR.dreiecke.aufg(t); };
 const glFeld = (e, label='Gleichung') => G.gleichungFeld(label, {x:e.x, v:e.benannt?e.v:undefined, vars:[e.v], ans:eingabeVon(`${e.L} = ${e.R}`)});
@@ -19666,7 +19697,7 @@ const typen = {
       qh:`Stelle eine Formel für den Umfang auf und berechne ihn für ${esc(wt)}!`, text:true, pruef:'einsetzen', daten:{f, w, ein},
       bild:umfangBild(f,false), loesungBild:umfangBild(f,true),
       felder:[G.formelFeld('Formel', 'u', f.uT.replace(/−/g,'-'), {vars:varsVon(f)}), {label:'Umfang', ans:qz(U), exakt:true, einheit:ein, ansText:`u = ${qt(U)} ${ein}`}],
-      why:`${f.versteckt.map(i=>lueckeText(f,i)).join(' ')} u = ${H(f.uT)}. Eingesetzt: u = ${H(Tm.einsetzen(f.uT, f.hv, w[f.hv]).replace(new RegExp(f.vv,'g'), f.vv===f.hv?f.vv:`(${qt(w[f.vv])})`))} = ${qt(U)} ${ein}.`});
+      why:`${f.versteckt.map(i=>lueckeText(f,i)).join(' ')} ${UR.wegZeilen([['Formel',`u = ${H(f.uT)}`],['Einsetzen',`u = ${H(Tm.einsetzen(f.uT, f.hv, w[f.hv]).replace(new RegExp(f.vv,'g'), f.vv===f.hv?f.vv:`(${qt(w[f.vv])})`))}`],['Ergebnis',`<b>u = ${qt(U)} ${ein}</b>`,'tw-sep']])}`});
   },
   // V1-A07 (Plus) Preise und Einkauf
   preise(ctx){
@@ -21406,7 +21437,7 @@ function rechnen(o, ctx){
     pre:{ans:'f0', optionen:opt, klasse:'lang'},
     schritt:'Formel wählen', alleinText:'Ab der nächsten Aufgabe wählst du die Formel und rechnest gleich weiter.',
     why:`${o.why} Die Formel: ${o.richtig[0]}.${o.gr==='A'?' Eine Fläche hat eine Einheit hoch 2.':' Ein Umfang ist eine Länge (ohne ²).'}`,
-    stepsh:`${umr?umr+'; ':''}${o.richtig[0]} = ${o.einsetzen(W)} = ${D(soll)} ${ein}`});
+    stepsh:UR.wegZeilen([...(umr?[['Umrechnen',umr]]:[]),['Formel',o.richtig[0]],['Einsetzen',`${o.gr} = ${o.einsetzen(W)}`],['Ergebnis',`<b>${o.gr} = ${D(soll)} ${ein}</b>`,'tw-sep']])});
 }
 // Bild mit Lage: gerade oder leicht bzw. ganz gedreht
 const drehung = (ganz) => ganz ? rnd(0,359) : pick([0,0,rnd(-20,20)]);
@@ -22409,7 +22440,7 @@ const typen = {
         s1:{label:'Schritt 1: Welche Formel passt?', kurz:'Formel', art:'wahl', wahl:opt, ans:'f0', ansText:F.formel, klasse:'lang'},
         s2:Object.assign(einheitFeld({label:'Schritt 2: Ergebnis mit Einheit', fehler}, k), feld),
         pre:{ans:'f0', optionen:opt, klasse:'lang'}, schritt:'Formel wählen', alleinText:'Ab der nächsten Aufgabe wählst du die Formel und rechnest gleich weiter.',
-        why:`Forme die Flächenformel um: ${F.grund}${F.um}.`, stepsh:`${F.grund}${F.um}; ${F.formel} = ${F.einsetzen(x)} ${feld.fallB?'=':'≈'} ${feld.fallB?T(feld.wert):dText(feld.wert,kk)} ${k}`});
+        why:`Forme die Flächenformel um: ${F.grund}${F.um}.`, stepsh:UR.wegZeilen([['Umformen',`${F.grund}${F.um}`],['Formel',F.formel],['Einsetzen',`${F.gesH} = ${F.einsetzen(x)}`],['Ergebnis',`<b>${F.gesH} ${feld.fallB?'=':'≈'} ${feld.fallB?T(feld.wert):dText(feld.wert,kk)} ${k}</b>`,'tw-sep']])});
     });
   },
   // V2-A03 Diagonale in Rechteck und Quadrat
@@ -25271,7 +25302,7 @@ function tabDaten(form, leicht){
   });
 }
 // Rechnung je Zeile als HTML
-const rechnungH = (D, mark=[]) => `<div class="fu-rechnung">${D.xs.map((x,i)=>`<div class="fu-rz${mark.includes(i)?' fu-markp':''}"><div class="fu-rx">x = ${Z(x)}</div><div class="fu-rr ex">${H(einsetzenT(D.k,D.d,x))}</div><div class="fu-rp">→ Punkt (${Z(x)}|${H(qt(D.ys[i]))})</div></div>`).join('')}</div>`;
+const rechnungH = (D, mark=[]) => `<div class="fu-rechnung">${D.xs.map((x,i)=>`<div class="fu-rz${mark.includes(i)?' fu-markp':''}"><div class="fu-rx">x = ${Z(x)}</div><div class="fu-rr ex">${H(einsetzenT(D.k,D.d,x,{fn:true}))}</div><div class="fu-rp">→ Punkt (${Z(x)}|${H(qt(D.ys[i]))})</div></div>`).join('')}</div>`;
 // Papierfassung: Tabelle mit leeren y-Zellen, Lösung mit Werten
 const tabPapier = t => ({aufgabe:`${UR.papier.angabe(t)}${tabelleHTML(t.xs, null)}`, loesung:tabelleHTML(t.xs, t.ys), lead:t.lead||undefined, aufwand:2});
 
@@ -25290,7 +25321,7 @@ const typen = {
     const felder=D.xs.map((x,i)=>bruchFeld('y', D.ys[i], {label:`y bei x = ${Z(x)}`, ansText:`${Z(x)} → ${qTextOhne(D.ys[i])}`, ansHTML:`${Z(x)} → ${H(qt(D.ys[i]))}`}));
     const hinweisNach = erg => { const i=erg.findIndex(x=>!x.zahlOk); if(i<0) return '';
       if(erg[i].wertOk&&!erg[i].formOk) return 'Der Wert stimmt. Kürze den Bruch noch.';
-      return `Rechne nach: x = ${Z(D.xs[i])}: ${ohneBruch(einsetzenT(D.k,D.d,D.xs[i]))}`; };
+      return `Rechne nach: ${ohneBruch(einsetzenT(D.k,D.d,D.xs[i],{fn:true}))}`; };
     return aufg({kind:'zahlen', form, text:true, k:D.k, d:D.d, xs:D.xs, ys:D.ys,
       q:`Fülle die Wertetabelle aus: ${gleichungQ(D.k,D.d)}, x = ${D.xs.map(Z).join('; ')}`, qh:`Fülle die Wertetabelle aus!<br>${gleichungH(D.k,D.d)}`,
       lead:leicht?MERK_TAB:'', felder, felderHTML:t=>`<div class="answer">${tabelleHTML(t.xs, null, {felder:t.felder})}${tastenHTML()}</div>`, hinweisNach,
@@ -25317,7 +25348,7 @@ const typen = {
     return aufg({kind:'zahlen', form, text:true, k, d, gitter:pk, q, qh:angabeH, lead:leicht?merk(`Punkt 1 (0|${Z(W(d))}) ist schon gesetzt. Setze noch einen Punkt der Geraden, z. B. für x = 1.`):'',
       felder, felderHTML:t=>punkteHTML(t.felder, ksO), zusammen:verschieden, zusammenHinweis:'Die beiden Punkte müssen verschieden sein.',
       papier:t=>({aufgabe:UR.papier.mitBild(UR.papier.angabe(t), ksSVG({})), loesung:loesungBild, lead:'Zeichne den Graphen!', aufwand:2, statt:false}),
-      loesungBild, why:`Richtig ist jeder Punkt auf der grünen Geraden, z. B. (${Z(b0[0])}|${Z(b0[1])}) und (${Z(b1[0])}|${Z(b1[1])}).${tabX?'':` Rechnung: ${H(einsetzenT(k,d,b1[0]))}.`}`});
+      loesungBild, why:`Richtig ist jeder Punkt auf der grünen Geraden, z. B. (${Z(b0[0])}|${Z(b0[1])}) und (${Z(b1[0])}|${Z(b1[1])}).${tabX?'':` Rechnung: ${H(einsetzenT(k,d,b1[0],{fn:true}))}.`}`});
   },
   // G2-A04 Wertetabelle und Graph auf Papier
   papier(ctx){
@@ -25379,7 +25410,7 @@ const typen = {
         q:`In der Wertetabelle zu ${gleichungQ(D.k,D.d)} ist ein Fehler: ${D.xs.map((xx,j)=>`${Z(xx)} → ${qTextOhne(ys[j])}`).join(', ')}. Finde und verbessere ihn!`,
         qh:`In der Wertetabelle zu ${gleichungH(D.k,D.d)} ist ein Fehler. Finde und verbessere ihn!${tabelleHTML(D.xs, ys)}`, lead:'Wähle die falsche Zeile und gib den richtigen y-Wert an!',
         felder, nachFeldern:tastenHTML(), hinweisNach:kuerzHinweis(),
-        why:`${tabelleHTML(D.xs, D.ys, {mark:[i]})}<p>x = ${Z(x)}: ${H(einsetzenT(D.k,D.d,x))}${form==='d_vergessen'?' (d nicht vergessen)':form==='vorzeichen'?' (auf das Vorzeichen achten)':' (k ist ein Bruch: mal Zähler, durch Nenner)'}.</p>`});
+        why:`${tabelleHTML(D.xs, D.ys, {mark:[i]})}<p>${H(einsetzenT(D.k,D.d,x,{fn:true}))}${form==='d_vergessen'?' (d nicht vergessen)':form==='vorzeichen'?' (auf das Vorzeichen achten)':' (k ist ein Bruch: mal Zähler, durch Nenner)'}.</p>`});
     });
   },
   // G2-N01 (Plus) Werte am Graphen ablesen
@@ -25472,9 +25503,9 @@ UR.kompetenzAnmelden({id:'M-Funk-G2', typen, stationen, kern, leicht, plus, plus
 (function(UR){
 const {rnd, pick} = UR;
 const F = UR.funk;
-const {N, W, Z, M, mischen, versuche, merk, gleichungQ, gleichungH, yWert, tabelleHTML, gleichungFeld, gleichungHTML, gleichungHinweis, kGanz, kBruch, ganz, dezQ, aufg} = F;
+const {N, W, Z, M, mischen, versuche, merk, gleichungQ, gleichungH, yWert, tabelleHTML, gleichungFeld, gleichungHTML, gleichungHinweis, kGanz, kBruch, ganz, dezQ, vorzeichenWechsel, mitVorzeichen, aufg} = F;
 const {ksSVG} = UR.mathe;
-const {qt, H} = UR.glei;
+const {qt, H, qs, qm} = UR.glei;
 const MERK_TAB = merk('Zuerst d: So viel ist y bei x = 0. Dann k: Setze einen zweiten Punkt in y = k · x + d ein und löse nach k auf.');
 const MERK_GRAPH = merk('Zuerst d: Dort schneidet die Gerade die y-Achse. Dann k mit dem Steigungsdreieck: nach rechts (Nenner), nach oben oder unten (Zähler).');
 const par = q => N(q)[0]<0 ? `(${qt(N(q))})` : qt(N(q));
@@ -25482,15 +25513,18 @@ const par = q => N(q)[0]<0 ? `(${qt(N(q))})` : qt(N(q));
 const KDEZ = [[1,2],[3,2],[5,2],[-1,2],[-3,2],[-5,2]];
 
 /* ---------- Zahlen ---------- */
-// Gleichung für die Wertetabelle (A01): k, d und die x-Werte (x = 0 immer dabei, außer beim Preis pro Stück)
-function tabDaten(form, leicht){
+// Gleichung für die Wertetabelle (A01): k, d und die x-Werte (x = 0 dabei, außer beim Preis pro Stück und in der Form „ohne0“:
+// dort kann d nicht abgelesen werden, k kommt aus zwei Punkten, d durch Einsetzen). v = Vorzeichen von k (Abwechslung, siehe vorzeichenWechsel)
+function tabDaten(form, leicht, v){
   return versuche(()=>{
     let k, d, xs, n=rnd(2,4);
     const rest = (pool, m) => mischen(pool.filter(x=>x!==0)).slice(0, m);
     if(leicht){ k=[kGanz(3),1]; d=form==='homogen'?[0,1]:[pick([-4,-3,-2,-1,1,2,3,4]),1]; xs=[0, pick([1,2])]; }
     else if(form==='homogen'){ k=pick([()=>[kGanz(5),1], ()=>N(pick(KDEZ)), ()=>kBruch(2,4,3)])(); d=[0,1]; const v=k[1]; xs=[0, ...rest([-4,-3,-2,-1,1,2,3,4,5,6].map(x=>x*v), n-1)]; }
     else if(form==='inhomogen'){ k=[kGanz(4),1]; d=[pick([-5,-4,-3,-2,-1,1,2,3,4,5]),1]; xs=[0, ...rest([-3,-2,-1,1,2,3,4,5], n-1)]; }
+    else if(form==='ohne0'){ k=Math.random()<.35?kBruch(2,4,3):[kGanz(4),1]; d=[pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]),1]; const m=k[1]; xs=rest([-3,-2,-1,1,2,3,4,5].map(x=>x*m), n).sort((a,b)=>a-b); }
     else { k=Math.random()<.5?kBruch(2,5,4):N(pick(KDEZ)); d=Math.random()<.5?[rnd(-5,5),1]:N([(2*rnd(0,3)+1)*pick([1,-1]),2]); const v=k[1]; xs=[0, ...rest([-2,-1,1,2,3].map(x=>x*v), n-1)]; }
+    if(v) k=mitVorzeichen(k, v);
     const ys=xs.map(x=>yWert(k,d,x));
     return ys.every(y=>Math.abs(W(y))<=24&&N(y)[1]<=5) ? {k:N(k), d:N(d), xs, ys} : null;
   });
@@ -25505,24 +25539,29 @@ const SACH_INH = [
   {kopf:['Zeit (h)','Kosten (€)'], d:[20,30,45,60], k:[15,25,40,48], xs:[1,2,3,4,5,6]},
   {kopf:['Tage','Gesamtkosten (€)'], d:[10,15,20,25], k:[4,5,8,12], xs:[1,2,3,4,5,7]}];
 function sachDaten(){
-  const hom=Math.random()<.5, S=pick(hom?SACH_HOM:SACH_INH), k=dezQ(pick(S.k)), d=hom?[0,1]:dezQ(pick(S.d));
-  const xs = hom ? mischen(S.xs).slice(0, rnd(2,3)).sort((a,b)=>a-b) : [0, ...mischen(S.xs).slice(0, rnd(1,3))];
+  const hom=Math.random()<.5, S=pick(hom?SACH_HOM:SACH_INH), k=dezQ(pick(S.k)), d=hom?[0,1]:dezQ(pick(S.d)), ohne0=!hom&&Math.random()<.5;
+  const xs = hom||ohne0 ? mischen(S.xs).slice(0, rnd(2,3)).sort((a,b)=>a-b) : [0, ...mischen(S.xs).slice(0, rnd(1,3))];
   return {k, d, xs, ys:xs.map(x=>yWert(k,d,x)), kopf:S.kopf, hom};
 }
 // Rechenweg als HTML
 function wegH(D){
   const {k, d, xs, ys}=D, i0=xs.indexOf(0), i=xs.findIndex(x=>x!==0);
   let s='';
-  if(i0<0) s=`<p>Es gibt keine Grundgebühr, also ist d = 0. Dann ist k = y : x = ${H(qt(ys[i]))} : ${Z(xs[i])} = ${H(qt(k))}.</p>`;
+  if(i0<0&&!d[0]) s=`<p>Es gibt keine Grundgebühr, also ist d = 0. Dann ist k = y : x = ${H(qt(ys[i]))} : ${Z(xs[i])} = ${H(qt(k))}.</p>`;
+  else if(i0<0){   // x = 0 fehlt: k aus zwei Punkten, dann d durch Einsetzen
+    const j=xs.findIndex((x,jj)=>jj!==i), dy=qs(ys[j],ys[i]), dx=Z(xs[j]-xs[i]);
+    s=`<p>x = 0 steht nicht in der Tabelle, also kannst du d nicht ablesen. Rechne zuerst k aus zwei Punkten: Punkte (${Z(xs[i])}|${H(qt(ys[i]))}) und (${Z(xs[j])}|${H(qt(ys[j]))}).</p>`+
+      `<p>k = Änderung von y : Änderung von x = (${H(qt(ys[j]))} − ${H(par(ys[i]))}) : (${Z(xs[j])} − ${xs[i]<0?'('+Z(xs[i])+')':Z(xs[i])}) = ${H(qt(dy))} : ${dx} = ${H(qt(k))}.</p>`+
+      `<p>Dann d: Setze einen Punkt, z. B. (${Z(xs[i])}|${H(qt(ys[i]))}), und k in y = k · x + d ein: ${H(`y(${Z(xs[i])}) = ${qt(ys[i])}`)}, also ${H(qt(ys[i]))} = ${H(par(k))} · ${xs[i]<0?'('+Z(xs[i])+')':Z(xs[i])} + d, also d = ${H(qt(ys[i]))} − ${H(par(qm(k,[xs[i],1])))} = ${H(qt(d))}.</p>`; }
   else { s=`<p>d ist der y-Wert bei x = 0: d = ${H(qt(d))}.</p>`;
-    s+=`<p>Zweiter Punkt (${Z(xs[i])}|${H(qt(ys[i]))}) einsetzen: ${H(qt(ys[i]))} = k · ${Z(xs[i])} + ${H(par(d))}, also k = (${H(qt(ys[i]))} − ${H(par(d))}) : ${Z(xs[i])} = ${H(qt(k))}.</p>`; }
+    s+=`<p>Zweiter Punkt (${Z(xs[i])}|${H(qt(ys[i]))}) einsetzen: ${H(`y(${Z(xs[i])})`)} = ${H(qt(ys[i]))} = k · ${Z(xs[i])} ${d[0]<0?'−':'+'} ${H(qt([Math.abs(d[0]),d[1]]))}, also k = (${H(qt(ys[i]))} − ${H(par(d))}) : ${Z(xs[i])} = ${H(qt(k))}.</p>`; }
   return `${s}<p>Funktionsgleichung: ${gleichungH(k,d,{farbig:true})}</p>`;
 }
 const papierGl = (t, k, d, lead) => ({aufgabe:UR.papier.mitBild(`${UR.papier.angabe(t)}${UR.papier.linie('y =')}`, t.bild), loesung:gleichungH(k,d), lead, aufwand:2});
 
 /* ---------- Geraden für Graphen (A02, A03, N01) ---------- */
 // Gerade durch (0|d) und (n|d + a) mit Gitterpunkten im Bereich −6 … 6
-function geradeDaten(form){
+function geradeDaten(form, v){   // v = gewünschtes Vorzeichen von k (vorzeichenWechsel), 0 = egal
   return versuche(()=>{
     let k, d;
     if(form==='homogen_dreieck'){ k=Math.random()<.5?[kGanz(3),1]:kBruch(2,5,4); d=[0,1]; }
@@ -25530,7 +25569,7 @@ function geradeDaten(form){
     else if(form==='k_negativ'){ k=Math.random()<.5?[-rnd(1,3),1]:N([-rnd(1,4), rnd(2,5)]); d=[rnd(-5,5),1]; }
     else if(form==='k_bruch'){ k=kBruch(2,5,4); d=[rnd(-4,4),1]; }
     else { k=[kGanz(2),1]; d=N([(2*rnd(0,3)+1)*pick([1,-1]),2]); }   // d_komma
-    k=N(k); if(form==='k_bruch'&&k[1]===1) return null;
+    k=v?mitVorzeichen(k,v):N(k); if(form==='k_bruch'&&k[1]===1) return null;
     const dw=W(d), y1=dw+W(k)*k[1];
     const links=dw-W(k)*k[1];
     return k[1]<=5&&Math.abs(y1)<=6&&(Math.abs(links)<=6||k[1]>3) ? {k, d:N(d)} : null;
@@ -25549,23 +25588,25 @@ const wegGraph = (k, d) => `<p>d: Die Gerade schneidet die y-Achse bei ${H(qt(d)
 const typen = {
   // V1-A01 Gleichung aus der Wertetabelle
   tabelle(ctx){
-    const leicht=ctx&&ctx.leicht, w=pick(['homogen','inhomogen','k_bruch','sach']);
-    const form = leicht ? pick(['homogen','inhomogen']) : w;
-    const D = form==='sach' ? sachDaten() : tabDaten(form, leicht);
+    const leicht=ctx&&ctx.leicht, v=vorzeichenWechsel(leicht?'V1-tab-leicht':'V1-tab');
+    // Preise und Mengen steigen immer: Sachtabellen nur, wenn k positiv an der Reihe ist
+    const form = leicht ? pick(['homogen','inhomogen']) : pick(v>0 ? ['homogen','inhomogen','k_bruch','ohne0','ohne0','sach'] : ['homogen','inhomogen','k_bruch','ohne0','ohne0']);
+    const D = form==='sach' ? sachDaten() : tabDaten(form, leicht, v);
+    const ohne0 = !D.xs.includes(0) && D.d[0]!==0;
     const kopf = form==='sach' ? D.kopf : null;
     const felder=gleichungFeld(D.k, D.d);
-    const tipp = '(Tipp: Ermittle zuerst d, dann k)';
+    const tipp = ohne0 ? '(Tipp: x = 0 fehlt. Berechne zuerst k aus zwei Punkten, dann d)' : '(Tipp: Ermittle zuerst d, dann k)';
     const keinD = form==='sach'&&D.hom ? ' Es gibt keine Grundgebühr.' : '';
     return aufg({kind:'zahlen', form, text:true, k:D.k, d:D.d, xs:D.xs, ys:D.ys,
       q:`Bestimme die zugehörige Funktionsgleichung zur Wertetabelle: x = ${D.xs.map(Z).join('; ')}, y = ${D.ys.map(y=>qt(y)).join('; ').replace(/\//g,' durch ')}!${keinD} ${tipp}`,
       qh:`Bestimme die zugehörige Funktionsgleichung!${keinD}<br><span class="small muted">${tipp}</span>${tabelleHTML(D.xs, D.ys, {kopf})}`,
-      lead:leicht?MERK_TAB:'', felder, felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(D.k, D.d),
+      lead:leicht?MERK_TAB:'', felder, felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(D.k, D.d, 0, {ohneNull:ohne0}),
       papier:t=>papierGl(t, D.k, D.d, 'Bestimme die Funktionsgleichung!'), why:wegH(D)});
   },
   // V1-A02 Gleichung aus dem Graphen
   graph(ctx){
-    const leicht=ctx&&ctx.leicht, form=pick(['homogen_dreieck','inhomogen','k_negativ','k_bruch','d_komma']);
-    const {k, d}=geradeDaten(form), dreieck=leicht||form==='homogen_dreieck', halb=form==='d_komma';
+    const leicht=ctx&&ctx.leicht, v=vorzeichenWechsel(leicht?'V1-graph-leicht':'V1-graph'), form=pick(v<0?['homogen_dreieck','inhomogen','k_negativ','k_bruch','d_komma']:['homogen_dreieck','inhomogen','k_bruch','d_komma']);
+    const {k, d}=geradeDaten(form, v), dreieck=leicht||form==='homogen_dreieck', halb=form==='d_komma';
     const bild=geradeBild(k, d, {dreieck, halb}), felder=gleichungFeld(k, d);
     return aufg({kind:'zahlen', form, text:true, k, d, dreieck, q:'Lies d und k aus dem Graphen ab und gib die Funktionsgleichung an!', qh:`Lies d und k aus dem Graphen ab und gib die Funktionsgleichung an!${dreieck?'<br><span class="small muted">Das Steigungsdreieck hilft dir beim Ablesen von k.</span>':''}`,
       bild, lead:leicht?MERK_GRAPH:'', felder, felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(k, d),
@@ -25650,7 +25691,7 @@ const typen = {
       qh:`Die Gerade geht durch die Punkte ${pk(P,'P')} und ${pk(Q,'Q')}. Bestimme die Funktionsgleichung!`, felder, felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(k, d),
       papier:t=>papierGl(t, k, d, 'Bestimme die Funktionsgleichung!'),
       loesungBild:ksSVG({min:-8, max:8, geraden:[{k:W(k), d:W(d), farbe:'var(--c2)'}], punkte:[{x:P[0], y:P[1], name:'P', farbe:'var(--x)'},{x:Q[0], y:Q[1], name:'Q', farbe:'var(--x)'}]}),
-      why:`<p>k = (${Z(Q[1])} − ${par([P[1],1])}) : (${Z(Q[0])} − ${par([P[0],1])}) = ${H(qt(k))}.</p><p>P einsetzen: ${Z(P[1])} = ${H(par(k))} · ${par([P[0],1])} + d, also d = ${H(qt(d))}.</p><p>${gleichungH(k,d,{farbig:true})}</p>`});
+      why:`<p>k = (${Z(Q[1])} − ${par([P[1],1])}) : (${Z(Q[0])} − ${par([P[0],1])}) = ${H(qt(k))}.</p><p>P einsetzen: y(${Z(P[0])}) = ${Z(P[1])} = ${H(par(k))} · ${par([P[0],1])} + d, also d = ${H(qt(d))}.</p><p>${gleichungH(k,d,{farbig:true})}</p>`});
   },
   // V1-N01 (Plus) Wo steckt der Fehler?
   fehler(){
@@ -25689,13 +25730,15 @@ const plus = ['parallel','zweipunkte','fehler'];
 const plusHint = 'Parallele Geraden · Gleichung aus zwei Punkten · Wo steckt der Fehler?';
 
 /* ---------- Erklärung ---------- */
-const beispiel = () => ({t:tabDaten(pick(['inhomogen','k_bruch']), false), g:geradeDaten('k_bruch')});
+const tabBsp = () => { const v=vorzeichenWechsel('V1-erkl-tab'); return tabDaten(pick(['inhomogen','k_bruch','ohne0']), false, v); };
+const beispiel = () => ({t:tabBsp(), g:geradeDaten('k_bruch', vorzeichenWechsel('V1-erkl-graph'))});
 const erklaerung = {
   beispiele: ()=>beispiel(),
-  neu(kind,E){ if(kind==='tabelle') E.t=tabDaten(pick(['inhomogen','k_bruch']), false); if(kind==='graph') E.g=geradeDaten(pick(['inhomogen','k_negativ','k_bruch'])); },
+  neu(kind,E){ if(kind==='tabelle') E.t=tabBsp(); if(kind==='graph') { const v=vorzeichenWechsel('V1-erkl-graph'); E.g=geradeDaten(pick(v<0?['inhomogen','k_negativ','k_bruch']:['inhomogen','k_bruch']), v); }; },
   html(E){ const D=E.t, g=E.g, i=D.xs.findIndex(x=>x!==0);
     return `<section class="sheet"><h2>Funktionsgleichung ermitteln</h2>
     <div class="rule"><h3>Aus der Wertetabelle</h3><p>Zuerst <span class="fu-d">d</span>: So viel ist y bei x = 0. Dann <span class="fu-k">k</span>: einen zweiten Punkt in y = k · x + d einsetzen und nach k umformen.</p>
+      <p>Kommt x = 0 in der Tabelle <b>nicht</b> vor, kannst du d nicht ablesen. Dann geht es umgekehrt: Zuerst <span class="fu-k">k</span> aus zwei Punkten (k = Änderung von y : Änderung von x), danach <span class="fu-d">d</span>, indem du einen Punkt und k in y = k · x + d einsetzt.</p>
       ${tabelleHTML(D.xs, D.ys)}${wegH(D)}<button class="newex" data-newex="tabelle">Neues Beispiel</button></div>
     <div class="rule"><h3>Aus dem Graphen</h3><p><span class="fu-d">d</span> liest du bei der y-Achse ab. <span class="fu-k">k</span> bekommst du mit dem Steigungsdreieck: nach rechts (Nenner), nach oben (Zähler, k positiv) oder nach unten (k negativ).</p>
       ${geradeBild(g.k, g.d, {dreieck:true})}${wegGraph(g.k, g.d)}<button class="newex" data-newex="graph">Neues Beispiel</button></div>
@@ -26088,7 +26131,7 @@ const typen = {
       const lab = o => `${o.id} (${zeig(o.p[0])}|${zeig(o.p[1])})`;
       const richtig=pts.filter(o=>o.ok).map(o=>o.id).sort().join(',');
       const gl=gleichungQ(k,d), glh=gleichungH(k,d,{farbig:false});
-      const weg=pts.map(o=>{ const [x,y]=o.p, soll=yq(k,d,x), zeile=`${o.id} (${zeig(x)}|${zeig(y)}): y = ${par(k)} · ${par(x)} ${d[0]<0?M:'+'} ${qt([Math.abs(d[0]),d[1]])} = ${zeig(soll)}`;
+      const weg=pts.map(o=>{ const [x,y]=o.p, soll=yq(k,d,x), zeile=`${o.id} (${zeig(x)}|${zeig(y)}): y(${zeig(x)}) = ${par(k)} · ${par(x)} ${d[0]<0?M:'+'} ${qt([Math.abs(d[0]),d[1]])} = ${zeig(soll)}`;
         return `<p>${H(zeile)} ${o.ok?'✓ liegt auf der Geraden.':`≠ ${zeig(y)}, liegt nicht auf der Geraden.`}</p>`; }).join('');
       const wegAchse = form==='achsen' ? '<p class="small muted">Punkte auf den Achsen: x = 0 gibt d, y = 0 gibt die Nullstelle.</p>' : '';
       return aufg({kind:'fragen', form, text:true, k, d, pts:pts.map(o=>({id:o.id, x:o.p[0], y:o.p[1], ok:o.ok})),
@@ -26142,7 +26185,7 @@ const typen = {
       q=`Der Punkt ${P} liegt auf der Geraden ${gl}. Berechne die fehlende Koordinate ${fb}!`; qh=`Der Punkt ${P} liegt auf der Geraden <span class="nw">${glh}</span>.<br>Berechne die fehlende Koordinate ${fb}!`; }
     const vz = d[0]<0?M:'+', dt=qt([Math.abs(d[0]),d[1]]);
     const weg = gesucht==='y'
-      ? `<p>x = ${zeig(x)} einsetzen: ${H(`y = ${par(k)} · ${par(x)} ${d[0]?`${vz} ${dt} `:''}= ${qt(y)}`)}.</p>`
+      ? `<p>x = ${zeig(x)} einsetzen: ${H(`y(${zeig(x)}) = ${par(k)} · ${par(x)} ${d[0]?`${vz} ${dt} `:''}= ${qt(y)}`)}.</p>`
       : `<p>y = ${zeig(y)} einsetzen: ${H(`${zeig(y)} = ${kText(k)} ${d[0]<0?M:'+'} ${dt}`)}.</p><p>${H(`${qt(qa(y,neg(d)))} = ${kText(k)}`)}, also ${H(`x = ${qt(qa(y,neg(d)))} : ${par(k)} = ${qt(x)}`)}.</p>`;
     const hinweisNach = erg => { const a=erg[0]; const h=kuerzen(a); if(h) return h; if(a.zahlOk) return '';
       return gesucht==='y' ? 'Setze x in y = k · x + d ein und rechne aus.' : 'Setze y ein und forme nach x um: erst d auf die andere Seite, dann durch k teilen.'; };
@@ -26208,7 +26251,7 @@ const erklaerung = {
   html(E){ const {k, d, P, x0}=E, vz=d[0]<0?M:'+', dt=qt([Math.abs(d[0]),d[1]]);
     return `<section class="sheet"><h2>Punkte und Nullstellen</h2>
     <div class="rule"><h3>Liegt der Punkt auf der Geraden?</h3><p>Ein Punkt (x|y) liegt auf der Geraden, wenn beim Einsetzen von x genau y herauskommt.</p>
-      <p>${gleichungH(k,d,{farbig:true})}, Punkt (${Z(P[0][0])}|${H(zeig(P[1]))}): ${H(`y = ${par(k)} · ${par(P[0])} ${vz} ${dt} = ${zeig(P[1])}`)} ✓</p></div>
+      <p>${gleichungH(k,d,{farbig:true})}, Punkt (${Z(P[0][0])}|${H(zeig(P[1]))}): ${H(`y(${zeig(P[0])}) = ${par(k)} · ${par(P[0])} ${vz} ${dt} = ${zeig(P[1])}`)} ✓</p></div>
     <div class="rule"><h3>Nullstelle</h3><p>Die Nullstelle ist die Stelle, an der die Gerade die x-Achse schneidet. Dort ist y = 0.</p>
       <p>${H(`0 = ${rechts(k,d)}`)} → ${H(`${qt(neg(d))} = ${kText(k)}`)} → ${H(`x = ${qt(x0)}`)}</p></div>
     <div class="rule"><h3>Probier es aus: Die Nullstelle wandert</h3><p class="small muted">Schiebe k und d. Der Punkt N auf der x-Achse ist die Nullstelle, ihr Wert steht über dem Bild.</p>${UR.funk.reglerGraph('nst', {k:k, d:d})}</div>
@@ -26357,9 +26400,9 @@ const typen = {
     const leicht=ctx&&ctx.leicht, form=leicht?pick(['quadratisch','gebrochen']):pick(['quadratisch','gebrochen','exponentiell','negative_x']);
     const n=leicht?3:4, {fn, xs}=mitX(()=>form==='gebrochen'?zufall.geb():form==='exponentiell'?zufall.exp():quad(pick(AQ)), n, {negativ:form==='negative_x', minNeg:1, max:30}), ys=xs.map(x=>fn.f(x));
     const felder=xs.map((x,i)=>bruchFeld('y', ys[i], {label:`y bei x = ${Z(x)}`, ansText:`${Z(x)} → ${ohneBruch(qt(ys[i]))}`, ansHTML:`${Z(x)} → ${H(qt(ys[i]))}`}));
-    const einsT = x => fn.art==='quad' ? `y = ${par(fn.a)} · ${par([x,1])}² ${fn.c?`${vz(fn.c)} ${Math.abs(fn.c)} `:''}= ${qt(fn.f(x))}`
-      : fn.art==='geb' ? `y = ${fn.z} : (${x} ${vz(fn.a)} ${Math.abs(fn.a)}) = ${fn.z} : ${Z(x+fn.a)} = ${qt(fn.f(x))}`.replace(/ \+ 0\)/,')')
-      : `y = ${W(fn.b)===.5?'(1/2)':fn.b[0]}^${x<0?`(${Z(x)})`:Z(x)} = ${qt(fn.f(x))}`;
+    const einsT = x => fn.art==='quad' ? `y(${Z(x)}) = ${par(fn.a)} · ${par([x,1])}² ${fn.c?`${vz(fn.c)} ${Math.abs(fn.c)} `:''}= ${qt(fn.f(x))}`
+      : fn.art==='geb' ? `y(${Z(x)}) = ${fn.z} : (${x} ${vz(fn.a)} ${Math.abs(fn.a)}) = ${fn.z} : ${Z(x+fn.a)} = ${qt(fn.f(x))}`.replace(/ \+ 0\)/,')')
+      : `y(${Z(x)}) = ${W(fn.b)===.5?'(1/2)':fn.b[0]}^${x<0?`(${Z(x)})`:Z(x)} = ${qt(fn.f(x))}`;
     const hinweisNach = erg => { const i=erg.findIndex(x=>!x.zahlOk); if(i<0) return '';
       if(erg[i].wertOk&&!erg[i].formOk) return 'Der Wert stimmt. Kürze den Bruch noch.';
       return `Rechne nach: x = ${Z(xs[i])}: ${ohneBruch(einsT(xs[i]))}`; };
