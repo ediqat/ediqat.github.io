@@ -2298,6 +2298,34 @@ UR.fachAnmelden({
   // Zahlenantworten (LEITFADEN „Antwortprüfung und Vielfalt“): ohne genannte Stelle gilt bei echten Größen (Einheit
   // oder Sachaufgabe) Fall B, offenes Ergebnis; reine Rechnungen nur exakt. Stelle genannt: Feld mit stellen: n.
   zahlFall: (f,t) => f.einheit||f.einheiten||f.einheitAns||t.text||t.unit ? 'offen' : 'exakt',
+  // Rahmenwerte des Fachs (Format: Gemeinsam/fachdatei.js). Gleich wie die Lehrer-App (gesamtProzent, getGradesFromPct,
+  // NOTENGRENZEN in Kompetenzraster.html); Gemeinsam/fachtest.js prüft das. Begründungen: KONZEPT.md.
+  rahmen: {
+    rahmenDatei: 'KONZEPT.md',
+    gewichtung: {G: 30, V: 40, X: 30},
+    notenskalen: [
+      {kurz: 'AHS', name: 'Standard AHS', grenzen: [{note: 1, ab: 90}, {note: 2, ab: 80}, {note: 3, ab: 63}, {note: 4, ab: 42}]},
+      {kurz: 'STD', name: 'Standard', grenzen: [{note: 1, ab: 63}, {note: 2, ab: 42}, {note: 3, ab: 28}, {note: 4, ueber: 15}]}
+    ],
+    bonus: {name: '7. SSt Bonus', faktor: 1.25},
+    umfang: {G: '2–3', V: '2–3', X: '1–2'},
+    gMassstab: 'Mindestanforderung des Lehrplans; ein Übungsblatt (Pflichtauftrag) je Kompetenz.',
+    xBedeutung: 'Über das Wesentliche hinaus: höheres Niveau, komplexere Anwendung, Umkehraufgaben, Übertragen, Begründen (KONZEPT.md 2).',
+    ueberpruefung: {art: 'sammeltest', name: 'GKÜ', themenJe: 3},
+    mitarbeit: {min: -5, max: 5, schritt: 1, arbeitsauftrag: 'Mathe Know How',
+      zaehlt: ['Arbeitsaufträge', 'Vorbereitung (Material dabei)', 'Ordnung in der Mappe', 'Unterschriften mitbringen', 'konstruktive Beteiligung']},
+    nachholen: {text: 'Für geprüfte, noch nicht ganz erreichte Kompetenzen; man kann sich nicht verschlechtern.',
+      termine: [{name: 'Nachholtermin nach jeder GKÜ', max: 3}, {name: 'Semesterprüfung', max: 5}]},
+    lerngruppen: [
+      {name: 'geführt', text: 'intensive Erarbeitung von G, viel Wiederholung'},
+      {name: 'teilgeführt', text: 'gemeinsame Erarbeitung von G und V, höheres Tempo'},
+      {name: 'selbständig', text: 'eigenes Tempo, selbst gewählter Vertiefungsgrad G, V oder X'}
+    ],
+    ablauf: ['Vorstellung des Themas (teils gemeinsam in der Aula)', 'Mathe Know How und Pflichtauftrag in den Lerngruppen',
+      'Selbstkontrolle mit Lösungszetteln', 'Lernzielkontrolle (LZK) am Ende des Themas', 'GKÜ nach drei Themen'],
+    lehrplan: 'Lehrplan Mathematik Mittelschule, 3. und 4. Klasse (7./8. Schulstufe), jahrgangsgemischt im Zweijahreszyklus.',
+    fachgruppe: 'mathematisch'
+  },
   themen: [
     {kuerzel:'RaZa', name:'Rationale Zahlen', gruppe:'1. GKÜ', nummer:'1.1', stufen:'7-8', kompetenzen:[
       {id:'M-RaZa-G1', lvl:'G', text:'Ich kenne wichtige Begriffe und Eigenschaften betreffend Rationale Zahlen und kann sie erklären.'},
@@ -2431,7 +2459,7 @@ UR.fachAnmelden({
 /* Mathe/version.js */
 /* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-10.1","datum":"10.12.2026","pruefsumme":"16e490f814a6cf39"};
+UR.version = {"nummer":"2026-12-11.2","datum":"11.12.2026","pruefsumme":"96d306533091eea6"};
 </script>
 <script>
 /* Mathe/bausteine/zahlen.js */

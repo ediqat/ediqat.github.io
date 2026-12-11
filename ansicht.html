@@ -86,7 +86,7 @@ summary { padding: 8px 12px; font-weight: 600; cursor: pointer; }
   <div id="liste"></div>
 </div>
 <script>
-const NOTENGRENZEN = {"AHS":[[90,"Sehr gut (1)"],[80,"Gut (2)"],[63,"Befriedigend (3)"],[42,"Genügend (4)"],[null,"Nicht genügend (5)"]],"STD":[[63,"Sehr gut (1)"],[42,"Gut (2)"],[28,"Befriedigend (3)"],[15,"Genügend (4)"],[null,"Nicht genügend (5)"]]};
+const NOTENGRENZEN = {"AHS":[[90,"Sehr gut (1)"],[80,"Gut (2)"],[63,"Befriedigend (3)"],[42,"Genügend (4)"],[null,"Nicht genügend (5)"]],"STD":[[63,"Sehr gut (1)"],[42,"Gut (2)"],[28,"Befriedigend (3)"],[15,"Genügend (4)",true],[null,"Nicht genügend (5)"]]};
 const RECHNER_LIMIT = {"nachholen":3,"semester":5};
 function exakt(x) { return Math.round(x * 1e6) / 1e6; }
 
@@ -117,7 +117,7 @@ function rechneMitPlus(stand, plus = { G: 0, V: 0, X: 0 }) {
 function naechsteNote(res, level) {
             const grenzen = NOTENGRENZEN[level];
             if (!grenzen) return { note: 'Niveau fehlt', naechste: null };
-            const i = grenzen.findIndex(([g]) => g === null || res.overallPct > g);
+            const i = grenzen.findIndex(([g, , strikt]) => g === null || (strikt ? res.overallPct > g : res.overallPct >= g));
             const note = grenzen[i][1];
             if (i === 0) return { note, naechste: null };
             const oben = grenzen[i - 1][0];
