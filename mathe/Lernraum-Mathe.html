@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mathe-Lernraum 7/8</title>
+<title>Lernraum Mathe 7/8</title>
 <style>
-/* kern/stil.css */
+/* Kern/lernraum/stil.css */
 /* Lernraum, Kern: fachneutrales Aussehen. Karopapier wie das Infoportal; eine schmale Spalte,
    große Tipp-Flächen, eine Aufgabe pro Bildschirm. Die Fachfarbe (--ink, --ink-soft) legt fach.css
    des jeweiligen Fachs fest; G/V/X und die Bewertungssymbole sind in allen Fächern gleich. */
@@ -125,7 +125,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--v);outline-offs
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
 .pop{animation:pop .25s ease-out}
-/* Weitere Antwortformen (kern/formen.js): Bild, Auswahlgruppen, Reihenfolge, Zuordnen, Zahlfelder */
+/* Weitere Antwortformen (Kern/lernraum/formen.js): Bild, Auswahlgruppen, Reihenfolge, Zuordnen, Zahlfelder */
 .bild{display:flex;justify-content:center}
 .bild svg{width:100%;max-width:360px;height:auto;display:block}
 .choices.drei{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -143,6 +143,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--v);outline-offs
 .zo-ding.sel{border-color:var(--ink);background:var(--ink-soft);box-shadow:0 0 0 2px var(--ink)}
 .zo-ding svg{width:78px;height:auto;display:block}
 .zo-ziele{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.zo-ziele.zo-paare{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .zo-ziel,.zo-ablage{border:2px dashed var(--line);border-radius:12px;padding:8px;min-height:3.2em;display:flex;flex-direction:column;gap:6px;cursor:pointer}
 .zo-drin{display:flex;flex-wrap:wrap;gap:6px}
 .zo-titel{font-weight:700;color:var(--muted);font-size:.9rem}
@@ -155,7 +156,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--v);outline-offs
 .zo-ding .nr{font-weight:700;color:var(--ink)}
 .answer input.zahl{width:8ch}
 .einheit{align-self:center;font-weight:700;font-size:1.3rem}
-/* Fortschritt sichern/laden und Hinweis auf neue Fassung (kern/sicherung.js) */
+/* Fortschritt sichern/laden und Hinweis auf neue Fassung (Kern/lernraum/sicherung.js) */
 .sicherung{gap:10px}
 button.link{font:inherit;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer}
 .neuefassung{background:var(--v-soft);border:2px solid var(--v);border-radius:14px;padding:12px 16px}
@@ -175,7 +176,7 @@ button.link{font:inherit;background:none;border:0;padding:0;color:var(--ink);tex
 .answer.zeile .sign{width:2.5rem;font-size:1.3rem}
 .answer.zeile input.zahl{width:4.6ch;font-size:1.4rem;padding:8px 2px}
 
-/* Wurzel: Zeichen (SVG) und durchgehender Strich über dem ganzen Radikanden (kern/wurzel.js) */
+/* Wurzel: Zeichen (SVG) und durchgehender Strich über dem ganzen Radikanden (Kern/lernraum/wurzel.js) */
 .wurzel{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap;line-height:1.2;margin:0 .08em}
 .wurzel .wz{width:.72em;flex:none;height:auto;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:miter}
 .wurzel .wz path{vector-effect:non-scaling-stroke}
@@ -184,7 +185,7 @@ button.link{font:inherit;background:none;border:0;padding:0;color:var(--ink);tex
 .wurzel .rad input{vertical-align:middle}
 @media print{.wurzel .rad{border-top-width:1.4px}}
 
-/* Memory (Form 'memory', kern/formen.js): verdeckte Karten, große Tipp-Flächen, passt auf 360 px */
+/* Memory (Form 'memory', Kern/lernraum/formen.js): verdeckte Karten, große Tipp-Flächen, passt auf 360 px */
 .mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
 @media(min-width:520px){.mem{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mem-karte{font:inherit;font-size:1.25rem;font-weight:700;min-height:4.2rem;border-radius:12px;border:2px solid var(--line);background:var(--ink-soft);color:var(--text);cursor:pointer;padding:6px 4px}
@@ -194,9 +195,73 @@ button.link{font:inherit;background:none;border:0;padding:0;color:var(--ink);tex
 .mem-karte.auf .mem-vorn{display:inline}
 .mem-karte.auf .mem-hinten{display:none}
 .mem-karte.gefunden{border-color:var(--g);background:var(--g-soft,var(--paper))}
+/* Wissensformen (Kern/lernraum/textformen.js, 11.12.2026): Lückentext, Bild beschriften, offene Frage, Stimmt das? Wenn nicht, korrigiere! */
+.lt-text{line-height:2.4}
+.wb-luecke{font:inherit;display:inline-flex;align-items:center;gap:4px;min-width:5.5em;min-height:2.1em;vertical-align:middle;padding:2px 8px;margin:2px 2px;
+  border:2px dashed var(--line);border-radius:10px;background:var(--paper);color:var(--text);cursor:pointer}
+.wb-luecke.voll{border-style:solid;border-color:var(--ink);font-weight:700}
+.wb-luecke.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);background:var(--ink-soft)}
+.wb-nr,.bs-nr{font-size:.75rem;font-weight:700;color:var(--muted)}
+.wb-bank{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.wb-wort{font:inherit;padding:10px 14px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--text);cursor:pointer}
+.wb-wort[hidden]{display:none}
+.wb-tipp{font:inherit;width:8.5em;max-width:100%;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--text)}
+.bs-bild svg{max-width:100%;height:auto}
+.bs-punkt{cursor:pointer}
+.bs-punkt.sel .bs-kreis{fill:#ffe08a}
+.bs-zeilen{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.bs-zeile{display:flex;align-items:center;gap:8px}
+.bs-zeile .bs-nr{font-size:1rem;color:var(--ink);min-width:1.4em;text-align:right}
+.bs-zeile .wb-luecke{flex:1;min-height:2.6em}
+.of-text{font:inherit;width:100%;box-sizing:border-box;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--text);resize:vertical}
+.of-muster{border-left:4px solid var(--ink);padding:4px 0 4px 12px;margin-top:10px}
+.of-loesung{margin-bottom:8px}
+.ko-teil{margin-top:8px}
+
+/* Zusatzwissen und anklickbare Schemas (UR.mehrWissen, UR.schemaKlick; fachneutral) */
+.ur-mehr{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--paper)}
+.ur-mehr>summary{cursor:pointer;padding:8px 12px;font-weight:600;color:var(--ink);list-style:none}
+.ur-mehr>summary::before{content:"＋ ";font-weight:700}
+.ur-mehr[open]>summary::before{content:"－ "}
+.ur-mehr>summary::-webkit-details-marker{display:none}
+.ur-mehr-inhalt{padding:0 12px 10px;font-size:.95rem}
+.ur-mehr-inhalt p{margin:.4em 0}
+.ur-mehr-inhalt ol,.ur-mehr-inhalt ul{margin:.3em 0;padding-left:1.3em}
+.ur-vertiefen{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-left:4px solid var(--x);background:var(--x-soft);border-radius:8px;padding:8px 12px;margin:8px 0}
+.ur-vertiefen p{margin:.2em 0 0;font-size:.95rem}
+.ur-vertiefen button{white-space:nowrap;background:var(--paper)}
+.ur-vertiefen.ruhig{border-left-color:var(--ink);background:var(--ink-soft)}
+.ur-einstieg{border:1px dashed var(--ink);border-radius:10px;padding:8px 12px;margin:0 0 12px;background:var(--ink-soft)}
+.ur-einstieg p{margin:.2em 0 .5em}
+.ur-schema .bild svg{max-width:560px;width:100%;height:auto;display:block;margin:0 auto}
+.ur-teil{cursor:pointer;outline:none}
+.ur-teil:hover>*:not(g),.ur-teil:focus>*:not(g){filter:brightness(1.08)}
+.ur-teil.aktiv>*:not(g){stroke:#c0394a;stroke-width:3}
+.ur-knoepfe{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ur-knopf{font:inherit;font-size:.85rem;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--text);cursor:pointer}
+.ur-knopf.aktiv{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.ur-info{border-left:4px solid var(--ink);padding:4px 0 4px 12px;min-height:3.2em}
+.ur-info p{margin:.3em 0}
+.rd-erkl .ur-schema .bild svg{max-width:640px}
+
+.choices button.bg-ok{border-color:var(--ok);background:var(--g-soft)} .choices button.bg-bad{border-color:var(--bad);background:var(--x-soft)}
+.bg-wahl button:disabled{opacity:1;cursor:default} .bg-frage{font-size:1.05em;margin-top:12px}
+/* Vorlesen (Kern/lernraum/vorlesen.js) */
+.ur-vorles{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.ur-vorles button{font:inherit;font-size:.85rem;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
+.ur-vorles .ur-vl-pause,.ur-vorles .ur-vl-stop{display:none}
+[data-vorlesen="laeuft"] .ur-vl-pause,[data-vorlesen="laeuft"] .ur-vl-stop,[data-vorlesen="pause"] .ur-vl-pause,[data-vorlesen="pause"] .ur-vl-stop{display:inline-block}
+[data-vorlesen="laeuft"] .ur-vl-start,[data-vorlesen="pause"] .ur-vl-start{display:none}
+.ur-liest-jetzt{background:#fff3b0;box-shadow:0 0 0 4px #fff3b0;border-radius:4px}
+/* Abbildungen beim Vorlesen: Bild hervorgehoben, gerade besprochene Teile hell, der Rest blasser */
+.ur-liest-bild{background:#fff3b0;box-shadow:0 0 0 4px #fff3b0;border-radius:6px}
+.ur-vl-fokus [data-vl-teil], .ur-vl-fokus [data-teil]{opacity:.3;transition:opacity .2s}
+.ur-vl-fokus .ur-vl-teil{opacity:1;filter:drop-shadow(0 0 3px #e0a100) drop-shadow(0 0 6px #e0a100)}
+button.ur-vl-teil{outline:3px solid #e0a100}
+.ur-liest-ganz{outline:2px solid #fff3b0;outline-offset:3px;border-radius:6px}
 </style>
 <style>
-/* Mathe/fach.css */
+/* Mathe/Lernraum/fach.css */
 /* Mathe: Fachfarbe (Heft-Blau) und Aussehen der Mathe-Bausteine (Zahlengerade mit Männchen,
    Zwischenschritt, Vorzeichenschritt). */
 :root{
@@ -851,7 +916,7 @@ table.fu-wt tr[data-fu-zeile]{cursor:pointer}
 <div class="wrap" id="app"></div>
 
 <script>
-/* kern/texte.js */
+/* Kern/lernraum/texte.js */
 /* Lernraum, Kern: alle fachneutralen Oberflächentexte an einer Stelle.
    Fachwörter und Erklärungen stehen beim Fach bzw. bei der Kompetenz. */
 (function(UR){
@@ -863,12 +928,14 @@ UR.TEXTE = {
   themaStand: (g,n,alle) => `${g} von ${n} geschafft${n<alle?` · ${n} von ${alle} Kompetenzen zum Üben`:''}`,
   einleitung: 'Wähle ein Thema und eine Kompetenz. Zuerst kommt ein kurzer <b>Eingangscheck</b>. Danach weißt du, ob du sie schon kannst oder was du noch üben solltest.',
   kommtBald: 'kommt bald',
+  ohneCheck: 'Material zum Vorbereiten, kein Check',
+  ohneCheckNachweis: 'Dafür gibt es keinen Check. Deine Lehrkraft sieht deine Vorstellung beim Abschluss des Themas.',
   fortschrittAria: p => `Fortschritt ${p} %`,
   geschafftProzent: p => `${p} % geschafft`,
   mitEingangStarten: 'Starte mit dem Eingangscheck',
   speicherHinweis: 'Dein Fortschritt bleibt auf diesem Gerät: im Browser und in deiner Speicherdatei. Es werden keine Namen erfasst.',
 
-  /* Fortschritt sichern und laden, Fassung (kern/sicherung.js) */
+  /* Fortschritt sichern und laden, Fassung (Kern/lernraum/sicherung.js) */
   sicherTitel: 'Speicherdatei',
   sicherText: 'Dein Fortschritt bleibt von selbst in diesem Browser. In Chrome und Edge wird er zusätzlich nach jeder Aufgabe in deine Speicherdatei gespeichert. Mit ihr geht nichts verloren, und du kannst ihn auf einem anderen Gerät laden.',
   sicherWerkzeug: fach => `den ${fach}-Lernraum`,
@@ -920,6 +987,7 @@ UR.TEXTE = {
   einheitPasstNicht: e => `Die Zahl stimmt, aber die Einheit passt nicht. Hier gehört ${e} dazu.`,
   einheitDazu: e => `Die Zahl stimmt. Hier ist auch die Einheit gefragt: ${e}.`,
   rfHinweis: 'Tippe die Kärtchen der Reihe nach an. Nochmal antippen nimmt eines zurück.',
+  zoFrage: 'Ordne zu.',
   zoHinweis: 'Tippe ein Kärtchen an, dann das passende Feld. Antippen und hier ablegen nimmt es zurück.',
   zoAblage: 'Kärtchen',
   zoRichtig: (k,n) => `${k} von ${n} richtig zugeordnet`,
@@ -928,6 +996,32 @@ UR.TEXTE = {
   memAlle: 'alle Paare gefunden',
   memNicht: 'noch nicht alle Paare gefunden',
   memKarte: 'verdeckte Karte',
+  // Wissensformen (Kern/lernraum/textformen.js, 11.12.2026)
+  wbHinweis: 'Tippe eine Lücke an, dann das passende Wort. Eine volle Lücke antippen nimmt das Wort zurück.',
+  wbLuecke: nr => `Lücke ${nr}`,
+  ltLead: 'Ergänze die Lücke!',
+  welcheStimmt: 'Welche Aussage stimmt?',
+  ltTippen: 'Schreib das fehlende Wort in die Lücke!',
+  bsFrage: 'Beschrifte das Bild.',
+  satzWaehle: 'Welches Wort passt in die Lücke?',
+  satzStimmt: 'Stimmt das?',
+  stimmt: 'Stimmt',
+  stimmtNicht: 'Stimmt nicht',
+  satzRichtigWaere: s => `Richtig ist: ${s}`,
+  koLead: 'Stimmt das? Wenn nicht, korrigiere!',
+  koWelches: 'Welches Wort ist richtig?',
+  bgLead: 'Wähle zuerst die richtige Antwort. Danach kommt eine Frage, die du in eigenen Worten beantwortest.',
+  bgPruefen: 'Antwort prüfen',
+  bgRichtig: 'Richtig!',
+  bgFalsch: b => `Nicht ganz. Richtig ist ${b}.`,
+  bgFrage: a => `Begründe: Warum ist „${a}“ die richtige Antwort? Schreib ein bis zwei Sätze.`,
+  ofPlatzhalter: 'Schreib deine Antwort in eigenen Worten.',
+  ofVergleichen: 'Mit der Musterlösung vergleichen',
+  ofMuster: 'Musterlösung',
+  ofPunkte: n => n===1 ? 'Hattest du diesen Kernpunkt? Tippe ihn an, wenn ja.' : `Welche der ${n} Kernpunkte hattest du? Tippe sie an.`,
+  ofErgebnis: (k,n) => `${k} von ${n} Kernpunkten`,
+  ofKernpunkte: 'Kernpunkte',
+  ofBeispielText: 'Meine Antwort',
   leichtEinstieg: 'Einstieg: leichtere Aufgaben',
   abJetztVoll: 'Ab der nächsten Aufgabe kommt die ganze Aufgabe.',
 
@@ -953,6 +1047,7 @@ UR.TEXTE = {
 
   /* Erklärung */
   zurueck: '← Zurück',
+  zurueckErklaerung: '← Zurück zur Erklärung',
 
   /* Station */
   zumLernwegPfeil: '← Lernweg',
@@ -974,7 +1069,7 @@ UR.TEXTE = {
   zumLernweg: 'Zum Lernweg',
 
   /* Lernzielkontrolle zum Ausdrucken (Lehrer-Seite) */
-  lzkSeitenTitel: 'LZK erstellen',
+  lzkSeitenTitel: 'Testplaner Mathe',
   lzkEinleitung: 'Wähle die Art (G-checkt, LZK oder GKÜ), das Thema bzw. die GKÜ und die Kompetenzen. Die LZK wird aus den Aufgaben der Lernräume zusammengestellt (Kern-Typen, Plus-Typen auf Wunsch): möglichst eine Doppelseite, schwierige Aufgaben einmal, leichte in Varianten, keine Aufgabenart doppelt. Je Aufgabe: ↻ neu würfeln, anderer Typ, 📌 fixieren (bleibt bei „Neu zusammenstellen“), ✕ löschen. Ausgabe als Word; das PDF entsteht in Word („Speichern unter → PDF“).',
   lzkThema: 'Thema',
   lzkArtGku: 'GKÜ',
@@ -996,6 +1091,9 @@ UR.TEXTE = {
   lzkFalschesFormat: 'Das ist keine gespeicherte LZK.',
   lzkFalschesFach: 'Die Datei gehört zu einem anderen Fach.',
   lzkUnbekanntesThema: k => `Thema „${k}“ gibt es hier nicht.`,
+  lzkPseDruck: 'Periodensystem zum Ausdrucken',
+  lzkPseHinweis: 'Beiblatt (A4 quer) zum Eingangscheck und zum Test: Elementdaten werden abgelesen, nicht auswendig gewusst.',
+  lzkPseFenster: 'Das Fenster wurde vom Browser blockiert. Pop-ups für diese Seite erlauben und noch einmal klicken.',
   lzkHinweis: 'Die Vorschau unten zeigt die Seiten so, wie Word sie druckt (aus der Vorlage des Fachs). Orange „knapp“: dort kann Word anders umbrechen, kurz in Word nachsehen. Den Stand speichern, um später weiterzuarbeiten.',
   lzkArt: 'Art',
   lzkArtLzk: 'LZK',
@@ -1010,6 +1108,24 @@ UR.TEXTE = {
   lzkWegTitel: 'Aufgabe löschen',
   lzkDazu: '+ Aufgabe',
   lzkKurzTitel: name => `G-checkt – ${name}`,
+  // Testplaner für andere Fächer (Fach-Baukasten Schritt 4, 11.12.2026): Arten aus dem Rahmen des Fachs
+  lzkArtEingang: 'Eingangscheck',
+  lzkArtTest: 'Test',
+  lzkArtSammel: 'Sammeltest',
+  lzkArtTitel: (art, name) => `${art} – ${name}`,
+  lzkWordArt: art => `Word: ${art}`,
+  lzkSeitenTitelFach: fach => `Testplaner ${fach}`,
+  lzkEinleitungFach: (arten, test, rc) => `Wähle die Art (${arten.join(', ')}), das Thema und die Kompetenzen. Der Eingangscheck prüft nur G. ${rc ? `Jede Kompetenz hat feste Pflichtinhalte: Eingangscheck und ${test} fragen jeden davon ab (Eingangscheck ${rc.jePflicht||1}, ${test} ${rc.jePflichtTest||1} Aufgabe${(rc.jePflichtTest||1)>1?'n':''} je Inhalt), nur mit Fragen ohne große Ratechance (eintippen, aus vier auswählen, zuordnen, korrigieren). Bei V-Kompetenzen wechseln Grundprinzip (reicht für halb) und Vertiefung; die offene Frage am Ende` : `Bei gestuften V-Kompetenzen kommen eine Aufgabe zum Grundprinzip (reicht für halb), eine Vertiefung und eine offene Frage dran, die offene Frage`} korrigierst du mit der Musterlösung. Je Aufgabe: ↻ neu würfeln, anderer Typ, 📌 fixieren, ✕ löschen. Ausgabe als Word; das PDF entsteht in Word („Speichern unter → PDF“).`,
+  lzkPflichtBewertung: (r, gestuft, offen) => `Bewertung: ganz bei höchstens ${(r.ganz&&r.ganz.maxFehler)||0} ${((r.ganz&&r.ganz.maxFehler)===1)?'Fehler':'Fehlern'}${offen?' (offene Frage nach Kernpunkten)':''}; halb, wenn mindestens ${r.halbAb??50} % richtig sind${gestuft?' (das Grundprinzip reicht dafür)':''}. Jeder Pflichtinhalt dieser Kompetenz kommt vor.`,
+  prFehlerLead: n => `Finde ${n===1?'den Fehler':`die ${n===2?'zwei':n===3?'drei':n} Fehler`} und schreib, was richtig ist!`,
+  prBegruendenLead: 'Kreuze die richtige Antwort an und begründe!',
+  prLueckenLead: 'Ergänze die Lücken!',
+  lzkPunkte: n => `(${n} P.)`,
+  lzkPunkteBewertung: (summe, ganz, halb) => `Bewertung: ${summe} Punkte, je Kernpunkt einer. Ganz ab ${ganz} Punkten, halb ab ${halb} Punkten. Jeder Pflichtinhalt dieser Kompetenz kommt vor.`,
+  lzkStufeGrund: 'Grundprinzip, reicht für halb',
+  lzkStufeTief: 'Vertiefung',
+  lzkStufeOffen: 'offene Frage, nach Kernpunkten korrigieren',
+  lzkGestuftBewertung: offen => `Bewertung: halb, wenn das Grundprinzip sitzt; ganz, wenn auch ${offen ? 'Vertiefung und offene Frage (Kernpunkte) passen' : 'die Vertiefung passt'}.`,
   lzkErgebnisse: 'Ergebnisse:',
   lzkWeg: 'Weg:',
   lzkGeprueft: 'Geprüft:',
@@ -1044,12 +1160,17 @@ UR.TEXTE = {
   lzkOrdneZu: 'Ordne zu: Schreib die Nummern in die passenden Felder!',
   lzkErgebnis: 'Ergebnis:',
   lzkLuecken: 'Ergänze die Lücken!',
+  lzkWoerter: 'Wörter:',
+  lzkBeschrifte: 'Beschrifte das Bild: Schreib zu jeder Nummer den passenden Begriff!',
+  lzkBeantworte: 'Beantworte die Frage in ganzen Sätzen!',
+  lzkMindestens: n => `für die volle Punktzahl mindestens ${n}`,
+  lzkRichtigWaere: 'Wenn nicht, richtig ist:',
   lzkAndereReihenfolge: 'Andere Reihenfolgen sind auch richtig, wenn jeder Schritt erst nach dem kommt, was er braucht.'
 };
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* kern/basis.js */
+/* Kern/lernraum/basis.js */
 /* Lernraum, Kern: gemeinsamer Namensraum UR, Anmeldung von Fach und Kompetenzen, Hilfsfunktionen
    und die fachneutralen Antwortformen. Jede Datei hängt sich an window.UR an, damit die Seite auch
    ohne Server (Doppelklick) und als eine zusammengefügte Datei läuft. */
@@ -1064,7 +1185,9 @@ UR.bindungen = [];       // zusätzliche Ereignisse aus Fachbausteinen (z. B. Za
 UR.fachAnmelden = f => { UR.fach = f; };
 // Auswahl der Lehrkraft (LEITFADEN.md, „Auswahl der Aufgabentypen“): k.kern = Typen für Checks und Lernweg,
 // k.plus = freiwilliges Paket. Das Plus-Paket wird hier als letzte Station angehängt.
+UR.materialien = {};     // Kompetenzen ohne Check (k.ohneCheck): nur Material, Nachweis durch die Lehrkraft; nie in Tests und Testplaner
 UR.kompetenzAnmelden = k => {
+  if(k.ohneCheck){ UR.materialien[k.id] = k; return; }
   if(k.plus&&k.plus.length) k.stationen = [...k.stationen,
     {id:'PLUS', name:T.plusName, hint:k.plusHint||T.plusHint, types:k.plus, extra:true}];
   UR.kompetenzen[k.id] = k;
@@ -1099,7 +1222,7 @@ function textKnoten(box, fn){
   while((n=w.nextNode())) { const t=fn(n.nodeValue); if(t!==n.nodeValue) n.nodeValue=t; }
 }
 UR.umbruchSetzen = el => { if(!el.querySelectorAll) return;
-  if(UR.wurzelSetzen) UR.wurzelSetzen(el);   // Wurzeln mit durchgehendem Strich (kern/wurzel.js)
+  if(UR.wurzelSetzen) UR.wurzelSetzen(el);   // Wurzeln mit durchgehendem Strich (Kern/lernraum/wurzel.js)
   el.querySelectorAll(RECHNUNG).forEach(box=>textKnoten(box, UR.umbruch));
   el.querySelectorAll(TEXT).forEach(box=>{ if(!box.closest(RECHNUNG)) textKnoten(box, UR.umbruchText); }); };
 /* Einheiten (Lehrkraft 20.11.2026): Eine dazugeschriebene Einheit zählt („43 %“, „7,20 €“, „4,2cm“, „90°“). Eine
@@ -1109,7 +1232,8 @@ const EINHEIT_RE = /^(.*?[0-9̇])\s*(%|‰|€|°C|°|[A-Za-z]{1,3}\/[A-Za-z]{1,
 UR.einheitAbtrennen = raw => { const s=String(raw??'').trim(), m=s.match(EINHEIT_RE); return m ? {rest:m[1].trim(), e:m[2]} : {rest:s, e:''}; };
 UR.leseZahlEinheit = raw => { const {rest,e}=UR.einheitAbtrennen(raw); return {v:UR.leseZahl(rest), e}; };
 UR.einheitGleich = (a,b) => String(a??'').replace(/\s/g,'')===String(b??'').replace(/\s/g,'');
-UR.lvlChip = l => `<span class="chip ${l==='G'?'cg':l==='V'?'cv':'cx'}">${l}</span>`;
+/* Chip zeigt G1, V2 … statt nur G/V/X (id = Kompetenz-ID, Endung nach dem letzten „-“); ohne id nur die Stufe. */
+UR.lvlChip = (l, id) => `<span class="chip ${l==='G'?'cg':l==='V'?'cv':'cx'}">${id ? String(id).split('-').pop() : l}</span>`;
 UR.leseZahl = raw => {
   const s=String(raw||'').trim().replace(/−|–/g,'-').replace(/\s/g,'').replace('+','').replace(',','.');   // Komma oder Punkt
   if(s==='')return null; const v=Number(s); return Number.isFinite(v)?v:NaN;
@@ -1148,6 +1272,28 @@ UR.SYM = {
 };
 UR.bewerte = p => p>=90?'ganz':p>=50?'halb':'nicht';    // ⊗ ab 90 %, ⊘ ab 50 %, sonst ○
 
+/* ---------- Pflichtinhalte (Fach-Baukasten, 11.12.2026, Wunsch der Lehrkraft) ----------
+   Wissensfächer: Ein Check soll das ganze Bild nachweisen, nicht zufällige Bruchstücke. Eine Kompetenz gibt dazu
+   pflicht:{typ:'Pflichtinhalt', …} an: jeder Kern-Typ ist genau ein Pflichtinhalt (Schlüssel = kern). Gilt nur, wenn das
+   Fach rahmen.check hat (Mathe hat keinen, dort bleibt alles wie bisher). rahmen.check =
+   {jePflicht: Fragen je Pflichtinhalt im Check und Eingangscheck, jePflichtTest: dasselbe im Test auf Papier,
+    maxRatechance: höchste Ratechance einer Check-Frage (0.25 = Auswahl aus 4), ganz:{maxFehler, jederInhalt}, halbAb: Prozent}.
+   Generatoren bekommen im Check ctx.aktiv (nur aktive Formen: eintippen, aus mindestens 4 heraussuchen, zuordnen …;
+   kein einzelnes Ja/Nein); ctx.nr = die wievielte Frage zu diesem Pflichtinhalt. */
+UR.checkRegel = () => (UR.fach && UR.fach.rahmen && UR.fach.rahmen.check) || null;
+UR.mitPflicht = K => !!(K && K.pflicht && UR.checkRegel());
+// Prüfaufgaben mit Punkten für Eingangscheck und Test auf Papier (Wunsch der Lehrkraft 12.12.2026: Verständnis zeigen, nicht wiedererkennen):
+// Kompetenz mit pruefung:{typ:[{pkt, mach(ctx)} | {flex:[min,max], mach(ctx, pkt)}]} und rahmen.check.punkte (z. B. 10 je Kompetenz)
+UR.mitPruefung = K => !!(UR.mitPflicht(K) && K.pruefung && UR.checkRegel().punkte);
+UR.pflichtJe = (K, test) => { const r=UR.checkRegel()||{}; return (test ? r.jePflichtTest : r.jePflicht) || 1; };
+// ganz: höchstens maxFehler falsch und (jederInhalt) jeder Pflichtinhalt mindestens einmal richtig; halb ab halbAb %
+UR.bewertePflicht = (K, antworten) => {
+  const r=UR.checkRegel()||{}, g=r.ganz||{}, n=antworten.length, ok=antworten.filter(a=>a.ok).length;
+  const jeder = !g.jederInhalt || K.kern.every(t=>antworten.some(a=>a.t.type===t && a.ok));
+  if(n && n-ok<=(g.maxFehler??0) && jeder) return 'ganz';
+  return n && ok/n*100>=(r.halbAb??50) ? 'halb' : 'nicht';
+};
+
 /* ---------- Antwortformen ----------
    Jede Form liefert html(t, zustand), bewerten(t, vorauswahl, eingabe, allein) und loesung(t).
    gefuehrt: Form kennt den Einstieg mit Hilfe (Teilschritt vorgegeben, Kind wählt/ergänzt).
@@ -1162,7 +1308,7 @@ UR.formAnmelden('num', {
     if(v===t.ans&&!eOk) t.hinweis=T.einheitPasstNicht(t.unit);
     return {ok:v===t.ans&&eOk,shown:v===null?T.leer:Number.isNaN(v)?String(raw).trim():UR.zahl(v)+(e?' '+e:'')}; },
   loesung: t => typeof t.ans==='number'?UR.zahl(t.ans):t.ans,
-  // LZK auf Papier (kern/lzk.js): Rechnung mit Platz für das Ergebnis
+  // LZK auf Papier (Kern/testplaner/lzk.js): Rechnung mit Platz für das Ergebnis
   papier: t => ({aufgabe:`<div class="pz-q ${t.text?'text':''}">${UR.esc(t.q)}${t.text?'':' ='}</div>${UR.papier.platz(t.text?2:1)}`,
     loesung: t.stepsh||t.steps ? t.stepsh||UR.esc(t.steps) : UR.esc(typeof t.ans==='number'?UR.zahl(t.ans):t.ans)+(t.unit?' '+UR.esc(t.unit):''), aufwand:t.text?2:1})
 });
@@ -1175,13 +1321,52 @@ UR.formAnmelden('wahl', {
   papier: t => ({aufgabe:`<div class="pz-q">${UR.esc(t.q)}</div>${UR.papier.ankreuzen(t.optionen)}`,
     loesung:`<div class="pz-q">${UR.esc(t.q)}</div>${UR.papier.ankreuzen(t.optionen, t.ans)}`, statt:true, aufwand:1})
 });
+
+/* ---------- Zusatzwissen und anklickbare Schemas (fachneutral, Wunsch der Lehrkraft 11.12.2026) ----------
+   Muster für Erklärseiten aller Fächer: Grundprinzip bleibt im Text, Detailwissen für Interessierte klappt auf.
+   - UR.mehrWissen(titel, html): <details> ohne JavaScript; html ist fertiger (bereits maskierter) Inhalt.
+   - UR.schemaKlick({svg, teile:[{id, name, info}], hinweis}): Zeichnung, deren Teile (SVG-Elemente mit data-teil="<id>",
+     class "ur-teil") und die Knöpfe darunter beim Anklicken Name und Info zeigen (info = fertiger HTML-Text).
+     Ein einziger Klick-Handler am document, deshalb unabhängig davon, wann die Seite gezeichnet wird. */
+UR.mehrWissen = (titel, html) => `<details class="ur-mehr"><summary>${UR.esc(titel)}</summary><div class="ur-mehr-inhalt">${html}</div></details>`;
+/* UR.bildVorlesen(html, schritte): packt ein Bild (fertiger HTML-Text) so ein, dass der Vorlesen-Knopf (vorlesen.js) es mitliest.
+   spec = [schritte] oder {intro?, alle?, schritte?}: Es wird der sichtbare Text des Bildes der Reihe nach vorgelesen und das Teil dabei hervorgehoben,
+   wie beim Präsentieren (Details in vorlesen.js). schritte = [{teil, zusatz?, text?}], teil = data-vl-teil (oder data-teil) im Bild; alle = CSS-Auswahl für Kärtchen.
+   Ohne vorlesen.js ändert sich nichts. */
+UR.bildVorlesen = (html, spec) => html.replace(/^(\s*<[a-z0-9]+)((?:\s[^>]*)?)>/i, (m, tag, att) => {   // keine Hülle: Markierung am äußersten Element, das Layout bleibt unverändert
+  const kl = /\sclass="([^"]*)"/.exec(att), neu = ` data-vl-bild="${UR.esc(JSON.stringify(spec || []))}"`;
+  return tag + (kl ? att.replace(kl[0], ` class="${kl[1]} ur-vbild"`) : att + ' class="ur-vbild"') + neu + '>'; });
+UR.schemaKlick = o => (o.vorlesen ? UR.bildVorlesen : (h => h))(`<div class="ur-schema"><div class="bild">${o.svg}</div>
+  <div class="ur-knoepfe">${o.teile.map(t => `<button type="button" class="ur-knopf" data-teil="${UR.esc(t.id)}">${UR.esc(t.name)}</button>`).join('')}</div>
+  <div class="ur-info" aria-live="polite"><p class="ur-hinweis small muted" data-vorlesen="nein">${o.hinweis || 'Tippe auf ein Teil der Zeichnung oder auf einen Knopf: Du bekommst genauere Infos.'}</p>
+  ${o.teile.map(t => `<div class="ur-info-teil" data-info="${UR.esc(t.id)}" hidden><b>${UR.esc(t.name)}</b><p>${t.info}</p></div>`).join('')}</div></div>`, o.vorlesen);
+/* UR.vertiefung(ziel, seite, titel, teaser): Kasten „Vertiefen“ auf einer Erklärseite, der direkt eine Seite einer anderen
+   Kompetenz öffnet (meist das X-Material, Wunsch der Lehrkraft 12.12.2026). ziel = Kompetenz-ID, seite = Schlüssel, den deren
+   erklaerung.neu(seite, ex) versteht. Die Erklärseite dort zeigt dann „← Zurück zur Erklärung“ (Kern/lernraum/ablauf.js, data-vertiefung). */
+UR.vertiefung = (ziel, seite, titel, teaser, o = {}) => `<div class="ur-vertiefen${o.klasse ? ' ' + o.klasse : ''}"><div><b>${o.vor === undefined ? 'Vertiefen: ' : o.vor}${UR.esc(titel)}</b><p>${teaser}</p></div>
+  <button type="button" class="newex" data-vertiefung="${UR.esc(ziel)}|${UR.esc(seite || '')}">${o.knopf || 'Zum X-Thema →'}</button></div>`;
+/* UR.einstiegAnmelden(themaKürzel, {knopf, teaser, html()}): Einstiegsseite eines Themas (Überblick, „Was denkst du?“), erreichbar über
+   einen Kasten direkt unter der Themenüberschrift (Kern/lernraum/ablauf.js, Ansicht 'einstieg'). Fachneutral, Wunsch der Lehrkraft 12.12.2026. */
+UR.einstiege = UR.einstiege || {};
+UR.einstiegAnmelden = (kuerzel, e) => { UR.einstiege[kuerzel] = e; };
+if (typeof document !== 'undefined' && document.addEventListener && !UR._schemaKlickAn) {
+  UR._schemaKlickAn = true;
+  const waehle = (sch, id) => {
+    sch.querySelectorAll('[data-teil]').forEach(e => e.classList.toggle('aktiv', e.dataset.teil === id));
+    sch.querySelectorAll('.ur-info-teil').forEach(e => { e.hidden = e.dataset.info !== id; });
+    const h = sch.querySelector('.ur-hinweis'); if (h) h.hidden = true;
+  };
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.ur-schema [data-teil]'); if (t) waehle(t.closest('.ur-schema'), t.dataset.teil); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return;
+    const t = e.target.closest && e.target.closest('.ur-schema [data-teil]'); if (t && t.tagName !== 'BUTTON') { e.preventDefault(); waehle(t.closest('.ur-schema'), t.dataset.teil); } });
+}
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* kern/wurzel.js */
+/* Kern/lernraum/wurzel.js */
 /* Lernraum, Kern: Wurzeln mit Wurzelzeichen UND durchgehendem Strich über dem ganzen Radikanden.
    Alle Bausteine schreiben die Wurzel einfach als Text („√75“, „√(a² − c²/4)“, „2 · √3“). UR.wurzelSetzen(el) wandelt
-   das nach jedem Zeichnen der Seite (kern/ablauf.js, kern/lzk.js, über UR.umbruchSetzen) in eine echte Wurzel um:
+   das nach jedem Zeichnen der Seite (Kern/lernraum/ablauf.js, Kern/testplaner/lzk.js, über UR.umbruchSetzen) in eine echte Wurzel um:
      <span class="wurzel"><svg class="wz">…</svg><span class="rad">Radikand</span></span>
    Das Zeichen ist ein SVG, das mit der Höhe des Radikanden mitwächst und genau an der Linie ansetzt, auch bei Brüchen.
    Erkannt werden: √Zahl (auch mit Komma), √Buchstabe (auch mit ²), √(…) mit beliebig verschachtelten Klammern, auch wenn
@@ -1260,7 +1445,7 @@ UR.wurzelSetzen = root => { if (!root || !root.querySelectorAll) return; altesUm
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* kern/formen.js */
+/* Kern/lernraum/formen.js */
 /* Lernraum, Kern: weitere fachneutrale Antwortformen (LEITFADEN.md, „Antwortformen“, 19.11.2026).
    Alle nutzen das Formular multiForm: Der Kern liest die Felder [data-feld] in ihrer Reihenfolge (ablauf.js).
    - 'fragen':      eine oder mehrere Auswahlfragen auf einem Bildschirm (t.gruppen), auch mehrfach oder im Bild
@@ -1347,18 +1532,29 @@ UR.bindungen.push(app=>{ if(!app.querySelector) return;   // Testumgebung ohne D
 });
 
 /* ---------- 'zuordnen' ---------- */
-// t.dinge [{id, html, kurz}], t.ziele [{id, text}], t.ans {Ding-ID: Ziel-ID};
+// t.dinge [{id, html, kurz}], t.ziele [{id, text, name?}] (name = reiner Text, wenn text ein Bild enthält), t.ans {Ding-ID: Ziel-ID};
 // t.raster {zeilen:[[id,text]], spalten:[[id,text]]}: Ziele als Tabelle, Ziel-ID = Zeile|Spalte
+// t.paare (Formatkatalog 1 und 5, 12.12.2026): jedes Ziel nimmt genau ein Kärtchen; überzählige Ziele bleiben leer
+// (ein zweites Kärtchen schiebt das erste zurück in die Ablage)
+// Kärtchentexte nie doppelt (Wunsch der Lehrkraft 13.12.2026): Zählt der sichtbare Aufgabentext (qh, sonst q) zwei oder mehr
+// Kärtchen auf, steht nur die Frage da (lead groß als Aufgabe, sonst „Ordne zu.“); q bleibt unverändert (Fingerabdruck, Liste).
+// UR.zaehltKarten(text, karten) → Anzahl der Kärtchen, deren Text im Aufgabentext steht (auch für die Regeln, Kern/lernraum/formate.js);
+// 0, wenn die Kärtchen weniger als 40 % des Aufgabentexts ausmachen (dann sind sie Teil einer Angabe, z. B. Zahlen in einem Satz).
+UR.zaehltKarten = (text, karten) => { const s=ohneTags(text||'').toLowerCase();
+  const drin=karten.map(k=>ohneTags(k||'').toLowerCase()).filter(k=>k.length>=3 && s.includes(k));
+  return drin.reduce((a,k)=>a+k.length,0) >= .4*s.length ? drin.length : 0; };
+UR.kopfOhneKarten = (t, karten) => UR.zaehltKarten(t.qh||t.q, karten) < 2 ? t : {...t, q:'', qh:t.lead||T.zoFrage, lead:''};
 UR.formAnmelden('zuordnen', {
   ohneLeer: true,
   html(t){
+    const kopf = UR.kopfOhneKarten(t, t.dinge.map(d=>d.kurz||d.html));
     const ding = d => `<button type="button" class="zo-ding" data-zo="${esc(d.id)}">${d.html}</button>`;
     const ziel = (id,text) => `<div class="zo-ziel" data-zo-ziel="${esc(id)}" role="button" tabindex="0">${text?`<span class="zo-titel">${text}</span>`:''}<div class="zo-drin"></div></div>`;
     const ziele = t.raster
       ? `<div class="zo-raster" style="grid-template-columns:auto repeat(${t.raster.spalten.length},minmax(0,1fr))"><span></span>${t.raster.spalten.map(([,s])=>`<span class="zo-kopf">${s}</span>`).join('')}${
           t.raster.zeilen.map(([z,zt])=>`<span class="zo-kopf zeile">${zt}</span>${t.raster.spalten.map(([s])=>ziel(`${z}|${s}`,'')).join('')}`).join('')}</div>`
-      : `<div class="zo-ziele">${t.ziele.map(z=>ziel(z.id,z.text)).join('')}</div>`;
-    return `${UR.aufgabeKopf(t)}<form class="selfform" id="multiForm" autocomplete="off">${t.dinge.map(d=>`<input type="hidden" data-feld data-zo-wert="${esc(d.id)}" value="">`).join('')}
+      : `<div class="zo-ziele${t.paare?' zo-paare':''}">${t.ziele.map(z=>ziel(z.id,z.text)).join('')}</div>`;
+    return `${UR.aufgabeKopf(kopf)}<form class="selfform" id="multiForm" autocomplete="off"${t.paare?' data-zo-paare="1"':''}>${t.dinge.map(d=>`<input type="hidden" data-feld data-zo-wert="${esc(d.id)}" value="">`).join('')}
       ${ziele}<p class="small muted">${T.zoHinweis}</p><div class="zo-ablage" data-zo-ablage role="button" tabindex="0"><span class="zo-titel">${T.zoAblage}</span><div class="zo-drin">${t.dinge.map(ding).join('')}</div></div>${okKnopf}</form>`;
   },
   bewerten(t,pre,raw){
@@ -1367,20 +1563,27 @@ UR.formAnmelden('zuordnen', {
     const k=richtig.filter(Boolean).length;
     return {ok:k===t.dinge.length, shown:T.zoRichtig(k,t.dinge.length), halb:k>0&&k<t.dinge.length};
   },
-  loesung: t => t.dinge.map(d=>`${ohneTags(d.kurz||d.html)} → ${zielText(t,t.ans[d.id])}`).join(UR.TRENNER)
+  loesung: t => t.dinge.map(d=>`${ohneTags(d.kurz||d.html)} → ${zielText(t,t.ans[d.id])}`).join(UR.TRENNER),
+  richtigRoh: t => t.dinge.map(d=>t.ans[d.id])
 });
 function zielText(t,id){
   if(t.raster){ const [z,s]=String(id).split('|'); return ohneTags(`${(t.raster.zeilen.find(x=>x[0]===z)||[,z])[1]} · ${(t.raster.spalten.find(x=>x[0]===s)||[,s])[1]}`); }
-  const z=t.ziele.find(x=>x.id===id); return z?ohneTags(z.text):id;
+  const z=t.ziele.find(x=>x.id===id); return z?(z.name||ohneTags(z.text)):id;
 }
 UR.bindungen.push(app=>{ if(!app.querySelector) return;   // Testumgebung ohne DOM
  
   const form=app.querySelector('#multiForm'); if(!form||!app.querySelector('[data-zo-ablage]')) return;
   let gewaehlt=null;
   const waehle = b => { app.querySelectorAll('.zo-ding.sel').forEach(x=>x.classList.remove('sel')); gewaehlt=b; if(b) b.classList.add('sel'); };
-  const ablegen = (ort,zielId) => { if(!gewaehlt) return; ort.querySelector('.zo-drin').appendChild(gewaehlt);
+  const paare = !!form.dataset.zoPaare, ablage=app.querySelector('[data-zo-ablage]');
+  const ablegen = (ort,zielId) => { if(!gewaehlt) return;
+    if(paare && zielId) ort.querySelectorAll('.zo-ding').forEach(b=>{ if(b!==gewaehlt){ ablage.querySelector('.zo-drin').appendChild(b); form.querySelector(`[data-zo-wert="${b.dataset.zo}"]`).value=''; } });
+    ort.querySelector('.zo-drin').appendChild(gewaehlt);
     form.querySelector(`[data-zo-wert="${gewaehlt.dataset.zo}"]`).value=zielId; waehle(null); };
-  app.querySelectorAll('.zo-ding').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); waehle(gewaehlt===b?null:b); }));
+  app.querySelectorAll('.zo-ding').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation();
+    // Ist schon ein anderes Kärtchen gewählt und dieses liegt in einem Zielfeld, gilt der Tipp dem Zielfeld (volle Felder bestehen nur aus Kärtchen)
+    const ziel=b.closest('[data-zo-ziel]'); if(gewaehlt && gewaehlt!==b && ziel){ ablegen(ziel,ziel.dataset.zoZiel); return; }
+    waehle(gewaehlt===b?null:b); }));
   app.querySelectorAll('[data-zo-ziel]').forEach(z=>z.addEventListener('click',()=>ablegen(z,z.dataset.zoZiel)));
   const ab=app.querySelector('[data-zo-ablage]'); ab.addEventListener('click',()=>ablegen(ab,''));
 });
@@ -1473,7 +1676,7 @@ UR.formAnmelden('zahlen', {
   loesungHTML: t => t.felder.map(f=>f.ansHTML||esc(f.ansText)).join(' | ')   // f.ansHTML: z. B. Bruch mit waagrechtem Strich
 });
 
-/* ---------- Papierfassungen für die LZK (kern/lzk.js) ----------
+/* ---------- Papierfassungen für die LZK (Kern/testplaner/lzk.js) ----------
    Bild immer mit; Auswahl zum Ankreuzen, Reihenfolge zum Nummerieren, Zuordnen als Tabelle zum Eintragen. */
 const P = () => UR.papier;
 // Auswahl im Bild (imBild): auf Papier im Bild markieren, die Lösung zeigt das Lösungsbild
@@ -1523,16 +1726,520 @@ UR.formen.zahlen.papier = t => ({
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* kern/speicher.js */
+/* Kern/lernraum/textformen.js */
+/* Lernraum, Kern: Antwortformen für Wissensfächer und Fragenpools (fachneutral, Fach-Baukasten Schritt 2, 11.12.2026).
+   Gedacht für Fächer ohne Zufallszahlen (Physik, Biologie, Geschichte …), in Mathe genauso nutzbar.
+   - 'lueckentext': Text mit Lücken [[Wort|anderes richtiges Wort]], Wörterkasten mit Ablenkern (t.woerter);
+                    Lücke antippen, dann ein Wort (ohne Auswahl füllt das Wort die nächste leere Lücke).
+                    t.tippen: Wörter eintippen statt aus dem Kasten (Groß-/Kleinschreibung egal).
+                    t.tauschbar [[0,1]]: diese Lücken dürfen ihre Wörter tauschen („Protonen und Neutronen“).
+   - 'beschriften': SVG-Bild (t.bild) mit nummerierten Punkten an t.stellen [{x, y, zu:[x,y], ans, auch}]
+                    (Koordinaten des viewBox; zu = Ende einer Zeigelinie), darunter je Nummer ein Feld aus dem Wörterkasten.
+   - 'offen':       offene Frage. Das Kind schreibt, vergleicht dann mit der Musterlösung (t.muster) und hakt die
+                    Kernpunkte ab, die es hatte (t.punkte). Richtig: genug Kernpunkte (t.mindestens, sonst alle).
+                    Selbstkontrolle: im Lernraum zum Üben, nicht als Nachweis (der Vielfaltstest meldet sie als Kern-Typ).
+   Fragenpools (UR.pool) und UR.satzFormen (ein Wissenssatz → Lückentext, Auswahl oder „Stimmt das?“) stehen unten.
+   Für Tests liefert jede Form richtigRoh(t): die Eingabe einer richtigen Antwort. */
+(function(UR){
+const T = UR.TEXTE, esc = UR.esc;
+const ohneTags = s => String(s).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const norm = s => String(s??'').trim().replace(/\s+/g,' ').toLowerCase();
+const okKnopf = `<div class="answer"><button class="big" type="submit">${T.ok}</button></div>`;
+const mischen = a => { const r=[...a]; for(let i=r.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; } return r; };
+const kopf = t => `${t.lead?`<p class="muted">${t.lead}</p>`:''}${t.qh?`<div class="task text">${t.qh}</div>`:''}`;
+
+/* ---------- Begleiter (grammatisch stimmige falsche Sätze, Wunsch der Lehrkraft 13.12.2026) ----------
+   Ein falsches Wort darf den Fehler nicht durch die Grammatik verraten („radioaktive Schall“). Darum:
+   - satz markiert die Wörter, die vom Lückenwort abhängen (Artikel, Eigenschaftswort), mit {…}:
+       'Wenn ein instabiler Atomkern zerfällt, sendet er {radioaktive} [[Strahlung]] aus.'  (angezeigt ohne Klammern)
+   - Ablenker ohne {…} passen grammatisch unverändert in den Satz (gleiches Geschlecht, gleiche Zahl) und gehen überall.
+   - Ablenker mit {…} bringen ihre eigenen Begleiter mit, der Reihe nach für die {…} des Satzes ({} = Begleiter fällt weg):
+       '{radioaktiven} Schall', '{ein} Viertel'. Sie kommen nur dort vor, wo das falsche Wort im ganzen Satz steht
+       (Fehlertext, „Stimmt das?“, „Welche Aussage stimmt?“), nie als Knopf neben einer Lücke (Auswahl, Wortkasten, Korrigieren),
+       weil dort der feste Begleiter das passende Wort verraten würde.
+   - Im Fehlertext steht {angezeigt>richtig}: das Kind sieht „radioaktiven Schall“, die Lösung zeigt „radioaktive Strahlung“.
+   Prüftest: node Kern/lernraum/tests/grammatiktest.js (Wörterbuch des Fachs, z. B. Physik/tests/woerterbuch.js). */
+const BEGL = /\{([^{}>]*)(?:>([^{}]*))?\}/g;
+UR.ablKern = a => String(a??'').replace(/\{[^{}]*\}/g,'').replace(/\s+/g,' ').trim();   // das Wort selbst, ohne Begleiter
+UR.ablEigen = a => /\{[^{}]*\}/.test(String(a??''));                                // bringt eigene Begleiter mit
+UR.ablPassend = s => (s.ablenker||[]).filter(a=>!UR.ablEigen(a));                       // passt unverändert neben die Lücke
+// Satz mit einem Ablenker: die {…} des Satzes werden durch die des Ablenkers ersetzt (fehler: {Ablenker>Satz} für den Fehlertext).
+// Liefert {satz, wort}: satz weiter mit [[Lücke]], wort = Ablenker ohne Begleiter.
+UR.satzMitAbl = (satz, a, fehler) => {
+  const g=[...String(a).matchAll(/\{([^{}]*)\}/g)].map(m=>m[1]); let i=0;
+  if(!g.length) return {satz, wort:String(a)};
+  const neu=String(satz).replace(/\{([^{}>]*)\}/g, (m,x) => { const y = i<g.length ? g[i++] : x; return fehler ? `{${y}>${x}}` : y; });
+  return {satz:neu, wort:UR.ablKern(a)};
+};
+const leer = s => String(s).replace(/ {2,}/g,' ').replace(/ ([.,;:!?])/g,'$1');
+// ganzer Satz ohne Lücke; mit wort an Stelle der ersten Lücke
+function ganzSatzMit(s, wort){ const {teile, luecken}=UR.lueckenAus(s.satz); return ohneTags(teile[0]+(wort ?? luecken[0].ans)+luecken.slice(1).reduce((a,x,i)=>a+teile[i+1]+x.ans,'')+teile[luecken.length]); }
+// ganzer Satz mit einem Ablenker (samt dessen Begleitern), z. B. für „Welche Aussage stimmt?“
+UR.satzFalsch = (s, a) => { const {satz, wort}=UR.satzMitAbl(s.satz, a); return leer(ganzSatzMit({satz}, wort)); };
+
+/* ---------- Lücken lesen ---------- */
+// „Ein Atom hat einen [[Kern|Atomkern]].“ → teile ['Ein Atom hat einen ', ' .'], luecken [{ans:'Kern', auch:['Atomkern']}]
+UR.lueckenAus = text => {
+  const teile=[], luecken=[]; let rest=String(text), m;
+  if(rest.includes('{')) rest=leer(rest.replace(BEGL,'$1'));   // {Begleiter} zeigen; weggefallene Begleiter ohne doppelte Leerzeichen
+  const re=/\[\[([^\]]+)\]\]/;
+  while((m=rest.match(re))){ teile.push(rest.slice(0,m.index)); const [ans,...auch]=m[1].split('|').map(s=>s.trim()); luecken.push({ans,auch}); rest=rest.slice(m.index+m[0].length); }
+  teile.push(rest);
+  return {teile, luecken};
+};
+/* ---------- Nichts verraten (Wunsch der Lehrkraft 13.12.2026) ----------
+   Ein Text aus mehreren Sätzen (Fehlertext, Lückentext mit Auswahl je Lücke, Lückentext mit zwei Lücken, Prüf-Lückentext)
+   darf die Lösung einer Lücke nicht in einem anderen Satz nennen („… aus winzigen [[Atomen]]. … die Atome …“), und zwei Sätze
+   sagen nicht dasselbe oder fast dasselbe („Nach zwei Halbwertszeiten …“ zweimal). Wortfamilie zählt mit (instabil/instabilen).
+   UR.verrat.steckt(ans, text): Lösungswort (alle Inhaltswörter ab 4 Buchstaben) steht im Text.
+   UR.verrat.doppelt(a, b): zwei Sätze teilen mindestens 3 Inhaltswörter und mindestens 60 % des kürzeren.
+   UR.verrat.saetze(liste): liste = [{sicht: sichtbarer Satz ohne die Lösung, ans: [Lösungswörter, die nicht verraten werden dürfen]}]
+   → Liste der Verstöße (leer = in Ordnung). Bauhelfer würfeln neu, der Prüftest Kern/lernraum/tests/verratentest.js meldet den Rest. */
+UR.verrat = (() => {
+  const STOPP = new Set(('aber alle allem allen aller alles also auch auf aus bei beim beide beiden bevor bis dabei dadurch dafür damit dann darauf darum ' +
+    'dass dein deine deinem deinen deiner dem den denn der des deshalb dessen die dies diese diesem diesen dieser dieses doch dort durch eine einem einen einer ' +
+    'eines erst etwa etwas euch euer für ganz gibt haben hat hatte hier ihnen ihr ihre ihrem ihren ihrer immer jede jedem jeden jeder jedes jetzt kann kein keine ' +
+    'keinem keinen keiner können konnte machen macht manche manchen mehr mein meine mit muss nach nicht nichts noch nur oder ohne schon sehr sein seine seinem ' +
+    'seinen seiner seit selbst sich sie sind soll sollen sondern sowie über unter und uns unser viel viele vielen vom von vor wann warum was weil weiter welche ' +
+    'welcher welches wenn wer werden wie wieder wird wo wurde wurden zum zur zwei drei vier zwischen dann wenig weniger heißt nennt nennen man ist war gab geht').split(' '));
+  const woerter = s => String(s??'').replace(/<[^>]+>/g,' ').replace(/\[\[|\]\]|[{}]/g,' ').toLowerCase().match(/[a-zäöüß0-9]+/g) || [];
+  const stamm = w => { for(const e of ['ern','en','em','er','es','e','n','s']) if(w.length-e.length>=4 && w.endsWith(e)) return w.slice(0, -e.length); return w; };
+  const inhalt = s => [...new Set(woerter(s).filter(w=>w.length>=4 && !STOPP.has(w)).map(stamm))];
+  const steckt = (ans, text) => { const a=inhalt(ans); if(!a.length) return false; const t=woerter(text).map(stamm);
+    return a.every(x=>t.some(y=>y===x || (x.length>=5 && (y.startsWith(x) || y.endsWith(x))))); };
+  const doppelt = (a, b) => { const A=inhalt(a), B=new Set(inhalt(b)), n=A.filter(x=>B.has(x)).length; return n>=3 && n/Math.max(1, Math.min(A.length, B.size))>=.6; };
+  const saetze = liste => { const v=[];
+    liste.forEach((s,i)=>{ for(const a of s.ans||[]){ const wo=liste.findIndex(x=>steckt(a, x.sicht)); if(wo>=0) v.push(`Lösung „${a}“ steht ${wo===i?'im selben Satz':'im Satz '+(wo+1)}`); } });
+    for(let i=0;i<liste.length;i++) for(let j=i+1;j<liste.length;j++) if(doppelt(liste[i].sicht, liste[j].sicht)) v.push(`Sätze ${i+1} und ${j+1} sagen fast dasselbe`);
+    return v; };
+  return {steckt, doppelt, saetze, inhalt};
+})();
+const mitStrich = text => { const {teile}=UR.lueckenAus(text); return teile.map(ohneTags).join(' ___ ').replace(/\s+/g,' ').trim(); };
+const passt = (l,w) => !!norm(w) && [l.ans,...(l.auch||[])].some(a=>norm(a)===norm(w));
+// Eintippen (t.tippen): kleine Tippfehler zählen nicht (Lehrkraft 11.12.2026: „großzügig“). Ab 5 Buchstaben ein Fehler,
+// ab 10 zwei; nie, wenn das Getippte selbst ein falsches Wort der Aufgabe ist (t.woerter, t.verboten: „einen“ statt „keinen“).
+const abstand = (a,b) => { const d=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){ let vor=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const x=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,vor+(a[i-1]===b[j-1]?0:1)); vor=x; } }
+  return d[b.length]; };
+const passtGetippt = (t,l,w) => { if(passt(l,w)) return true; const n=norm(w); if(!n) return false;
+  if([...(t.woerter||[]),...(t.verboten||[])].some(x=>norm(x)===n)) return false;
+  return [l.ans,...(l.auch||[])].some(a=>{ const z=norm(a), tol=z.length>=10?2:z.length>=5?1:0; return tol && abstand(z,n)<=tol; }); };
+
+/* ---------- Wörterkasten (gemeinsam für Lückentext und Bild beschriften) ---------- */
+// t.felderListe = [{ans, auch}], Wörter im Kasten = erste richtige Wörter (so oft, wie sie gebraucht werden) + Ablenker,
+// gemischt und an der Aufgabe gemerkt (gleiche Reihenfolge, wenn die Seite neu gezeichnet wird)
+const bank = (t, felder) => t._bank || (t._bank = mischen([...felder.map(f=>f.ans),
+  ...(t.woerter||[]).filter(w=>!felder.some(f=>norm(f.ans)===norm(w)))]));
+const slot = (i,nr) => `<button type="button" class="wb-luecke" data-wb-slot="${i}"${nr?` aria-label="${esc(T.wbLuecke(nr))}"`:''}>${nr?`<span class="wb-nr">${nr}</span>`:''}<span class="wb-text"></span></button>`;
+const wertFeld = i => `<input type="hidden" data-feld data-wb-wert="${i}" value="">`;
+const bankHTML = t => `<p class="small muted">${T.wbHinweis}</p><div class="wb-bank" data-wb-bank>${bank(t,t._felder).map((w,k)=>`<button type="button" class="wb-wort" data-wb-wort="${k}">${esc(w)}</button>`).join('')}</div>`;
+const tippFeld = (i,nr) => `<input class="wb-tipp" data-feld autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(T.wbLuecke(nr))}" placeholder="${nr}">`;
+
+// Bewertung je Feld; tauschbar: Gruppen von Lücken, deren Wörter in beliebiger Reihenfolge stehen dürfen
+function felderBewerten(felder, l, tauschbar, t){
+  const p = t&&t.tippen ? (f,w)=>passtGetippt(t,f,w) : passt;
+  const ok = felder.map((f,i)=>p(f,l[i]));
+  for(const g of (tauschbar||[])){
+    const frei=[...g]; g.forEach(i=>ok[i]=false);
+    g.forEach(i=>{ const j=frei.find(j=>p(felder[j],l[i])); if(j!==undefined){ ok[i]=true; frei.splice(frei.indexOf(j),1); } });
+  }
+  return ok;
+}
+function felderErgebnis(t, felder, raw){
+  const l=(Array.isArray(raw)?raw:[raw]).map(x=>String(x??'').trim());
+  const ok=felderBewerten(felder,l,t.tauschbar,t), k=ok.filter(Boolean).length;
+  t.falsch=ok.map(x=>!x);
+  const stuecke=felder.map((f,i)=>({text:l[i]||'?', ok:ok[i], soll:f.ans}));
+  return {ok:k===felder.length, teile:ok, halb:k>0&&k<felder.length, stuecke:felder.length>1?stuecke:null, shown:l.map(x=>x||T.leer).join(UR.TRENNER)};
+}
+UR.bindungen.push(app=>{ if(!app.querySelector) return;   // Testumgebung ohne DOM
+  const b=app.querySelector('[data-wb-bank]'); if(!b) return;
+  const slots=[...app.querySelectorAll('.wb-luecke')], woerter=[...b.querySelectorAll('[data-wb-wort]')];
+  const punkte=[...app.querySelectorAll('[data-bs-punkt]')];
+  let aktiv=null;
+  const feld = i => app.querySelector(`[data-wb-wert="${i}"]`);
+  const markiere = () => { slots.forEach(s=>s.classList.toggle('sel',s===aktiv)); punkte.forEach(p=>p.classList.toggle('sel',!!aktiv&&p.dataset.bsPunkt===aktiv.dataset.wbSlot)); };
+  const leeren = s => { const k=s.dataset.wort; if(k!==undefined){ const w=woerter[k]; if(w) w.hidden=false; delete s.dataset.wort; }
+    s.querySelector('.wb-text').textContent=''; s.classList.remove('voll'); feld(s.dataset.wbSlot).value=''; };
+  const waehle = s => { if(s.dataset.wort!==undefined){ leeren(s); aktiv=s; } else aktiv = aktiv===s ? null : s; markiere(); };
+  slots.forEach(s=>s.addEventListener('click',()=>waehle(s)));
+  punkte.forEach(p=>p.addEventListener('click',()=>{ const s=slots.find(x=>x.dataset.wbSlot===p.dataset.bsPunkt); if(s) waehle(s); }));
+  woerter.forEach((w,k)=>w.addEventListener('click',()=>{
+    const s = aktiv || slots.find(x=>x.dataset.wort===undefined); if(!s) return;
+    if(s.dataset.wort!==undefined) leeren(s);
+    s.dataset.wort=k; s.querySelector('.wb-text').textContent=w.textContent; s.classList.add('voll'); w.hidden=true;
+    feld(s.dataset.wbSlot).value=w.textContent;
+    aktiv = slots.find(x=>x.dataset.wort===undefined) || null; markiere();
+  }));
+  aktiv = slots[0]||null; markiere();
+});
+
+/* ---------- 'lueckentext' ---------- */
+// t.text (mit [[…]]), t.woerter (Ablenker), t.tippen, t.tauschbar, t.qh (optional: Frage oder Überschrift über dem Text).
+// q setzt die Form selbst, wenn es fehlt (Text mit ___; Liste nach dem Check, Fingerabdruck).
+const lt = t => { if(!t._felder){ const {teile,luecken}=UR.lueckenAus(t.text); t._teile=teile; t._felder=luecken; if(!t.q) t.q=mitStrich(t.text); } return t; };
+UR.formAnmelden('lueckentext', {
+  ohneLeer: true,
+  html(t){ lt(t); const n=t._felder.length;
+    const text=t._teile.map((s,i)=>s+(i<n?(t.tippen?tippFeld(i,n>1?i+1:''):slot(i,n>1?i+1:'')):'')).join('');
+    return `${kopf(t)}${t.bild?`<div class="bild">${t.bild}</div>`:''}<form class="selfform" id="multiForm" autocomplete="off">${t.tippen?'':t._felder.map((f,i)=>wertFeld(i)).join('')}
+      <div class="task text lt-text">${text}</div>${t.tippen?'':bankHTML(t)}${okKnopf}</form>`; },
+  bewerten: (t,pre,raw) => felderErgebnis(lt(t), t._felder, raw),
+  loesung: t => lt(t)._felder.map(f=>f.ans).join(UR.TRENNER),
+  // ganzer Satz mit den richtigen Wörtern, fett
+  loesungHTML: t => { lt(t); return t._teile.map((s,i)=>s+(i<t._felder.length?`<b>${esc(t._felder[i].ans)}</b>`:'')).join(''); },
+  richtigRoh: t => lt(t)._felder.map(f=>f.ans)
+});
+
+/* ---------- 'beschriften' ---------- */
+// t.bild: SVG mit viewBox; t.stellen [{x, y, zu, ans, auch}]; t.woerter (Ablenker); t.tippen wie beim Lückentext.
+// Die Nummern zeichnet der Kern ins SVG (bleiben so auch in Word und am Papier erhalten).
+const viewBox = svg => { const m=String(svg).match(/viewBox="\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/); return m?m.slice(1).map(Number):[0,0,100,100]; };
+UR.bildMitNummern = (t, mitWort) => {
+  const [,,w,h]=viewBox(t.bild), r=t.punktR||Math.max(w,h)*0.032, fs=r*1.25;
+  const punkte=t.stellen.map((s,i)=>`<g class="bs-punkt" data-bs-punkt="${i}">${s.zu?`<line x1="${s.x}" y1="${s.y}" x2="${s.zu[0]}" y2="${s.zu[1]}" stroke="#1d1d1f" stroke-width="${r*0.14}"/><circle cx="${s.zu[0]}" cy="${s.zu[1]}" r="${r*0.22}" fill="#1d1d1f"/>`:''}<circle class="bs-kreis" cx="${s.x}" cy="${s.y}" r="${r}" fill="#fff" stroke="#1d1d1f" stroke-width="${r*0.14}"/><text x="${s.x}" y="${s.y}" dy="0.35em" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="sans-serif" fill="#1d1d1f">${i+1}</text>${
+    mitWort?`<text x="${s.x+r*1.3}" y="${s.y}" dy="0.35em" font-size="${fs}" font-family="sans-serif" fill="#c62828">${esc(s.ans)}</text>`:''}</g>`).join('');
+  return String(t.bild).replace(/<\/svg>\s*$/, `${punkte}</svg>`);
+};
+const bs = t => { if(!t._felder){ t._felder=t.stellen.map(s=>({ans:s.ans, auch:s.auch||[]})); if(!t.q) t.q=t.qh?ohneTags(t.qh):T.bsFrage; } return t; };
+UR.formAnmelden('beschriften', {
+  ohneLeer: true,
+  html(t){ bs(t);
+    const zeilen=t.stellen.map((s,i)=>`<div class="bs-zeile"><span class="bs-nr">${i+1}</span>${t.tippen?tippFeld(i,i+1):slot(i,'')}</div>`).join('');
+    return `${kopf(t)}<div class="bild bs-bild">${UR.bildMitNummern(t)}</div><form class="selfform" id="multiForm" autocomplete="off">${t.tippen?'':t._felder.map((f,i)=>wertFeld(i)).join('')}
+      <div class="bs-zeilen">${zeilen}</div>${t.tippen?'':bankHTML(t)}${okKnopf}</form>`; },
+  bewerten(t,pre,raw){ const e=felderErgebnis(bs(t), t._felder, raw);
+    if(e.stuecke) e.stuecke.forEach((s,i)=>{ s.text=`${i+1}: ${s.text}`; }); return e; },
+  loesung: t => bs(t)._felder.map((f,i)=>`${i+1}: ${f.ans}`).join(UR.TRENNER),
+  richtigRoh: t => bs(t)._felder.map(f=>f.ans)
+});
+
+/* ---------- 'offen' ---------- */
+// t.q/t.qh: Frage; t.muster: Musterlösung (HTML); t.punkte: Kernpunkte (kurze Texte); t.mindestens (sonst alle);
+// t.minZeichen: so viel muss geschrieben sein, bevor verglichen werden kann (Standard 3).
+const minZ = t => t.minZeichen ?? 3;
+const OP = t => t.wahl ? {muster:t.wahl.muster, punkte:t.wahl.punkte} : t;   // Muster und Kernpunkte je nach Fassung
+UR.formAnmelden('offen', {
+  ohneLeer: true,
+  html: t => t.wahl ? wahlHtml(t) : `${UR.aufgabeKopf(t)}<form class="selfform" id="multiForm" autocomplete="off">
+    <textarea class="of-text" data-feld data-of-text data-min="${minZ(t)}" rows="4" placeholder="${esc(T.ofPlatzhalter)}" aria-label="${esc(T.deineAntwort)}"></textarea>
+    <div class="answer"><button type="button" class="big alt" data-of-zeigen disabled>${T.ofVergleichen}</button></div>
+    <div class="of-muster" data-of-muster hidden><p class="lbl">${T.ofMuster}</p><div class="of-loesung">${t.muster}</div>
+      <p class="lbl">${T.ofPunkte(t.punkte.length)}</p>${UR.wahlFeld('of')}${UR.wahlGruppe('of', t.punkte.map((p,i)=>[String(i), p]), {mehrfach:true, klasse:'lang of-punkte'})}${okKnopf}</div></form>`,
+  bewerten(t,pre,raw){
+    const l=Array.isArray(raw)?raw:[raw], w=t.wahl?String(l.shift()??''):null;
+    const text=String(l[0]??'').trim(), haken=String(l[1]??'').split(',').filter(x=>x!=='');
+    const n=OP(t).punkte.length, k=new Set(haken).size, soll=t.mindestens||n, geschrieben=text.length>=minZ(t);
+    const ok=geschrieben&&k>=soll, buchstabeOk=!t.wahl||w===String(t.wahl.richtig);
+    if(!buchstabeOk) return {ok:false, shown:`${BUCHST[Number(w)]||'?'}) ${esc((t.wahl.optionen[Number(w)]||T.leer))}`};
+    return {ok, halb:geschrieben&&k>0&&!ok, shown:geschrieben?T.ofErgebnis(k,n):T.leer};
+  },
+  loesung: t => `${t.wahl?`${BUCHST[t.wahl.richtig]}) ${ohneTags(t.wahl.optionen[t.wahl.richtig])}. `:''}${ohneTags(OP(t).muster)} (${T.ofKernpunkte}: ${OP(t).punkte.map(ohneTags).join(UR.TRENNER)})`,
+  loesungHTML: t => `${t.wahl?`<b>${BUCHST[t.wahl.richtig]}) ${esc(t.wahl.optionen[t.wahl.richtig])}</b><br>`:''}${OP(t).muster}<br><span class="small">${T.ofKernpunkte}: ${OP(t).punkte.join(UR.TRENNER_HTML)}</span>`,
+  richtigRoh: t => [...(t.wahl?[String(t.wahl.richtig)]:[]), T.ofBeispielText, OP(t).punkte.map((p,i)=>i).join(',')]
+});
+/* Zweistufige Fassung „Wählen und begründen“ (t.wahl = {optionen, richtig, frage}, 13.12.2026): Schritt 1 nur den Buchstaben wählen und
+   prüfen; erst danach erscheint die konkrete Begründungsfrage (t.wahl.frage), Antwort in freien Worten, Selbstvergleich mit der Musterlösung.
+   Auf Papier (Testplaner) bleibt t.qh mit allen Optionen und einer Antwortzeile. */
+const BUCHST='ABCDEF';
+function wahlHtml(t){ const w=t.wahl;
+  return `${UR.aufgabeKopf({...t, qh:esc(t.q)})}<form class="selfform" id="multiForm" autocomplete="off">${UR.wahlFeld('bg0')}
+    ${UR.wahlGruppe('bg0', w.optionen.map((x,i)=>[String(i), `<b>${BUCHST[i]})</b> ${esc(x)}`]), {klasse:'lang bg-wahl'})}
+    <div class="answer" data-bg-pruefen-zeile><button type="button" class="big alt" data-bg-pruefen disabled>${T.bgPruefen}</button></div>
+    <div class="fb" data-bg-fb hidden></div>
+    <div data-bg-teil hidden data-richtig="${w.richtig}" data-buchstabe="${BUCHST[w.richtig]}"><p class="lbl bg-frage">${esc(w.frage)}</p>
+    <textarea class="of-text" data-feld data-of-text data-min="${minZ(t)}" rows="4" placeholder="${esc(T.ofPlatzhalter)}" aria-label="${esc(T.deineAntwort)}"></textarea>
+    <div class="answer"><button type="button" class="big alt" data-of-zeigen disabled>${T.ofVergleichen}</button></div>
+    <div class="of-muster" data-of-muster hidden><p class="lbl">${T.ofMuster}</p><div class="of-loesung">${w.muster}</div>
+      <p class="lbl">${T.ofPunkte(w.punkte.length)}</p>${UR.wahlFeld('of')}${UR.wahlGruppe('of', w.punkte.map((p,i)=>[String(i), p]), {mehrfach:true, klasse:'lang of-punkte'})}${okKnopf}</div></div></form>`; }
+UR.bindungen.push(app=>{ if(!app.querySelector) return;   // Testumgebung ohne DOM
+  const teil=app.querySelector('[data-bg-teil]'); if(!teil) return;
+  const knopf=app.querySelector('[data-bg-pruefen]'), fb=app.querySelector('[data-bg-fb]'), feld=app.querySelector('[data-wfeld="bg0"]');
+  const alle=[...app.querySelectorAll('[data-wg="bg0"]')];
+  alle.forEach(b=>b.addEventListener('click',()=>{ if(!knopf.hidden) knopf.disabled=!feld.value; }));
+  knopf.addEventListener('click',()=>{
+    const gew=feld.value, richtig=teil.dataset.richtig, ok=gew===richtig;
+    alle.forEach(b=>{ b.disabled=true; if(b.dataset.wert===richtig) b.classList.add('bg-ok'); else if(b.dataset.wert===gew) b.classList.add('bg-bad'); });
+    knopf.hidden=true;
+    fb.className='fb '+(ok?'ok':'no'); fb.hidden=false;
+    fb.innerHTML = ok ? `<b class="t">${T.bgRichtig}</b>` : `<b class="t">${T.bgFalsch(teil.dataset.buchstabe)}</b>`;
+    teil.hidden=false; teil.scrollIntoView&&teil.scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+});
+UR.bindungen.push(app=>{ if(!app.querySelector) return;   // Testumgebung ohne DOM
+  const text=app.querySelector('[data-of-text]'); if(!text) return;
+  const knopf=app.querySelector('[data-of-zeigen]'), muster=app.querySelector('[data-of-muster]');
+  const min = Number(text.dataset.min||3);
+  text.addEventListener('input',()=>{ knopf.disabled = text.value.trim().length<min; });
+  knopf.addEventListener('click',()=>{ muster.hidden=false; text.readOnly=true; knopf.hidden=true; muster.scrollIntoView&&muster.scrollIntoView({behavior:'smooth', block:'start'}); });
+});
+
+/* ---------- 'korrigieren': Stimmt das? Wenn nicht, korrigiere! (Wunsch der Lehrkraft 11.12.2026) ---------- */
+// t.q/t.qh: Aussage; t.wahr: stimmt sie?; t.ans: richtiges Wort; t.korrektur: Wörter zur Auswahl (mit t.ans);
+// t.falschesWort: das falsche Wort in der Aussage (für die Rückmeldung). Tippt das Kind „Stimmt nicht“, erscheint die Auswahl.
+// Richtig: Urteil stimmt und, wenn die Aussage falsch ist, auch das gewählte Wort. Urteil richtig, Wort falsch: halb.
+const urteilText = v => v==='ja'?T.stimmt:v==='nein'?T.stimmtNicht:T.leer;
+UR.formAnmelden('korrigieren', {
+  ohneLeer: true,
+  html: t => `${UR.aufgabeKopf(t)}<form class="selfform" id="multiForm" autocomplete="off">${UR.wahlFeld('k0')}${UR.wahlFeld('k1')}
+    ${UR.wahlGruppe('k0', [['ja',T.stimmt],['nein',T.stimmtNicht]])}
+    <div class="ko-teil" data-ko-teil hidden><p class="lbl">${T.koWelches}</p>${UR.wahlGruppe('k1', t.korrektur.map(w=>[w,esc(w)]), {klasse:'lang'})}</div>${okKnopf}</form>`,
+  bewerten(t,pre,raw){
+    const l=Array.isArray(raw)?raw:[raw], u=String(l[0]??''), w=String(l[1]??'');
+    const urteilOk = u===(t.wahr?'ja':'nein'), wortOk = t.wahr || norm(w)===norm(t.ans);
+    return {ok:urteilOk&&wortOk, halb:urteilOk&&!wortOk, shown:u==='nein'&&w?`${urteilText(u)}: ${w}`:urteilText(u)};
+  },
+  loesung: t => t.wahr ? T.stimmt : `${T.stimmtNicht}: ${t.ans}`,
+  richtigRoh: t => [t.wahr?'ja':'nein', t.wahr?'':t.ans]
+});
+UR.bindungen.push(app=>{ if(!app.querySelector) return;   // Testumgebung ohne DOM
+  const teil=app.querySelector('[data-ko-teil]'); if(!teil) return;
+  const k1=app.querySelector('[data-wfeld="k1"]');
+  app.querySelectorAll('[data-wg="k0"]').forEach(b=>b.addEventListener('click',()=>{
+    const nein = b.dataset.wert==='nein'; teil.hidden=!nein;
+    if(!nein){ k1.value=''; teil.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); }
+  }));
+});
+
+/* ---------- Papierfassungen (Kern/testplaner/lzk.js) ---------- */
+const P = () => UR.papier;
+const wortListe = t => t.tippen ? '' : `<div class="pz-frage">${T.lzkWoerter} ${mischen(bank(t,t._felder)).map(esc).join(' · ')}</div>`;
+UR.formen.lueckentext.papier = t => { lt(t);
+  const text = r => t._teile.map((s,i)=>s+(i<t._felder.length?(r?`<b class="pz-loesung">${esc(t._felder[i].ans)}</b>`:'<span class="pz-luecke"></span>'):'')).join('');
+  const ganz = r => P().mitBild(`${t.qh?P().angabe({qh:t.qh}):''}<div class="pz-q text">${text(r)}</div>${wortListe(t)}`, t.bild);
+  return {aufgabe:ganz(false), loesung:ganz(true), statt:true, kreuz:false, lead:t.papierLead||T.lzkLuecken, aufwand:t._felder.length>2?2:1};
+};
+UR.formen.beschriften.papier = t => { bs(t);
+  const zeilen = r => t.stellen.map((s,i)=>r?`<div class="pz-feld"><span class="pz-label">${i+1}</span><b class="pz-loesung">${esc(s.ans)}</b></div>`:P().linie(String(i+1))).join('');
+  const ganz = r => P().mitBild(`${t.qh?P().angabe({qh:t.qh}):''}${zeilen(r)}${wortListe(t)}`, UR.bildMitNummern(t));
+  return {aufgabe:ganz(false), loesung:ganz(true), statt:true, kreuz:false, lead:t.papierLead||T.lzkBeschrifte, aufwand:t.stellen.length>3?3:2};
+};
+UR.formen.offen.papier = t => ({
+  aufgabe:P().mitBild(`${P().angabe(t)}${P().platz(t.papierPlatz||3)}`, t.bild),
+  loesung:`${t.muster}<br>${T.ofKernpunkte}: ${t.punkte.join(UR.TRENNER_HTML)}${t.mindestens&&t.mindestens<t.punkte.length?` (${T.lzkMindestens(t.mindestens)})`:''}`,
+  lead:t.papierLead||T.lzkBeantworte, aufwand:t.papierPlatz||3});
+
+UR.formen.korrigieren.papier = t => {
+  const ganz = r => `${P().angabe(t)}${P().ankreuzen([['ja',T.stimmt],['nein',T.stimmtNicht]], r?(t.wahr?'ja':'nein'):null)}${
+    r ? (t.wahr?'':`<div class="pz-feld"><span class="pz-label">${T.lzkRichtigWaere}</span><b class="pz-loesung">${esc(t.ans)}</b></div>`) : P().linie(T.lzkRichtigWaere)}`;
+  return {aufgabe:ganz(false), loesung:ganz(true), statt:true, kreuz:true, lead:t.papierLead||T.koLead, aufwand:1};
+};
+
+/* ---------- Fragenpools ---------- */
+// Wissensfächer haben kaum Zufallszahlen: Vielfalt kommt aus großen Pools je Kern-Typ und aus mehreren Formen je Frage.
+// UR.pool.ziehen(pool): zufällig, aber ohne Wiederholung, bis jede Frage des Pools einmal dran war (dann neu gemischt).
+// Zwischen zwei Checks sorgt zusätzlich der Fingerabdruck im Kern dafür, dass keine Frage der letzten Checks wiederkommt.
+// UR.pool.ablenker(liste, n, ohne): n zufällige Ablenker aus einer größeren Liste (ohne die Wörter in ohne).
+const saecke = new WeakMap();
+UR.pool = {
+  ziehen(pool){ let s=saecke.get(pool); if(!s||!s.length){ s=mischen(pool.map((x,i)=>i)); saecke.set(pool,s); } return pool[s.pop()]; },
+  ablenker: (liste, n, ohne=[]) => mischen((liste||[]).filter(w=>!ohne.some(o=>norm(o)===norm(w)))).slice(0,n),
+  // für Tests: alle Pools wieder voll (wie ein neuer Tag am Gerät)
+  zuruecksetzen(){ for(const p of UR.pool._alle) saecke.delete(p); },
+  _alle: new Set(),
+  // Pool anmelden: liefert das Array zurück (damit zuruecksetzen ihn kennt)
+  neu(liste){ UR.pool._alle.add(liste); return liste; }
+};
+
+/* ---------- Ein Wissenssatz, drei Formen ---------- */
+// Wunsch der Lehrkraft 11.12.2026: auch „Stimmt das? Wenn nicht, korrigiere!“ (Form 'korrigieren').
+// satz = {satz:'Alphastrahlung hält schon ein Blatt [[Papier]] auf.', ablenker:['Blei','Beton', …], frage, warum}
+//   satz: Wissenssatz mit genau einer Lücke [[…]] (weitere Lücken werden als Text gezeigt);
+//   ablenker: Wörter, die den Satz FALSCH machen (wichtig für „Stimmt das?“), am besten 4 oder mehr;
+//   frage (optional): eigene Frage für die Auswahl, sonst der Satz mit ___; warum (optional): Begründung nach der Antwort.
+// o = {form: 'luecke'|'auswahl'|'stimmt'|'korrigieren' (sonst Zufall aus o.formen, Standard alle vier), formen, zweiter: weiterer Satz für den Lückentext,
+//      woerter: Ablenker im Wörterkasten (Standard 2), optionen: Knöpfe bei der Auswahl (Standard 4), lead}
+//      tippen: Lückentext zum Eintippen (ohne Wörterkasten), wahr: true/false erzwingt bei 'stimmt'/'korrigieren' die Aussage
+// Liefert eine fertige Aufgabe mit t.form und t.quelle (der Satz aus dem Pool; beides für den Vielfaltstest).
+UR.satzFormen = (s, o={}) => {
+  let form = o.form || UR.pick(o.formen || ['luecke','auswahl','stimmt','korrigieren']);
+  // zu wenige unverändert passende Ablenker (13.12.2026: Auswahl mit nur einem Knopf, Korrigieren mit zwei Wörtern): „Stimmt das?“ statt dessen;
+  // Lückentext mit Wörterkasten braucht 2 Ablenker (mit zweitem Satz zusammen), sonst eintippen, wenn das Wort ein Nomen ist
+  const np = UR.ablPassend(s).length;
+  if((form==='auswahl' || form==='korrigieren') && np<2) form = 'stimmt';
+  if(form==='luecke' && !o.tippen && np + (o.zweiter && o.zweiter!==s ? UR.ablPassend(o.zweiter).length : 0) < 2) { if(UR.satzTippbar(s)) o={...o, tippen:true}; else form='stimmt'; }
+  const {teile, luecken} = UR.lueckenAus(s.satz), l=luecken[0];
+  const ganz = luecken.reduce((a,x,i)=>a+x.ans+teile[i+1], teile[0]);     // Satz mit allen richtigen Wörtern
+  const why = s.warum || ganz;
+  const quelle = s.satz;   // Pool-Eintrag (Vielfaltstest: gleiche Frage, auch in anderer Form)
+  if(form==='luecke'){
+    // zweiter Satz nur, wenn keiner die Lösung des anderen nennt und beide nicht fast dasselbe sagen (UR.verrat)
+    const sichtL = x => ({sicht:x.satz.replace(/\[\[[^\]]+\]\]/g,' ___ '), ans:UR.lueckenAus(x.satz).luecken.flatMap(y=>[y.ans,...y.auch])});
+    const z = o.zweiter && o.zweiter!==s && !UR.verrat.saetze([sichtL(s), sichtL(o.zweiter)]).length ? o.zweiter : null;
+    if(!o.tippen && !z && np<2) return UR.satzFormen(s, {...o, zweiter:null, ...(UR.satzTippbar(s) ? {form:'luecke', tippen:true} : {form:'stimmt'})});
+    const text = z ? `${s.satz} ${z.satz}` : s.satz;
+    const alle = UR.lueckenAus(text).luecken.flatMap(x=>[x.ans, ...x.auch]);   // auch gleichwertige Lösungen (z. B. „radioaktiv|instabil“) sind keine Ablenker
+    const abl = UR.pool.ablenker([...UR.ablPassend(s), ...(z?UR.ablPassend(z):[])], o.woerter??2, alle);
+    const ganzZ = z ? (({teile:tz, luecken:lz}) => lz.reduce((a,x,i)=>a+x.ans+tz[i+1], tz[0]))(UR.lueckenAus(z.satz)) : '';
+    if(o.tippen) return {kind:'lueckentext', form:'tippen', tippen:true, quelle, q:mitStrich(s.satz), text:s.satz, verboten:(s.ablenker||[]).map(UR.ablKern), lead:o.lead||T.ltTippen, why};
+    return {kind:'lueckentext', form, quelle:z?`${s.satz} ${z.satz}`:quelle, q:mitStrich(text), text, woerter:abl, lead:o.lead||(z?T.lzkLuecken:T.ltLead), why:z?`${why} ${z.warum||ganzZ}`:why};
+  }
+  if(form==='auswahl'){
+    const opt = mischen([l.ans, ...UR.pool.ablenker(UR.ablPassend(s), (o.optionen??4)-1, [l.ans,...l.auch])]);
+    const frage = s.frage || mitStrich(teile[0]+'[[x]]'+teile.slice(1).join(''));
+    return {kind:'fragen', form, quelle, q:frage, lead:o.lead||T.satzWaehle, gruppen:[{optionen:opt.map(w=>[w,esc(w)]), ans:l.ans}], why};
+  }
+  // 'stimmt' und 'korrigieren': Satz mit dem richtigen Wort oder einem Ablenker. Korrigieren nur mit Ablenkern, die unverändert
+  // passen (die Knöpfe stehen neben dem festen Begleiter); „Stimmt das?“ auch mit Ablenkern samt eigenen Begleitern.
+  const korr = form==='korrigieren' && UR.ablPassend(s).length;
+  const kandidaten = korr ? UR.ablPassend(s) : (s.ablenker||[]);
+  const wahr = !kandidaten.length || (o.wahr!==undefined ? !!o.wahr : Math.random()<0.5);
+  const roh = wahr ? l.ans : UR.pool.ablenker(kandidaten, 1, [l.ans,...l.auch])[0];
+  const {satz:sm, wort} = wahr ? {satz:s.satz, wort:roh} : UR.satzMitAbl(s.satz, roh);
+  const satz = leer(ohneTags(ganzSatzMit({satz:sm}, wort))), whyS = wahr?why:T.satzRichtigWaere(ganz);
+  if(korr)
+    return {kind:'korrigieren', form, quelle, q:satz, qh:esc(satz), lead:o.lead||T.koLead, wahr, falschesWort:wahr?null:wort,
+      korrektur:mischen((k => [l.ans, ...k, ...(k.length<(o.optionen??3)-1 && !wahr ? [wort] : [])])(UR.pool.ablenker(UR.ablPassend(s), (o.optionen??3)-1, [l.ans, ...l.auch, wort]))), ans:l.ans, why:whyS};   // zu wenige andere Wörter: das falsche Wort steht mit zur Wahl (mindestens 3 Knöpfe)
+  return {kind:'fragen', form:form==='korrigieren'?'stimmt':form, quelle, q:satz, qh:esc(satz), lead:o.lead||T.satzStimmt,
+    gruppen:[{optionen:[['ja',T.stimmt],['nein',T.stimmtNicht]], ans:wahr?'ja':'nein'}], why:whyS};
+};
+
+/* ---------- Aktive Formen für Checks mit Pflichtinhalten (Fach-Baukasten, 11.12.2026) ----------
+   Wunsch der Lehrkraft: Nachweis nur mit Fragen, bei denen man das Wissen aktiv abrufen oder sicher heraussuchen muss
+   (Ratechance höchstens rahmen.check.maxRatechance, Standard 25 %); einzelnes Ja/Nein und „Stimmt / stimmt nicht“ nur zum Üben.
+   UR.ratechance(t): Wahrscheinlichkeit, die Aufgabe durch reines Raten zu lösen (fachneutral, aus den Feldern der Aufgabe). */
+const fak = n => n<=1 ? 1 : n*fak(n-1);
+const bankRate = (t, n) => { let p=1, m=bank(t,t._felder).length; for(let i=0;i<n;i++) p/=Math.max(1,m-i); return p; };
+UR.ratechance = t => {
+  switch(t.kind){
+    case 'fragen': return (t.gruppen||[]).reduce((p,g)=>p*(g.mehrfach ? Math.pow(.5,(g.optionen||[]).length||1) : 1/Math.max(1,(g.optionen||[]).length||Infinity)),1);
+    case 'wahl': return 1/Math.max(1,(t.optionen||t.opts||[]).length||Infinity);
+    case 'korrigieren': return t.wahr ? .5 : .5/Math.max(1,(t.korrektur||[]).length);
+    case 'lueckentext': lt(t); return t.tippen ? 0 : bankRate(t, t._felder.length);
+    case 'beschriften': bs(t); return t.tippen ? 0 : bankRate(t, t._felder.length);
+    case 'zuordnen': if(t.paare){ let p=1; for(let i=0;i<(t.dinge||[]).length;i++) p/=Math.max(1,(t.ziele||[]).length-i); return p; }
+      return Math.pow(1/Math.max(1,t.raster ? t.raster.zeilen.length*t.raster.spalten.length : (t.ziele||[]).length), (t.dinge||[]).length);
+    case 'reihenfolge': return 1/fak((t.karten||[]).length-(t.fest||0)) * (t.loesungen||[1]).length;
+    case 'offen': case 'memory': return 1;    // Selbstkontrolle bzw. immer lösbar: kein Nachweis
+    default: return 0;                         // Zahl oder Term eintippen
+  }
+};
+// Zum Eintippen geeignet: Lösung ist ein Nomen (groß geschrieben) oder der Satz sagt es ausdrücklich (s.tippen)
+UR.satzTippbar = s => s.tippen!==undefined ? !!s.tippen : /^[A-ZÄÖÜ]/.test(UR.lueckenAus(s.satz).luecken[0].ans);
+// Wissenssatz im Check: erste Frage zu einem Pflichtinhalt eintippen (wenn möglich), sonst heraussuchen aus 4, eine falsche
+// Aussage korrigieren (4 Wörter) oder zwei Lücken mit Wörterkasten. Außerhalb des Checks: wie bisher (o.formen).
+UR.satzAktiv = (s, ctx, o={}) => {
+  if(!(ctx && ctx.aktiv)) return null;
+  if(!ctx.nr && UR.satzTippbar(s)) return UR.satzFormen(s, {...o, form:'luecke', tippen:true});
+  const viele = UR.ablPassend(s).length>=3;   // Auswahl aus 4 braucht 3 (unverändert passende) Ablenker; sonst korrigieren (Urteil und Wort)
+  const form = viele ? UR.pick(['auswahl', 'auswahl', 'korrigieren', ...(o.zweiter ? ['luecke'] : [])]) : 'korrigieren';
+  return UR.satzFormen(s, {...o, form, wahr:false, optionen:4, woerter:3, zweiter:form==='luecke'?o.zweiter:null});
+};
+
+// Welche Aussage stimmt? Eine richtige und n − 1 falsche Aussagen aus einem Pool von Wissenssätzen (falsch = erster Ablenker).
+
+UR.welcheStimmt = (pool, n=4, o={}) => {
+  const r=UR.pool.ziehen(pool), andere=mischen(pool.filter(x=>x!==r && (x.ablenker||[]).length)).slice(0, n-1);
+  const aussagen=mischen([[ganzSatzMit(r), true], ...andere.map(x=>[UR.satzFalsch(x, x.ablenker[0]), false])]);
+  const B='abcdef', ans=B[aussagen.findIndex(([,w])=>w)];
+  return {kind:'fragen', form:'welche', quelle:r.satz, lead:o.lead||T.welcheStimmt, q:`${T.welcheStimmt} ${aussagen.map(([a])=>a).join(' | ')}`, qh:esc(o.lead||T.welcheStimmt),   // Aussagen stehen nur auf den Buttons (nie doppelt)
+   
+    gruppen:[{optionen:aussagen.map(([a],i)=>[B[i], esc(a)]), ans, klasse:'lang'}], why:r.warum || ganzSatzMit(r)};
+};
+/* Generator für einen Pflichtinhalt (fachneutral). o = {saetze: Wissenssätze, behauptungen: Behauptungen/Irrtümer (Wissenssätze,
+   erster Ablenker = verbreiteter Irrtum), aktiv: [ctx => Aufgabe] weitere aktive Aufgaben (Ratechance höchstens 25 %),
+   ueben: [ctx => Aufgabe] weitere Aufgaben nur zum Üben (z. B. Ja/Nein), leicht: Formen der Wissenssätze im Einstieg}.
+   Im Check (ctx.aktiv): erste Frage ein Wissenssatz zum Eintippen (wenn einer passt), sonst gemischt aus den aktiven Wegen.
+   Beim Üben: alle Wege, auch „Stimmt das?“. Einträge mit nurUeben:true kommen nie in einen Check.
+   Formatkatalog für Wissensfächer (Kern/lernraum/FORMATKATALOG.md, Paket 7, 13.12.2026): o.check = [[Bauer für Frage 1], [Bauer für
+   Frage 2], …] (ctx => Aufgabe in einem Katalogformat). Dann kommen im Check (ctx.aktiv) nur diese Aufgaben, Frage nr aus Liste nr
+   (die letzte Liste gilt für alle weiteren); auf Papier (ctx.papier, Testplaner) bleibt es beim bisherigen Weg (Grundsatz 4).
+   Beim Üben (außer im leichten Einstieg) sind die Katalogaufgaben dabei, damit die Kinder die Formate vor dem Check kennen. */
+UR.pflichtTyp = (o={}) => {
+  const S = o.saetze ? UR.pool.neu(o.saetze) : [], B = o.behauptungen ? UR.pool.neu(o.behauptungen) : [];
+  const SC = UR.pool.neu(S.filter(x=>!x.nurUeben)), BC = UR.pool.neu(B.filter(x=>!x.nurUeben));
+  const tipp = UR.pool.neu(SC.filter(UR.satzTippbar));
+  const satz = (pool, ctx, formen) => { const s=UR.pool.ziehen(pool), form=UR.pick(formen);
+    return UR.satzFormen(s, {form, zweiter:form==='luecke' && pool.length>1 && Math.random()<.4 ? UR.pool.ziehen(pool) : null, woerter:3}); };
+  return ctx => {
+    ctx = ctx || {};
+    const max=(UR.checkRegel()||{}).maxRatechance ?? .25;
+    if(ctx.aktiv && o.check && !ctx.papier){
+      const liste=o.check[Math.min(ctx.nr||0, o.check.length-1)]; let t;
+      for(let i=0;i<40;i++){ t=UR.pick(liste)(ctx); if(UR.ratechance(t)<=max+1e-9) return t; }
+      return t;
+    }
+    if(ctx.aktiv){
+      // erste Frage: eintippen; bei wenigen passenden Sätzen nur jedes zweite Mal (sonst kämen in jedem Check dieselben)
+      if(!ctx.nr && tipp.length && (tipp.length>=6 || Math.random()<.5)) return UR.satzFormen(UR.pool.ziehen(tipp), {form:'luecke', tippen:true});
+      const wege = [...(SC.length ? [c=>UR.satzAktiv(UR.pool.ziehen(SC), {...c, nr:1}, {zweiter:SC.length>1?UR.pool.ziehen(SC):null})] : []),
+        ...(BC.length ? [c=>UR.satzAktiv(UR.pool.ziehen(BC), {...c, nr:1})] : []), ...(BC.length>=4 ? [()=>UR.welcheStimmt(BC, 4)] : []), ...(o.aktiv||[])];
+      // Sicherheitsnetz: Aufgaben mit zu hoher Ratechance (z. B. Auswahl aus 3) werden neu gezogen
+      let t;
+      for(let i=0;i<40;i++){ t=UR.pick(wege)(ctx); if(UR.ratechance(t)<=max+1e-9) return t; }
+      return t;
+    }
+    const leicht = ctx.leicht ? (o.leicht||['auswahl','stimmt']) : ['luecke','auswahl','stimmt','korrigieren'];
+    const wege = [...(S.length ? [c=>satz(S, c, leicht), c=>satz(S, c, leicht)] : []),
+      ...(B.length ? [c=>satz(B, c, ctx.leicht?['stimmt']:['stimmt','korrigieren']), ...(B.length>=3 ? [()=>UR.welcheStimmt(B, ctx.leicht?3:4)] : [])] : []),
+      ...(o.aktiv||[]), ...(o.ueben||[]), ...(o.check && !ctx.leicht ? o.check.flat() : [])];
+    return UR.pick(wege)(ctx);
+  };
+};
+/* ---------- Prüfaufgaben mit Punkten (Eingangscheck und Test auf Papier, 12.12.2026) ----------
+   Verständnis zeigen statt wiedererkennen: neue Situation erklären, Fehler in einer Erklärung finden und verbessern,
+   Antwort wählen und begründen, Lückentext ohne Wortbank. Je Kernpunkt ein Punkt (t.pkt). Im Lernraum sind die offenen
+   Prüfaufgaben Übungen mit Selbstkontrolle. */
+// offene Prüfaufgabe: q (oder qh), muster, punkte (je Kernpunkt ein Punkt), platz (Schreibzeilen auf Papier)
+UR.pruefOffen = ({q, qh, muster, punkte, platz, form='pruef', lead}) => ({kind:'offen', form, q:q||'', ...(qh?{qh}:{}), muster, punkte,
+  pkt:punkte.length, papierPlatz:platz||Math.min(4, punkte.length+1), papierLead:lead||T.lzkBeantworte});
+// Fehler finden: erklaerung = Sätze, falsch = {Satzindex: Verbesserung}; je Fehler ein Punkt
+UR.pruefFehler = ({wer, saetze, falsch, platz}) => { const idx=Object.keys(falsch).map(Number);
+  return UR.pruefOffen({form:'pruef_fehler', lead:T.prFehlerLead(idx.length),
+    qh:`${esc(wer)} erklärt: <i>„${saetze.map(esc).join(' ')}“</i>`,
+    muster:idx.map(i=>`Falsch: „${esc(saetze[i])}“ Richtig: ${esc(falsch[i])}`).join('<br>'),
+    punkte:idx.map(i=>esc(falsch[i])), platz:platz||idx.length+1}); };
+// wählen und begründen: optionen (die erste ist richtig), grund = was die Begründung enthalten muss
+UR.pruefBegruenden = ({q, optionen, grund, muster, frage}) => { const buchst='ABCDEF', o=mischen(optionen), r=o.indexOf(optionen[0]);
+  const reinGrund = String(grund).replace(/^Begründung:\s*/,'');
+  const t = UR.pruefOffen({form:'pruef_begruenden', lead:T.prBegruendenLead,
+    qh:`${esc(q)}<br>${o.map((x,i)=>`<span class="pr-opt">${buchst[i]}) ${esc(x)}</span>`).join('<br>')}`,
+    muster:`${buchst[r]}) ${esc(optionen[0])} ${muster?esc(muster):''}`.trim(), punkte:[`${buchst[r]} gewählt`, esc(grund)], platz:2});
+  // Lernraum: zwei Schritte. Frage 2 nennt, was begründet werden soll (frage selbst setzen, sonst allgemein mit der richtigen Antwort).
+  // (t.muster, t.punkte, t.pkt bleiben die Papierwerte mit Buchstabe; der Lernraum nimmt t.wahl.muster/punkte)
+  t.q = q; t.lead = T.bgLead;
+  t.wahl = {optionen:o, richtig:r, frage: frage || T.bgFrage(optionen[0]), eigen: !!frage,
+    muster:`${esc(reinGrund)}${muster?' '+esc(muster):''}`, punkte:[esc(reinGrund)]};
+  return t; };
+// Lückentext ohne Wortbank mit k Lücken (die anderen sind ausgefüllt), je Lücke ein Punkt
+// Offene Lücken so wählen, dass keine Lösung im übrigen Text steht (ausgefüllte Lücken zählen als Text; UR.verrat, 13.12.2026)
+UR.pruefLueckenVerrat = (text, offen) => { const {teile, luecken}=UR.lueckenAus(text);
+  const sicht=teile.map((s,i)=>s+(i<luecken.length ? (offen.has(i) ? ' ___ ' : luecken[i].ans) : '')).join('');
+  return [...offen].flatMap(i=>[luecken[i].ans, ...luecken[i].auch].filter(a=>UR.verrat.steckt(a, sicht)).map(a=>`Lösung „${a}“ steht im Text`)); };
+UR.pruefLuecken = (text, k) => { const {teile, luecken}=UR.lueckenAus(text);
+  let offen;
+  for(let v=0; v<30; v++){ offen=new Set(mischen(luecken.map((_,i)=>i)).slice(0, Math.max(1, Math.min(k, luecken.length)))); if(!UR.pruefLueckenVerrat(text, offen).length) break; }
+  const neu=teile.map((s,i)=>s+(i<luecken.length ? (offen.has(i) ? `[[${[luecken[i].ans,...luecken[i].auch].join('|')}]]` : luecken[i].ans) : '')).join('');
+  return {kind:'lueckentext', form:'pruef_luecken', text:neu, tippen:true, woerter:[], pkt:offen.size, quelle:text, papierLead:T.prLueckenLead,
+    lead:T.ltTippen}; };
+UR.pruefLueckenZahl = text => UR.lueckenAus(text).luecken.length;
+// eine Prüfaufgabe zu einem Pflichtinhalt; pkt: gewünschte Punktezahl (beim neu Würfeln bleibt die Summe gleich)
+// art: 'luecken' (Einträge mit flex) oder 'fest' (feste Punkte); ohne Angabe jede
+UR.pruefAufgabe = (K, typ, pkt, art) => { const liste=((K.pruefung||{})[typ]||[]).filter(e=>!art || (art==='luecken')===!!e.flex);
+  const passt = e => pkt===undefined || (e.flex ? pkt>=e.flex[0] && pkt<=e.flex[1] : e.pkt===pkt);
+  const wahl = liste.filter(passt), e = (wahl.length?wahl:liste)[Math.floor(Math.random()*(wahl.length||liste.length))];
+  const t = e.flex ? e.mach({}, pkt ?? e.flex[0]+Math.floor(Math.random()*(e.flex[1]-e.flex[0]+1))) : e.mach({});
+  t.type=typ; t.pArt=e.flex?'luecken':'fest'; return t; };
+// Punkte, die ein Eintrag geben kann
+UR.pruefPunkte = e => e.flex ? Array.from({length:e.flex[1]-e.flex[0]+1},(_,i)=>e.flex[0]+i) : [e.pkt];
+
+})(window.UR = window.UR || {});
+</script>
+<script>
+/* Kern/lernraum/speicher.js */
 /* Lernraum, Kern: Fortschritt nur in diesem Browser (localStorage), keine Namen.
    Gespeichert wird je Kompetenz-ID: {checks:[…], stations:{…}, path:[…]}. */
 (function(UR){
-const KEY = 'uebungsraeume-v1';
-const PILOT_KEY = 'uebungsraum-v1';   // Pilot RaZa-G2 (Oktober 2026), IDs noch ohne Fachkürzel
+// Mathe behält seinen Schlüssel (Lernstand der Kinder, nie ändern). Weitere Fächer (seit 11.12.2026, Physik) speichern getrennt,
+// damit zwei offene Lernräume im selben Browser sich nicht gegenseitig überschreiben: Die Seite lädt fach.js vor dieser Datei.
+const FACH = UR.fach && UR.fach.kuerzel && UR.fach.kuerzel!=='M' ? UR.fach.kuerzel : '';
+const KEY = FACH ? 'uebungsraeume-v1-'+FACH : 'uebungsraeume-v1';
+const PILOT_KEY = 'uebungsraum-v1';   // Pilot RaZa-G2 (Oktober 2026), IDs noch ohne Fachkürzel (nur Mathe)
 
 function lies(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function load(){
   const s = lies(KEY); if(s) return s;
+  if(FACH) return {};
   // Einmalige Übernahme aus dem Pilot: RaZa-G2 → M-RaZa-G2
   const alt = lies(PILOT_KEY), neu = {};
   if(alt && typeof alt==='object') Object.keys(alt).forEach(id=>{neu['M-'+id]=alt[id]});
@@ -1546,7 +2253,7 @@ UR.lastCheck = c => c.checks[c.checks.length-1];
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* kern/ablauf.js */
+/* Kern/lernraum/ablauf.js */
 /* Lernraum, Kern: Ablauf für ein Kind (LEITFADEN.md, „Ablauf für ein Kind“).
    Übersicht → Eingangscheck → Lernweg mit Stationen (Einstieg mit Hilfe, dann allein) → Abschlusscheck,
    Fortschritt und Verlauf; Plus-Aufgaben freiwillig. Checks werden aus den Kern-Typen zusammengesetzt. Fachneutral: Aufgaben, Stationen, Erklärung und Antwortformen kommen aus den
@@ -1560,13 +2267,15 @@ let app = null;
 let view = {name:'hub'};
 
 /* ---------- Zugriff auf Fach und Bausteine ---------- */
-const B = id => UR.kompetenzen[id];
+const B = id => UR.kompetenzen[id]||UR.materialien[id];
+const ohne = id => !!UR.materialien[id];   // Kompetenz ohne Check (Material, Nachweis durch die Lehrkraft)
 function findeK(id){for(const th of UR.fach.themen){const k=th.kompetenzen.find(x=>x.id===id);if(k)return k}}
 const findStation = (id,sid) => B(id).stationen.find(s=>s.id===sid);
 const isExtra = (id,sid) => {const s=findStation(id,sid);return !!(s&&s.extra)};
 const form = t => UR.formen[t.kind];
 // Eingangs- und Abschlusscheck sind parallel: je Kern-Typ gleich viele Aufgaben (jeTyp, sonst 1), neue Zufallswerte
-const checkPlan = id => {const K=B(id);return K.kern.flatMap(t=>Array((K.jeTyp&&K.jeTyp[t])||1).fill(t))};
+// mit Pflichtinhalten (UR.mitPflicht): je Pflichtinhalt rahmen.check.jePflicht Aufgaben
+const checkPlan = id => {const K=B(id), p=UR.mitPflicht(K);return K.kern.flatMap(t=>Array(p?UR.pflichtJe(K):((K.jeTyp&&K.jeTyp[t])||1)).fill(t))};
 const stationVon = (id,t) => B(id).stationen.find(s=>!s.extra&&s.types.includes(t)).id;
 // Üben: Typen mit Fehlern im letzten Check kommen dreimal so oft
 const gewichtet = (types,fehler) => types.flatMap(t=>(fehler||[]).includes(t)?[t,t,t]:[t]);
@@ -1574,8 +2283,11 @@ const gewichtet = (types,fehler) => types.flatMap(t=>(fehler||[]).includes(t)?[t
    modus 'check' | 'station' | 'plus'; nr = im Check die wievielte Aufgabe dieses Typs (jeTyp); einstieg = Station noch im Einstieg mit Hilfe; leicht = Einstieg mit der leichteren Fassung (Typen in k.leicht, die ersten
    SCAFF richtigen Aufgaben einer Station); folge = richtige Aufgaben hintereinander in der Station (z. B. Hilfen
    im Bild abbauen). Ohne Zusammenhang (LZK, Tests) gilt: wie im Check. */
-function make(id,type,ctx){const t=B(id).typen[type](ctx||{modus:'check'});t.type=type;if(!t.kind)t.kind='num';return t}
-const taskHTML = (t,st) => form(t).html(t, st||{stage:0});
+function make(id,type,ctx){ctx=ctx||{modus:'check'}; if(ctx.modus==='check'&&UR.mitPflicht(B(id))) ctx=Object.assign({},ctx,{aktiv:true});
+  const t=B(id).typen[type](ctx);t.type=type;if(!t.kind)t.kind='num';if(UR.pse)UR.pse.fuerAufgabe(B(id),t);return t}
+// Knopf „Periodensystem“ unter Aufgaben, deren Baustein k.periodensystem setzt (Kern/lernraum/periodensystem.js)
+const pseKnopf = t => UR.pse ? UR.pse.aufgabenKnopf(t) : '';
+const taskHTML = (t,st) => form(t).html(t, st||{stage:0})+pseKnopf(t);
 // t.tipp: Hinweis, der auch bei richtiger Antwort erscheint (z. B. Einheit fehlt); die Form setzt ihn beim Bewerten
 const evaluate = (t,pre,raw,self) => { t.tipp=''; return form(t).bewerten(t,pre,raw,self); };
 // Liste nach dem Check: Antworten mit mehreren Teilen zeigen jeden Teil grün (richtig) oder rot (mit der Lösung)
@@ -1602,14 +2314,16 @@ function meterPct(id,c){
 /* ---------- Ansicht ---------- */
 function go(v){view=v;render();window.scrollTo({top:0})}
 function render(){
-  const r = {hub:renderHub,thema:renderThema,comp:renderComp,check:renderCheck,result:renderResult,explain:renderExplain,station:renderStation}[view.name];
+  const r = {hub:renderHub,thema:renderThema,comp:renderComp,check:renderCheck,result:renderResult,explain:renderExplain,station:renderStation,einstieg:renderEinstieg}[view.name];
+  if(UR.vorlesen)UR.vorlesen.stop();
   app.innerHTML = r(); UR.umbruchSetzen(app); bind();
+  if(UR.vorlesen&&(view.name==='explain'||view.name==='einstieg'))UR.vorlesen.einbauen(app,view.name==='explain'?view.id:'einstieg-'+view.th);   // Vorlesen-Knöpfe (Kern/lernraum/vorlesen.js)
 }
 
 /* Übersicht: Reiter je Gruppe (Mathe: GKÜ), darunter die Themen als Kacheln; ein Thema zeigt seine Kompetenzen */
 const gruppen = () => [...new Set(UR.fach.themen.map(th=>th.gruppe))];
 const themaVon = id => UR.fach.themen.find(th=>th.kompetenzen.some(k=>k.id===id));
-// kleiner Sichern-Knopf oben rechts (kern/sicherung.js): Themen-, Kompetenz- und Ergebnisseite, nicht während Aufgaben
+// kleiner Sichern-Knopf oben rechts (Kern/lernraum/sicherung.js): Themen-, Kompetenz- und Ergebnisseite, nicht während Aufgaben
 const sk = () => UR.sicherKnopfHTML ? UR.sicherKnopfHTML() : '';
 const themaTitel = th => `${th.nummer?th.nummer+' ':''}${esc(th.name)}`;
 const REITER_KEY = () => 'uebungsraeume-reiter-'+UR.fach.kuerzel;
@@ -1622,7 +2336,7 @@ function renderHub(){
   const gs=gruppen(), aktiv=reiter();
   const tabs = gs.length>1 ? `<div class="reiter" role="tablist">${gs.map(g=>`<button role="tab" aria-selected="${g===aktiv}" class="${g===aktiv?'an':''}" data-reiter="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : '';
   const kacheln = UR.fach.themen.filter(th=>th.gruppe===aktiv).map(th=>{
-    const da=th.kompetenzen.filter(k=>B(k.id)), jahr=th.jahr?` <span class="small muted">${T.jahr(th.jahr)}</span>`:'';
+    const da=th.kompetenzen.filter(k=>B(k.id)&&!ohne(k.id)), jahr=th.jahr?` <span class="small muted">${T.jahr(th.jahr)}</span>`:'';
     if(!da.length) return `<div class="comp"><div class="txt"><div>${themaTitel(th)}${jahr}</div><div class="soon">${T.kommtBald}</div></div></div>`;
     const geschafft=da.filter(k=>{const lf=UR.lastFinal(UR.comp(k.id));return lf&&lf.rating==='ganz'}).length;
     const p=Math.round(da.reduce((s,k)=>s+meterPct(k.id,UR.comp(k.id)),0)/da.length);
@@ -1630,7 +2344,7 @@ function renderHub(){
       <div class="meter" aria-label="${T.fortschrittAria(p)}"><i style="width:${p}%"></i></div>
       <div class="small muted">${T.themaStand(geschafft,da.length,th.kompetenzen.length)}</div></div></button>`;
   }).join('');
-  const fassung = UR.versionHTML ? UR.versionHTML() : '';   // kern/sicherung.js
+  const fassung = UR.versionHTML ? UR.versionHTML() : '';   // Kern/lernraum/sicherung.js
   return `${fassung?fassung.oben:''}<header class="sheet">${UR.fach.bereich?`<p class="eyebrow keinbruch">${UR.fach.bereich}</p>`:''}<h1>${UR.fach.titel}</h1>
     ${UR.fach.beschreibung?`<p class="lead">${UR.fach.beschreibung}</p>`:''}<p>${UR.fach.einleitung||T.einleitung}</p></header>
     <section class="sheet topic">${tabs}${kacheln}</section>
@@ -1640,17 +2354,32 @@ function renderHub(){
 function renderThema(){
   const th=UR.fach.themen.find(x=>x.kuerzel===view.th);
   const items = th.kompetenzen.map(k=>{
-    if(!B(k.id)) return `<div class="comp">${lvlChip(k.lvl)}<div class="txt"><div>${esc(k.text)}</div><div class="soon">${T.kommtBald}</div></div></div>`;
+    if(!B(k.id)) return `<div class="comp">${lvlChip(k.lvl,k.id)}<div class="txt"><div>${esc(k.text)}</div><div class="soon">${T.kommtBald}</div></div></div>`;
+    if(ohne(k.id)) return `<button class="comp active" data-go-comp="${k.id}">${lvlChip(k.lvl,k.id)}<div class="txt"><div><b>${esc(k.text)}</b></div>
+    <div class="small muted">${B(k.id).hinweis||T.ohneCheck}</div></div></button>`;
     const c=UR.comp(k.id), lf=UR.lastFinal(c), sym=lf?SYM[lf.rating]:SYM.nicht, p=meterPct(k.id,c);
-    return `<button class="comp active" data-go-comp="${k.id}">${lvlChip(k.lvl)}<div class="txt"><div><b>${esc(k.text)}</b></div>
+    return `<button class="comp active" data-go-comp="${k.id}">${lvlChip(k.lvl,k.id)}<div class="txt"><div><b>${esc(k.text)}</b></div>
     <div class="meter" aria-label="${T.fortschrittAria(p)}"><i style="width:${p}%"></i></div>
     <div class="small muted">${c.checks.length?T.geschafftProzent(p):T.mitEingangStarten}</div></div>${sym}</button>`;
   }).join('');
   return `<div class="top"><button class="back" data-go="hub">${T.zurUebersicht}</button><span class="row"><span class="small muted">${esc(th.gruppe||'')}${th.jahr?' · '+T.jahr(th.jahr):''}</span>${sk()}</span></div>
-    <section class="sheet topic"><h2>${themaTitel(th)}</h2>${items}</section>`;
+    <section class="sheet topic"><h2>${themaTitel(th)}</h2>${einstiegKasten(th)}${items}</section>`;
+}
+// Einstiegsseite eines Themas (UR.einstiegAnmelden): Kasten unter der Überschrift, eigene Ansicht mit Zurück zum Thema
+const einstiegKasten = th => { const e=(UR.einstiege||{})[th.kuerzel]; return e?`<div class="ur-einstieg"><p>${e.teaser}</p><button class="big alt" data-einstieg="${th.kuerzel}">${e.knopf}</button></div>`:''; };
+function renderEinstieg(){
+  const th=UR.fach.themen.find(x=>x.kuerzel===view.th);
+  return `<div class="top"><button class="back" data-thema="${th.kuerzel}">← ${esc(th.name)}</button></div>${UR.einstiege[th.kuerzel].html()}`;
 }
 
+function renderMaterial(){
+  const k=findeK(view.id), K=B(k.id);
+  return `<div class="top"><button class="back" data-go="hub">← ${esc(themaVon(k.id).name)}</button><span class="row">${lvlChip(k.lvl,k.id)}${sk()}</span></div>
+    <section class="sheet"><h2>${esc(k.text)}</h2><p>${K.nachweis||T.ohneCheckNachweis}</p>
+    <div class="stations">${K.seiten.map(s=>`<button class="station" data-go-explain="${s.id}"><div class="txt"><b>${s.name}</b><div class="small muted">${s.hint}</div></div></button>`).join('')}</div></section>`;
+}
 function renderComp(){
+  if(ohne(view.id)) return renderMaterial();
   const k=findeK(view.id), K=B(k.id), c=UR.comp(k.id), lf=UR.lastFinal(c), p=meterPct(k.id,c);
   const ex=K.stationen.find(s=>s.extra);
   let next='';
@@ -1674,7 +2403,7 @@ function renderComp(){
   const extra = c.checks.length && !(lf&&lf.rating==='ganz') && (c.path||[]).some(s=>!isExtra(k.id,s)&&!(c.stations[s]&&c.stations[s].done))
     ? `<div class="row"><button class="big alt" data-go="explain">${T.erklaerung}</button><button class="big alt" data-start="abschluss">${T.abschlussTrotzdem}</button></div>`
     : c.checks.length?`<div class="row"><button class="big alt" data-go="explain">${T.erklaerung}</button><button class="big alt" data-start="eingang">${T.eingangWiederholen}</button></div>`:'';
-  return `<div class="top"><button class="back" data-go="hub">← ${esc(themaVon(k.id).name)}</button><span class="row">${lvlChip(k.lvl)}${sk()}</span></div>
+  return `<div class="top"><button class="back" data-go="hub">← ${esc(themaVon(k.id).name)}</button><span class="row">${lvlChip(k.lvl,k.id)}${sk()}</span></div>
     <section class="sheet"><h2>${esc(k.text)}</h2>
       <div class="meter"><i style="width:${p}%"></i></div>
       <div class="progress"><span>${T.fortschritt}</span><span><b>${p} %</b></span></div>
@@ -1700,15 +2429,18 @@ function renderHistory(c){
 // nr: die wievielte Aufgabe dieses Typs im Check (0, 1, …), z. B. je Richtung eine Aufgabe (M-RaZa-G1, 20.11.2026)
 // Keine Wiederholung zwischen den Checks (LEITFADEN „Antwortprüfung und Vielfalt“, 20.11.2026): Jede Aufgabe bekommt
 // einen kurzen Fingerabdruck dessen, was das Kind sieht (ohne Reihenfolge der Auswahlknöpfe). Der Check merkt sich die
-// Fingerabdrücke (c.zuletzt); der nächste Check würfelt eine Aufgabe neu, wenn sie schon dort oder im selben Check vorkam.
+// Fingerabdrücke (c.zuletzt, die letzten zwei Checks); der nächste Check würfelt eine Aufgabe neu, wenn sie schon dort oder im selben Check vorkam.
 // Bei Typen mit fester Auswahl (wenige verschiedene Aufgaben) bleibt nach 20 Versuchen die letzte.
 function fingerabdruck(t){
-  const s=JSON.stringify([t.type,t.lead,t.q,t.qh,t.bild,(t.felder||[]).map(f=>f.label),t.s1&&t.s1.label,t.s2&&t.s2.label,(t.gruppen||[]).map(g=>g.frage)]);
+  // t.quelle: Eintrag eines Fragenpools (UR.satzFormen): dieselbe Frage auch in anderer Form gilt als Wiederholung
+  const s=t.quelle?JSON.stringify([t.type,t.quelle]):JSON.stringify([t.type,t.lead,t.q,t.qh,t.bild,(t.felder||[]).map(f=>f.label),t.s1&&t.s1.label,t.s2&&t.s2.label,(t.gruppen||[]).map(g=>g.frage),t.text,Array.isArray(t.stellen)?t.stellen.map(s=>s.ans):null]);
   let h=5381; for(let i=0;i<s.length;i++) h=(h*33+s.charCodeAt(i))|0; return (h>>>0).toString(36);
 }
+// Check mit Pflichtinhalten: keine Frage, die man zu leicht erraten kann (Sicherheitsnetz; die Generatoren wählen schon aktive Formen)
+const zuRaten = t => UR.mitPflicht(B(view.id)) && UR.ratechance && UR.ratechance(t) > (UR.checkRegel().maxRatechance ?? 0.25);
 function startCheck(kind){
   const plan = checkPlan(view.id), c = UR.comp(view.id), schon = new Set(c.zuletzt||[]);
-  const neu = (t,nr) => { let a; for(let n=0;n<20;n++){ a=make(view.id,t,{modus:'check',nr}); if(!schon.has(fingerabdruck(a))) break; } schon.add(fingerabdruck(a)); return a; };
+  const neu = (t,nr) => { let a; for(let n=0;n<20;n++){ a=make(view.id,t,{modus:'check',nr}); if(!schon.has(fingerabdruck(a)) && !zuRaten(a)) break; } schon.add(fingerabdruck(a)); return a; };
   const items = plan.map((t,i)=>Object.assign(neu(t,plan.slice(0,i).filter(x=>x===t).length),{station:stationVon(view.id,t)})).sort(()=>Math.random()-.5);
   go({name:'check',id:view.id,kind,items,i:0,answers:[]});
 }
@@ -1725,18 +2457,21 @@ function submitCheck(raw){
   view.answers.push(Object.assign({t},e));
   if(view.i+1<view.items.length){view.i++;render();return}
   const ok=view.answers.filter(a=>a.ok).length, pct=Math.round(ok/view.answers.length*100);
-  const c=UR.comp(view.id); c.checks.push({kind:view.kind,d:Date.now(),pct,rating:UR.bewerte(pct)});
+  const rating = UR.mitPflicht(B(view.id)) ? UR.bewertePflicht(B(view.id), view.answers) : UR.bewerte(pct);
+  const c=UR.comp(view.id); c.checks.push({kind:view.kind,d:Date.now(),pct,rating});
   c.fehlerTypen=[...new Set(view.answers.filter(a=>!a.ok).map(a=>a.t.type))];
-  c.zuletzt=view.items.map(fingerabdruck);
+  // Fingerabdrücke der letzten zwei Checks (seit 11.12.2026; vorher nur der letzte): bei Fragenpools kommt so auch im
+  // dritten Check keine Frage aus den beiden davor
+  c.zuletzt=[...view.items.map(fingerabdruck), ...(c.zuletzt||[])].slice(0, 2*view.items.length);
   if(view.kind==='eingang'){
     const wrong=new Set(view.answers.filter(a=>!a.ok).map(a=>a.t.station));
     c.path=B(view.id).stationen.filter(s=>!s.extra&&wrong.has(s.id)).map(s=>s.id);
   }
-  UR.save(); go({name:'result',id:view.id,kind:view.kind,answers:view.answers,pct});
+  UR.save(); go({name:'result',id:view.id,kind:view.kind,answers:view.answers,pct,rating});
 }
 
 function renderResult(){
-  const c=UR.comp(view.id), r=UR.bewerte(view.pct), ok=view.answers.filter(a=>a.ok).length, n=view.answers.length;
+  const c=UR.comp(view.id), r=view.rating||UR.bewerte(view.pct), ok=view.answers.filter(a=>a.ok).length, n=view.answers.length;
   const ex=B(view.id).stationen.find(s=>s.extra);
   let head,actions;
   if(view.kind==='eingang'){
@@ -1765,7 +2500,8 @@ function newExample(kind){B(view.id).erklaerung.neu(kind,view.ex);render()}
 function renderExplain(){
   const E=B(view.id).erklaerung, k=findeK(view.id);
   if(!view.ex)view.ex=E.beispiele();
-  return `<div class="top"><button class="back" data-go="comp">${T.zurueck}</button>${lvlChip(k.lvl)}</div>
+  const back=view.von?`<button class="back" data-zurueck-erkl>${view.von.name==='einstieg'?T.zurueck:T.zurueckErklaerung}</button>`:`<button class="back" data-go="comp">${T.zurueck}</button>`;
+  return `<div class="top">${back}${lvlChip(k.lvl,k.id)}</div>
   ${E.html(view.ex)}`;
 }
 
@@ -1791,6 +2527,7 @@ function renderStation(){
       ${f.ok?'':`<span>${T.richtigIst(correctHTML(t))}</span>`}
       ${t.tipp?`<span><b>${t.tipp}</b></span>`:''}<span>${t.why}</span>${t.stepsh?`<span class="steps">${t.stepsh}</span>`:t.steps?`<span class="steps">${esc(t.steps)}</span>`:''}</div>
       ${t.zusatzRueckmeldung?t.zusatzRueckmeldung(f):''}
+      ${pseKnopf(t)}
       ${f.nowSelf?`<div class="fb ok pop"><b class="t">${T.abJetztAllein}</b><span>${t.alleinText||T.abJetztVoll}</span></div>`:''}
       ${st.done&&f.justDone?`<div class="fb ok pop"><b class="t">${T.stationGeschafft}</b><span>${T.stationGeschafftText(NEED_STREAK)}</span></div>`:''}
       <div class="row"><button class="big" id="nextTask">${T.naechsteAufgabe}</button><button class="big alt" data-go="comp">${T.zumLernweg}</button></div>`;
@@ -1840,7 +2577,13 @@ function bind(){
   }
   const nx=document.getElementById('nextTask'); if(nx){nx.onclick=()=>{newTask();render()};setTimeout(()=>nx.focus({preventScroll:true}),30)}
   UR.bindungen.forEach(fn=>fn(app));
+  app.querySelectorAll('[data-go-explain]').forEach(b=>b.onclick=()=>{const E=B(view.id).erklaerung; view.ex=E.beispiele(); E.neu(b.dataset.goExplain,view.ex); go({name:'explain',id:view.id,ex:view.ex})});
   app.querySelectorAll('[data-newex]').forEach(b=>b.onclick=()=>newExample(b.dataset.newex));
+  // Vertiefen: von einer Erklärseite direkt zu einer Seite einer anderen Kompetenz (UR.vertiefung) und zurück
+  app.querySelectorAll('[data-vertiefung]').forEach(b=>b.onclick=()=>{const [zid,seite]=b.dataset.vertiefung.split('|'), Z=B(zid); if(!Z||!findeK(zid))return;
+    const ex=Z.erklaerung.beispiele(); Z.erklaerung.neu(seite,ex); go({name:'explain',id:zid,ex,von:{...view}})});
+  app.querySelectorAll('[data-zurueck-erkl]').forEach(b=>b.onclick=()=>go(view.von));
+  app.querySelectorAll('[data-einstieg]').forEach(b=>b.onclick=()=>go({name:'einstieg',th:b.dataset.einstieg}));
   const rs=document.getElementById('reset'); if(rs)rs.onclick=()=>{if(rs.dataset.sure){delete UR.store[view.id];UR.save();go({name:'comp',id:view.id})}else{rs.dataset.sure='1';rs.textContent=T.loeschenSicher}};
 }
 
@@ -1853,7 +2596,7 @@ UR.intern = {go, startCheck, submitCheck, startStation, submitStation, newTask, 
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* ../Gemeinsam/speichern.js */
+/* Kern/speichern/speichern.js */
 /* Gemeinsamer Speicherbaustein der Kindertools (Kopfrechentrainer, Rechenfit, Lernraum), seit 05.12.2026.
    Konzept „Einheitliches Speichern in allen Tools“, Schritt 2. Fachneutral, ohne Bibliotheken; jedes bauen.js fügt diese Datei
    in die fertige HTML-Datei ein (die Tools bleiben einzelne Dateien ohne Abhängigkeit zur Laufzeit).
@@ -2180,12 +2923,12 @@ const SPEICHERN = (function () {
 if (typeof module !== 'undefined') module.exports = SPEICHERN;
 </script>
 <script>
-/* kern/sicherung.js */
+/* Kern/lernraum/sicherung.js */
 /* Lernraum, Kern: Fortschritt in eine Speicherdatei (Wunsch der Lehrkraft, 19.11.2026), dazu der Hinweis auf eine neue Fassung.
-   Seit 05.12.2026 über den gemeinsamen Speicherbaustein Gemeinsam/speichern.js (gleich wie Kopfrechentrainer und Rechenfit):
+   Seit 05.12.2026 über den gemeinsamen Speicherbaustein Kern/speichern/speichern.js (gleich wie Kopfrechentrainer und Rechenfit):
    Startfenster, Zeichen „✓ gespeichert / Speichern“ oben rechts, „Weiter speichern erlauben“ nach einem Browser-Neustart,
    Laden führt immer zusammen. Fachneutral; Dateiname und Webseite kommen aus dem Fach.
-   - Der Fortschritt bleibt wie bisher automatisch im Browser (kern/speicher.js).
+   - Der Fortschritt bleibt wie bisher automatisch im Browser (Kern/lernraum/speicher.js).
    - Gemerkte Datei (IndexedDB „uebungsraeume“, Schlüssel „fortschritt-<Fach>“), Meta-Schlüssel und Dateiinhalt
      ({app:'uebungsraeume', fach, format:1, …, fortschritt}) bleiben wie vor dem Umbenennen in Lernräume, damit gemerkte und
      gesicherte Dateien weiter gelten. Nie ändern.
@@ -2278,7 +3021,7 @@ UR.sicherungStart = function(){
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/fach.js */
+/* Mathe/Lernraum/fach.js */
 /* Fach Mathe: Name, Kürzel und Kompetenzliste (Wortlaut aus dem Mathe Know How, gleich wie rawData im
    Kompetenzraster; der Aufgabentest prüft das). ID = Fachkürzel + ID im Kompetenzraster (M-RaZa-G2 ↔ RaZa-G2).
    Alle Themen wie in rawData; gruppe = Reiter in der Übersicht (GKÜ), nummer wie der Themenordner,
@@ -2287,7 +3030,7 @@ UR.fachAnmelden({
   kuerzel: 'M',
   name: 'Mathe',
   titel: 'Lernräume',
-  seitentitel: 'Lernräume Mathe 7/8',
+  seitentitel: 'Lernraum Mathe 7/8',
   bereich: 'Mathe 7/8',     // kleine Zeile über dem Titel (Downloadseite und Übersicht)
   beschreibung: 'Individuelle Lernwege gestalten: Lernstand ermitteln, dann Kompetenzen gezielt erlernen, üben und überprüfen und dich so auf Überprüfungen vorbereiten.',
   einleitung: 'Wähle oben die GKÜ, dann ein Thema und eine Kompetenz. Zuerst kommt ein kurzer <b>Eingangscheck</b>. Danach weißt du, ob du sie schon kannst oder was du noch üben solltest.',
@@ -2298,8 +3041,8 @@ UR.fachAnmelden({
   // Zahlenantworten (LEITFADEN „Antwortprüfung und Vielfalt“): ohne genannte Stelle gilt bei echten Größen (Einheit
   // oder Sachaufgabe) Fall B, offenes Ergebnis; reine Rechnungen nur exakt. Stelle genannt: Feld mit stellen: n.
   zahlFall: (f,t) => f.einheit||f.einheiten||f.einheitAns||t.text||t.unit ? 'offen' : 'exakt',
-  // Rahmenwerte des Fachs (Format: Gemeinsam/fachdatei.js). Gleich wie die Lehrer-App (gesamtProzent, getGradesFromPct,
-  // NOTENGRENZEN in Kompetenzraster.html); Gemeinsam/fachtest.js prüft das. Begründungen: KONZEPT.md.
+  // Rahmenwerte des Fachs (Format: Kern/speichern/fachdatei.js). Gleich wie die Lehrer-App (gesamtProzent, getGradesFromPct,
+  // NOTENGRENZEN in Kompetenzraster.html); Kern/speichern/fachtest.js prüft das. Begründungen: KONZEPT.md.
   rahmen: {
     rahmenDatei: 'KONZEPT.md',
     gewichtung: {G: 30, V: 40, X: 30},
@@ -2456,13 +3199,13 @@ UR.fachAnmelden({
 });
 </script>
 <script>
-/* Mathe/version.js */
-/* Fassung dieser Datei. Schreibt „node Lernraeume/bauen.js“ von selbst, sobald sich der Inhalt ändert;
+/* Mathe/Lernraum/version.js */
+/* Fassung dieser Datei. Schreibt „node Kern/lernraum/bauen.js“ von selbst, sobald sich der Inhalt ändert;
    nicht von Hand ändern. nummer = Datum.laufende Nummer, pruefsumme = über die Datei ohne diese Zeilen. */
-UR.version = {"nummer":"2026-12-11.2","datum":"11.12.2026","pruefsumme":"96d306533091eea6"};
+UR.version = {"nummer":"2026-12-17.1","datum":"17.12.2026","pruefsumme":"92d6cf8a08908205"};
 </script>
 <script>
-/* Mathe/bausteine/zahlen.js */
+/* Mathe/Lernraum/bausteine/zahlen.js */
 /* Mathe-Baustein: Zahlen schreiben und Zufallszahlen. Für alle Mathe-Kompetenzen. */
 (function(UR){
 const M = UR.M, rnd = UR.rnd;
@@ -2479,7 +3222,7 @@ Object.assign(UR.mathe, {
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/zahlengerade.js */
+/* Mathe/Lernraum/bausteine/zahlengerade.js */
 /* Mathe-Baustein: Zahlengerade mit Männchen (Modell Start – drehen – gehen, LEITFADEN.md „Zahlengerade“)
    und die kleinen Bilder für Bewegung in Plus- bzw. Minusrichtung. */
 (function(UR){
@@ -2622,7 +3365,7 @@ UR.bindungen.push(app=>app.querySelectorAll('[data-step]').forEach(b=>b.onclick=
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/rechenschritte.js */
+/* Mathe/Lernraum/bausteine/rechenschritte.js */
 /* Mathe-Baustein: Rechnen in zwei Schritten (LEITFADEN.md „Rechenweg und Bewertung“).
    - Strichrechnung: Schritt 1 Klammern auflösen (Zwischenschritt), Schritt 2 Ergebnis.
    - Punktrechnung: Schritt 1 Vorzeichen bestimmen, Schritt 2 das ganze Ergebnis mit Vorzeichen.
@@ -2733,7 +3476,7 @@ Object.assign(UR.mathe, {strich, punkt, parseMid});
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/terme.js */
+/* Mathe/Lernraum/bausteine/terme.js */
 /* Mathe-Baustein: Terme (für alle Kompetenzen des Themas Terme, Steckbriefe Mathe/2.1 Terme/).
    - Term-Rechner: liest Eingaben der Kinder (Malpunkt darf fehlen, ² oder ^2, eckige Klammern, Komma),
      rechnet exakt mit Brüchen, vergleicht Terme und schreibt sie geordnet wie im Mathe Know How
@@ -3148,7 +3891,7 @@ UR.bindungen.push(app=>{
   });
 });
 
-/* ---------- LZK auf Papier (kern/lzk.js) ---------- */
+/* ---------- LZK auf Papier (Kern/testplaner/lzk.js) ---------- */
 // Aufwand: 1 = kurze Rechnung, 2 = Text, Bruch oder längerer Term, 3 = mehrere Schritte
 const angabe = t => t.qh || esc(t.q);
 const lsg = t => esc(t.steps || UR.formen[t.kind].loesung(t));
@@ -3270,7 +4013,7 @@ UR.terme = {bruchAnzeige, bruchZusammen, einsetzen, einsetzenWert, lies, gleichw
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/dreiecke.js */
+/* Mathe/Lernraum/bausteine/dreiecke.js */
 /* Mathe-Baustein Dreiecke (2.2g, Steckbriefe M-Drei-*): Geometrie, Dreieck-Zeichnung (SVG), Koordinatensystem,
    Zahlen mit Komma und die Antwortform 'schritte' (zwei Schritte, Ergebnis mit Einheiten-Tasten).
    Entscheidungen der Lehrkraft (19.11.2026):
@@ -3677,7 +4420,7 @@ UR.dreiecke = {felder2, rund, D, Df, stellen, mischen, versuche, bereich, bruch,
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/prozent.js */
+/* Mathe/Lernraum/bausteine/prozent.js */
 /* Mathe-Baustein Prozentrechnung (M-Proz, Entscheidungen der Lehrkraft 20.11.2026, Mathe/2.3 Prozentrechnung/AUSWAHL.md):
    - Zahlen schreiben (Komma, Tausender-Leerzeichen, Euro mit Cent), Brüche mit waagrechtem Strich
    - Periodenpunkt: Taste setzt einen Punkt über die zuletzt getippte Ziffer (0,3̇ wie im Mathe Know How); gelesen wird
@@ -3740,7 +4483,7 @@ function leseBruch(roh){
 const bruchTeile = roh => { const [z,n]=String(roh??'').split('/').map(x=>UR.leseZahl(x)); return [z, n===undefined?1:n]; };
 const istGekuerzt = roh => { const [z,n]=bruchTeile(roh); return Number.isInteger(z)&&Number.isInteger(n)&&n>1&&ggT(z,n)===1; };
 
-/* ---------- Felder für die Form 'zahlen' (kern/formen.js) ---------- */
+/* ---------- Felder für die Form 'zahlen' (Kern/lernraum/formen.js) ---------- */
 // Bruchfeld: dieselbe Mechanik wie bei Terme (terme.js füllt das versteckte Feld mit „Zähler/Nenner“)
 const bruchFeldHTML = id => `<div class="bfeld"><input id="${id}_z" class="term" data-bteil="${id}" inputmode="numeric" placeholder="Zähler" aria-label="Zähler"><span class="bstrich" aria-hidden="true"></span><input id="${id}_n" class="term" data-bteil="${id}" inputmode="numeric" placeholder="Nenner" aria-label="Nenner"></div><input type="hidden" id="${id}" data-feld>`;
 // Feld für einen Bruch; gekuerzt: nur vollständig gekürzt zählt; nenner: nur dieser Nenner zählt (z. B. 100)
@@ -4148,7 +4891,7 @@ UR.prozent = {ggT, kuerzen, rund, nachkomma, Z, E, P, br, NB, PUNKT, mischen, ve
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/rationale.js */
+/* Mathe/Lernraum/bausteine/rationale.js */
 /* Mathe-Baustein Rationale Zahlen (M-RaZa-G1 bis V3, Entscheidungen der Lehrkraft 20.11.2026, Mathe/1.1 Rationale-Zahlen/):
    - exakte Bruchrechnung (Q), Zahlen schreiben mit Komma, echtem Minus und Tausender-Leerzeichen
    - Brüche immer mit waagrechtem Strich (HTML); in reinem Text (Kärtchen, Liste nach dem Check) als ¼, ½, ¾ …
@@ -4754,7 +5497,7 @@ UR.raza = {ggT, Q, qadd, qsub, qmul, qdiv, qvgl, qwert, rund, alsQ, Z, br, gemHT
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/koordinatensystem.js */
+/* Mathe/Lernraum/bausteine/koordinatensystem.js */
 /* Mathe-Baustein Koordinatensystem (M-RaZa-G3, Entscheidungen 20.11.2026, LEITFADEN.md „Rationale Zahlen“):
    - Gitter von −8 bis 8 (o.min, o.max), x-Achse waagrecht, y-Achse senkrecht, Pfeilspitzen, „x“ und „y“ an den Enden,
      jede ganze Zahl beschriftet (unter der x-Achse, links der y-Achse), „0“ einmal links unter dem Nullpunkt
@@ -4998,7 +5741,7 @@ Object.assign(UR.mathe, {ksSVG, ksSetzen, ksGeo:geo, ksKey, ksText, ksAusPixel, 
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/potenzen.js */
+/* Mathe/Lernraum/bausteine/potenzen.js */
 /* Mathe-Baustein Potenzen und Wurzeln (M-PoWu-G1 bis X2, Entscheidungen der Lehrkraft 26.11.2026,
    Mathe/1.2 Potenzen-und-Wurzeln/AUSWAHL.md):
    - exakte Dezimalrechnung (BigInt), kaufmännisch gerundet; Wurzeln exakt gerundet (Vergleich der Potenzen, kein Gleitkomma)
@@ -5309,7 +6052,7 @@ UR.powu = {M, NB, rnd, pick, mischen, versuche, zieher, D, dKurz, dMul, dPot, dA
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/pythagoras.js */
+/* Mathe/Lernraum/bausteine/pythagoras.js */
 /* Mathe-Baustein Satz des Pythagoras (1.3, Steckbriefe M-Pyth-*), 27.11.2026.
    Themenregeln: Mathe/1.3 Satz-des-Pythagoras/AUSWAHL.md. Baut auf dreiecke.js (Zeichnung, Form 'schritte') und
    potenzen.js (exakte Dezimalzahlen, exakt gerundete Wurzel) auf.
@@ -5488,7 +6231,7 @@ UR.pyth = {GRUPPEN, LAENGEN, merk, K, H, zahl1, T, quad, wurzel, fallBTauglich, 
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/pythbilder.js */
+/* Mathe/Lernraum/bausteine/pythbilder.js */
 /* Mathe-Baustein Satz des Pythagoras, Bilder für Begründung und Beweis (M-Pyth-V1, X1), 27.11.2026.
    Ergänzt UR.pyth (pythagoras.js). Alle Bilder in Weltkoordinaten (y nach oben), auf die Breite eingepasst.
    - quadrateBild: rechtwinkeliges Dreieck mit den Quadraten über den Seiten, auf Wunsch mit Raster (Kästchen je Quadrat,
@@ -5758,7 +6501,7 @@ Object.assign(Py, {svgAus, nebenText, hoehenTeile, hoehenBild, hoehenLage, quadr
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/gleichungen.js */
+/* Mathe/Lernraum/bausteine/gleichungen.js */
 /* Mathe-Baustein: Gleichungen (Thema 3.1, Steckbriefe Mathe/3.1 Gleichungen/, Themenregeln in AUSWAHL.md, seit 28.11.2026).
    - Exakte Bruchzahlen [Zähler, Nenner] (aus UR.terme), Terme als Baum (Variable, Zahl, + − · /, Gegenzahl), Text und Wert,
      lineare Gleichungen lösen.
@@ -6412,7 +7155,7 @@ UR.glei = {qa, qs, qm, qd, qg, qz, qneg, dez, qt, qein, zahlQ, stellen, abbreche
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/gleichungenx.js */
+/* Mathe/Lernraum/bausteine/gleichungenx.js */
 /* Mathe-Baustein: Gleichungen X (Bruchgleichungen und Ungleichungen, Thema 3.1, Paket 3, seit 28.11.2026).
    Ergänzt UR.glei (gleichungen.js). Regeln A–E im Leitfaden „Ergebnis und Lösungsmenge“.
    Felder für die Form 'zahlen' (eigenes feldHTML, lesen, eingabe, rohHTML; Gründe für Hinweise in UR.glei.GRUND):
@@ -6763,7 +7506,7 @@ Object.assign(UR.glei, {REL, DREH, STRENG, relText, dFeld, dZahlen, anzahlFeld, 
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/vierecke.js */
+/* Mathe/Lernraum/bausteine/vierecke.js */
 /* Mathe-Baustein Vierecke (3.2g, Steckbriefe M-Vier-*), 04.12.2026. Themenregeln: Mathe/3.2g Vierecke/AUSWAHL.md.
    - Ecken A, B, C, D gegen den Uhrzeigersinn; a = AB, b = BC, c = CD, d = DA; α bei A … δ bei D; Diagonalen e = AC, f = BD.
      Trapez: a ∥ c (a unten, c kürzer). Deltoid: e = AC ist die Symmetrieachse, a = AB = AD, b = CB = CD.
@@ -7318,7 +8061,7 @@ UR.vier = {E4, S4, GR, SEITE, DIAG, ZEILEN, MKH, HAUS, ARTEN6, ARTEN7, ART, MEHR
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/proportionen.js */
+/* Mathe/Lernraum/bausteine/proportionen.js */
 /* Mathe-Baustein Proportionalitäten (M-Prop, seit 05.12.2026, Themenregeln in „3.3g Proportionalitäten/AUSWAHL.md“):
    - Verhältnisfeld „[ ] : [ ]“ (auch dreigliedrig) für die Form 'zahlen': richtig nur natürliche Zahlen, vollständig gekürzt,
      in der gefragten Reihenfolge; Hinweise „Das geht noch weiter“, „Reihenfolge“, „natürliche Zahlen“
@@ -7686,7 +8429,7 @@ UR.prop = {SF_ROLLE, sfStrahl, SF_FARBE, sfGanz, strahlenPunkte, sbAusAb, strahl
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/bausteine/funktionen.js */
+/* Mathe/Lernraum/bausteine/funktionen.js */
 /* Mathe-Baustein Funktionen (M-Funk, seit 07.12.2026, Themenregeln in „4.1 Funktionen/AUSWAHL.md“):
    - Funktionsgleichung y = k · x + d als Text mit „/“ für Brüche („y = (3/4)x − 2“, Anzeige mit waagrechtem Bruchstrich über H),
      für t.q als reiner Text („3 durch 4“); farbig: k blau, d rot (Merkkarte im MKH)
@@ -8134,7 +8877,7 @@ UR.funk = {N, W, Z, M, mischen, versuche, merk, esc, ohneBruch, qTextOhne, kText
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.1 Rationale-Zahlen/M-RaZa-G1.js */
+/* Mathe/Lernraum/1.1 Rationale-Zahlen/M-RaZa-G1.js */
 /* Baustein M-RaZa-G1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend Rationale Zahlen und kann sie erklären.“
    Steckbrief: M-RaZa-G1.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026). Entscheidungen der Lehrkraft 20.11.2026:
    - Vorzeichen und Rechenzeichen in zwei farbsicheren Farben (Vorzeichen orange, Rechenzeichen blau), immer mit „V“ bzw. „R“
@@ -8492,7 +9235,7 @@ UR.kompetenzAnmelden({id:'M-RaZa-G1', mitFormen:true, typen, stationen, kern, je
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.1 Rationale-Zahlen/M-RaZa-G2.js */
+/* Mathe/Lernraum/1.1 Rationale-Zahlen/M-RaZa-G2.js */
 /* Baustein M-RaZa-G2: „Ich kenne Regeln für das Rechnen mit Ganzen Zahlen und kann sie anwenden.“
    Übernommen aus dem Pilot RaZa-G2/uebungsraum.html (von der Lehrkraft abgenommen, Oktober 2026).
    Steckbrief: M-RaZa-G2.md. Aufgabentypen aus dem eigenen Material und neue Ideen. */
@@ -8627,7 +9370,7 @@ UR.kompetenzAnmelden({id:'M-RaZa-G2', mitFormen:true, typen, stationen, kern, je
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.1 Rationale-Zahlen/M-RaZa-G3.js */
+/* Mathe/Lernraum/1.1 Rationale-Zahlen/M-RaZa-G3.js */
 /* Baustein M-RaZa-G3: „Ich kann Rationale Zahlen für Darstellungen im Koordinatensystem verwenden.“
    Steckbrief: M-RaZa-G3.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026). Bild: Fachbaustein koordinatensystem.js.
    - Schreibweise P(4|−3): zuerst x (waagrecht), dann y (senkrecht); Quadranten I bis IV gegen den Uhrzeigersinn
@@ -8724,15 +9467,16 @@ const typen = {
     const teile = form==='achsen' ? [...['xa','ya','np'].map(T), ...mischen(['q1','q2','q3','q4']).slice(0,anz-3).map(T)]
       : form==='quadranten' ? [...mischen(['q1','q2','q3','q4']).slice(0,leicht?3:4).map(T), ...(anz>4?[T('np')]:[])]
       : mischen(TEILE).slice(0, anz);
-    const orte=teile.map(t=>teilOrt(t.id)), nummern=mischen(teile.map((_,i)=>i));
-    const marken=teile.map((t,i)=>({x:orte[i][0], y:orte[i][1], text:KREIS[nummern[i]], zahl:nummern[i]+1}));
+    const extra=mischen(TEILE.filter(t=>!teile.includes(t)))[0], dazu=[...teile, extra];   // ein Teil im Bild bleibt übrig (kein Lösen per Ausschluss)
+    const orte=dazu.map(t=>teilOrt(t.id)), nummern=mischen(dazu.map((_,i)=>i));
+    const marken=dazu.map((t,i)=>({x:orte[i][0], y:orte[i][1], text:KREIS[nummern[i]], zahl:nummern[i]+1}));
     const bild=ksSVG({marken});
     const loesungBild=ksSVG({farbig:true, marken,
-      beschriftung:[...teile].sort((a,b)=>a.id[0]==='q'?1:b.id[0]==='q'?-1:0).map(t=>{ const i=teile.indexOf(t), [x,y]=orte[i];
+      beschriftung:[...dazu].sort((a,b)=>a.id[0]==='q'?1:b.id[0]==='q'?-1:0).map(t=>{ const i=dazu.indexOf(t), [x,y]=orte[i];
         return {x, y, text:t.kurz, farbe:t.id==='xa'?'var(--c1)':t.id==='ya'?'var(--c2)':'var(--text)',
           plaetze:t.id==='xa'?[[0,-33,'middle'],[16,-14,'start'],[-16,-14,'end'],[0,-49,'middle'],...WEITER]:t.id==='ya'?[[33,5,'start'],[33,-12,'start'],[33,22,'start'],...WEITER]:t.id==='np'?[[33,-14,'start'],[19,-34,'middle'],[33,4,'start'],...WEITER]:undefined}; })});
     const ans={}; teile.forEach((t,i)=>ans[t.id]='m'+nummern[i]);
-    const ziele=teile.map((_,i)=>({id:'m'+i, text:KREIS[i]})).sort((a,b)=>a.id<b.id?-1:1);
+    const ziele=dazu.map((_,i)=>({id:'m'+i, text:KREIS[i]})).sort((a,b)=>a.id<b.id?-1:1);
     return aufg({kind:'zuordnen', form, q:'Welcher Teil des Koordinatensystems ist das? Ordne zu!', qh:'Welcher Teil des Koordinatensystems ist das? Ordne zu!',
       lead: leicht ? merk(MERK_TEILE) : '', bild, loesungBild, marken, teile:teile.map(t=>t.id),
       dinge:teile.map(t=>({id:t.id, html:t.text, kurz:t.kurz})), ziele, ans,
@@ -8915,7 +9659,7 @@ UR.kompetenzAnmelden({id:'M-RaZa-G3', mitFormen:true, eineForm:['loesungswort'],
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.1 Rationale-Zahlen/M-RaZa-V1.js */
+/* Mathe/Lernraum/1.1 Rationale-Zahlen/M-RaZa-V1.js */
 /* Baustein M-RaZa-V1: „Ich kenne Regeln für das Rechnen mit Rationalen Zahlen und kann sie anwenden.“
    Steckbrief: M-RaZa-V1.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026). Entscheidungen der Lehrkraft 20.11.2026:
    - V1-A02 mehrere Glieder: Zwischenschritt = Klammern aufgelöst, noch nicht zusammengefasst, dann Ergebnis; richtig nur,
@@ -9268,7 +10012,7 @@ UR.kompetenzAnmelden({id:'M-RaZa-V1', mitFormen:true, typen, stationen, kern, le
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.1 Rationale-Zahlen/M-RaZa-V2.js */
+/* Mathe/Lernraum/1.1 Rationale-Zahlen/M-RaZa-V2.js */
 /* Baustein M-RaZa-V2: „Ich kenne die Vorrangregeln beim Rechnen mit Rationalen Zahlen und kann sie anwenden.“
    Steckbrief: M-RaZa-V2.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026). Entscheidungen der Lehrkraft 20.11.2026:
    - Rechenweg mit Zwischenschritt: Das Kind tippt je Punktrechnung bzw. Klammer das Teilergebnis in die vorgegebene
@@ -9603,7 +10347,7 @@ UR.kompetenzAnmelden({id:'M-RaZa-V2', mitFormen:true, typen, stationen, kern, le
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.1 Rationale-Zahlen/M-RaZa-V3.js */
+/* Mathe/Lernraum/1.1 Rationale-Zahlen/M-RaZa-V3.js */
 /* Baustein M-RaZa-V3: „Ich kann Rationale Zahlen zur Lösung von Problemen in Sachsituationen verwenden.“
    Steckbrief: M-RaZa-V3.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026). Entscheidungen der Lehrkraft 20.11.2026:
    - Bei jeder Sachaufgabe die Einheiten-Tasten m, cm, € und °C (die Einheit ist gefragt; umgerechnet zählt nur m ↔ cm),
@@ -10012,12 +10756,13 @@ const GESCH = {
 function geschichte(){
   return versuche(()=>{
     const a=rnd(2,15), b=rnd(2,15); if(a===b) return null;
-    const formen=mischen(Object.keys(GESCH)).slice(0,3);
+    const formen=mischen(Object.keys(GESCH)).slice(0,4);
     if(formen.includes('f1')&&formen.includes('f5')) return null;            // gleicher Wert, andere Schreibweise: zu verwirrend
+    const extra=formen.pop();   // eine Geschichte bleibt übrig (kein Lösen per Ausschluss)
     const paare=formen.map((f,i)=>({id:'r'+i, z:'g'+i, f, h:GESCH[f].h(a,b), w:GESCH[f].w(a,b), text:pick(GESCH[f].t)(a,b)}));
     const ans={}; paare.forEach(p=>ans[p.id]=p.z);
     return {kind:'zuordnen', q:'Welche Rechnung passt zu welcher Geschichte? Ordne zu!', qh:'Welche Rechnung passt zu welcher Geschichte? Ordne zu!', a, b, paare,
-      dinge:mischen(paare.map(p=>({id:p.id, html:p.h, kurz:p.h}))), ziele:paare.map(p=>({id:p.z, text:p.text})), ans,
+      dinge:mischen(paare.map(p=>({id:p.id, html:p.h, kurz:p.h}))), ziele:mischen([...paare.map(p=>({id:p.z, text:p.text})), {id:'gx', text:pick(GESCH[extra].t)(a,b)}]), ans,
       why:paare.map(p=>`<span class="nw">${p.text}</span> → <span class="nw">${p.h} = ${Z(p.w)}.</span>`).join(' ')};
   });
 }
@@ -10475,7 +11220,7 @@ UR.kompetenzAnmelden({id:'M-RaZa-V3', mitFormen:true, eineForm:['geschichte'], t
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.2 Potenzen-und-Wurzeln/M-PoWu-G1.js */
+/* Mathe/Lernraum/1.2 Potenzen-und-Wurzeln/M-PoWu-G1.js */
 /* Baustein M-PoWu-G1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend Potenzen und Wurzeln und kann sie erklären.“
    Steckbrief: M-PoWu-G1.md, Auswahl der Lehrkraft: AUSWAHL.md (26.11.2026). */
 (function(UR){
@@ -10649,12 +11394,13 @@ const typen = {
   /* ---------- Plus ---------- */
   // G1-A04 Sprech- und Schreibweise verbinden (4 Paare)
   sprechweise(){
-    const paare=versuche(()=>{ const l=[]; for(let i=0;i<4;i++){ const b=rnd(2,9), n=rnd(2,5); if(l.some(p=>p.b===b&&p.n===n)) return null; l.push({b,n}); } return l; });
+    const paare=versuche(()=>{ const l=[]; for(let i=0;i<5;i++){ const b=rnd(2,9), n=rnd(2,5); if(l.some(p=>p.b===b&&p.n===n)) return null; l.push({b,n}); } return l; });   // das fünfte Paar liefert nur eine Sprechweise zu viel (kein Lösen per Ausschluss)
     const sprech = ({b,n}) => { const v=R.Z(b**n);
       if(n===2) return pick([`„${b} zum Quadrat ist gleich ${v}“`,`„${b} hoch 2 ist gleich ${v}“`]);
       if(n===3) return pick([`„${b} zur dritten (${b} Kubik) ist gleich ${v}“`,`„${b} hoch 3 ist gleich ${v}“`]);
       return `„${b} hoch ${n} ist gleich ${v}“`; };
-    const dinge=paare.map((p,i)=>({id:'d'+i, html:`${p.b}${hoch(p.n)} = ${R.Z(p.b**p.n)}`})), ziele=mischen(paare.map((p,i)=>({id:'z'+i, text:sprech(p)})));
+    const extra=paare.pop(), zuViel=sprech(extra);
+    const dinge=paare.map((p,i)=>({id:'d'+i, html:`${p.b}${hoch(p.n)} = ${R.Z(p.b**p.n)}`})), ziele=mischen([...paare.map((p,i)=>({id:'z'+i, text:sprech(p)})), {id:'zx', text:zuViel}]);
     const ans={}; paare.forEach((p,i)=>ans['d'+i]='z'+i);
     return aufg({kind:'zuordnen', q:'Schreibweise und Sprechweise verbinden', lead:'Verbinde die Schreibweise mit der Sprechweise!', dinge, ziele, ans, paare,
       why:`Man spricht „Basis hoch Hochzahl“, bei der Hochzahl 2 auch „zum Quadrat“, bei 3 auch „zur dritten“ oder „Kubik“: ${dinge.map((d,i)=>`${d.html} → ${ziele.find(z=>z.id==='z'+i).text}`).join('; ')}.`});
@@ -10744,7 +11490,7 @@ UR.kompetenzAnmelden({id:'M-PoWu-G1', ohneFallB:true, typen, stationen, kern, le
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.2 Potenzen-und-Wurzeln/M-PoWu-G2.js */
+/* Mathe/Lernraum/1.2 Potenzen-und-Wurzeln/M-PoWu-G2.js */
 /* Baustein M-PoWu-G2: „Ich kann die Quadratzahlen der Zahlen von 1 bis 15 auswendig.“
    Steckbrief: M-PoWu-G2.md, Auswahl der Lehrkraft: AUSWAHL.md (26.11.2026). G2-A01 und G2-A02 fragen alle 15 Quadratzahlen
    ab (feste Auswahl, bestätigt): jede kommt einmal dran, bevor sich eine wiederholt. */
@@ -10802,11 +11548,11 @@ const typen = {
   // G2-A04 Quadrate und Flächeninhalte verbinden (Zuordnen, 3 bis 4 Paare)
   zuordnen_flaeche(ctx){
     // Formen (bestätigt 05.12.2026): Potenz → Wert, Seite → Fläche (Bild), Fläche → Seite (rückwärts), Wurzel → Wert
-    const leicht=!!(ctx&&ctx.leicht), anz=leicht?3:rnd(3,4), ns=mischen(BIS15.slice(2)).slice(0,anz), form=pick(['potenz_wert','seite_flaeche','flaeche_seite','wurzel_wert']);
+    const leicht=!!(ctx&&ctx.leicht), anz=leicht?3:rnd(3,4), ns=mischen(BIS15.slice(2)).slice(0,anz), nExtra=mischen(BIS15.slice(2).filter(x=>!ns.includes(x)))[0], form=pick(['potenz_wert','seite_flaeche','flaeche_seite','wurzel_wert']);
     const DING = {potenz_wert:n=>`${n}²`, seite_flaeche:n=>`Seite ${n} cm`, flaeche_seite:n=>`A = ${Z(n*n)} cm²`, wurzel_wert:n=>`√(${Z(n*n)})`};
     const ZIEL = {potenz_wert:n=>Z(n*n), seite_flaeche:n=>`${Z(n*n)} cm²`, flaeche_seite:n=>`Seite ${n} cm`, wurzel_wert:n=>String(n)};
     const dinge = ns.map((n,i)=>({id:'d'+i, html:form==='seite_flaeche'?`${quadratSVG(n,{groesse:n<=6?48:64})}Seite ${n} cm`:DING[form](n), kurz:DING[form](n)}));
-    const ziele = mischen(ns.map((n,i)=>({id:'z'+i, text:ZIEL[form](n)})));
+    const ziele = mischen([...ns.map((n,i)=>({id:'z'+i, text:ZIEL[form](n)})), {id:'zx', text:ZIEL[form](nExtra)}]);   // ein Ziel bleibt übrig
     const ans={}; ns.forEach((n,i)=>ans['d'+i]='z'+i);
     const TXT = {potenz_wert:['Potenz → Quadratzahl','Verbinde die Potenz mit ihrem Wert!'], seite_flaeche:['Seitenlänge → Flächeninhalt','Ordne die Seitenlänge dem passenden Flächeninhalt zu!'],
       flaeche_seite:['Flächeninhalt → Seitenlänge','Ein Quadrat hat diesen Flächeninhalt: Wie lang ist seine Seite?'], wurzel_wert:['Wurzel → Zahl','Verbinde die Wurzel mit ihrem Wert!']}[form];
@@ -10899,7 +11645,7 @@ UR.kompetenzAnmelden({id:'M-PoWu-G2', ohneFallB:true, typen, stationen, kern, je
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.2 Potenzen-und-Wurzeln/M-PoWu-G3.js */
+/* Mathe/Lernraum/1.2 Potenzen-und-Wurzeln/M-PoWu-G3.js */
 /* Baustein M-PoWu-G3: „Ich kann Quadrieren, Kubieren, Quadratwurzelziehen und Kubikwurzelziehen.“
    Steckbrief: M-PoWu-G3.md, Auswahl der Lehrkraft: AUSWAHL.md (26.11.2026). Die Rundungsstelle steht immer in der Aufgabe
    (Fall A), Hilfen nennen die Rechnung, keine Taschenrechner-Tasten. */
@@ -11124,7 +11870,7 @@ UR.kompetenzAnmelden({id:'M-PoWu-G3', ohneFallB:true, typen, stationen, kern, le
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.2 Potenzen-und-Wurzeln/M-PoWu-V1.js */
+/* Mathe/Lernraum/1.2 Potenzen-und-Wurzeln/M-PoWu-V1.js */
 /* Baustein M-PoWu-V1: „Ich kann Potenzen und Wurzeln berechnen.“
    Steckbrief: M-PoWu-V1.md, Auswahl der Lehrkraft: AUSWAHL.md (26.11.2026). Rundungsstelle immer in der Aufgabe, im Wechsel
    Zehntel bis Tausendstel (Fall A), exakt gerechnet. Keine Taschenrechner-Tasten (V1-A08 zurückgestellt), nur die Rechnung. */
@@ -11411,7 +12157,7 @@ UR.kompetenzAnmelden({id:'M-PoWu-V1', ohneFallB:true, typen, stationen, kern, le
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.2 Potenzen-und-Wurzeln/M-PoWu-V2.js */
+/* Mathe/Lernraum/1.2 Potenzen-und-Wurzeln/M-PoWu-V2.js */
 /* Baustein M-PoWu-V2: „Ich kenne die Gleitkommadarstellung und kann sie verwenden.“
    Steckbrief: M-PoWu-V2.md, Auswahl der Lehrkraft: AUSWAHL.md (26.11.2026). Gleitkommafeld (Form 'pfeld': Zahl · 10 hoch Hochzahl,
    nur die normierte Schreibweise 1 ≤ Zahl < 10 zählt), Zahlen exakt (10⁻⁹ als 0,000000001, nie über Gleitkomma), Tabelle der
@@ -11606,8 +12352,8 @@ const typen = {
   /* ---------- Plus ---------- */
   // V2-A07 Zahlennamen zuordnen (feste Auswahl)
   zahlennamen(){
-    const l=mischen(ZAHLWORTE).slice(0,4);
-    const dinge=l.map((p,i)=>({id:'d'+i, html:`${p[0]} · 10${hoch(p[1])}`})), ziele=mischen(l.map((p,i)=>({id:'z'+i, text:`„${p[2]}“`})));
+    const l=mischen(ZAHLWORTE).slice(0,5), extra=l.pop();   // das fünfte Zahlwort bleibt übrig
+    const dinge=l.map((p,i)=>({id:'d'+i, html:`${p[0]} · 10${hoch(p[1])}`})), ziele=mischen([...l.map((p,i)=>({id:'z'+i, text:`„${p[2]}“`})), {id:'zx', text:`„${extra[2]}“`}]);
     const ans={}; l.forEach((p,i)=>ans['d'+i]='z'+i);
     return aufg({kind:'zuordnen', q:`Zahlwörter: ${l.map(p=>p[2]).join(', ')}`, lead:'Ordne Zahl und Zahlwort zu!', dinge, ziele, ans, paare:l,
       why:l.map(p=>`${p[0]} · 10${hoch(p[1])} = ${dText(dMalZehn(D(p[0]),p[1]))}: ${p[2]} (10${hoch(p[1])} = ${ZEHN_NAME[p[1]]})`).join('; ')+'.'});
@@ -11691,7 +12437,7 @@ UR.kompetenzAnmelden({id:'M-PoWu-V2', ohneFallB:true, typen, stationen, kern, le
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.2 Potenzen-und-Wurzeln/M-PoWu-X1.js */
+/* Mathe/Lernraum/1.2 Potenzen-und-Wurzeln/M-PoWu-X1.js */
 /* Baustein M-PoWu-X1: „Ich kann partiell Wurzelziehen.“
    Steckbrief: M-PoWu-X1.md, Auswahl der Lehrkraft: AUSWAHL.md (26.11.2026). Wurzelfeld a·√b (Feld vor und Feld unter der Wurzel,
    voller Strich), Bruch mit Wurzel (X1-A04), Term-Felder mit Taste „Hochzahl“ (X1-A03, X1-A04 mit Variablen). Richtig ist nur die
@@ -11937,7 +12683,7 @@ UR.kompetenzAnmelden({id:'M-PoWu-X1', ohneFallB:true, typen, stationen, kern, le
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.2 Potenzen-und-Wurzeln/M-PoWu-X2.js */
+/* Mathe/Lernraum/1.2 Potenzen-und-Wurzeln/M-PoWu-X2.js */
 /* Baustein M-PoWu-X2: „Ich kenne Regeln für das Rechnen mit Potenzen und Wurzeln und kann sie anwenden.“
    Steckbrief: M-PoWu-X2.md, Auswahl der Lehrkraft: AUSWAHL.md (26.11.2026). Potenzfeld (Basis-Feld und Hochzahl-Feld, normale Ziffern,
    Hochzahlen auch über 9), Term-Felder mit Taste „Hochzahl“ (X2-A06), Bruch aus zwei Feldern. Im Kern nur positive Hochzahlen,
@@ -12170,8 +12916,8 @@ const typen = {
   },
   // X2-A08 Regel und Beispiel zuordnen (feste Auswahl)
   regel_zuordnen(){
-    const l=mischen(REGELN).slice(0,4).map(r=>({r, b:pick(r.bsp)}));
-    const dinge=l.map((x,i)=>({id:'d'+i, html:x.b[1]||x.b[0], kurz:x.b[0]})), ziele=mischen(l.map((x,i)=>({id:'z'+i, text:x.r.regel})));
+    const l=mischen(REGELN).slice(0,5).map(r=>({r, b:pick(r.bsp)})), extra=l.pop();   // eine Regel bleibt übrig
+    const dinge=l.map((x,i)=>({id:'d'+i, html:x.b[1]||x.b[0], kurz:x.b[0]})), ziele=mischen([...l.map((x,i)=>({id:'z'+i, text:x.r.regel})), {id:'zx', text:extra.r.regel}]);
     const ans={}; l.forEach((x,i)=>ans['d'+i]='z'+i);
     return aufg({kind:'zuordnen', q:`Regeln: ${l.map(x=>x.b[0]).join('; ')}`, qh:'Beispiel → Regel', lead:'Ordne Beispiel und Regel zu!', dinge, ziele, ans, paare:l.map(x=>[x.b[0],x.r.id]),
       why:l.map(x=>`${x.b[1]||x.b[0]}: ${x.r.regel}`).join('; ')+'.'});
@@ -12294,7 +13040,7 @@ UR.kompetenzAnmelden({id:'M-PoWu-X2', ohneFallB:true, typen, stationen, kern, le
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.3 Satz-des-Pythagoras/M-Pyth-G1.js */
+/* Mathe/Lernraum/1.3 Satz-des-Pythagoras/M-Pyth-G1.js */
 /* Baustein M-Pyth-G1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend Satz des Pythagoras und kann sie erklären.“
    Steckbrief: M-Pyth-G1.md, Auswahl und Themenregeln: AUSWAHL.md (27.11.2026). Der rechte Winkel ist in G1 nicht
    eingezeichnet: Das Kind tippt zuerst die Ecke an (dort erscheint er), dann bestimmt es Katheten und Hypotenuse.
@@ -12559,7 +13305,7 @@ UR.kompetenzAnmelden({id:'M-Pyth-G1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.3 Satz-des-Pythagoras/M-Pyth-G2.js */
+/* Mathe/Lernraum/1.3 Satz-des-Pythagoras/M-Pyth-G2.js */
 /* Baustein M-Pyth-G2: „Ich kann den Satz des Pythagoras in rechtwinkeligen Dreiecken anwenden.“
    Steckbrief: M-Pyth-G2.md, Auswahl und Themenregeln: AUSWAHL.md (27.11.2026). Jede Rechnung: Schritt 1 der Satz für
    dieses Dreieck (Auswahl, genau eine richtige Gleichung), Schritt 2 das Ergebnis mit Einheiten-Tasten. Gerundet wird
@@ -12659,7 +13405,7 @@ const SACHEN = [
     skizze:(rx,ry)=>({teile:[{art:'poly', pkte:[[-8,-ry-10],[0,-ry-10],[0,12],[-8,12]], cls:'sz-wand'}, {art:'poly', pkte:[[0,0],[rx*1.35,0],[rx*1.35,3],[0,3]], cls:'sz-ding'}],
       pkte:[[0,0],[rx,0],[0,-ry]]})},
   {id:'drachen', u:'m', namen:['e','h','s'], ber:{RX:[10,70], RY:[12,90], XY:[20,100]}, ges:['RY'], ok:(rx,ry)=>ry/rx>=.6,
-    text:(g,w)=>`Lea lässt einen Drachen an einer ${w.XY} langen Schnur steigen. Der Punkt genau unter dem Drachen ist ${w.RX} von Lea entfernt. Wie hoch fliegt der Drachen (h)? (Die Schnur ist straff, die Hand rechnen wir nicht mit.)`,
+    text:(g,w)=>`Lea lässt einen Drachen an einer ${w.XY} langen Schnur steigen. Der Punkt genau unter dem Drachen ist ${w.RX} von Lea entfernt. Wie hoch fliegt der Drachen (h)? Die Schnur ist straff, die Hand rechnen wir nicht mit.`,
     skizze:(rx,ry)=>{ const s=Math.max(rx,ry)*.07; return {teile:[{art:'l', pkte:[[-s*2,0],[rx+s*2,0]], cls:'sz-boden'},
       {art:'poly', pkte:[[rx,ry+s*1.4],[rx+s*.8,ry+s*.2],[rx,ry-s*1.2],[rx-s*.8,ry+s*.2]], cls:'sz-ding'}, {art:'weg', pkte:[[rx,ry-s*1.2],[rx+s*.4,ry-s*2],[rx-s*.2,ry-s*2.8]], cls:'sz-fein'}],
       pkte:[[rx,0],[0,0],[rx,ry]]}; }},
@@ -12906,7 +13652,7 @@ UR.kompetenzAnmelden({id:'M-Pyth-G2', typen, stationen, kern, plus, plusHint, je
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.3 Satz-des-Pythagoras/M-Pyth-V1.js */
+/* Mathe/Lernraum/1.3 Satz-des-Pythagoras/M-Pyth-V1.js */
 /* Baustein M-Pyth-V1: „Ich kenne eine Begründung für den Satz des Pythagoras und kann sie darstellen.“
    Steckbrief: M-Pyth-V1.md, Auswahl und Themenregeln: AUSWAHL.md (27.11.2026). V1 begründet an Beispielen (Raster, Zahlen);
    der Beweis mit Variablen ist X1. Bilder: UR.pyth.quadrateBild und ergaenzungBild (Mathe/bausteine/pythbilder.js). */
@@ -13118,7 +13864,7 @@ UR.kompetenzAnmelden({id:'M-Pyth-V1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.3 Satz-des-Pythagoras/M-Pyth-X1.js */
+/* Mathe/Lernraum/1.3 Satz-des-Pythagoras/M-Pyth-X1.js */
 /* Baustein M-Pyth-X1: „Ich kenne einen Beweis für den Satz des Pythagoras und kann ihn erklären.“
    Steckbrief: M-Pyth-X1.md, Auswahl und Themenregeln: AUSWAHL.md (27.11.2026). Bilder: Mathe/bausteine/pythbilder.js.
    Beweiswahl: Die Erklärung ist die Übersicht der Beweise; dort wählt das Kind seinen Beweis (Knopf, gespeichert unter
@@ -13388,7 +14134,7 @@ UR.pythBeweise = {BEWEISE, gewaehlt};
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/1.3 Satz-des-Pythagoras/M-Pyth-X2.js */
+/* Mathe/Lernraum/1.3 Satz-des-Pythagoras/M-Pyth-X2.js */
 /* Baustein M-Pyth-X2: „Ich kenne Höhensatz und Kathetensatz und kann sie anwenden.“
    Steckbrief: M-Pyth-X2.md, Auswahl und Themenregeln: AUSWAHL.md (27.11.2026). Bezeichnung wie in der LZK: rechter Winkel
    bei C, Höhe h auf c, p = Abschnitt bei a, q = Abschnitt bei b, p + q = c. Kathetensatz a² = c · p, b² = c · q,
@@ -13817,7 +14563,7 @@ UR.kompetenzAnmelden({id:ID, typen, stationen, kern, leicht, plus, plusHint, erk
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.1 Terme/M-Term-G1.js */
+/* Mathe/Lernraum/2.1 Terme/M-Term-G1.js */
 /* Baustein M-Term-G1: „Ich kenne wichtige algebraische Begriffe und kann sie erklären.“
    Steckbrief: M-Term-G1.md, Auswahl der Lehrkraft: AUSWAHL.md (23.10.2026). Monom, Binom, Polynom nur im Plus-Paket. */
 (function(UR){
@@ -14045,7 +14791,7 @@ UR.kompetenzAnmelden({id:'M-Term-G1', typen, stationen, kern, jeTyp, plus, plusH
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.1 Terme/M-Term-G2.js */
+/* Mathe/Lernraum/2.1 Terme/M-Term-G2.js */
 /* Baustein M-Term-G2: „Ich kenne Regeln der mathematischen Symbolsprache und kann allgemeine Sachverhalte mit
    Variablen beschreiben.“ Steckbrief: M-Term-G2.md, Auswahl der Lehrkraft: AUSWAHL.md (23.10.2026).
    Kurzschreibweise und Ordnen werden genau bewertet; beim Übersetzen zählt jeder gleichwertige Term. */
@@ -14225,7 +14971,7 @@ const erklaerung = {
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`
 };
 
-// LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
+// LZK (Kern/testplaner/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{kurz_schreiben:'kurzschreibweise', vereinfachen_ordnen:'ordnen', text_term:'text_term', text_term_zuordnen:'text_term'}};
 // eineForm: glieder_ordnen (Plus) ordnet immer drei Variablen und eine Zahl, das ist genau die geübte Regel
 const eineForm = ['glieder_ordnen'];
@@ -14233,7 +14979,7 @@ UR.kompetenzAnmelden({id:'M-Term-G2', typen, stationen, kern, jeTyp, plus, plusH
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.1 Terme/M-Term-G3.js */
+/* Mathe/Lernraum/2.1 Terme/M-Term-G3.js */
 /* Baustein M-Term-G3: „Ich kenne Regeln für das Rechnen mit Termen und kann sie anwenden.“
    Steckbrief: M-Term-G3.md, Auswahl der Lehrkraft: AUSWAHL.md (23.10.2026): mehrteilige Aufgaben (G3-A03, G3-A06)
    bleiben Kern bei G3; Ergebnisse werden geordnet verlangt; G3-N03 (Umfang und Fläche) ist zu V1 gewandert. */
@@ -14515,7 +15261,7 @@ const erklaerung = {
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`
 };
 
-// LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
+// LZK (Kern/testplaner/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{zwei_gleichartige:'zusammenfassen', mehrere_glieder:'zusammenfassen', minus_klammer:'klammer_aufloesen', plus_klammer:'klammer_aufloesen', mehrere_klammern:'klammer_aufloesen', termwert:'einsetzen'}};
 // eineForm: gleicher_wert (Plus) fragt immer gleich (linearer Term, Auswahl aus drei Termen); die Wertetabelle hat zwei Längen
 const eineForm = ['gleicher_wert'];
@@ -14523,7 +15269,7 @@ UR.kompetenzAnmelden({id:'M-Term-G3', typen, stationen, kern, jeTyp, plus, plusH
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.1 Terme/M-Term-V1.js */
+/* Mathe/Lernraum/2.1 Terme/M-Term-V1.js */
 /* Baustein M-Term-V1: „Ich kenne das Distributivgesetz und kann ausmultiplizieren und herausheben.“
    Steckbrief: M-Term-V1.md, Auswahl der Lehrkraft: AUSWAHL.md (23.10.2026). Beim Ausmultiplizieren zählt jede
    Reihenfolge der Glieder (Ausnahme der Lehrkraft, Frage 4); Herausheben: nur der größte gemeinsame Faktor.
@@ -14767,7 +15513,7 @@ const erklaerung = {
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`
 };
 
-// LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
+// LZK (Kern/testplaner/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{zahl_mal_klammer:'ausmultiplizieren', monom_mal_klammer:'ausmultiplizieren', faktor_erkennen:'herausheben', herausheben_einfach:'herausheben', herausheben_ggt:'herausheben'}};
 // eineForm: flaechenmodell (Plus) zeigt immer dasselbe Bild (Rechteck k breit, v + n lang), das ist der Sinn des Typs
 const eineForm = ['flaechenmodell'];
@@ -14775,7 +15521,7 @@ UR.kompetenzAnmelden({id:'M-Term-V1', typen, stationen, kern, jeTyp, plus, plusH
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.1 Terme/M-Term-V2.js */
+/* Mathe/Lernraum/2.1 Terme/M-Term-V2.js */
 /* Baustein M-Term-V2: „Ich kenne die Vorrangregeln beim Rechnen mit Termen und kann sie anwenden.“
    Steckbrief: M-Term-V2.md, Auswahl der Lehrkraft: AUSWAHL.md (23.10.2026). Klapustri: Klammer, Punkt, Strich;
    von innen nach außen. Ergebnisse geordnet; Zwischenschritt = alle Klammern aufgelöst. */
@@ -14975,7 +15721,7 @@ const erklaerung = {
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`
 };
 
-// LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
+// LZK (Kern/testplaner/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{ausmult_zusammenfassen:'ausmultiplizieren', verschachtelt:'klammer_aufloesen'}};
 // eineForm: schritte_ordnen (Plus) ordnet immer dieselben drei Zeilen (Angabe, ohne Klammer, Ergebnis); die Rechnung wechselt
 const eineForm = ['schritte_ordnen'];
@@ -14983,7 +15729,7 @@ UR.kompetenzAnmelden({id:'M-Term-V2', typen, stationen, kern, jeTyp, plus, plusH
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.1 Terme/M-Term-X1.js */
+/* Mathe/Lernraum/2.1 Terme/M-Term-X1.js */
 /* Baustein M-Term-X1: „Ich kenne die binomischen Formeln und kann sie anwenden.“
    Steckbrief: M-Term-X1.md, Auswahl der Lehrkraft: AUSWAHL.md (23.10.2026). Ausmultiplizieren von Binomen:
    jede Reihenfolge der Glieder zählt (Ausnahme der Lehrkraft, Frage 4). Das MKH sagt hier „Informiere dich“;
@@ -15144,7 +15890,7 @@ const erklaerung = {
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`
 };
 
-// LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
+// LZK (Kern/testplaner/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{binom1:'binom_ausrechnen', binom2:'binom_ausrechnen', binom3:'binom_ausrechnen'}};
 // eineForm: quadrat_waechst (Plus) ist genau eine Sachlage (Quadrat wird auf jeder Seite länger)
 const eineForm = ['quadrat_waechst'];
@@ -15152,7 +15898,7 @@ UR.kompetenzAnmelden({id:'M-Term-X1', typen, stationen, kern, jeTyp, plus, plusH
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.1 Terme/M-Term-X2.js */
+/* Mathe/Lernraum/2.1 Terme/M-Term-X2.js */
 /* Baustein M-Term-X2: „Ich kenne Regeln für das Rechnen mit Bruchtermen und kann sie anwenden.“
    Steckbrief: M-Term-X2.md, Auswahl der Lehrkraft: AUSWAHL.md (23.10.2026). Definitionsmenge: jede Schreibweise
    zählt (x ≠ 3, D = ℝ \ {3}, D = {x ∈ ℝ | x ≠ 3}; ℚ wird nicht gezeigt, Lehrkraft 23.10.2026), alle werden in der Erklärung vorgestellt. Ergebnisse als ein vollständig
@@ -15364,13 +16110,13 @@ const erklaerung = {
     <div class="row"><button class="big" data-go="comp">Weiter</button></div></section>`
 };
 
-// LZK (kern/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
+// LZK (Kern/testplaner/lzk.js): Aufgabenarten, die in einer LZK nur einmal vorkommen, auch über Kompetenzen hinweg
 const lzk = {merkmal:{gleichnamig:'bruch_plusminus', ungleichnamig:'bruch_plusminus', mit_binom:'bruch_plusminus'}};
 UR.kompetenzAnmelden({id:'M-Term-X2', typen, stationen, kern, jeTyp, plus, plusHint, erklaerung, lzk, festeAuswahl:['pizza'], mitFormen:true});
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.2g Dreiecke/M-Drei-G1.js */
+/* Mathe/Lernraum/2.2g Dreiecke/M-Drei-G1.js */
 /* Baustein M-Drei-G1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend Dreiecke und kann sie erklären.“
    Steckbrief: M-Drei-G1.md, Auswahl der Lehrkraft: AUSWAHL.md (19.11.2026). Gleichschenkelig = genau zwei gleich lange
    Seiten (wie im Pflichtauftrag). Bilder: Farben statt Striche, Hilfen bauen sich ab bis zu den nackten Linien. */
@@ -15586,9 +16332,9 @@ const typen = {
   },
   // G1-N04 (Plus) Dreiecks-Memory: Begriff und Erklärung verbinden
   memory(){
-    const paare=mischen(MEMORY).slice(0,4);
+    const paare=mischen(MEMORY).slice(0,5), extra=paare.pop();   // eine Erklärung bleibt übrig
     return aufg({kind:'zuordnen', q:'Verbinde jeden Begriff mit der passenden Erklärung.', text:true, pruef:'memory',
-      dinge:paare.map(([b],i)=>({id:'m'+i, html:anzeige(b), kurz:b})), ziele:mischen(paare.map(([,e],i)=>({id:'e'+i, text:anzeige(e)}))),
+      dinge:paare.map(([b],i)=>({id:'m'+i, html:anzeige(b), kurz:b})), ziele:mischen([...paare.map(([,e],i)=>({id:'e'+i, text:anzeige(e)})), {id:'ex', text:anzeige(extra[1])}]),
       ans:Object.fromEntries(paare.map((p,i)=>['m'+i,'e'+i])), paare, why:'Jeder Begriff hat genau eine passende Erklärung.'});
   },
   // G1-N05 (Plus) Winkel-Puzzle: Welche drei Winkel ergeben ein Dreieck?
@@ -15656,7 +16402,7 @@ UR.kompetenzAnmelden({id:'M-Drei-G1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.2g Dreiecke/M-Drei-G2.js */
+/* Mathe/Lernraum/2.2g Dreiecke/M-Drei-G2.js */
 /* Baustein M-Drei-G2: „Ich kann Umfang und Flächeninhalt von Dreiecken berechnen.“
    Steckbrief: M-Drei-G2.md, Auswahl der Lehrkraft: AUSWAHL.md (19.11.2026). Drei Summanden bei u = a + b + c bleiben Kern
    (Entscheidung 19.11.2026, wie Term-G3). Ergebnisse mit Einheiten-Tasten. Formeln mit waagrechtem Bruchstrich. */
@@ -15998,7 +16744,7 @@ UR.kompetenzAnmelden({id:'M-Drei-G2', typen, stationen, kern, jeTyp, leicht, plu
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.2g Dreiecke/M-Drei-V1.js */
+/* Mathe/Lernraum/2.2g Dreiecke/M-Drei-V1.js */
 /* Baustein M-Drei-V1: „Ich kann Dreiecke konstruieren.“
    Steckbrief: M-Drei-V1.md, Auswahl der Lehrkraft: AUSWAHL.md (19.11.2026). Entscheidungen der Lehrkraft (19.11.2026):
    Fallnamen als Wort mit Kürzel (SSS, SWS, WSW, SsW); Schritte ordnen durch Antippen (nicht Ziehen); Konstruieren auf
@@ -16272,7 +17018,7 @@ UR.kompetenzAnmelden({id:'M-Drei-V1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.2g Dreiecke/M-Drei-V2.js */
+/* Mathe/Lernraum/2.2g Dreiecke/M-Drei-V2.js */
 /* Baustein M-Drei-V2: „Ich kann Längen und Winkel im Dreieck berechnen.“
    Steckbrief: M-Drei-V2.md, Auswahl der Lehrkraft: AUSWAHL.md (19.11.2026). Längen mit Einheiten-Tasten (LEITFADEN.md),
    Winkel fest in °. Gerundet wird auf zwei Nachkommastellen (± 0,01), wo der Steckbrief nichts anderes sagt (Seite c bei
@@ -16574,7 +17320,7 @@ UR.kompetenzAnmelden({id:'M-Drei-V2', typen, stationen, kern, plus, plusHint, er
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.2g Dreiecke/M-Drei-X1.js */
+/* Mathe/Lernraum/2.2g Dreiecke/M-Drei-X1.js */
 /* Baustein M-Drei-X1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend merkwürdige Punkte im Dreieck und kann
    sie konstruieren.“ Steckbrief: M-Drei-X1.md, Auswahl der Lehrkraft: AUSWAHL.md (19.11.2026).
    Entscheidungen (19.11.2026): X1-A01 als Bild mit einer Linienart und ihrem Schnittpunkt (das Kind benennt Linien und
@@ -16811,7 +17557,7 @@ const typen = {
   },
   // X1-N03 (Plus) Memory: Begriff und Erklärung
   memory(){
-    const paare=mischen(MEMORY).slice(0,4), dinge=paare.map((p,i)=>({id:'d'+i, html:p[0], kurz:p[0]})), ziele=mischen(paare.map((p,i)=>({id:'z'+i, text:p[1]})));
+    const paare=mischen(MEMORY).slice(0,5), extra=paare.pop(), dinge=paare.map((p,i)=>({id:'d'+i, html:p[0], kurz:p[0]})), ziele=mischen([...paare.map((p,i)=>({id:'z'+i, text:p[1]})), {id:'zx', text:extra[1]}]);   // eine Erklärung bleibt übrig
     return aufg({kind:'zuordnen', q:'Finde zu jedem Begriff die passende Erklärung.', text:true, pruef:'x1_memory',
       dinge, ziele, ans:Object.fromEntries(paare.map((p,i)=>['d'+i,'z'+i])),
       why:paare.map(p=>`${p[0]}: ${p[1]}`).join('. ')+'.'});
@@ -16866,7 +17612,7 @@ UR.kompetenzAnmelden({id:'M-Drei-X1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.2g Dreiecke/M-Drei-X2.js */
+/* Mathe/Lernraum/2.2g Dreiecke/M-Drei-X2.js */
 /* Baustein M-Drei-X2: „Ich kann Formeln für Berechnungen im Dreieck herleiten und begründen.“
    Steckbrief: M-Drei-X2.md, Auswahl der Lehrkraft: AUSWAHL.md (19.11.2026). X2-N03 (freie Herleitung) ist Plus, weil
    nicht automatisch auswertbar (Selbstkontrolle mit Kernpunkten).
@@ -17132,7 +17878,7 @@ UR.kompetenzAnmelden({id:'M-Drei-X2', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.3 Prozentrechnung/M-Proz-G1.js */
+/* Mathe/Lernraum/2.3 Prozentrechnung/M-Proz-G1.js */
 /* Baustein M-Proz-G1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend Prozentrechnung und kann sie erklären.“
    Steckbrief: M-Proz-G1.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026). G, p und W immer in denselben Farben. */
 (function(UR){
@@ -17252,7 +17998,7 @@ const typen = {
     const dinge=mischen(['G','p','W'].map((r,i)=>({id:ids[i], html:rolle[r], kurz:rolle[r], rolle:r})));
     const ans={}; dinge.forEach(d=>ans[d.id]=d.rolle);
     return mitMerk(aufg({kind:'zuordnen', text:true, q:a.satz, lead:'Welche Zahl ist der Grundwert, welche der Prozentsatz, welche der Prozentwert?',
-      dinge:dinge.map(({id,html,kurz})=>({id,html,kurz})), ziele:['G','p','W'].map(r=>({id:r, text:FARBE[r](`${BEGRIFF[r]} ${r}`)})), ans,
+      dinge:dinge.map(({id,html,kurz})=>({id,html,kurz})), ziele:mischen([...['G','p','W'].map(r=>({id:r, text:FARBE[r](`${BEGRIFF[r]} ${r}`)})), {id:'X', text:'keiner davon'}]), ans,
       why:WARUM, steps:`G = ${a.gT} · p = ${a.pT} · W = ${a.wT}`}),ctx);
   },
   // G1-A04 G, p und W aus einem Text ablesen (auch mit einer Zahl, die nicht dazugehört)
@@ -17267,7 +18013,7 @@ const typen = {
   // G1-A05 Begriffe verbinden
   begriffe_verbinden(ctx){
     const ids=mischen(['e0','e1','e2']), zuord={};
-    const ziele=mischen(['G','p','W'].map((r,i)=>{ zuord[r]=ids[i]; return {id:ids[i], text:pick(ERKL[r])}; }));
+    const ziele=mischen([...['G','p','W'].map((r,i)=>{ zuord[r]=ids[i]; return {id:ids[i], text:pick(ERKL[r])}; }), {id:'e3', text:'ist die Summe aus Grundwert und Prozentwert'}]);   // eine Erklärung bleibt übrig
     const dinge=mischen(['G','p','W']).map(r=>({id:r, html:FARBE[r](BEGRIFF[r]), kurz:BEGRIFF[r]}));
     const ans={}; dinge.forEach(d=>ans[d.id]=zuord[d.id]);
     return mitMerk(aufg({kind:'zuordnen', q:'Verbinde den Begriff mit der richtigen Erklärung!', dinge, ziele, ans,
@@ -17350,7 +18096,7 @@ UR.kompetenzAnmelden({id:'M-Proz-G1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.3 Prozentrechnung/M-Proz-G2.js */
+/* Mathe/Lernraum/2.3 Prozentrechnung/M-Proz-G2.js */
 /* Baustein M-Proz-G2: „Ich kann geeignete Prozentangaben als Brüche oder Dezimalzahlen darstellen und umgekehrt.“
    Steckbrief: M-Proz-G2.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026). Brüche immer mit waagrechtem Strich
    (auch bei der Eingabe), Drittel mit Periodenpunkt (Taste „Periodenpunkt“, Notiz der Lehrkraft). */
@@ -17555,7 +18301,7 @@ UR.kompetenzAnmelden({id:'M-Proz-G2', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.3 Prozentrechnung/M-Proz-G3.js */
+/* Mathe/Lernraum/2.3 Prozentrechnung/M-Proz-G3.js */
 /* Baustein M-Proz-G3: „Ich kann Prozentrechnungen lösen.“
    Steckbrief: M-Proz-G3.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026). Schlussrechnung wie im Mathe Know How
    (Dreisatz mit Pfeilen links und rechts, darunter die Formel), Umschalter Dreisatz/Formel, beides zählt gleich.
@@ -17814,7 +18560,7 @@ UR.kompetenzAnmelden({id:'M-Proz-G3', typen, stationen, kern, plus, plusHint, er
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.3 Prozentrechnung/M-Proz-G4.js */
+/* Mathe/Lernraum/2.3 Prozentrechnung/M-Proz-G4.js */
 /* Baustein M-Proz-G4: „Ich kann Prozentsätze in Form eines Prozentstreifens darstellen.“
    Steckbrief: M-Proz-G4.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026). Streifen immer 10 cm × 1 cm, 1 % ≙ 1 mm;
    Einstieg mit Skala; Längen mit Einheiten-Tasten mm und cm; Zeichnen auf Papier mit Selbstkontrolle (G4-A06). */
@@ -17989,7 +18735,7 @@ UR.kompetenzAnmelden({id:'M-Proz-G4', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.3 Prozentrechnung/M-Proz-V1.js */
+/* Mathe/Lernraum/2.3 Prozentrechnung/M-Proz-V1.js */
 /* Baustein M-Proz-V1: „Ich kann den Änderungsfaktor für Rechnungen mit erhöhtem oder vermindertem Grundwert bestimmen
    und ihn für Berechnungen nutzen.“ Steckbrief: M-Proz-V1.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026).
    Änderungsfaktor wie im Mathe Know How: erhöht 1 + p/100, vermindert 1 − p/100; neuer Wert = alter Wert · ÄF in einer
@@ -18183,7 +18929,7 @@ UR.kompetenzAnmelden({id:'M-Proz-V1', typen, stationen, kern, plus, plusHint, er
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.3 Prozentrechnung/M-Proz-V2.js */
+/* Mathe/Lernraum/2.3 Prozentrechnung/M-Proz-V2.js */
 /* Baustein M-Proz-V2: „Ich kann Prozentsätze in Form eines Kreisdiagramms darstellen.“
    Steckbrief: M-Proz-V2.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026). 1 % ≙ 3,6°, 100 % ≙ 360°; Einstieg mit Merkkarte
    und Kontrolle „zusammen 360°“; Zeichnen auf Papier mit Selbstkontrolle (V2-A06). */
@@ -18352,7 +19098,7 @@ UR.kompetenzAnmelden({id:'M-Proz-V2', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.3 Prozentrechnung/M-Proz-X1.js */
+/* Mathe/Lernraum/2.3 Prozentrechnung/M-Proz-X1.js */
 /* Baustein M-Proz-X1: Promillerechnung.
    Steckbrief: M-Proz-X1.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026, X1-A06 weggelassen, kein Plus-Paket).
    Rechnen wie bei G3 mit der Schlussrechnung (Dreisatz/Formel), nur mit 1 000 statt 100. */
@@ -18511,7 +19257,7 @@ UR.kompetenzAnmelden({id:'M-Proz-X1', typen, stationen, kern, leicht, erklaerung
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/2.3 Prozentrechnung/M-Proz-X2.js */
+/* Mathe/Lernraum/2.3 Prozentrechnung/M-Proz-X2.js */
 /* Baustein M-Proz-X2: Zinsrechnung.
    Steckbrief: M-Proz-X2.md, Auswahl der Lehrkraft: AUSWAHL.md (20.11.2026). Zinsrechnung = Prozentrechnung mit anderen
    Wörtern (Kapital K, Zinssatz p, Zinsen Z); Jahreszinsen mit der Schlussrechnung (Dreisatz/Formel), Monate (: 12) und
@@ -18539,7 +19285,7 @@ const typen = {
   // X2-A01 Begriffe der Zinsrechnung
   begriffe(){
     const dinge=[['K','Kapital K'],['p','Zinssatz p'],['Z','Zinsen Z'],['t','Zeit t']].map(([id,text])=>({id, html:text, kurz:text}));
-    const ziele=[{id:'G',text:'Grundwert G'},{id:'P',text:'Prozentsatz p'},{id:'W',text:'Prozentwert W'},{id:'X',text:'kein Gegenstück (Teil des Jahres)'}];
+    const ziele=[{id:'G',text:'Grundwert G'},{id:'P',text:'Prozentsatz p'},{id:'W',text:'Prozentwert W'},{id:'X',text:'kein Gegenstück (Teil des Jahres)'},{id:'E',text:'Endwert (G + W)'}];
     return aufg({kind:'zuordnen', q:'Ordne die Begriffe der Zinsrechnung den Begriffen der Prozentrechnung zu!', dinge:mischen(dinge), ziele:mischen(ziele),
       ans:{K:'G', p:'P', Z:'W', t:'X'}, why:`Zinsrechnung ist Prozentrechnung mit anderen Wörtern. ${MERK}`});
   },
@@ -18655,7 +19401,7 @@ UR.kompetenzAnmelden({id:'M-Proz-X2', typen, stationen, kern, plus, plusHint, er
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.1 Gleichungen/M-Glei-G1.js */
+/* Mathe/Lernraum/3.1 Gleichungen/M-Glei-G1.js */
 /* Baustein M-Glei-G1: „Ich kann einfache Gleichungen und Formeln aufstellen.“
    Steckbrief: M-Glei-G1.md, Auswahl und Themenregeln: AUSWAHL.md (27.11.2026). Aufgestellt, nicht gelöst: Richtig ist jede
    Gleichung mit derselben Lösung, die noch nicht gelöst ist (UR.glei.gleichungFeld). G1-A06 ist weggelassen. */
@@ -18780,6 +19526,9 @@ const typen = {
       if(form==='klammer_quadrat'&&Math.random()<.5){ const n=rnd(5,13); paare[3]={text:`Das Quadrat einer Zahl ergibt ${n*n}.`, g:`x² = ${n*n}`, kurz:`x² = ${n*n}`, s:{stuecke:[['das Quadrat einer Zahl','x²'],['ergibt','='],[String(n*n),String(n*n)]]}}; }
       if(new Set(paare.map(p=>p.g)).size<4||new Set(paare.map(p=>p.text)).size<4) return null;
       const dinge=mischen(paare.map((p,i)=>({id:'g'+i, html:H(p.g), kurz:p.kurz}))), ziele=paare.map((p,i)=>({id:'t'+i, text:esc(p.text)})), ans={};
+      // ein Text bleibt übrig (kein Lösen per Ausschluss): eine Gleichung, die nicht unter den vier ist
+      const extraText=mischen([...eins,...zwei].filter(e=>!wahl.slice(0,4).includes(e))).map(([l,cc])=>satz(l,[cc,1]).text).find(tx=>!paare.some(p=>p.text===tx));
+      if(!extraText) return null; ziele.push({id:'tx', text:esc(extraText)});
       paare.forEach((p,i)=>ans['g'+i]='t'+i);
       return UR.dreiecke.aufg({kind:'zuordnen', form, q:`Ordne jedem Text die passende Gleichung zu! ${paare.map(p=>p.text).join(' ')}`, qh:'Ordne jedem Text die passende Gleichung zu!',
         lead:leicht?merkTabelle():'', pruef:'zuordnen', daten:{paare}, dinge, ziele, ans,
@@ -18968,7 +19717,7 @@ UR.glei.g1 = {gleichung, fehlerGleichungen, auswahl, glText, eingabe};
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.1 Gleichungen/M-Glei-G2.js */
+/* Mathe/Lernraum/3.1 Gleichungen/M-Glei-G2.js */
 /* Baustein M-Glei-G2: „Ich kenne das Prinzip der Äquivalenzumformungen, kann sie durch Rechenregeln begründen und anwenden.“
    Steckbrief: M-Glei-G2.md, Auswahl und Themenregeln: AUSWAHL.md (27.11.2026). Schreibweise wie im MKH: Umformung rechts nach
    dem Strich („| + 5“), am Ende das Ergebnis x = 17 (G: ohne Lösungsmenge, Leitfaden Fachteil Mathe). Lösungen exakt, höchstens 3 Nachkommastellen. Felder: UR.glei (gleichungen.js). */
@@ -19314,7 +20063,7 @@ UR.glei.g2 = {plusMinus, malDurch, minusX, FORMELN, GEGEN};
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.1 Gleichungen/M-Glei-V1.js */
+/* Mathe/Lernraum/3.1 Gleichungen/M-Glei-V1.js */
 /* Baustein M-Glei-V1: „Ich kann Gleichungen und Formeln für Problemstellungen in Sachsituationen und in der Geometrie aufstellen.“
    Steckbrief: M-Glei-V1.md, Auswahl und Themenregeln: AUSWAHL.md (27.11.2026). Nur aufstellen, nicht lösen (wie die LZK):
    richtig ist jede Gleichung mit derselben Lösung, die noch nicht gelöst ist (UR.glei.gleichungFeld); Formeln: jede
@@ -19803,7 +20552,7 @@ UR.glei.v1 = {raetsel, personen, rechtFig, flaecheFig, winkelGl, situation, prei
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.1 Gleichungen/M-Glei-V2.js */
+/* Mathe/Lernraum/3.1 Gleichungen/M-Glei-V2.js */
 /* Baustein M-Glei-V2: „Ich kann lineare Gleichungen mit einer Unbekannten lösen.“
    Steckbrief: M-Glei-V2.md, Auswahl und Themenregeln: AUSWAHL.md (27.11.2026). Zwischenschritte als Gleichung: jede
    gleichwertige Zeile in der verlangten Form zählt (UR.glei.pruefeZwischen: zusammengefasst, ohne Bruch, a · x = b,
@@ -20318,7 +21067,7 @@ UR.glei.v2 = {mo, zz, kl, br, seiteT, gleichT, linI, flachI, linF, flachT, loes,
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.1 Gleichungen/M-Glei-X1.js */
+/* Mathe/Lernraum/3.1 Gleichungen/M-Glei-X1.js */
 /* Baustein M-Glei-X1: „Ich kann Bruchgleichungen lösen.“
    Steckbrief: M-Glei-X1.md, Auswahl und Themenregeln: AUSWAHL.md (28.11.2026). Ablauf (Leitfaden, „Ergebnis und Lösungsmenge“,
    Regel B, X): Definitionsmenge → Gleichung ohne Bruch → Lösungsanzahl („genau eine“ / „keine“) → x (nur bei einer Lösung)
@@ -20738,7 +21487,7 @@ UR.glei.x1 = {auswerten, bruchGl, dGleichung, seiteT, gleichT, termT, nText, zer
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.1 Gleichungen/M-Glei-X2.js */
+/* Mathe/Lernraum/3.1 Gleichungen/M-Glei-X2.js */
 /* Baustein M-Glei-X2: „Ich kann Ungleichungen lösen.“
    Steckbrief: M-Glei-X2.md, Auswahl und Themenregeln: AUSWAHL.md (28.11.2026). Ablauf (Leitfaden, „Ergebnis und Lösungsmenge“,
    Regel C): erst das Ergebnis „x [<|≤|>|≥] [Zahl]“ (Zeichen per Auswahl), dann der Rahmen 𝕃 = {x ∈ ℝ | x [▾] [ ]} (erscheint
@@ -21112,7 +21861,7 @@ UR.glei.x2 = {loesung, uweg, urechnung, positivUg, negativUg, lzkUg, ugT};
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.2g Vierecke/M-Vier-G1.js */
+/* Mathe/Lernraum/3.2g Vierecke/M-Vier-G1.js */
 /* Baustein M-Vier-G1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend Vierecke und kann sie erklären.“
    Steckbrief: M-Vier-G1.md, Auswahl der Lehrkraft: AUSWAHL.md (04.12.2026). Eigenschaften zählen genau wie in der
    MKH-Tabelle, Zugehörigkeit nach dem Haus der Vierecke; bei „Wie heißt das Viereck?“ zählt der genaueste Name. */
@@ -21314,7 +22063,7 @@ const typen = {
   immer_auch(ctx){
     const leicht=ctx&&ctx.leicht;
     return versuche(()=>{
-      const x=pick(['Quadrat','Rechteck','Raute','Parallelogramm','gleichschenkeliges Trapez','Deltoid','Trapez']), ja=immerAuch(x);
+      const x=pick(['Quadrat','Rechteck','Raute','Parallelogramm','Deltoid']), ja=immerAuch(x);   // ohne „gleichschenkeliges Trapez“: „… ist immer auch ein Trapez“ verriet die Antwort (13.12.2026)
       const andere=mischen(V.FELDER.map(f=>f.art).filter(a=>a!==x)).slice(0,leicht?3:4), richtig=andere.filter(a=>ja.has(a));
       if(!richtig.length||richtig.length===andere.length) return null;
       return aufg({kind:'fragen', q:`${mitArt(x,true)} ist immer auch …`, text:true, pruef:'immer_auch', x, andere,
@@ -21326,10 +22075,10 @@ const typen = {
   },
   // G1-A07 (Plus) Haus der Vierecke
   haus(){
-    const leer=mischen(V.FELDER).slice(0,rnd(4,8)).sort((a,b)=>V.FELDER.indexOf(a)-V.FELDER.indexOf(b));
+    const leer=mischen(V.FELDER).slice(0,rnd(4,Math.min(7,V.FELDER.length-1))).sort((a,b)=>V.FELDER.indexOf(a)-V.FELDER.indexOf(b));
     return aufg({kind:'zuordnen', q:`Haus der Vierecke: Ordne den leeren Feldern ${leer.map(f=>f.id).join(', ')} die Namen zu.`, text:true, pruef:'haus',
       lead:'Ein Pfeil heißt: „ist immer auch ein“. Tippe zuerst ein Feld an, dann den passenden Namen.', bild:hausBild({leer:leer.map(f=>f.id)}),
-      dinge:leer.map(f=>({id:f.id, html:`Feld ${f.id}`, kurz:`Feld ${f.id}`})), ziele:mischen(leer.map(f=>({id:f.art, text:f.art}))),
+      dinge:leer.map(f=>({id:f.id, html:`Feld ${f.id}`, kurz:`Feld ${f.id}`})), ziele:mischen([...leer.map(f=>({id:f.art, text:f.art})), (g=>({id:g.art, text:g.art}))(mischen(V.FELDER.filter(f=>!leer.includes(f)))[0])]),   // ein Name bleibt übrig
       ans:Object.fromEntries(leer.map(f=>[f.id,f.art])), papierNamen:true,
       papierLead:'Ein Pfeil heißt: „ist immer auch ein“. Schreib zu jedem Namen das passende Feld!',
       why:'Unten das Quadrat (es hat alle Eigenschaften), oben das allgemeine Viereck. Jeder Pfeil zeigt zu einem Viereck mit weniger Eigenschaften.',
@@ -21338,7 +22087,7 @@ const typen = {
   // G1-A08 (Plus) Weg über die Diagonalen
   diagonalen_weg(){
     const [w1,w2]=pick([['normal','gleich'],['normal','ungleich'],['beliebig','gleich'],['beliebig','ungleich']]), ende=BAUM_ENDE[`${w1}|${w2}`];
-    const W1={normal:'Sie stehen normal aufeinander.', beliebig:'Sie bilden einen beliebigen Winkel (nicht 90°).'}, W2={gleich:'Sie sind gleich lang.', ungleich:'Sie sind ungleich lang.'};
+    const W1={normal:'Sie stehen normal aufeinander.', beliebig:'Sie bilden einen beliebigen Winkel, der nicht 90° ist.'}, W2={gleich:'Sie sind gleich lang.', ungleich:'Sie sind ungleich lang.'};
     const basis={kind:'fragen', text:true, pruef:'diagonalen_weg', weg:[w1,w2], ende, loesungBild:baumBild([w1,w2])};
     if(Math.random()<.5) return aufg(Object.assign(basis,{q:`Die Diagonalen halbieren einander. ${W1[w1]} ${W2[w2]} Welches Viereck ist das?`, richtung:'weg',
       gruppen:[{optionen:['Rechteck','Parallelogramm','Quadrat','Raute'].map(a=>[a,knopf(a)]), ans:ende}],
@@ -21415,7 +22164,7 @@ UR.kompetenzAnmelden({id:'M-Vier-G1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.2g Vierecke/M-Vier-G2.js */
+/* Mathe/Lernraum/3.2g Vierecke/M-Vier-G2.js */
 /* Baustein M-Vier-G2: „Ich kann Umfang und Flächeninhalt von Vierecken berechnen.“
    Steckbrief: M-Vier-G2.md, Auswahl der Lehrkraft: AUSWAHL.md (04.12.2026). Themenregeln: Schritt 1 die passende Formel
    wählen (drei Möglichkeiten mit typischen Fehlern, im Einstieg zwei), Schritt 2 das Ergebnis mit Einheiten-Tasten (Fall B).
@@ -21741,11 +22490,15 @@ const typen = {
       const wahl=Object.fromEntries(arten.map(a=>[a,pick(ALLE[a][gr])])), ziele=[...new Set(Object.values(wahl))];
       if(arten.some(a=>ALLE[a][gr].filter(f=>ziele.includes(f)).length!==1)) return null;
       if(ziele.length<2) return null;
+      // eine Formel bleibt übrig (kein Lösen per Ausschluss): sie passt zu keinem der gezeigten Vierecke
+      const uebrig=mischen(Object.values(ALLE).flatMap(o=>o[gr]).filter((f,i,l)=>l.indexOf(f)===i&&!arten.some(a=>ALLE[a][gr].includes(f))))[0];
+      if(!uebrig) return null;
+      ziele.push(uebrig);
       const id=f=>'z'+ziele.indexOf(f);
       return aufg({kind:'zuordnen', q:`Welche Formel gehört zu welchem Viereck? ${arten.join(', ')}`, text:true, pruef:'formeln', gr, arten, wahl,
         lead:`Welche ${gr==='u'?'Umfangsformel':'Flächenformel'} gehört zu welchem Viereck?`,
         dinge:arten.map(a=>({id:a, html:a, kurz:a})), ziele:mischen(ziele.map(f=>({id:id(f), text:f}))), ans:Object.fromEntries(arten.map(a=>[a,id(wahl[a])])),
-        why:'Die Formeltabelle aus dem Mathe Know How:', loesungBild:formelTabelle()});
+        why:'Eine Formel bleibt übrig. Die Formeltabelle aus dem Mathe Know How:', loesungBild:formelTabelle()});
     });
   },
   // G2-A09 (Plus) Sachaufgaben: Fläche und Preis
@@ -21860,7 +22613,7 @@ UR.kompetenzAnmelden({id:'M-Vier-G2', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.2g Vierecke/M-Vier-V1.js */
+/* Mathe/Lernraum/3.2g Vierecke/M-Vier-V1.js */
 /* Baustein M-Vier-V1: „Ich kann Vierecke konstruieren.“
    Steckbrief: M-Vier-V1.md, Auswahl der Lehrkraft: AUSWAHL.md (04.12.2026). Themenregeln: Konstruieren auf Papier mit Zirkel
    und Geodreieck (die Aufgabe sagt das vorher), Messwert ± 2 mm bzw. ± 2°, Einheit fest; Planskizze zuerst; nur eindeutige
@@ -22349,7 +23102,7 @@ UR.kompetenzAnmelden({id:'M-Vier-V1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.2g Vierecke/M-Vier-V2.js */
+/* Mathe/Lernraum/3.2g Vierecke/M-Vier-V2.js */
 /* Baustein M-Vier-V2: „Ich kann Längen und Winkel im Viereck berechnen.“
    Steckbrief: M-Vier-V2.md, Auswahl der Lehrkraft: AUSWAHL.md (04.12.2026). Themenregeln: Wurzeln Fall A (die Aufgabe nennt die
    Stelle), abbrechende Ergebnisse Fall B; gerundete Zwischenergebnisse zählen beim Weiterrechnen (Feld `auch`). Gerechnet wird
@@ -22976,7 +23729,7 @@ UR.kompetenzAnmelden({id:'M-Vier-V2', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.2g Vierecke/M-Vier-X1.js */
+/* Mathe/Lernraum/3.2g Vierecke/M-Vier-X1.js */
 /* Baustein M-Vier-X1: „Ich kann Formeln für Berechnungen im Viereck herleiten und begründen.“
    Steckbrief: M-Vier-X1.md, Auswahl der Lehrkraft: AUSWAHL.md (04.12.2026). Herleitungsbilder: UR.vier.herleitungBild und
    herleitungFolge (vierecke.js): Parallelogramm → Rechteck, zwei Trapeze → Parallelogramm, Trapez aus zwei Dreiecken,
@@ -23338,7 +24091,7 @@ UR.kompetenzAnmelden({id:ID, typen, stationen, kern, leicht, plus, plusHint, erk
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.3g Proportionalitäten/M-Prop-G1.js */
+/* Mathe/Lernraum/3.3g Proportionalitäten/M-Prop-G1.js */
 /* Baustein M-Prop-G1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend Proportionen und kann sie erklären.“
    Steckbrief: M-Prop-G1.md, Auswahl der Lehrkraft: AUSWAHL.md (05.12.2026, dort die Themenregeln). Verhältnisse a : b,
    richtig nur mit natürlichen Zahlen, vollständig gekürzt und in der gefragten Reihenfolge (Verhältnisfeld in proportionen.js).
@@ -23663,7 +24416,7 @@ UR.kompetenzAnmelden({id:'M-Prop-G1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.3g Proportionalitäten/M-Prop-G2.js */
+/* Mathe/Lernraum/3.3g Proportionalitäten/M-Prop-G2.js */
 /* Baustein M-Prop-G2: „Ich kenne wichtige Begriffe und Eigenschaften betreffend Proportionalitäten und kann sie erklären.“
    Steckbrief: M-Prop-G2.md, Auswahl der Lehrkraft: AUSWAHL.md (05.12.2026). Direkt: doppelt → doppelt (y = k · x, Gerade durch 0),
    indirekt: doppelt → halb (y = k : x, Kurve). „Weder noch“ (G2-N02) gehört dazu, ohne Schwerpunkt: eine Aufgabe im Check,
@@ -23785,7 +24538,7 @@ const LUECKEN = [
   ['Beim direkten Verhältnis ist der Quotient y : x immer … .', 'gleich', ['größer','kleiner','null']],
   ['Beim indirekten Verhältnis ist das … x · y immer gleich.', 'Produkt', ['Quotient','Doppelte','Verhältnis']],
   ['Der Graph eines direkten Verhältnisses geht immer durch den … .', 'Nullpunkt', ['Punkt (1|1)','höchsten Punkt','Mittelpunkt']],
-  ['Je mehr Arbeiter mithelfen, desto … dauert die Arbeit (indirekt).', 'kürzer', ['länger','gleich lang','doppelt so lang']],
+  ['Je mehr Arbeiter mithelfen, desto … dauert die Arbeit.', 'kürzer', ['länger','gleich lang','doppelt so lang']],
   ['Wenn doppelt so viele Hühner fressen, reicht das Futter … so lang.', 'halb', ['doppelt','gleich','dreimal']],
   ['Ein anderes Wort für Graph ist … .', 'Schaubild', ['Wertetabelle','Verhältnis','Gleichung']]
 ];
@@ -23962,7 +24715,7 @@ UR.kompetenzAnmelden({id:'M-Prop-G2', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.3g Proportionalitäten/M-Prop-V1.js */
+/* Mathe/Lernraum/3.3g Proportionalitäten/M-Prop-V1.js */
 /* Baustein M-Prop-V1: „Ich kann Verhältnisgleichungen lösen.“
    Steckbrief: M-Prop-V1.md, Auswahl der Lehrkraft: AUSWAHL.md (05.12.2026). Verhältnisgleichung a : b = c : d, Produktgleichung
    a · d = b · c (Außenglieder rot, Innenglieder blau), aufstellen mit gleichen Größen an derselben Stelle; Teilungsrechnung wie im
@@ -24302,7 +25055,7 @@ UR.kompetenzAnmelden({id:'M-Prop-V1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.3g Proportionalitäten/M-Prop-V2.js */
+/* Mathe/Lernraum/3.3g Proportionalitäten/M-Prop-V2.js */
 /* Baustein M-Prop-V2: „Ich kann direkte und indirekte Proportionalitäten graphisch darstellen und lösen.“
    Steckbrief: M-Prop-V2.md, Auswahl der Lehrkraft: AUSWAHL.md (05.12.2026). Tabelle mit Pfeilen wie im MKH-Lösungsblatt V2:
    direkt links und rechts dieselbe Rechnung, indirekt rechts die umgekehrte. Neu: Tabelle mit Feldern zum Ergänzen
@@ -24626,7 +25379,7 @@ UR.kompetenzAnmelden({id:'M-Prop-V2', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/3.3g Proportionalitäten/M-Prop-X1.js */
+/* Mathe/Lernraum/3.3g Proportionalitäten/M-Prop-X1.js */
 /* Baustein M-Prop-X1: „Ich kenne die Strahlensätze und kann sie anwenden.“
    Steckbrief: M-Prop-X1.md, Auswahl der Lehrkraft: AUSWAHL.md (05.12.2026). Strahlensatz-Figuren (V- und X-Figur) aus
    UR.prop.strahlenBild, gleiche Farbe = gleiche Rolle (Strahl 1 blau, Strahl 2 grün, Parallelenstücke orange). Längen wie die LZK als
@@ -24961,7 +25714,7 @@ UR.prop.x1 = {laengeDaten, sachDaten, POOL, stimmt, namen, figurAus, xVon};
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/4.1 Funktionen/M-Funk-G1.js */
+/* Mathe/Lernraum/4.1 Funktionen/M-Funk-G1.js */
 /* Baustein M-Funk-G1: „Ich kenne wichtige Begriffe und Eigenschaften betreffend funktionale Abhängigkeiten und kann sie erklären.“
    Steckbrief: M-Funk-G1.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Funktion = eindeutige Zuordnung
    (senkrechte-Linie-Probe), lineare Funktion y = k · x + d (k Steigung, blau; d y-Achsenabschnitt, rot), homogen y = k · x.
@@ -25075,10 +25828,10 @@ const typen = {
     const paare=idx.slice(0,n), ab=idx[n];
     const vor=form!=='rueckwaerts', A=vor?0:1, B=vor?1:0;
     const dinge=paare.map((s,i)=>({id:'d'+i, html:esc(SAETZE[s][A]), kurz:SAETZE[s][A]}));
-    const ziele=mischen([...paare.map((s,i)=>({id:'z'+i, text:esc(SAETZE[s][B])})), ...(form==='ablenker'?[{id:'zx', text:esc(SAETZE[ab][B])}]:[])]);
+    const ziele=mischen([...paare.map((s,i)=>({id:'z'+i, text:esc(SAETZE[s][B])})), {id:'zx', text:esc(SAETZE[ab][B])}]);   // immer ein Satzteil zu viel (kein Lösen per Ausschluss)
     const ans={}; paare.forEach((s,i)=>ans['d'+i]='z'+i);
     return aufg({kind:'zuordnen', form, text:true, paare:paare.map(s=>SAETZE[s]), q:`Verbinde zu wahren Aussagen: ${paare.map(s=>SAETZE[s][A]).join(' ')}`,
-      qh:vor?'Satzanfang → Satzende':'Satzende → Satzanfang', lead:form==='ablenker'?'Verbinde, sodass wahre Aussagen entstehen! Ein Satzende bleibt übrig.':'Verbinde, sodass wahre Aussagen entstehen!',
+      qh:vor?'Satzanfang → Satzende':'Satzende → Satzanfang', lead:`Verbinde, sodass wahre Aussagen entstehen! Ein Satz${vor?'ende':'anfang'} bleibt übrig.`,
       dinge, ziele, ans, why:paare.map(s=>`${SAETZE[s][0].replace(' …','')} ${SAETZE[s][1].replace('… ','')}`).join(' ')});
   },
   // G1-A03 Ist das eine Funktion?
@@ -25287,7 +26040,7 @@ UR.kompetenzAnmelden({id:'M-Funk-G1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/4.1 Funktionen/M-Funk-G2.js */
+/* Mathe/Lernraum/4.1 Funktionen/M-Funk-G2.js */
 /* Baustein M-Funk-G2: „Ich kann für lineare Funktionen Wertetabellen und Graphen erstellen.“
    Steckbrief: M-Funk-G2.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Wertetabelle senkrecht x | y,
    y exakt (abbrechend als Dezimalzahl oder Bruch, sonst Bruch; Brüche gekürzt), 5 Werte mit mindestens 2 negativen x.
@@ -25387,7 +26140,7 @@ const typen = {
     const pkte=D.xs.map((x,i)=>({x, y:W(D.ys[i]), farbe:'var(--c1)'}));
     const bereich=Math.max(6, Math.ceil(Math.max(...D.xs.map(Math.abs), ...D.ys.map(y=>Math.abs(W(y)))))+1);
     const loesungBild=`<div class="pr-zwei">${tabelleHTML(D.xs, D.ys)}${ksSVG({min:-bereich, max:bereich, geraden:[{k:W(D.k), d:W(D.d), farbe:'var(--c2)'}], punkte:pkte})}</div>`;
-    const tipp = D.k[1]>1 ? ` Tipp: Wähle Vielfache von ${D.k[1]} als x-Werte.` : '';
+    const tipp = D.k[1]>1 ? ` Tipp: Nimm Vielfache von ${D.k[1]} als x-Werte.` : '';
     return aufg({kind:'zeichnen', form, text:true, k:D.k, d:D.d, xs:D.xs, ys:D.ys, zeug:'Du brauchst kariertes Papier, Bleistift und Lineal.', papierPlatz:6,
       papierLead:'Erstelle eine Wertetabelle und zeichne den Graphen!',
       q: leicht ? `Erstelle die Wertetabelle für x = ${xs3.map(Z).join('; ')} und zeichne den Graphen von ${gleichungQ(D.k,D.d)}!`
@@ -25522,7 +26275,7 @@ UR.kompetenzAnmelden({id:'M-Funk-G2', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/4.1 Funktionen/M-Funk-V1.js */
+/* Mathe/Lernraum/4.1 Funktionen/M-Funk-V1.js */
 /* Baustein M-Funk-V1: „Ich kann für lineare Funktionen Funktionsgleichungen ermitteln.“
    Steckbrief: M-Funk-V1.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Eingabe immer im Feld
    „y = [k]x + [d]“ (Bruch-Taste, 0,5 und 1/2 gleich, Brüche gekürzt, d mit Vorzeichen). Geführter Einstieg: Merkkarte
@@ -25623,11 +26376,10 @@ const typen = {
     const ohne0 = !D.xs.includes(0) && D.d[0]!==0;
     const kopf = form==='sach' ? D.kopf : null;
     const felder=gleichungFeld(D.k, D.d);
-    const tipp = ohne0 ? '(Tipp: x = 0 fehlt. Berechne zuerst k aus zwei Punkten, dann d)' : '(Tipp: Ermittle zuerst d, dann k)';
     const keinD = form==='sach'&&D.hom ? ' Es gibt keine Grundgebühr.' : '';
     return aufg({kind:'zahlen', form, text:true, k:D.k, d:D.d, xs:D.xs, ys:D.ys,
-      q:`Bestimme die zugehörige Funktionsgleichung zur Wertetabelle: x = ${D.xs.map(Z).join('; ')}, y = ${D.ys.map(y=>qt(y)).join('; ').replace(/\//g,' durch ')}!${keinD} ${tipp}`,
-      qh:`Bestimme die zugehörige Funktionsgleichung!${keinD}<br><span class="small muted">${tipp}</span>${tabelleHTML(D.xs, D.ys, {kopf})}`,
+      q:`Bestimme die zugehörige Funktionsgleichung zur Wertetabelle: x = ${D.xs.map(Z).join('; ')}, y = ${D.ys.map(y=>qt(y)).join('; ').replace(/\//g,' durch ')}!${keinD}`,
+      qh:`Bestimme die zugehörige Funktionsgleichung!${keinD}${tabelleHTML(D.xs, D.ys, {kopf})}`,
       lead:leicht?MERK_TAB:'', felder, felderHTML:t=>gleichungHTML(t.felder), hinweisNach:gleichungHinweis(D.k, D.d, 0, {ohneNull:ohne0}),
       papier:t=>papierGl(t, D.k, D.d, 'Bestimme die Funktionsgleichung!'), why:wegH(D)});
   },
@@ -25643,7 +26395,7 @@ const typen = {
   },
   // V1-A03 Gleichungen den Geraden zuordnen
   zuordnen(ctx){
-    const leicht=ctx&&ctx.leicht, form=pick(['gleiches_d','gleiches_k','gemischt']), nL=leicht?2:pick([3,4]);
+    const leicht=ctx&&ctx.leicht, form=pick(['gleiches_d','gleiches_k','gemischt']), nL=leicht?3:pick([3,4]);
     const KP=[[-3,1],[-2,1],[-1,1],[-1,2],[1,2],[1,1],[2,1],[3,1]];
     const geraden=versuche(()=>{
       let l;
@@ -25653,7 +26405,7 @@ const typen = {
         if(l.some((a,i)=>l.some((b,j)=>j>i&&Math.abs(W(a.k)-W(b.k))<1&&Math.abs(W(a.d)-W(b.d))<2))) return null; }
       return l;
     });
-    const nGl = !leicht&&form==='gemischt'&&nL===4 ? 3 : nL;   // ein Ablenker: Gerade ohne Gleichung
+    const nGl = nL-1;   // immer ein Ablenker: eine Gerade ohne Gleichung (kein Lösen per Ausschluss)
     const namen=['f','g','h','i'].slice(0,nL), farben=['var(--c1)','var(--c2)','var(--x)','var(--cop)'];
     const bild=ksSVG({min:-6, max:6, geraden:geraden.map((g,i)=>({k:W(g.k), d:W(g.d), farbe:farben[i], name:namen[i]}))});
     const mitGl=mischen(geraden.map((g,i)=>i)).slice(0,nGl);
@@ -25663,7 +26415,7 @@ const typen = {
     const weg=mitGl.map(i=>`<p>${gleichungH(geraden[i].k, geraden[i].d, {farbig:true, dez:true})} → Gerade ${namen[i]} (schneidet die y-Achse bei ${H(qt(geraden[i].d))}, ${geraden[i].k[0]>0?'steigt':'fällt'})</p>`).join('');
     return aufg({kind:'zuordnen', form, text:true, geraden, namen, bild, dinge, ziele, ans,
       q:`Ordne den Funktionen die passende Funktionsgleichung zu: ${mitGl.map(i=>gleichungQ(geraden[i].k, geraden[i].d, {dez:true})).join('; ')}`,
-      qh:`Ordne den Funktionen die passende Funktionsgleichung zu!`, lead:leicht?merk('Achte auf d (Schnittpunkt mit der y-Achse) und auf das Vorzeichen von k.'):'',
+      qh:`Ordne den Funktionen die passende Funktionsgleichung zu!`, lead:'Eine Gerade bleibt übrig.'+(leicht?merk('Achte auf d (Schnittpunkt mit der y-Achse) und auf das Vorzeichen von k.'):''),
       why:`${weg}${nGl<nL?'<p>Eine Gerade passt zu keiner Gleichung (Ablenker).</p>':''}`});
   },
   /* ---------- Plus ---------- */
@@ -25688,7 +26440,7 @@ const typen = {
     if(form==='nicht_parallel'){
       // „y = 0,5x“-Schreibweise mischen: gleiche k bleiben gleich (0,5 = 1/2)
       return aufg({kind:'fragen', form, text:true, ks, ds, q:`Welche Gerade ist nicht parallel zu den anderen? ${texte.map(x=>x.q).join('; ')}`,
-        qh:`Welche Gerade ist nicht parallel zu den anderen?<br>${hQ.join('<br>')}`, lead:'Tippe die Gerade an, die nicht parallel ist!',
+        qh:'Welche Gerade ist nicht parallel zu den anderen?',   // die Gleichungen stehen nur auf den Buttons lead:'Tippe die Gerade an, die nicht parallel ist!',
         gruppen:[{optionen:NAM.map((nm,i)=>[nm, hQ[i]]), ans:NAM[anders], klasse:'lang'}],
         why:`<p>Parallele Geraden haben dasselbe k. Hier ist k = ${H(qt(KDz))} bei drei Geraden, nur ${NAM[anders]} hat k = ${H(qt(kAnders))}.</p>`});
     }
@@ -25780,7 +26532,7 @@ UR.kompetenzAnmelden({id:'M-Funk-V1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/4.1 Funktionen/M-Funk-V2.js */
+/* Mathe/Lernraum/4.1 Funktionen/M-Funk-V2.js */
 /* Baustein M-Funk-V2: „Ich kann lineare Funktionen zur Lösung von Problemen in Sachsituationen verwenden.“
    Steckbrief: M-Funk-V2.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln).
    Sachlagen stehen als Pool `SACH` (Satz mit {d} und {k}, Einheiten, Zahlenbereiche, Achsenschritte für Sachgraphen). Jeder Satz nennt k
@@ -26079,7 +26831,7 @@ UR.kompetenzAnmelden({id:'M-Funk-V2', typen, stationen, kern, leicht:leichtT, pl
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/4.1 Funktionen/M-Funk-X1.js */
+/* Mathe/Lernraum/4.1 Funktionen/M-Funk-X1.js */
 /* Baustein M-Funk-X1: „Ich kann Punkte und Nullstellen linearer Funktionen ermitteln.“
    Steckbrief: M-Funk-X1.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Punkte prüfen durch Einsetzen,
    fehlende Koordinate und Nullstelle berechnen (Bruch-Taste, exakt, gekürzt). Geführter Einstieg: Merkkarte „Einsetzen“ bzw.
@@ -26292,7 +27044,7 @@ UR.kompetenzAnmelden({id:'M-Funk-X1', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/4.1 Funktionen/M-Funk-X2.js */
+/* Mathe/Lernraum/4.1 Funktionen/M-Funk-X2.js */
 /* Baustein M-Funk-X2: „Ich kenne Namen und Eigenschaften weiterer Funktionen und kann für sie Wertetabellen und Graphen erstellen.“
    Steckbrief: M-Funk-X2.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Funktionsarten: linear, quadratisch
    (a · x² + c, Parabel), gebrochen rational (z : (x + a), Hyperbel mit zwei Ästen), exponentiell (b hoch x). Wertetabellen mit Bruchfeldern,
@@ -26528,11 +27280,12 @@ const typen = {
     }, 3000);
     const namen=['f','g','h','i'].slice(0,fns.length), farben=['var(--c1)','var(--c2)','var(--x)','var(--cop)'];
     const bild=bildAus(fns, {namen});
-    const dinge=fns.map((fn,i)=>({id:'e'+i, html:`<span>${fn.h}</span>`, kurz:fn.p})), ans={}; fns.forEach((fn,i)=>ans['e'+i]=namen[i]);
+    const ohne=rnd(0,fns.length-1);   // ein Graph hat keine Gleichung (kein Lösen per Ausschluss)
+    const dinge=fns.map((fn,i)=>({id:'e'+i, html:`<span>${fn.h}</span>`, kurz:fn.p})).filter((d,i)=>i!==ohne), ans={}; fns.forEach((fn,i)=>{ if(i!==ohne) ans['e'+i]=namen[i]; });
     const ziele=namen.map((n,i)=>({id:n, text:`<span style="color:${farben[i]};font-weight:800">Graph ${n}</span>`}));
-    const weg=fns.map((fn,i)=>`<p>${fn.h} → Graph ${namen[i]} (${BILD[fn.art]})</p>`).join('');
+    const weg=fns.map((fn,i)=>i===ohne?'':`<p>${fn.h} → Graph ${namen[i]} (${BILD[fn.art]})</p>`).join('')+'<p>Ein Graph passt zu keiner der Gleichungen.</p>';
     return aufg({kind:'zuordnen', form, text:true, fns:fns.map(fn=>fn.p), bild, dinge:mischen(dinge), ziele, ans,
-      q:`Ordne den Funktionsgleichungen die passenden Graphen zu: ${fns.map(fn=>fn.p).join('; ')}`, qh:'Ordne den Funktionsgleichungen die passenden Graphen zu!', lead:'', why:weg});
+      q:`Ordne den Funktionsgleichungen die passenden Graphen zu: ${fns.filter((f,i)=>i!==ohne).map(fn=>fn.p).join('; ')}`, qh:'Ordne den Funktionsgleichungen die passenden Graphen zu!', lead:'Ein Graph bleibt übrig.', why:weg});
   },
   /* ---------- Plus ---------- */
   // X2-N02 Eigenschaften der Graphen
@@ -26591,7 +27344,7 @@ UR.kompetenzAnmelden({id:'M-Funk-X2', typen, stationen, kern, leicht, plus, plus
 })(window.UR = window.UR || {});
 </script>
 <script>
-/* Mathe/4.1 Funktionen/M-Funk-X3.js */
+/* Mathe/Lernraum/4.1 Funktionen/M-Funk-X3.js */
 /* Baustein M-Funk-X3: „Ich kenne Verfahren zum Lösen linearer Gleichungssysteme und kann sie anwenden.“
    Steckbrief: M-Funk-X3.md, Auswahl der Lehrkraft: AUSWAHL.md (07.12.2026, dort die Themenregeln). Gleichungssysteme nach Leitfaden
    „Ergebnis und Lösungsmenge“ D: erst die Lösungsanzahl, dann x und y, dann 𝕃 = {(x|y)} (UR.funk.paarAnzahlFeld, paarMengeFeld).
